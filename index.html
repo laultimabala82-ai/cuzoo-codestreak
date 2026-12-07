@@ -722,8 +722,15 @@ textarea{resize:vertical;min-height:80px;font-size:var(--fs-sm)}
    ============================================================ */
 'use strict';
 
-const APP = 'codequest_v6';
+const APP = 'codequest_v7';
+const PREV = 'codequest_v6';
 const LEGACY = 'codestreak_v4';
+
+/* Acceso a localStorage que nunca lanza (modo privado, cuota llena, bloqueado). */
+const safeStorage = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+};
 
 const TRACKS = {
   core:{name:'Fundamentos', short:'FUND', icon:'🧱', color:'#9ef01a', desc:'Variables, lógica y algoritmos'},
@@ -768,21 +775,36 @@ function freshState(){
     arenaDay:null, arenaCount:0, arenaWins:0,
     createdAt:Date.now(), lastSeen:Date.now(),
     settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600},
-    seenIntro:false
+    seenIntro:false,
+    rung:{}, bonus:{date:null,open:false,chests:0,xpEarned:0}, chestPity:0,
+    sessionStart:0, lastBreakAt:0, projects:{}, worldProgress:{}, schema:7
   };
-  TRACK_KEYS.forEach(k=>{ s.skills[k]=0; s.lastPractice[k]=null; });
+  TRACK_KEYS.forEach(k=>{ s.skills[k]=0; s.lastPractice[k]=null; s.rung[k]=3; });
   return s;
 }
 let state = freshState();
 
-function save(){ try{ localStorage.setItem(APP, JSON.stringify(state)); }catch(e){} }
+function save(){ safeStorage.set(APP, JSON.stringify(state)); }
 function load(){
-  let raw=null;
-  try{ raw = localStorage.getItem(APP); }catch(e){}
-  if(!raw){
+  let raw = safeStorage.get(APP), fromPrev=false;
+  if(!raw){ raw = safeStorage.get(PREV); fromPrev = !!raw; }
+  if(raw){
+    try{
+      const saved = JSON.parse(raw);
+      if(saved && typeof saved==='object' && !Array.isArray(saved)){
+        const base = freshState();
+        Object.assign(state, base, saved);
+        // Objetos anidados nuevos: completar lo que falte sin pisar lo guardado.
+        state.bonus = Object.assign(base.bonus, saved.bonus&&typeof saved.bonus==='object'?saved.bonus:{});
+        state.rung = Object.assign(base.rung, saved.rung&&typeof saved.rung==='object'?saved.rung:{});
+        ['projects','worldProgress'].forEach(k=>{ if(!state[k]||typeof state[k]!=='object') state[k]={}; });
+        state.schema = 7;
+        if(fromPrev) save();
+      }
+    }catch(e){ state = freshState(); }
+  } else {
     // Migración: el progreso del CodeStreak v5 (clave codestreak_v4) no se pierde.
-    let legacy=null;
-    try{ legacy = localStorage.getItem(LEGACY); }catch(e){}
+    const legacy = safeStorage.get(LEGACY);
     if(legacy){
       try{
         const old = JSON.parse(legacy);
@@ -803,10 +825,9 @@ function load(){
         state.goalSeconds = old.settings&&old.settings.goalSeconds||3600;
         state.settings.goalSeconds = state.goalSeconds;
         state.migratedFrom = LEGACY;
-      }catch(e){}
+        save();
+      }catch(e){ state = freshState(); }
     }
-  } else {
-    try{ Object.assign(state, JSON.parse(raw)); }catch(e){}
   }
   const st = state.settings || (state.settings={});
   st.sound = st.sound!==false; st.motion = !!st.motion; st.haptic = st.haptic!==false; st.timer = st.timer!==false;
