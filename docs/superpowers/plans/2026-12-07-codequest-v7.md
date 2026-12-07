@@ -59,7 +59,7 @@ src/js/99-boot.js              # boot()
 tests/                         # *.test.cjs con Playwright
 ```
 
-**Ejecutar pruebas:** `node build.mjs && node --test tests/` (los tests abren `file://…/index.html`).
+**Ejecutar pruebas:** `node build.mjs && node --test tests/*.test.cjs` (los tests abren `file://…/index.html`).
 
 ---
 
@@ -157,7 +157,7 @@ tests/                         # *.test.cjs con Playwright
 - [ ] **Step 1: Tests**: registrar un beat de prueba `echo` con `registerBeat`, añadir un nivel `t1` con `steps:[{ref:'act_echo'}]`, ejecutar `startLevel('t1')` → aparece el contenido del beat; llamar `done({ok:true,firstTry:true})` → `state.progress.t1.done===true` y existe `state.sm2.act_echo`; `addActivities` con id duplicado lanza; `addTrack('zzz',{…})` → `TRACK_KEYS` incluye `zzz` y `renderMap()` añade una `section.island` más.
 - [ ] **Step 2: Ejecutar** → FAIL.
 - [ ] **Step 3: Implementar** el registro y adaptar `nextBeat` (el tipo `q` y `block` se registran con los renderers existentes, sin cambiar su UI).
-- [ ] **Step 4: Ejecutar** `node --test tests/` completo → PASS (los tests anteriores siguen verdes).
+- [ ] **Step 4: Ejecutar** `node --test tests/*.test.cjs` completo → PASS (los tests anteriores siguen verdes).
 - [ ] **Step 5: Commit** `feat: registro de beats y API de contenido`.
 
 ---
@@ -427,7 +427,7 @@ tests/                         # *.test.cjs con Playwright
 - [ ] **Step 1: Tests** (viewport 375×667 y 1280×800): la app carga con 12 `section.island`; abrir el primer nodo de `world`, resolverlo y volver al mapa con ⭐ guardadas; `renderProfile()` no lanza con estado V6 migrado; 0 errores de consola durante todo el flujo; ningún desbordamiento horizontal (`document.documentElement.scrollWidth <= innerWidth`).
 - [ ] **Step 2: Ejecutar** → FAIL.
 - [ ] **Step 3: Implementar**.
-- [ ] **Step 4: Ejecutar** `node --test tests/` completo → PASS.
+- [ ] **Step 4: Ejecutar** `node --test tests/*.test.cjs` completo → PASS.
 - [ ] **Step 5: Commit** `feat: mapa de 12 islas, minijuegos y perfil`.
 
 ---
@@ -443,6 +443,6 @@ tests/                         # *.test.cjs con Playwright
 
 - [ ] **Step 1: Tests**: con service worker registrado y `context.setOffline(true)` la app recarga y el mapa se ve; `manifest.json` tiene `name`, `icons`, `start_url`; `index.html` pesa < 1.5 MB y no contiene `http://`/`https://` externos (grep de recursos: solo enlaces permitidos a `localhost`/ninguno).
 - [ ] **Step 2: Ejecutar** → FAIL, implementar, ejecutar → PASS.
-- [ ] **Step 3: Pasada final**: `node build.mjs && node --test tests/` (todo en verde), 0 errores de consola en el recorrido completo (mapa → código → mundo → minijuego → jefe → perfil), capturas finales a `deviceScaleFactor: 2`.
+- [ ] **Step 3: Pasada final**: `node build.mjs && node --test tests/*.test.cjs` (todo en verde), 0 errores de consola en el recorrido completo (mapa → código → mundo → minijuego → jefe → perfil), capturas finales a `deviceScaleFactor: 2`.
 - [ ] **Step 4: Empaquetar** `dist/codequest-v7.zip` con `index.html`, `sw.js`, `manifest.json`, iconos, README.
 - [ ] **Step 5: Commit** `release: CodeQuest V7`.
