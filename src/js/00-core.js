@@ -1,0 +1,373 @@
+/* ============================================================
+   CodeQuest V6 — Núcleo
+   ============================================================ */
+'use strict';
+
+const APP = 'codequest_v6';
+const LEGACY = 'codestreak_v4';
+
+const TRACKS = {
+  core:{name:'Fundamentos', short:'FUND', icon:'🧱', color:'#9ef01a', desc:'Variables, lógica y algoritmos'},
+  js:  {name:'JavaScript',  short:'JS',   icon:'🟨', color:'#ffc857', desc:'El lenguaje de la web'},
+  py:  {name:'Python',     short:'PY',   icon:'🐍', color:'#2ee6a8', desc:'El más legible de todos'},
+  css: {name:'CSS & Web',  short:'CSS',  icon:'🎨', color:'#ff8ec7', desc:'Diseño, layout y responsive'},
+  data:{name:'Datos',       short:'SQL',  icon:'🗄️', color:'#38e0ff', desc:'SQL y bases de datos'},
+  api: {name:'APIs',        short:'API',  icon:'🌐', color:'#a855f7', desc:'HTTP, REST y backend'},
+  oop: {name:'POO',         short:'POO',  icon:'🏛️', color:'#ff5d7e', desc:'Clases, patrones y diseño'},
+};
+const TRACK_KEYS = Object.keys(TRACKS);
+
+const PHASE_NAMES = ['Calentamiento','Construcción','Jefe final','Cierre'];
+const PHASE_EMOJI = ['🔥','🛠️','⚔️','🏁'];
+const PHASE_COLORS = ['#2ee6a8','#38e0ff','#a855f7','#ffc857'];
+
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const clamp = (v,a,b)=> Math.max(a,Math.min(b,v));
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const pad = n => String(n).padStart(2,'0');
+const todayStr = ()=> dateStr(new Date());
+function dateStr(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseDate(s){ if(!s) return null; const p=String(s).split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
+function dayGap(a,b){ const A=parseDate(a),B=parseDate(b); if(!A||!B) return 0; return Math.round((B-A)/86400000); }
+function fmt(s){ const m=Math.floor(s/60); return m>=60 ? Math.floor(m/60)+'h '+pad(m%60) : pad(m)+':'+pad(Math.floor(s%60)); }
+function shuffle(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+function shuffleOpts(q){ const ix=q.opts.map((_,i)=>i); const sh=shuffle(ix); return Object.assign({},q,{opts:sh.map(i=>q.opts[i]), ans:sh.indexOf(q.ans)}); }
+
+/* ---------------- Estado ---------------- */
+function freshState(){
+  const s={
+    xp:0, gems:0, shields:0,
+    todayDate:null, todaySeconds:0, goalSeconds:3600, goalHit:false, presenceToday:false,
+    streak:0, lastActiveDate:null,
+    history:{}, xpLog:{}, log:{}, badges:[],
+    skills:{}, lastPractice:{},
+    sm2:{}, progress:{},
+    totalQuizzes:0, totalCorrect:0, levelsDone:0, bossesDone:0,
+    checkpoints:[], examScores:[],
+    codeCount:0, codeDate:null, drillsToday:0, drillsDate:null,
+    arenaDay:null, arenaCount:0, arenaWins:0,
+    createdAt:Date.now(), lastSeen:Date.now(),
+    settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600},
+    seenIntro:false
+  };
+  TRACK_KEYS.forEach(k=>{ s.skills[k]=0; s.lastPractice[k]=null; });
+  return s;
+}
+let state = freshState();
+
+function save(){ try{ localStorage.setItem(APP, JSON.stringify(state)); }catch(e){} }
+function load(){
+  let raw=null;
+  try{ raw = localStorage.getItem(APP); }catch(e){}
+  if(!raw){
+    // Migración: el progreso del CodeStreak v5 (clave codestreak_v4) no se pierde.
+    let legacy=null;
+    try{ legacy = localStorage.getItem(LEGACY); }catch(e){}
+    if(legacy){
+      try{
+        const old = JSON.parse(legacy);
+        state.xp = old.xp||0;
+        state.todaySeconds = old.todaySeconds||0;
+        state.history = old.history||{};
+        state.xpLog = old.xpLog||{};
+        state.log = old.log||{};
+        state.sm2 = old.sm2||{};
+        state.totalQuizzes = old.totalQuizzes||0;
+        state.totalCorrect = old.totalCorrect||0;
+        state.checkpoints = old.checkpoints||[];
+        state.examScores = old.examScores||[];
+        state.streak = old.streakFull||0;
+        state.lastActiveDate = old.lastFullDate||null;
+        if(old.skills){ state.skills.js=old.skills.js||0; state.skills.py=old.skills.python||0; state.skills.css=old.skills.css||0; state.skills.core=old.skills.general||0; }
+        if(old.lastPractice){ state.lastPractice.js=old.lastPractice.js||null; state.lastPractice.py=old.lastPractice.python||null; state.lastPractice.css=old.lastPractice.css||null; state.lastPractice.core=old.lastPractice.general||null; }
+        state.goalSeconds = old.settings&&old.settings.goalSeconds||3600;
+        state.settings.goalSeconds = state.goalSeconds;
+        state.migratedFrom = LEGACY;
+      }catch(e){}
+    }
+  } else {
+    try{ Object.assign(state, JSON.parse(raw)); }catch(e){}
+  }
+  const st = state.settings || (state.settings={});
+  st.sound = st.sound!==false; st.motion = !!st.motion; st.haptic = st.haptic!==false; st.timer = st.timer!==false;
+  st.theme = st.theme==='light'?'light':'dark';
+  st.goalSeconds = state.goalSeconds||3600;
+  TRACK_KEYS.forEach(k=>{ if(state.skills[k]==null) state.skills[k]=0; if(!(k in state.lastPractice)) state.lastPractice[k]=null; });
+  if(!state.progress) state.progress={};
+  if(!state.sm2) state.sm2={};
+  state.goalSeconds = st.goalSeconds;
+}
+
+/* ---------------- Racha, escudos y metas ---------------- */
+function rollover(){
+  const t = todayStr();
+  if(state.todayDate === t) return;
+  const prev = state.todayDate;
+  if(prev){
+    const gap = dayGap(prev, t);
+    const active = (state.history[prev]||0) > 0 || (state.xpLog[prev]||0) > 0;
+    if(gap===1 && active){ state.streak = (state.streak||0)+1; }
+    else if(gap===2 && active){ state.streak = (state.streak||0)+1; }
+    else if(gap===2 && state.shields>0){ state.shields--; /* escudo consumido: la racha sobrevive */ }
+    else if(gap>1){ state.streak = 0; }
+    if(state.streak>0 && state.streak%3===0 && state.shields<3){ state.shields++; toast('🛡️ Escudo de racha ganado','info'); }
+  }
+  state.todayDate = t;
+  state.todaySeconds = 0;
+  state.goalHit = false;
+  state.presenceToday = false;
+  state.drillsToday = 0; state.drillsDate = t;
+  state.lastSeen = Date.now();
+  save();
+}
+
+/* ---------------- XP / gemas / nivel ---------------- */
+/* El nivel arranca en 0: se sube al completar los primeros 500 XP, no antes. */
+const levelFromXP = xp => Math.floor(xp/500);
+function addXP(n){
+  if(n<=0) return;
+  const before = levelFromXP(state.xp);
+  state.xp += n;
+  const t = todayStr();
+  state.xpLog[t] = (state.xpLog[t]||0)+n;
+  const after = levelFromXP(state.xp);
+  if(after>before){ toast('⬆️ ¡Nivel '+after+'!','big'); sfx('level'); burstAt(window.innerWidth/2, 90, '#ffc857', 26); }
+  renderHUD(); save();
+}
+function addGems(n){ state.gems = Math.max(0, state.gems+n); if(n>0){ renderHUD(); save(); } }
+function spendGems(n){ if(state.gems<n) return false; state.gems-=n; renderHUD(); save(); return true; }
+function renderHUD(){
+  $('#hudLvl').textContent = levelFromXP(state.xp);
+  $('#hudXp').textContent = state.xp;
+  $('#hudStreak').textContent = state.streak||0;
+  $('#hudGems').textContent = state.gems||0;
+}
+
+/* ---------------- Feedback: toast, sonido, confeti ---------------- */
+let actx=null;
+function beep(freqs,dur){
+  if(!state.settings.sound) return;
+  try{
+    if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    freqs.forEach((f,i)=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      o.connect(g); g.connect(actx.destination);
+      const t=actx.currentTime+i*.08;
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(.10,t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.start(t); o.stop(t+dur+.03);
+    });
+  }catch(e){}
+}
+const SFX = {
+  ok:()=>beep([660,880]), bad:()=>beep([300,190]), click:()=>beep([520],.05),
+  big:()=>beep([523,659,784,1047],.16), level:()=>beep([392,523,659,784,1047],.2),
+  drop:()=>beep([240,340],.07), win:()=>beep([659,784,988,1319],.2)
+};
+function sfx(k){ if(SFX[k]) SFX[k](); }
+function haptic(ms){ if(state.settings.haptic && navigator.vibrate){ try{ navigator.vibrate(ms||12); }catch(e){} } }
+function toast(msg,type,ms){
+  const wrap = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast'+(type?' '+type:'');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),320); }, ms||2600);
+  const all = $$('#toasts .toast'); if(all.length>4) all[0].remove();
+}
+function confetti(n){
+  if(state.settings.motion) return;
+  const box = document.createElement('div'); box.className='confetti';
+  const cols=['#2ee6a8','#38e0ff','#a855f7','#ffc857','#ff5d7e','#9ef01a'];
+  for(let i=0;i<(n||46);i++){
+    const p=document.createElement('i');
+    p.style.left=Math.random()*100+'%'; p.style.top='-24px';
+    p.style.background=cols[(Math.random()*cols.length)|0];
+    p.style.animationDuration=(1.9+Math.random()*1.8)+'s';
+    p.style.animationDelay=(Math.random()*.35)+'s';
+    p.style.borderRadius=Math.random()>.55?'50%':'2px';
+    p.style.transform='rotate('+(Math.random()*360)+'deg)';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(),4600);
+}
+function burstAt(x,y,color,n){
+  if(state.settings.motion) return;
+  for(let i=0;i<(n||12);i++){
+    const b=document.createElement('div'); b.className='burst';
+    b.style.left=x+'px'; b.style.top=y+'px'; b.style.background=color;
+    const a=Math.random()*Math.PI*2, d=40+Math.random()*90;
+    b.style.setProperty('--dx', Math.cos(a)*d+'px');
+    b.style.setProperty('--dy', Math.sin(a)*d+'px');
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),720);
+  }
+}
+function burstFrom(el,color,n){
+  if(!el) return;
+  const r=el.getBoundingClientRect();
+  burstAt(r.left+r.width/2, r.top+r.height/2, color, n||10);
+}
+
+/* ---------------- Modal accesible ---------------- */
+let lastFocus=null;
+function openSheet(html, opts){
+  const ov=$('#overlay'), sheet=$('#sheet');
+  lastFocus = document.activeElement;
+  sheet.innerHTML = html;
+  ov.classList.add('on');
+  if(!opts || opts.focus!==false){
+    const f = sheet.querySelector('[data-autofocus]') || sheet.querySelector('button,input,textarea,select');
+    if(f) setTimeout(()=>{ try{ f.focus(); }catch(e){} },50);
+  }
+}
+function closeSheet(){
+  $('#overlay').classList.remove('on','runner');
+  $('#sheet').innerHTML='';
+  if(lastFocus && lastFocus.focus){ try{ lastFocus.focus(); }catch(e){} }
+  lastFocus=null;
+}
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && $('#overlay').classList.contains('on')) closeSheet();
+  if(e.key==='Tab' && $('#overlay').classList.contains('on')){
+    const f=$$('#sheet button,#sheet input,#sheet textarea,#sheet select,#sheet [tabindex]:not([tabindex="-1"])').filter(x=>x.offsetParent!==null);
+    if(!f.length) return;
+    const first=f[0], last=f[f.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+});
+$('#overlay').addEventListener('click', e=>{ if(e.target===$('#overlay')) closeSheet(); });
+
+/* ---------------- SM-2 ---------------- */
+function initSM2(){
+  if(!state.sm2) state.sm2={};
+  let changed=false;
+  ALL_QUESTIONS.forEach(q=>{
+    if(!state.sm2[q.id]){ state.sm2[q.id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0}; changed=true; }
+  });
+  if(changed) save();
+}
+function updateSM2(id, quality){
+  const c = state.sm2[id]; if(!c) return;
+  if(quality < 3){
+    c.reps=0; c.interval=0; c.due=todayStr(); c.lapses=(c.lapses||0)+1;
+  } else {
+    if(c.reps===0) c.interval=1;
+    else if(c.reps===1) c.interval=6;
+    else c.interval=Math.max(1, Math.round(c.interval*c.ef));
+    c.reps++;
+  }
+  c.ef = Math.max(1.3, c.ef + (0.1 - (5-quality)*(0.08 + (5-quality)*0.02)));
+  const d=new Date(); d.setDate(d.getDate()+c.interval);
+  c.due = dateStr(d); c.last = todayStr();
+}
+function dueCards(){
+  const t = todayStr();
+  return ALL_QUESTIONS.filter(q=>{ const c=state.sm2[q.id]; return c && c.due<=t; });
+}
+function dueByTrack(){
+  const m={}; TRACK_KEYS.forEach(k=>m[k]=0);
+  dueCards().forEach(q=>{ if(m[q.track]!=null) m[q.track]++; });
+  return m;
+}
+
+/* ---------------- Dominio por tema ---------------- */
+function markPractice(track){
+  if(!TRACKS[track]) track='core';
+  state.lastPractice[track]=todayStr();
+  state.skills[track]=(state.skills[track]||0)+1;
+}
+function freshness(track){
+  const last=state.lastPractice[track];
+  if(!last) return .25;
+  const g=dayGap(last, todayStr());
+  if(g<=0) return 1;
+  return Math.max(.25, Math.exp(-g/4));
+}
+function overallFreshness(){
+  return TRACK_KEYS.reduce((a,k)=>a+freshness(k),0)/TRACK_KEYS.length;
+}
+
+/* ---------------- Contador pasivo ---------------- */
+let running=false, lastTick=Date.now(), lastAct=Date.now(), tickInt=null;
+function startTicker(){
+  if(tickInt) clearInterval(tickInt);
+  lastTick=Date.now(); lastAct=Date.now();
+  tickInt = setInterval(tick, 1000);
+}
+function tick(){
+  const now=Date.now();
+  const dt=Math.min(2,(now-lastTick)/1000); lastTick=now;
+  const active = state.settings.timer && !document.hidden && (now-lastAct)<60000;
+  if(active!==running){ running=active; renderTimer(); }
+  if(!active){ save(); return; }
+  state.todaySeconds += dt;
+  const t=state.todayDate||todayStr();
+  state.history[t]=Math.max(state.history[t]||0, state.todaySeconds);
+  const mins=Math.floor(state.todaySeconds/60);
+  const marks=[[5,20,5],[15,30,5],[30,50,8],[45,70,10]];
+  marks.forEach((m,i)=>{
+    if(mins>=m[0] && !state['_m'+i]){ state['_m'+i]=true; addXP(m[1]); addMomentum(m[2]); toast('⚡ +'+m[1]+' XP','info',1500); sfx('ok'); }
+  });
+  if(state.todaySeconds>=600 && !state.presenceToday){
+    state.presenceToday=true; addXP(100); addMomentum(10); addGems(1);
+    toast('⚡ +100 XP · Presencia','info'); sfx('ok');
+  }
+  if(state.todaySeconds>=state.goalSeconds && !state.goalHit){
+    state.goalHit=true; addXP(500); addMomentum(30); addGems(3);
+    toast('🏆 ¡Meta del día conseguida! +500 XP','big'); sfx('big'); confetti(60); haptic(30);
+  }
+  renderTimer(); save();
+}
+['pointerdown','keydown','wheel','touchstart','scroll','input'].forEach(ev=>{
+  addEventListener(ev, ()=>{ lastAct=Date.now(); }, {passive:true, capture:true});
+});
+/* El movimiento del ratón también cuenta, pero como mucho una vez por segundo. */
+let lastMove=0;
+addEventListener('mousemove', ()=>{
+  const n=Date.now(); if(n-lastMove<1000) return; lastMove=n; lastAct=n;
+}, {passive:true, capture:true});
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(); else { lastTick=Date.now(); lastAct=Date.now(); } });
+addEventListener('pagehide', save);
+addEventListener('beforeunload', save);
+
+/* ---------------- Confirmación sin bloquear la pantalla ---------------- */
+function askYesNo(title, text, yesLabel, onYes){
+  const d=document.createElement('div');
+  d.className='overlay'; d.style.zIndex='160';
+  d.innerHTML='<div class="sheet" style="max-width:440px">'+
+    '<h3>'+title+'</h3><p class="tiny dim" style="margin-bottom:16px;line-height:1.6">'+text+'</p>'+
+    '<div class="row-actions"><button class="btn btn-ghost" id="ayNo">Cancelar</button>'+
+    '<button class="btn btn-danger" id="ayYes">'+yesLabel+'</button></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click', e=>{ if(e.target===d) d.remove(); });
+  d.querySelector('#ayNo').onclick=()=>d.remove();
+  d.querySelector('#ayYes').onclick=()=>{ d.remove(); onYes(); };
+}
+
+/* ---------------- Router ---------------- */
+let currentView='map';
+function go(view){
+  currentView=view;
+  $$('.view').forEach(v=>v.classList.remove('on'));
+  const el=$('#view-'+view);
+  if(el) el.classList.add('on');
+  $$('.nav button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.view===view)));
+  renderAll();
+  window.scrollTo({top:0, behavior: state.settings.motion?'auto':'smooth'});
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.nav button');
+  if(b){ sfx('click'); go(b.dataset.view); }
+});
+
+/* ---------------- Momentum (mide lo que haces, no castiga) ---------------- */
+function addMomentum(n){ state.momentum = clamp((state.momentum||0)+n, 0, 100); renderMomentum(); save(); }
+function renderMomentum(){ /* el momentum vive en el header del mapa */ }
+
