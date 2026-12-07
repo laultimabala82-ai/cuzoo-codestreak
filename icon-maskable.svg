@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CodeQuest">
+  <defs>
+    <linearGradient id="neon2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2ee6a8"/>
+      <stop offset="55%" stop-color="#38e0ff"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#07070f"/>
+  <path d="M236 214 L194 256 L236 298" fill="none" stroke="url(#neon2)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M276 214 L318 256 L276 298" fill="none" stroke="url(#neon2)" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="256" r="16" fill="#ffc857"/>
+</svg>

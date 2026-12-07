@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07070f">
+<meta name="description" content="CodeQuest — Aprende a programar jugando: mapa de aventura, retos sin teclear, repetición espaciada y arena.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>CodeQuest · Aventura de código</title>
+<style>
+/* ============================================================
+   1. TOKENS
+   ============================================================ */
+:root{
+  --bg:#07070f; --bg-2:#0d0d1a; --surface:#12121f; --surface-2:#1a1a2c; --surface-3:#242440;
+  --line:#2a2a46; --line-2:#3a3a5e;
+  --text:#f2f3ff; --text-2:#b9bcd8; --muted:#9397bd;
+  --mint:#2ee6a8; --cyan:#38e0ff; --violet:#a855f7; --amber:#ffc857; --rose:#ff5d7e; --lime:#9ef01a;
+  --ok:#2ee6a8; --bad:#ff5d7e;
+  --r-sm:10px; --r:14px; --r-lg:20px; --r-xl:28px; --r-pill:999px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:22px; --sp-6:30px; --sp-7:42px;
+  --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-lg:18px; --fs-xl:23px; --fs-2xl:30px; --fs-3xl:42px;
+  --shadow-1:0 2px 8px rgba(0,0,0,.4);
+  --shadow-2:0 10px 30px rgba(0,0,0,.5);
+  --edge:0 4px 0;
+  --ease:cubic-bezier(.34,1.56,.64,1);
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+  --mono:'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+[data-theme="light"]{
+  --bg:#f2f4fb; --bg-2:#ffffff; --surface:#ffffff; --surface-2:#eef1fa; --surface-3:#e2e7f5;
+  --line:#d9dfef; --line-2:#c3cce4;
+  --text:#141528; --text-2:#414868; --muted:#5c6488;
+  --shadow-1:0 2px 8px rgba(20,26,60,.08);
+  --shadow-2:0 12px 30px rgba(20,26,60,.14);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:var(--font);-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 700px at 12% -10%, #1b1b40 0%, transparent 60%),
+    radial-gradient(900px 600px at 100% 0%, #10303a 0%, transparent 55%),
+    var(--bg);
+  color:var(--text); overflow-x:hidden; font-size:var(--fs-md); line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:radial-gradient(circle,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:34px 34px; opacity:.5;
+}
+[data-theme="light"] body::before{opacity:.35}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+:focus-visible{outline:3px solid var(--cyan); outline-offset:3px; border-radius:6px}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ============================================================
+   2. SHELL
+   ============================================================ */
+.shell{position:relative;z-index:1;min-height:100dvh;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;gap:var(--sp-3);
+  padding:10px max(12px,env(safe-area-inset-left)) 10px max(12px,env(safe-area-inset-right));
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(18px) saturate(140%);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:-.5px;font-size:var(--fs-lg);white-space:nowrap}
+.brand-mark{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;
+  background:linear-gradient(140deg,var(--mint),var(--cyan) 55%,var(--violet));
+  box-shadow:0 4px 14px rgba(46,230,168,.28);
+}
+.brand-name{background:linear-gradient(100deg,var(--mint),var(--cyan) 60%,var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hud{margin-left:auto;display:flex;align-items:center;gap:6px}
+.chip{
+  display:flex;align-items:center;gap:5px;min-height:34px;padding:5px 11px;border-radius:var(--r-pill);
+  background:var(--surface-2);border:1px solid var(--line);font-size:var(--fs-xs);font-weight:800;
+  white-space:nowrap; transition:transform .15s var(--ease);
+}
+.chip .v{font-size:var(--fs-sm);font-weight:900}
+.chip.xp{color:var(--amber)} .chip.streak{color:var(--orange,#ff9f43)} .chip.gem{color:var(--cyan)} .chip.lvl{color:var(--mint)}
+.chip.pop{transform:scale(1.18)}
+.chip.hot{box-shadow:0 0 0 2px rgba(46,230,168,.5), 0 0 18px rgba(46,230,168,.25)}
+
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:var(--sp-4) var(--sp-4) 110px}
+.view{display:none; animation:viewIn .32s var(--ease)}
+.view.on{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* bottom nav */
+.nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;
+  display:grid;grid-template-columns:repeat(5,1fr);
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(18px);border-top:1px solid var(--line);
+  padding:6px 6px calc(6px + var(--safe-b));
+}
+.nav button{
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;
+  border-radius:var(--r);font-size:11px;font-weight:800;color:var(--muted);
+  transition:color .18s,background .18s,transform .18s var(--ease);
+}
+.nav button .ic{font-size:21px;line-height:1;transition:transform .3s var(--ease)}
+.nav button[aria-selected="true"]{color:var(--mint);background:color-mix(in srgb,var(--mint) 12%,transparent)}
+.nav button[aria-selected="true"] .ic{transform:translateY(-3px) scale(1.12)}
+.nav button:active .ic{transform:scale(.9)}
+.nav .dot{position:absolute;margin:-4px 0 0 20px;width:8px;height:8px;border-radius:50%;background:var(--rose);border:2px solid var(--bg)}
+
+/* ============================================================
+   3. PRIMITIVES
+   ============================================================ */
+.card{
+  background:linear-gradient(180deg,var(--surface) 0%,color-mix(in srgb,var(--surface) 92%,var(--bg-2)) 100%);
+  border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-5);box-shadow:var(--shadow-1);
+}
+.card.tight{padding:var(--sp-4)}
+.card-title{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-xs);font-weight:900;
+  letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-bottom:var(--sp-4)}
+.card-title .spacer{margin-left:auto}
+
+.btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:12px 22px;border-radius:var(--r);font-size:var(--fs-md);font-weight:900;
+  letter-spacing:.2px;transition:transform .12s var(--ease),box-shadow .12s,filter .15s;
+  user-select:none;white-space:nowrap;
+}
+.btn:active{transform:translateY(3px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.btn-primary{background:linear-gradient(180deg,var(--mint),#16b47c);color:#00291b;box-shadow:var(--edge) #0e7d54}
+.btn-primary:active{box-shadow:0 1px 0 #0e7d54}
+.btn-cyan{background:linear-gradient(180deg,var(--cyan),#12a6c4);color:#002530;box-shadow:var(--edge) #0c7d92}
+.btn-cyan:active{box-shadow:0 1px 0 #0c7d92}
+.btn-violet{background:linear-gradient(180deg,var(--violet),#7433c4);color:#fff;box-shadow:var(--edge) #4d1f8c}
+.btn-violet:active{box-shadow:0 1px 0 #4d1f8c}
+.btn-amber{background:linear-gradient(180deg,var(--amber),#d99a1d);color:#2a1c00;box-shadow:var(--edge) #a3730f}
+.btn-amber:active{box-shadow:0 1px 0 #a3730f}
+.btn-ghost{background:var(--surface-2);color:var(--text-2);border:1px solid var(--line-2);box-shadow:var(--edge) var(--surface-3)}
+.btn-ghost:active{box-shadow:0 1px 0 var(--surface-3)}
+.btn-danger{background:var(--surface-2);color:var(--rose);border:1px solid color-mix(in srgb,var(--rose) 40%,transparent)}
+.btn-sm{min-height:38px;padding:8px 14px;font-size:var(--fs-sm);border-radius:var(--r-sm)}
+.btn-block{width:100%}
+
+.sect{margin-bottom:var(--sp-6)}
+.row{display:flex;gap:var(--sp-3);align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:var(--sp-4)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.muted{color:var(--muted)} .dim{color:var(--text-2)}
+.tiny{font-size:var(--fs-xs)} .center{text-align:center}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:var(--r-pill);
+  font-size:var(--fs-xs);font-weight:800;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2)}
+.pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.pill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.pill.warn{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 40%,transparent);background:color-mix(in srgb,var(--amber) 12%,transparent)}
+
+/* ============================================================
+   4. MAP
+   ============================================================ */
+.map-hero{
+  position:relative;overflow:hidden;border-radius:var(--r-xl);padding:var(--sp-5);
+  background:linear-gradient(135deg,#16223c,#1c1440 55%,#2a1035);border:1px solid var(--line-2);
+  margin-bottom:var(--sp-5);
+  display:flex;gap:var(--sp-4);align-items:flex-start;
+}
+.map-hero .hero-txt{flex:1;min-width:0}
+[data-theme="light"] .map-hero{background:linear-gradient(135deg,#dfe9ff,#e9dfff 55%,#ffe6f4);border-color:var(--line)}
+.map-hero h1{font-size:var(--fs-2xl);font-weight:900;letter-spacing:-1px;line-height:1.1}
+.map-hero p{color:var(--text-2);font-size:var(--fs-sm);margin-top:6px;max-width:56ch}
+.goal-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}
+.goal-side{display:flex;flex-direction:column;align-items:center;gap:4px}
+.goal-ring{position:relative;flex:0 0 104px;width:104px;height:104px}
+.goal-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.goal-ring .bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:9}
+[data-theme="light"] .goal-ring .bg{stroke:rgba(0,0,0,.1)}
+.goal-ring .fg{fill:none;stroke:var(--mint);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .6s var(--ease),stroke .4s}
+.goal-ring .lbl{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font-weight:900}
+.goal-ring .lbl b{display:block;font-size:var(--fs-xl);line-height:1}
+.goal-ring .lbl span{display:block;font-size:11px;letter-spacing:1px;color:var(--muted)}
+
+.island{margin-bottom:var(--sp-6)}
+.island-head{
+  display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-4);
+  padding:12px 16px;border-radius:var(--r-lg);
+  background:linear-gradient(100deg,color-mix(in srgb,var(--tr,var(--mint)) 22%,transparent),transparent 70%);
+  border:1px solid color-mix(in srgb,var(--tr,var(--mint)) 35%,transparent);
+}
+.island-head .ic{font-size:26px}
+.island-head h3{font-size:var(--fs-lg);font-weight:900;letter-spacing:-.3px}
+.island-head .meta{font-size:var(--fs-xs);color:var(--text-2);font-weight:700}
+.island-head .bar{margin-left:auto;width:min(150px,34vw);height:9px;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden}
+.island-head .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tr,var(--mint)),var(--cyan));border-radius:var(--r-pill);transition:width .6s var(--ease)}
+
+.map-track{display:flex;flex-direction:column;gap:6px;padding:4px 0 8px}
+.map-step{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto auto;align-items:end;min-height:76px;position:relative}
+.map-node{
+  grid-column:var(--col);grid-row:2;justify-self:center;position:relative;
+  width:62px;height:62px;border-radius:50%;display:grid;place-items:center;
+  font-size:25px;background:var(--surface-2);border:3px solid var(--line-2);
+  box-shadow:0 5px 0 var(--line),0 10px 22px rgba(0,0,0,.35);
+  transition:transform .18s var(--ease),box-shadow .18s,border-color .2s;
+}
+.map-node:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.map-node .idx{position:absolute;top:-7px;left:-7px;min-width:22px;height:22px;border-radius:var(--r-pill);
+  background:var(--surface-3);border:2px solid var(--bg);font-size:11px;font-weight:900;display:grid;place-items:center;color:var(--text-2)}
+.map-node.locked{opacity:.42;filter:grayscale(.85);cursor:not-allowed}
+.map-node.locked::after{content:'🔒';position:absolute;font-size:20px;filter:none}
+.map-node.locked .em{opacity:0}
+.map-node.done{border-color:var(--tr,var(--mint));background:color-mix(in srgb,var(--tr,var(--mint)) 26%,var(--surface-2));box-shadow:0 5px 0 color-mix(in srgb,var(--tr,var(--mint)) 45%,transparent),0 0 22px color-mix(in srgb,var(--tr,var(--mint)) 30%,transparent)}
+.map-node.current{border-color:var(--amber);box-shadow:0 5px 0 var(--amber),0 0 0 6px color-mix(in srgb,var(--amber) 22%,transparent),0 0 30px color-mix(in srgb,var(--amber) 45%,transparent);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 5px 0 var(--amber),0 0 0 5px color-mix(in srgb,var(--amber) 18%,transparent),0 0 24px color-mix(in srgb,var(--amber) 40%,transparent)}50%{box-shadow:0 5px 0 var(--amber),0 0 0 11px color-mix(in srgb,var(--amber) 8%,transparent),0 0 40px color-mix(in srgb,var(--amber) 55%,transparent)}}
+.map-node.boss{width:76px;height:76px;font-size:32px;border-width:4px;border-color:var(--rose);
+  background:linear-gradient(160deg,#3a1030,#220d24);box-shadow:0 6px 0 #6b1338,0 0 30px rgba(255,93,126,.4)}
+.map-node.boss.locked{background:var(--surface-2)}
+.stars{grid-column:var(--col);grid-row:3;justify-self:center;display:flex;gap:1px;justify-content:center;margin-top:3px;font-size:11px;height:13px}
+.stars i{font-style:normal;opacity:.22}
+.stars i.on{opacity:1}
+.map-link{grid-column:var(--col);grid-row:1;justify-self:center;width:0;height:22px;border-left:3px dashed var(--line-2);margin-bottom:2px}
+.map-link.done{border-color:color-mix(in srgb,var(--tr,var(--mint)) 60%,transparent)}
+.map-step:first-child .map-link{display:none}
+
+/* ============================================================
+   5. PLAY / QUIZ
+   ============================================================ */
+.play-shell{max-width:720px;margin:0 auto}
+.play-head{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.play-head .bar{flex:1;height:12px;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden}
+.play-head .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--cyan));border-radius:var(--r-pill);transition:width .4s var(--ease)}
+.q-lang{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);font-weight:900;letter-spacing:.6px;
+  padding:4px 12px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line-2);color:var(--text-2)}
+.q-stem{font-size:var(--fs-xl);font-weight:900;letter-spacing:-.4px;margin-bottom:var(--sp-4);line-height:1.25}
+.q-code{
+  background:#05060d;border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:var(--r);
+  padding:var(--sp-4);font-family:var(--mono);font-size:var(--fs-sm);line-height:1.65;
+  white-space:pre-wrap;overflow-x:auto;color:#c8f4ff;margin-bottom:var(--sp-4);
+}
+.q-code.bad{border-left-color:var(--bad);color:#ffd3dc}
+.q-code.good{border-left-color:var(--ok);color:#c9ffe8}
+.q-text{
+  background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:var(--r);
+  padding:var(--sp-4);font-size:var(--fs-md);line-height:1.6;margin-bottom:var(--sp-4);
+}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:14px 16px;border-radius:var(--r);background:var(--surface-2);
+  border:2px solid var(--line);font-size:var(--fs-md);font-weight:700;
+  transition:transform .14s var(--ease),background .16s,border-color .16s,box-shadow .16s;
+}
+.opt:hover:not(:disabled){background:var(--surface-3);transform:translateX(4px);border-color:var(--line-2)}
+.opt .k{
+  flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:var(--fs-xs);font-weight:900;
+  background:var(--surface-3);border:1px solid var(--line-2);color:var(--text-2);
+}
+.opt .txt{flex:1}
+.opt.good{background:color-mix(in srgb,var(--ok) 16%,transparent);border-color:var(--ok);color:var(--ok);animation:popIn .3s var(--ease)}
+.opt.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);border-color:var(--bad);color:var(--bad);animation:shake .38s}
+.opt.good .k,.opt.bad .k{background:transparent;border-color:currentColor;color:inherit}
+.opt:disabled{cursor:default}
+@keyframes popIn{0%{transform:scale(.97)}55%{transform:scale(1.025)}100%{transform:scale(1)}}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+.fb{margin-top:var(--sp-4);border-radius:var(--r);padding:var(--sp-4);font-size:var(--fs-sm);line-height:1.55;display:none;animation:viewIn .25s}
+.fb.show{display:block}
+.fb.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent);color:var(--text)}
+.fb.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border:1px solid color-mix(in srgb,var(--bad) 40%,transparent);color:var(--text)}
+.fb .why{margin-top:6px;color:var(--text-2);font-size:var(--fs-sm)}
+.fb .xp{font-weight:900;color:var(--amber)}
+
+/* block puzzle */
+.blocks{display:flex;flex-direction:column;gap:8px;margin-bottom:var(--sp-4)}
+.block{
+  display:flex;align-items:center;gap:10px;padding:13px 15px;border-radius:12px;
+  background:var(--surface-2);border:2px solid var(--line-2);border-left-width:7px;
+  font-family:var(--mono);font-size:var(--fs-sm);line-height:1.45;text-align:left;
+  transition:transform .14s var(--ease),border-color .16s,background .16s,box-shadow .16s;
+  cursor:grab;touch-action:none;user-select:none;
+}
+.block[data-kind="var"]{border-left-color:var(--cyan)}
+.block[data-kind="loop"]{border-left-color:var(--violet)}
+.block[data-kind="cond"]{border-left-color:var(--amber)}
+.block[data-kind="body"]{border-left-color:var(--mint)}
+.block[data-kind="ret"]{border-left-color:var(--pink,#ff8ec7)}
+.block .grab{font-size:16px;color:var(--muted);cursor:grab}
+.block .num{width:22px;height:22px;border-radius:6px;background:var(--surface-3);display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--text-2);flex:0 0 22px}
+.block.sel{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 25%,transparent)}
+.block.dragging{opacity:.45}
+.block.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.block.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.block.drop-target{border-style:dashed;border-color:var(--cyan)}
+.slot{
+  display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:12px;
+  border:2px dashed var(--line-2);background:color-mix(in srgb,var(--surface-2) 60%,transparent);
+  font-size:var(--fs-sm);color:var(--muted);margin-bottom:8px;transition:border-color .2s,background .2s;
+}
+.slot.over{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 10%,transparent)}
+.slot .num{width:22px;height:22px;border-radius:6px;background:var(--surface-3);display:grid;place-items:center;font-size:11px;font-weight:900;color:var(--text-2);flex:0 0 22px}
+.slot.filled{border-style:solid;color:var(--text)}
+.hint-line{font-size:var(--fs-sm);color:var(--text-2);margin-bottom:var(--sp-3)}
+
+/* ============================================================
+   6. DASHBOARD WIDGETS
+   ============================================================ */
+.mission{
+  display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:var(--r);
+  background:var(--surface-2);border:1px solid var(--line);margin-bottom:8px;
+  transition:transform .16s var(--ease),background .16s,border-color .16s;width:100%;text-align:left;
+}
+.mission:hover:not(.done){transform:translateX(4px);background:var(--surface-3);border-color:var(--line-2)}
+.mission.done{opacity:.52}
+.mission.done .m-title{text-decoration:line-through}
+.mission .m-ic{font-size:20px;flex:0 0 auto}
+.mission .m-body{flex:1;min-width:0}
+.mission .m-title{display:block;font-weight:800;font-size:var(--fs-sm);line-height:1.3}
+.mission .m-desc{display:block;font-size:var(--fs-xs);color:var(--muted);margin-top:2px;line-height:1.35}
+.mission .m-reward{font-size:var(--fs-xs);font-weight:900;color:var(--amber);white-space:nowrap}
+.mission .m-go{width:26px;height:26px;border-radius:8px;background:var(--surface-3);display:grid;place-items:center;font-size:13px;flex:0 0 auto}
+.mission.done .m-go{background:var(--ok);color:#00291b}
+
+.mastery{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.mt{padding:11px 8px;border-radius:var(--r-sm);background:var(--surface-2);text-align:center;border:1px solid var(--line)}
+.mt .v{font-size:var(--fs-xl);font-weight:900;line-height:1}
+.mt .l{font-size:11px;color:var(--muted);font-weight:800;margin-top:3px}
+.mt .trackbar{height:5px;border-radius:3px;background:var(--surface-3);margin-top:7px;overflow:hidden}
+.mt .trackbar i{display:block;height:100%;border-radius:3px}
+
+.heat{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--surface-3);display:block}
+.heat i.l1{background:color-mix(in srgb,var(--mint) 22%,var(--surface-3))}
+.heat i.l2{background:color-mix(in srgb,var(--mint) 48%,var(--surface-3))}
+.heat i.l3{background:color-mix(in srgb,var(--mint) 75%,var(--surface-3))}
+.heat i.l4{background:var(--mint)}
+.heat i.today{outline:2px solid var(--amber);outline-offset:1px}
+
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.badge{padding:12px 6px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line);text-align:center}
+.badge .em{font-size:26px;filter:grayscale(1);opacity:.3}
+.badge small{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-top:4px;line-height:1.25}
+.badge.on{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 10%,var(--surface-2))}
+.badge.on .em{filter:none;opacity:1}
+.badge.on small{color:var(--text)}
+
+/* ============================================================
+   7. MODAL / SHEET / TOAST
+   ============================================================ */
+.overlay{
+  position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+  background:rgba(4,4,12,.72);backdrop-filter:blur(8px);padding:var(--sp-4);
+}
+.overlay.on{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{
+  width:100%;max-width:640px;max-height:88dvh;overflow-y:auto;
+  background:linear-gradient(170deg,var(--surface-2),var(--surface));
+  border:1px solid var(--line-2);border-radius:var(--r-xl);padding:var(--sp-5);
+  box-shadow:var(--shadow-2);animation:sheetIn .32s var(--ease);
+}
+@keyframes sheetIn{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+.sheet h3{font-size:var(--fs-xl);font-weight:900;letter-spacing:-.4px;margin-bottom:var(--sp-4);display:flex;align-items:center;gap:9px}
+.sheet .row-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:var(--sp-4);flex-wrap:wrap}
+
+.toast-wrap{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+.toast{
+  padding:11px 20px;border-radius:var(--r-pill);font-weight:900;font-size:var(--fs-sm);
+  background:linear-gradient(180deg,var(--mint),#16b47c);color:#00291b;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);animation:toastIn .38s var(--ease);
+}
+.toast.info{background:linear-gradient(180deg,var(--cyan),#12a6c4);color:#002530}
+.toast.warn{background:linear-gradient(180deg,var(--amber),#d99a1d);color:#2a1c00}
+.toast.bad{background:linear-gradient(180deg,var(--rose),#c92f55);color:#fff}
+.toast.big{font-size:var(--fs-md);padding:14px 26px}
+.toast.out{animation:toastOut .3s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(-18px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-14px) scale(.94)}}
+
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:180;overflow:hidden}
+.confetti i{position:absolute;width:9px;height:9px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg);opacity:0}}
+
+.burst{position:fixed;pointer-events:none;z-index:190;width:10px;height:10px;border-radius:50%;animation:burst .7s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+/* ============================================================
+   8. ARENA
+   ============================================================ */
+.arena-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.arena-card{padding:16px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line);text-align:left;transition:transform .16s var(--ease),border-color .16s}
+.arena-card:hover{transform:translateY(-3px);border-color:var(--line-2)}
+.arena-card .em{font-size:28px}
+.arena-card .nm{font-weight:900;margin-top:6px;font-size:var(--fs-sm)}
+.arena-card .ds{font-size:var(--fs-xs);color:var(--muted);margin-top:2px}
+.vs{display:flex;align-items:center;justify-content:center;gap:var(--sp-5);margin:var(--sp-5) 0}
+.vs .sc{text-align:center}
+.vs .sc b{display:block;font-size:var(--fs-3xl);font-weight:900;line-height:1}
+.vs .sc small{font-size:var(--fs-xs);color:var(--muted);font-weight:800}
+.vs .mid{font-size:var(--fs-xl);color:var(--muted);font-weight:900}
+
+.mem-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:var(--sp-4) 0}
+.mem-card{padding:22px 12px;border-radius:var(--r);background:var(--surface-2);border:2px solid var(--cyan);
+  font-family:var(--mono);font-size:var(--fs-lg);font-weight:900;color:var(--cyan);text-align:center;
+  animation:popIn .35s var(--ease) backwards}
+.mem-card.hide{background:var(--surface);border-color:var(--line);color:transparent}
+
+/* ============================================================
+   9. SETTINGS
+   ============================================================ */
+.set-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:none}
+.set-row .lbl{flex:1}
+.set-row .lbl b{display:block;font-size:var(--fs-sm);font-weight:800}
+.set-row .lbl span{font-size:var(--fs-xs);color:var(--muted)}
+.switch{width:50px;height:29px;border-radius:var(--r-pill);background:var(--surface-3);border:1px solid var(--line-2);position:relative;flex:0 0 50px;transition:background .2s}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;background:var(--text-2);transition:transform .24s var(--ease),background .2s}
+.switch[aria-checked="true"]{background:var(--mint)}
+.switch[aria-checked="true"]::after{transform:translateX(21px);background:#fff}
+input[type=range]{width:100%;accent-color:var(--mint);height:28px}
+input[type=text],input[type=password],textarea,select{
+  width:100%;background:var(--bg-2);border:1px solid var(--line-2);border-radius:var(--r-sm);
+  padding:11px 13px;outline:none;transition:border-color .18s;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan)}
+textarea{resize:vertical;min-height:80px;font-size:var(--fs-sm)}
+.code-in{
+  width:100%;background:#05060d;color:var(--mint);border:2px solid var(--line-2);border-radius:var(--r);
+  padding:13px;font-family:var(--mono);font-size:var(--fs-md);outline:none;caret-color:var(--cyan);
+}
+.code-in:focus{border-color:var(--cyan)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip-code{
+  font-family:var(--mono);font-size:var(--fs-sm);font-weight:700;background:var(--surface-2);color:var(--text);
+  border:1px solid var(--line-2);border-bottom-width:3px;border-radius:var(--r-sm);padding:8px 11px;
+}
+.chip-code:active{transform:translateY(2px);border-bottom-width:1px}
+.shake{animation:shake .38s}
+
+/* ============================================================
+   10. RESPONSIVE
+   ============================================================ */
+@media(min-width:900px){
+  main{padding:var(--sp-5) var(--sp-5) 60px}
+  .nav{
+    position:sticky;top:auto;bottom:auto;left:auto;right:auto;
+    display:flex;gap:4px;max-width:1180px;margin:0 auto;
+    background:transparent;border:0;backdrop-filter:none;padding:0 0 var(--sp-4);
+  }
+  .nav button{flex-direction:row;gap:8px;font-size:var(--fs-sm);padding:9px 14px}
+  .nav button .ic{font-size:18px;transform:none!important}
+  .shell{padding-top:0}
+  .g2{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  .g2,.g3{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .goal-ring{flex:0 0 84px;width:84px;height:84px}
+  .map-hero{padding:var(--sp-4)}
+  .heat{grid-template-columns:repeat(10,1fr)}
+  .card{padding:var(--sp-4)}
+  .sheet{padding:var(--sp-4);border-radius:var(--r-lg)}
+  .brand-name{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+[data-motion="off"] *,[data-motion="off"] *::before,[data-motion="off"] *::after{
+  animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.05s!important;
+}
+@media (prefers-contrast:more){
+  :root{--muted:#c8cbe8;--text-2:#e2e4f5;--line:#4a4a70}
+}
+
+/* Runner a pantalla completa */
+.overlay.runner{align-items:stretch;padding:0}
+.overlay.runner .sheet{
+  max-width:820px;width:100%;max-height:100dvh;height:100dvh;border-radius:0;
+  border-left:1px solid var(--line-2);border-right:1px solid var(--line-2);
+  display:flex;flex-direction:column;justify-content:flex-start;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 92%,transparent),var(--surface));
+}
+@media(min-width:900px){
+  .overlay.runner{align-items:center;padding:var(--sp-4)}
+  .overlay.runner .sheet{height:auto;max-height:90dvh;border-radius:var(--r-xl);border:1px solid var(--line-2)}
+}
+.play-shell{width:100%;margin:auto 0}
+#rBody{width:100%}
+.slot .block{width:100%}
+@media(max-width:520px){
+  .opt{padding:13px 13px;font-size:var(--fs-sm)}
+  .q-stem{font-size:var(--fs-lg)}
+  .q-code{font-size:12px;padding:12px}
+  .map-node{width:56px;height:56px;font-size:22px}
+  .map-step{min-height:68px}
+}
+
+</style>
+</head>
+
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">⚡</span><span class="brand-name">CodeQuest</span></div>
+    <div class="hud" id="hud">
+      <span class="chip lvl" title="Nivel">Nv<span class="v" id="hudLvl">1</span></span>
+      <span class="chip xp" title="Experiencia"><span class="v" id="hudXp">0</span> XP</span>
+      <span class="chip streak" title="Racha de días">🔥<span class="v" id="hudStreak">0</span></span>
+      <span class="chip gem" title="Gemas">💎<span class="v" id="hudGems">0</span></span>
+      <button class="chip" id="hudSound" title="Sonido" aria-label="Activar o desactivar sonido">🔊</button>
+    </div>
+  </header>
+
+  <nav class="nav" role="tablist" aria-label="Navegación principal">
+    <button role="tab" data-view="map"    aria-selected="true"><span class="ic">🗺️</span>Mapa</button>
+    <button role="tab" data-view="play"   aria-selected="false"><span class="ic">🎮</span>Jugar</button>
+    <button role="tab" data-view="arena"  aria-selected="false"><span class="ic">⚔️</span>Arena</button>
+    <button role="tab" data-view="profile" aria-selected="false"><span class="ic">👤</span>Perfil</button>
+    <button role="tab" data-view="settings" aria-selected="false"><span class="ic">⚙️</span>Ajustes</button>
+  </nav>
+
+  <main>
+
+    <!-- ═══════════ MAPA ═══════════ -->
+    <section class="view on" id="view-map" role="tabpanel" aria-label="Mapa de aventura">
+      <div class="map-hero">
+        <div class="hero-txt">
+          <h1 id="mapGreeting">¡Hola, explorador!</h1>
+          <p id="mapSub">Tu aventura te espera. Cada nodo es un reto corto: sin muros de texto, sin errores y sin aburrimiento.</p>
+        </div>
+        <div class="goal-wrap">
+          <div class="goal-ring">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="bg" cx="50" cy="50" r="42"></circle>
+              <circle class="fg" id="goalArc" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"></circle>
+            </svg>
+            <div class="lbl"><b id="goalMin">0</b><span>min</span></div>
+          </div>
+          <div class="goal-side">
+            <span class="pill" id="goalPhase">Calentamiento</span>
+            <span class="tiny dim">meta de hoy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:var(--sp-5);gap:var(--sp-2)">
+        <button class="btn btn-primary" id="btnContinue">▶ Continuar aventura</button>
+        <button class="btn btn-ghost btn-sm" id="btnQuick">⚡ Reto rápido</button>
+        <span class="pill" id="pillDue">0 repasos</span>
+      </div>
+
+      <div id="mapIslands"></div>
+    </section>
+
+    <!-- ═══════════ JUGAR ═══════════ -->
+    <section class="view" id="view-play" role="tabpanel" aria-label="Zona de juego">
+      <div class="grid g2 sect">
+        <div class="card">
+          <div class="card-title">🎯 Misiones de hoy <span class="spacer"></span></div>
+          <div id="missionList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🧠 Repaso espaciado (SM-2)</div>
+          <div id="dueSummary" class="tiny dim" style="margin-bottom:var(--sp-3)"></div>
+          <div id="dueTracks" style="display:flex;flex-direction:column;gap:6px;margin-bottom:var(--sp-4)"></div>
+          <button class="btn btn-cyan btn-block" id="btnReview">🔄 Repasar ahora</button>
+        </div>
+      </div>
+
+      <div class="grid g2 sect">
+        <div class="card">
+          <div class="card-title">🧩 Retos sin teclear</div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-3)">Ordena bloques como en Scratch y cierra el bucle mental. Sin sintaxis, sin frustrarse.</p>
+          <div id="blockList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">⌨️ Modo escribidor <span class="pill">opcional</span></div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-3)">Si ya quieres teclear código de verdad, aquí está. Con chips de ayuda y sin castigos.</p>
+          <div id="codeList"></div>
+        </div>
+      </div>
+
+      <div class="grid g2 sect">
+        <div class="card">
+          <div class="card-title">🛠️ Desafíos de práctica</div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-3)">Problema real para resolver en tu editor. Tú decides cuánto te costó.</p>
+          <div id="drillList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📈 Tu dominio</div>
+          <div class="mastery" id="masteryGrid"></div>
+          <p class="tiny muted" style="margin-top:var(--sp-3)">Sube respondiendo bien en el repaso espaciado de cada tema.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ ARENA ═══════════ -->
+    <section class="view" id="view-arena" role="tabpanel" aria-label="Arena">
+      <div class="card">
+        <div class="card-title">⚔️ Arena de Código</div>
+        <p class="tiny dim" style="margin-bottom:var(--sp-4)">Compite contra el bot o contra otra pestaña del mismo navegador (código de sala de 5 caracteres).</p>
+        <div id="arenaRoot"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════ PERFIL ═══════════ -->
+    <section class="view" id="view-profile" role="tabpanel" aria-label="Perfil">
+      <div class="grid g2 sect">
+        <div class="card">
+          <div class="card-title">📊 Tu viaje</div>
+          <div class="mastery" id="profileStats"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📅 Últimos 30 días</div>
+          <div class="heat" id="heatmap"></div>
+          <p class="tiny muted" style="margin-top:var(--sp-3)">Cada casilla es un día de práctica. El marco dorado es hoy.</p>
+        </div>
+      </div>
+      <div class="grid g2 sect">
+        <div class="card">
+          <div class="card-title">🏆 Logros</div>
+          <div class="badges" id="badges"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 Checkpoint semanal</div>
+          <div id="checkpointContent"></div>
+          <div class="row" style="margin-top:var(--sp-3)" id="evalButtons"></div>
+        </div>
+      </div>
+      <div class="card sect">
+        <div class="card-title">🧾 Registro</div>
+        <div id="logList" class="tiny dim"></div>
+      </div>
+    </section>
+
+    <!-- ═══════════ AJUSTES ═══════════ -->
+    <section class="view" id="view-settings" role="tabpanel" aria-label="Ajustes">
+      <div class="grid g2 sect">
+        <div class="card">
+          <div class="card-title">🎨 Apariencia</div>
+          <div class="set-row">
+            <div class="lbl"><b>Tema</b><span>Oscuro o claro</span></div>
+            <button class="btn btn-ghost btn-sm" id="btnTheme">Cambiar</button>
+          </div>
+          <div class="set-row">
+            <div class="lbl"><b>Movimiento reducido</b><span>Menos animaciones y confeti</span></div>
+            <button class="switch" id="swMotion" role="switch" aria-checked="false" aria-label="Movimiento reducido"></button>
+          </div>
+          <div class="set-row">
+            <div class="lbl"><b>Sonido</b><span>Efectos y aciertos</span></div>
+            <button class="switch" id="swSound" role="switch" aria-checked="true" aria-label="Sonido"></button>
+          </div>
+          <div class="set-row">
+            <div class="lbl"><b>Haptica</b><span>Vibración en móvil</span></div>
+            <button class="switch" id="swHaptic" role="switch" aria-checked="true" aria-label="Vibración"></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">⏱️ Tiempo de juego</div>
+          <div class="set-row">
+            <div class="lbl"><b>Contador pasivo</b><span>Solo cuenta mientras interactúas; se pausa solo a los 60 s sin actividad o al cambiar de pestaña.</span></div>
+            <button class="switch" id="swTimer" role="switch" aria-checked="true" aria-label="Contador de tiempo"></button>
+          </div>
+          <div class="set-row">
+            <div class="lbl"><b>Meta diaria</b><span id="goalLabel">60 minutos</span></div>
+            <select id="selGoal" style="width:auto;min-width:140px">
+              <option value="900">15 minutos</option>
+              <option value="1800">30 minutos</option>
+              <option value="3600" selected>60 minutos</option>
+              <option value="5400">90 minutos</option>
+            </select>
+          </div>
+          <div class="set-row">
+            <div class="lbl"><b>Escudo de racha</b><span id="shieldLabel">0 disponibles</span></div>
+            <button class="btn btn-ghost btn-sm" id="btnShield">Usar 1 escudo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g2 sect">
+        <div class="card">
+          <div class="card-title">💾 Tus datos</div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-3)">Todo se guarda solo en este navegador (localStorage). Nada sale de tu dispositivo.</p>
+          <div class="row">
+            <button class="btn btn-ghost btn-sm" id="btnExport">⬇ Exportar</button>
+            <button class="btn btn-ghost btn-sm" id="btnImport">⬆ Importar</button>
+            <button class="btn btn-danger btn-sm" id="btnReset">🗑 Borrar progreso</button>
+          </div>
+          <input type="file" id="fileImport" accept="application/json" class="hidden">
+          <textarea id="importBox" class="hidden" style="margin-top:var(--sp-3)" placeholder="Pega aquí tu JSON exportado…"></textarea>
+        </div>
+        <div class="card">
+          <div class="card-title">ℹ️ Qué es real y qué no</div>
+          <div class="tiny dim" style="line-height:1.65">
+            <p style="margin-bottom:10px"><b class="dim">Sí funciona de verdad:</b> repetición espaciada SM-2, contador pasivo de tiempo, progreso, mapa, logros, arena entre pestañas, exportación de datos.</p>
+            <p style="margin-bottom:10px"><b class="dim">Es simulación honesta:</b> el bot de la Arena usa probabilidades fijas (no es una IA), la "racha" se calcula por días con actividad, y los diamantes se ganan con hitos, no se compran con dinero real.</p>
+            <p><b class="dim">No existe (y por eso no hay botones muertos):</b> cuentas de usuario, servidor, clasificación online, recordatorios en segundo plano, ni ejecución real de Python/SQL.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   CodeQuest V6 — Núcleo
+   ============================================================ */
+'use strict';
+
+const APP = 'codequest_v6';
+const LEGACY = 'codestreak_v4';
+
+const TRACKS = {
+  core:{name:'Fundamentos', short:'FUND', icon:'🧱', color:'#9ef01a', desc:'Variables, lógica y algoritmos'},
+  js:  {name:'JavaScript',  short:'JS',   icon:'🟨', color:'#ffc857', desc:'El lenguaje de la web'},
+  py:  {name:'Python',     short:'PY',   icon:'🐍', color:'#2ee6a8', desc:'El más legible de todos'},
+  css: {name:'CSS & Web',  short:'CSS',  icon:'🎨', color:'#ff8ec7', desc:'Diseño, layout y responsive'},
+  data:{name:'Datos',       short:'SQL',  icon:'🗄️', color:'#38e0ff', desc:'SQL y bases de datos'},
+  api: {name:'APIs',        short:'API',  icon:'🌐', color:'#a855f7', desc:'HTTP, REST y backend'},
+  oop: {name:'POO',         short:'POO',  icon:'🏛️', color:'#ff5d7e', desc:'Clases, patrones y diseño'},
+};
+const TRACK_KEYS = Object.keys(TRACKS);
+
+const PHASE_NAMES = ['Calentamiento','Construcción','Jefe final','Cierre'];
+const PHASE_EMOJI = ['🔥','🛠️','⚔️','🏁'];
+const PHASE_COLORS = ['#2ee6a8','#38e0ff','#a855f7','#ffc857'];
+
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const clamp = (v,a,b)=> Math.max(a,Math.min(b,v));
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const pad = n => String(n).padStart(2,'0');
+const todayStr = ()=> dateStr(new Date());
+function dateStr(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseDate(s){ if(!s) return null; const p=String(s).split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
+function dayGap(a,b){ const A=parseDate(a),B=parseDate(b); if(!A||!B) return 0; return Math.round((B-A)/86400000); }
+function fmt(s){ const m=Math.floor(s/60); return m>=60 ? Math.floor(m/60)+'h '+pad(m%60) : pad(m)+':'+pad(Math.floor(s%60)); }
+function shuffle(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+function shuffleOpts(q){ const ix=q.opts.map((_,i)=>i); const sh=shuffle(ix); return Object.assign({},q,{opts:sh.map(i=>q.opts[i]), ans:sh.indexOf(q.ans)}); }
+
+/* ---------------- Estado ---------------- */
+function freshState(){
+  const s={
+    xp:0, gems:0, shields:0,
+    todayDate:null, todaySeconds:0, goalSeconds:3600, goalHit:false, presenceToday:false,
+    streak:0, lastActiveDate:null,
+    history:{}, xpLog:{}, log:{}, badges:[],
+    skills:{}, lastPractice:{},
+    sm2:{}, progress:{},
+    totalQuizzes:0, totalCorrect:0, levelsDone:0, bossesDone:0,
+    checkpoints:[], examScores:[],
+    codeCount:0, codeDate:null, drillsToday:0, drillsDate:null,
+    arenaDay:null, arenaCount:0, arenaWins:0,
+    createdAt:Date.now(), lastSeen:Date.now(),
+    settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600},
+    seenIntro:false
+  };
+  TRACK_KEYS.forEach(k=>{ s.skills[k]=0; s.lastPractice[k]=null; });
+  return s;
+}
+let state = freshState();
+
+function save(){ try{ localStorage.setItem(APP, JSON.stringify(state)); }catch(e){} }
+function load(){
+  let raw=null;
+  try{ raw = localStorage.getItem(APP); }catch(e){}
+  if(!raw){
+    // Migración: el progreso del CodeStreak v5 (clave codestreak_v4) no se pierde.
+    let legacy=null;
+    try{ legacy = localStorage.getItem(LEGACY); }catch(e){}
+    if(legacy){
+      try{
+        const old = JSON.parse(legacy);
+        state.xp = old.xp||0;
+        state.todaySeconds = old.todaySeconds||0;
+        state.history = old.history||{};
+        state.xpLog = old.xpLog||{};
+        state.log = old.log||{};
+        state.sm2 = old.sm2||{};
+        state.totalQuizzes = old.totalQuizzes||0;
+        state.totalCorrect = old.totalCorrect||0;
+        state.checkpoints = old.checkpoints||[];
+        state.examScores = old.examScores||[];
+        state.streak = old.streakFull||0;
+        state.lastActiveDate = old.lastFullDate||null;
+        if(old.skills){ state.skills.js=old.skills.js||0; state.skills.py=old.skills.python||0; state.skills.css=old.skills.css||0; state.skills.core=old.skills.general||0; }
+        if(old.lastPractice){ state.lastPractice.js=old.lastPractice.js||null; state.lastPractice.py=old.lastPractice.python||null; state.lastPractice.css=old.lastPractice.css||null; state.lastPractice.core=old.lastPractice.general||null; }
+        state.goalSeconds = old.settings&&old.settings.goalSeconds||3600;
+        state.settings.goalSeconds = state.goalSeconds;
+        state.migratedFrom = LEGACY;
+      }catch(e){}
+    }
+  } else {
+    try{ Object.assign(state, JSON.parse(raw)); }catch(e){}
+  }
+  const st = state.settings || (state.settings={});
+  st.sound = st.sound!==false; st.motion = !!st.motion; st.haptic = st.haptic!==false; st.timer = st.timer!==false;
+  st.theme = st.theme==='light'?'light':'dark';
+  st.goalSeconds = state.goalSeconds||3600;
+  TRACK_KEYS.forEach(k=>{ if(state.skills[k]==null) state.skills[k]=0; if(!(k in state.lastPractice)) state.lastPractice[k]=null; });
+  if(!state.progress) state.progress={};
+  if(!state.sm2) state.sm2={};
+  state.goalSeconds = st.goalSeconds;
+}
+
+/* ---------------- Racha, escudos y metas ---------------- */
+function rollover(){
+  const t = todayStr();
+  if(state.todayDate === t) return;
+  const prev = state.todayDate;
+  if(prev){
+    const gap = dayGap(prev, t);
+    const active = (state.history[prev]||0) > 0 || (state.xpLog[prev]||0) > 0;
+    if(gap===1 && active){ state.streak = (state.streak||0)+1; }
+    else if(gap===2 && active){ state.streak = (state.streak||0)+1; }
+    else if(gap===2 && state.shields>0){ state.shields--; /* escudo consumido: la racha sobrevive */ }
+    else if(gap>1){ state.streak = 0; }
+    if(state.streak>0 && state.streak%3===0 && state.shields<3){ state.shields++; toast('🛡️ Escudo de racha ganado','info'); }
+  }
+  state.todayDate = t;
+  state.todaySeconds = 0;
+  state.goalHit = false;
+  state.presenceToday = false;
+  state.drillsToday = 0; state.drillsDate = t;
+  state.lastSeen = Date.now();
+  save();
+}
+
+/* ---------------- XP / gemas / nivel ---------------- */
+/* El nivel arranca en 0: se sube al completar los primeros 500 XP, no antes. */
+const levelFromXP = xp => Math.floor(xp/500);
+function addXP(n){
+  if(n<=0) return;
+  const before = levelFromXP(state.xp);
+  state.xp += n;
+  const t = todayStr();
+  state.xpLog[t] = (state.xpLog[t]||0)+n;
+  const after = levelFromXP(state.xp);
+  if(after>before){ toast('⬆️ ¡Nivel '+after+'!','big'); sfx('level'); burstAt(window.innerWidth/2, 90, '#ffc857', 26); }
+  renderHUD(); save();
+}
+function addGems(n){ state.gems = Math.max(0, state.gems+n); if(n>0){ renderHUD(); save(); } }
+function spendGems(n){ if(state.gems<n) return false; state.gems-=n; renderHUD(); save(); return true; }
+function renderHUD(){
+  $('#hudLvl').textContent = levelFromXP(state.xp);
+  $('#hudXp').textContent = state.xp;
+  $('#hudStreak').textContent = state.streak||0;
+  $('#hudGems').textContent = state.gems||0;
+}
+
+/* ---------------- Feedback: toast, sonido, confeti ---------------- */
+let actx=null;
+function beep(freqs,dur){
+  if(!state.settings.sound) return;
+  try{
+    if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    freqs.forEach((f,i)=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      o.connect(g); g.connect(actx.destination);
+      const t=actx.currentTime+i*.08;
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(.10,t+.012);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.start(t); o.stop(t+dur+.03);
+    });
+  }catch(e){}
+}
+const SFX = {
+  ok:()=>beep([660,880]), bad:()=>beep([300,190]), click:()=>beep([520],.05),
+  big:()=>beep([523,659,784,1047],.16), level:()=>beep([392,523,659,784,1047],.2),
+  drop:()=>beep([240,340],.07), win:()=>beep([659,784,988,1319],.2)
+};
+function sfx(k){ if(SFX[k]) SFX[k](); }
+function haptic(ms){ if(state.settings.haptic && navigator.vibrate){ try{ navigator.vibrate(ms||12); }catch(e){} } }
+function toast(msg,type,ms){
+  const wrap = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast'+(type?' '+type:'');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),320); }, ms||2600);
+  const all = $$('#toasts .toast'); if(all.length>4) all[0].remove();
+}
+function confetti(n){
+  if(state.settings.motion) return;
+  const box = document.createElement('div'); box.className='confetti';
+  const cols=['#2ee6a8','#38e0ff','#a855f7','#ffc857','#ff5d7e','#9ef01a'];
+  for(let i=0;i<(n||46);i++){
+    const p=document.createElement('i');
+    p.style.left=Math.random()*100+'%'; p.style.top='-24px';
+    p.style.background=cols[(Math.random()*cols.length)|0];
+    p.style.animationDuration=(1.9+Math.random()*1.8)+'s';
+    p.style.animationDelay=(Math.random()*.35)+'s';
+    p.style.borderRadius=Math.random()>.55?'50%':'2px';
+    p.style.transform='rotate('+(Math.random()*360)+'deg)';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(),4600);
+}
+function burstAt(x,y,color,n){
+  if(state.settings.motion) return;
+  for(let i=0;i<(n||12);i++){
+    const b=document.createElement('div'); b.className='burst';
+    b.style.left=x+'px'; b.style.top=y+'px'; b.style.background=color;
+    const a=Math.random()*Math.PI*2, d=40+Math.random()*90;
+    b.style.setProperty('--dx', Math.cos(a)*d+'px');
+    b.style.setProperty('--dy', Math.sin(a)*d+'px');
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),720);
+  }
+}
+function burstFrom(el,color,n){
+  if(!el) return;
+  const r=el.getBoundingClientRect();
+  burstAt(r.left+r.width/2, r.top+r.height/2, color, n||10);
+}
+
+/* ---------------- Modal accesible ---------------- */
+let lastFocus=null;
+function openSheet(html, opts){
+  const ov=$('#overlay'), sheet=$('#sheet');
+  lastFocus = document.activeElement;
+  sheet.innerHTML = html;
+  ov.classList.add('on');
+  if(!opts || opts.focus!==false){
+    const f = sheet.querySelector('[data-autofocus]') || sheet.querySelector('button,input,textarea,select');
+    if(f) setTimeout(()=>{ try{ f.focus(); }catch(e){} },50);
+  }
+}
+function closeSheet(){
+  $('#overlay').classList.remove('on','runner');
+  $('#sheet').innerHTML='';
+  if(lastFocus && lastFocus.focus){ try{ lastFocus.focus(); }catch(e){} }
+  lastFocus=null;
+}
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && $('#overlay').classList.contains('on')) closeSheet();
+  if(e.key==='Tab' && $('#overlay').classList.contains('on')){
+    const f=$$('#sheet button,#sheet input,#sheet textarea,#sheet select,#sheet [tabindex]:not([tabindex="-1"])').filter(x=>x.offsetParent!==null);
+    if(!f.length) return;
+    const first=f[0], last=f[f.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+});
+$('#overlay').addEventListener('click', e=>{ if(e.target===$('#overlay')) closeSheet(); });
+
+/* ---------------- SM-2 ---------------- */
+function initSM2(){
+  if(!state.sm2) state.sm2={};
+  let changed=false;
+  ALL_QUESTIONS.forEach(q=>{
+    if(!state.sm2[q.id]){ state.sm2[q.id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0}; changed=true; }
+  });
+  if(changed) save();
+}
+function updateSM2(id, quality){
+  const c = state.sm2[id]; if(!c) return;
+  if(quality < 3){
+    c.reps=0; c.interval=0; c.due=todayStr(); c.lapses=(c.lapses||0)+1;
+  } else {
+    if(c.reps===0) c.interval=1;
+    else if(c.reps===1) c.interval=6;
+    else c.interval=Math.max(1, Math.round(c.interval*c.ef));
+    c.reps++;
+  }
+  c.ef = Math.max(1.3, c.ef + (0.1 - (5-quality)*(0.08 + (5-quality)*0.02)));
+  const d=new Date(); d.setDate(d.getDate()+c.interval);
+  c.due = dateStr(d); c.last = todayStr();
+}
+function dueCards(){
+  const t = todayStr();
+  return ALL_QUESTIONS.filter(q=>{ const c=state.sm2[q.id]; return c && c.due<=t; });
+}
+function dueByTrack(){
+  const m={}; TRACK_KEYS.forEach(k=>m[k]=0);
+  dueCards().forEach(q=>{ if(m[q.track]!=null) m[q.track]++; });
+  return m;
+}
+
+/* ---------------- Dominio por tema ---------------- */
+function markPractice(track){
+  if(!TRACKS[track]) track='core';
+  state.lastPractice[track]=todayStr();
+  state.skills[track]=(state.skills[track]||0)+1;
+}
+function freshness(track){
+  const last=state.lastPractice[track];
+  if(!last) return .25;
+  const g=dayGap(last, todayStr());
+  if(g<=0) return 1;
+  return Math.max(.25, Math.exp(-g/4));
+}
+function overallFreshness(){
+  return TRACK_KEYS.reduce((a,k)=>a+freshness(k),0)/TRACK_KEYS.length;
+}
+
+/* ---------------- Contador pasivo ---------------- */
+let running=false, lastTick=Date.now(), lastAct=Date.now(), tickInt=null;
+function startTicker(){
+  if(tickInt) clearInterval(tickInt);
+  lastTick=Date.now(); lastAct=Date.now();
+  tickInt = setInterval(tick, 1000);
+}
+function tick(){
+  const now=Date.now();
+  const dt=Math.min(2,(now-lastTick)/1000); lastTick=now;
+  const active = state.settings.timer && !document.hidden && (now-lastAct)<60000;
+  if(active!==running){ running=active; renderTimer(); }
+  if(!active){ save(); return; }
+  state.todaySeconds += dt;
+  const t=state.todayDate||todayStr();
+  state.history[t]=Math.max(state.history[t]||0, state.todaySeconds);
+  const mins=Math.floor(state.todaySeconds/60);
+  const marks=[[5,20,5],[15,30,5],[30,50,8],[45,70,10]];
+  marks.forEach((m,i)=>{
+    if(mins>=m[0] && !state['_m'+i]){ state['_m'+i]=true; addXP(m[1]); addMomentum(m[2]); toast('⚡ +'+m[1]+' XP','info',1500); sfx('ok'); }
+  });
+  if(state.todaySeconds>=600 && !state.presenceToday){
+    state.presenceToday=true; addXP(100); addMomentum(10); addGems(1);
+    toast('⚡ +100 XP · Presencia','info'); sfx('ok');
+  }
+  if(state.todaySeconds>=state.goalSeconds && !state.goalHit){
+    state.goalHit=true; addXP(500); addMomentum(30); addGems(3);
+    toast('🏆 ¡Meta del día conseguida! +500 XP','big'); sfx('big'); confetti(60); haptic(30);
+  }
+  renderTimer(); save();
+}
+['pointerdown','keydown','wheel','touchstart','scroll','input'].forEach(ev=>{
+  addEventListener(ev, ()=>{ lastAct=Date.now(); }, {passive:true, capture:true});
+});
+/* El movimiento del ratón también cuenta, pero como mucho una vez por segundo. */
+let lastMove=0;
+addEventListener('mousemove', ()=>{
+  const n=Date.now(); if(n-lastMove<1000) return; lastMove=n; lastAct=n;
+}, {passive:true, capture:true});
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(); else { lastTick=Date.now(); lastAct=Date.now(); } });
+addEventListener('pagehide', save);
+addEventListener('beforeunload', save);
+
+/* ---------------- Confirmación sin bloquear la pantalla ---------------- */
+function askYesNo(title, text, yesLabel, onYes){
+  const d=document.createElement('div');
+  d.className='overlay'; d.style.zIndex='160';
+  d.innerHTML='<div class="sheet" style="max-width:440px">'+
+    '<h3>'+title+'</h3><p class="tiny dim" style="margin-bottom:16px;line-height:1.6">'+text+'</p>'+
+    '<div class="row-actions"><button class="btn btn-ghost" id="ayNo">Cancelar</button>'+
+    '<button class="btn btn-danger" id="ayYes">'+yesLabel+'</button></div></div>';
+  document.body.appendChild(d);
+  d.addEventListener('click', e=>{ if(e.target===d) d.remove(); });
+  d.querySelector('#ayNo').onclick=()=>d.remove();
+  d.querySelector('#ayYes').onclick=()=>{ d.remove(); onYes(); };
+}
+
+/* ---------------- Router ---------------- */
+let currentView='map';
+function go(view){
+  currentView=view;
+  $$('.view').forEach(v=>v.classList.remove('on'));
+  const el=$('#view-'+view);
+  if(el) el.classList.add('on');
+  $$('.nav button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.view===view)));
+  renderAll();
+  window.scrollTo({top:0, behavior: state.settings.motion?'auto':'smooth'});
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.nav button');
+  if(b){ sfx('click'); go(b.dataset.view); }
+});
+
+/* ---------------- Momentum (mide lo que haces, no castiga) ---------------- */
+function addMomentum(n){ state.momentum = clamp((state.momentum||0)+n, 0, 100); renderMomentum(); save(); }
+function renderMomentum(){ /* el momentum vive en el header del mapa */ }
+
+/* ============================================================
+   CONTENIDO — Preguntas
+   ============================================================ */
+const Q_CORE = [
+ {id:'core_01',track:'core',lang:'General',code:'¿Qué valor tiene x después de ejecutar  x = 5  sin más instrucciones?',isText:true,opts:['5','null','0','undefined'],ans:0,exp:'x vale 5. En JavaScript una variable sin valor sería undefined, pero aquí se le asignó 5.'},
+ {id:'core_02',track:'core',lang:'General',code:'¿Cuál de estos valores es VERDADERO en la mayoría de lenguajes?',isText:true,opts:['0','""','[]','-1'],ans:3,exp:'-1 es verdadero porque no es cero ni cadena vacía. 0, "" y [] se evalúan como falsos en contexto booleano.'},
+ {id:'core_03',track:'core',lang:'General',code:'¿Qué imprime esta lógica?  if (edad >= 18 AND puede_votar) { "mayor" } else { "menor" }',isText:true,opts:['"mayor" siempre','"menor" siempre','Depende de ambos: debe cumplir las dos','Error de sintaxis'],ans:2,exp:'El operador AND exige que las dos condiciones sean verdaderas; si falta una, cae al else.'},
+ {id:'core_04',track:'core',lang:'General',code:'¿Qué diferencia hay entre un bucle FOR y un WHILE?',isText:true,opts:['Ninguna, son iguales','FOR repite un número controlado de veces; WHILE repite mientras se cumpla una condición','WHILE es más rápido','FOR solo sirve para números'],ans:1,exp:'FOR tiene el número de iteraciones explícito en su cabecera; WHILE depende de una condición que puede no terminar.'},
+ {id:'core_05',track:'core',lang:'General',code:'¿Cuál es la salida de  for (let i = 0; i < 3; i++) { console.log(i) }',isText:true,opts:['1 2 3','0 1 2','0 1 2 3','1 2'],ans:1,exp:'i empieza en 0 y la condición es i < 3, así que imprime 0, 1 y 2 (tres veces).'},
+ {id:'core_06',track:'core',lang:'General',code:'Un bucle que nunca termina se llama…',isText:true,opts:['Bucle infinito','Bucle roto','Bucle anidado','Bucle recursivo'],ans:0,exp:'Bucle infinito: la condición nunca se hace falsa. Es el error clásico al olvidar incrementar el contador.'},
+ {id:'core_07',track:'core',lang:'General',code:'¿Por qué se usan funciones?',isText:true,opts:['Para hacer el código más corto siempre','Para reutilizar lógica y darle un nombre','Para que el programa arranque más rápido','Solo por estilo'],ans:1,exp:'Una función empaqueta lógica con un nombre: la llamas cuando quieras y cambias la lógica en un solo sitio.'},
+ {id:'core_08',track:'core',lang:'General',code:'¿Qué hace "return" dentro de una función?',isText:true,opts:['Imprime en pantalla','Sale de la función entregando un valor','Repite la función','Nada especial'],ans:1,exp:'return termina la función y entrega un valor a quien la llamó. Sin return, la función entrega undefined.'},
+ {id:'core_09',track:'core',lang:'General',code:'¿Complejidad de buscar en una lista ORDENADA dividiendo por la mitad?',isText:true,opts:['O(n)','O(log n)','O(n²)','O(1)'],ans:1,exp:'Cada comparación descarta la mitad de los candidatos, por eso el tiempo crece de forma logarítmica.'},
+ {id:'core_10',track:'core',lang:'General',code:'¿Qué estructura es LIFO (último en entrar, primero en salir)?',isText:true,opts:['Cola','Pila (stack)','Lista enlazada','Tabla hash'],ans:1,exp:'La pila saca primero lo último que se apiló. Piensa en una pila de platos.'},
+ {id:'core_11',track:'core',lang:'General',code:'¿Qué significa que un algoritmo sea O(n²)?',isText:true,opts:['Que tarda n milisegundos','Que el trabajo crece como el cuadrado de n: al doblar n, se cuadruplica','Que solo funciona con 2 elementos','Que usa el doble de memoria'],ans:1,exp:'Ejemplo: comparar cada elemento con todos los demás. Con 1000 elementos son ~1.000.000 de comparaciones.'},
+ {id:'core_12',track:'core',lang:'General',code:'Ordenar una lista de n elementos con el algoritmo de la burbuja cuesta…',isText:true,opts:['O(n log n) siempre','O(n)','O(n²) en el peor caso','O(log n)'],ans:2,exp:'La burbuja compara vecinos repetidamente; en el peor caso (lista ya ordenada al revés) hace n(n-1)/2 comparaciones.'},
+ {id:'core_13',track:'core',lang:'General',code:'¿Qué significa la complejidad O(1)?',isText:true,opts:['Que tarda 1 segundo','Que el tiempo no depende del tamaño de los datos','Que solo hay un dato','Que es constante en memoria'],ans:1,exp:'Acceder a un elemento por índice en un array, o leer una variable, es O(1): sin importar el tamaño.'},
+ {id:'core_14',track:'core',lang:'General',code:'¿Qué estructura de datos responde más rápido a "¿existe la clave X?"?',isText:true,opts:['Lista enlazada','Tabla hash (diccionario)','Cola','Pila'],ans:1,exp:'Un hash calcula la posición de la clave directamente: promedio O(1) en vez de recorrer todo.'},
+ {id:'core_15',track:'core',lang:'General',code:'Un algoritmo "in-place" significa que…',isText:true,opts:['Se ejecuta rápido','Modifica la estructura original sin crear una copia extra','Usa más memoria','Necesita internet'],ans:1,exp:'In-place = en el sitio: el algoritmo trabaja sobre la estructura original, sin copia extra. Ahorra memoria, pero puede ser más difícil de revertir.'},
+ {id:'core_16',track:'core',lang:'General',code:'¿Qué es un "caso borde" (edge case)?',isText:true,opts:['Un error difícil de ver','Un caso límite: lista vacía, cero elementos, valores negativos','El caso más común','Un tipo de bug de red'],ans:1,exp:'Son las situaciones límite. Si tu función falla con una lista vacía, ahí suele estar el bug.'},
+ {id:'core_17',track:'core',lang:'General',code:'¿Qué valor tiene 5 / 2 en división entera y 5 % 2?',isText:true,opts:['2.5 y 1','2 y 1','2.5 y 2','3 y 1'],ans:1,exp:'// o división entera da 2; el resto % da 1 (5 = 2*2 + 1).'},
+ {id:'core_18',track:'core',lang:'General',code:'¿Qué es la complejidad "amortizada"?',isText:true,opts:['El coste medio de una operación a lo largo de toda una secuencia','El coste de la primera operación','El coste de la peor operación aislada','El total de memoria'],ans:0,exp:'El coste amortizado promedia muchas operaciones: si la primera cuesta 10.000 y las siguientes 1, el promedio puede ser O(1).'},
+];
+
+const Q_JS = [
+ {id:'js_13',track:'js',lang:'JS',code:'console.log(typeof null)',opts:['"object"','"null"','"undefined"','"number"'],ans:0,exp:'typeof null devuelve "object" por un bug histórico de JS que nunca se corrigió por compatibilidad.'},
+ {id:'js_14',track:'js',lang:'JS',code:'console.log([1,2,3].map(x=>x*2))',opts:['[1,2,3]','[2,4,6]','[1,4,9]','6'],ans:1,exp:'map transforma cada elemento y devuelve un array nuevo con la misma longitud.'},
+ {id:'js_15',track:'js',lang:'JS',code:'console.log(0.1+0.2===0.3)',opts:['true','false','NaN','undefined'],ans:1,exp:'Por representación binaria de los flotantes da 0.30000000000000004, no 0.3 exacto.'},
+ {id:'js_16',track:'js',lang:'JS',code:'console.log([..."abc"])',opts:['"abc"','["a","b","c"]','["abc"]','Error'],ans:1,exp:'El spread descompone un iterable (string, array, Set) en elementos sueltos.'},
+ {id:'js_17',track:'js',lang:'JS',code:'console.log([1,2,3].filter(n=>n>1))',opts:['[1,2]','[2,3]','[1]','[3]'],ans:1,exp:'filter devuelve solo los elementos que cumplen la condición, aquí 2 y 3.'},
+ {id:'js_18',track:'js',lang:'JS',code:'console.log(2**3**2)',opts:['64','512','12','Error'],ans:1,exp:'El operador ** es asociativo a la derecha: 2**(3**2) = 2**9 = 512.'},
+ {id:'js_19',track:'js',lang:'JS',code:'console.log([1,2,3][::-1])',opts:['[1,2,3]','[3,2,1]','[3,2]','Error'],ans:1,exp:'El paso -1 invierte la lista: empieza en el final y retrocede.'},
+ {id:'js_20',track:'js',lang:'JS',code:'console.log(bool(""))',opts:['True','False','None','Error'],ans:1,exp:'La cadena vacía es falsy: se convierte a false al usarla como booleano.'},
+ {id:'js_21',track:'js',lang:'JS',code:'console.log(len("hello"))',opts:['4','5','6','Error'],ans:1,exp:'length cuenta los caracteres de la cadena hello: 5.'},
+ {id:'js_22',track:'js',lang:'JS',code:'¿Qué estructura es inmutable?',opts:['list','dict','tuple','set'],ans:2,exp:'La tupla es inmutable: una vez creada no se puede modificar, así que es segura para compartir.'},
+ {id:'js_23',track:'js',lang:'JS',code:'console.log([1,2,3].includes(2))',opts:['true','false','2','undefined'],ans:0,exp:'includes devuelve true si el valor está en el array; no devuelve el índice.'},
+ {id:'js_24',track:'js',lang:'JS',code:'console.log("5"+3)',opts:['8','"53"','NaN','Error'],ans:1,exp:'Si uno de los operandos es string, + concatena en vez de sumar.'},
+ {id:'js_25',track:'js',lang:'JS',code:'console.log("5"-3)',opts:['2','"53"','NaN','Error'],ans:0,exp:'El operador - no tiene versión string: convierte el texto a número y resta.'},
+ {id:'js_26',track:'js',lang:'JS',code:'console.log(typeof [])',opts:['"array"','"object"','"list"','"undefined"'],ans:1,exp:'Los arrays son objetos. Usa Array.isArray(x) para distinguirlos.'},
+ {id:'js_27',track:'js',lang:'JS',code:'console.log(null ?? "x")',opts:['null','"x"','undefined','Error'],ans:1,exp:'?? devuelve la derecha solo si la izquierda es null o undefined (no si es 0, "" o false).'},
+];
+
+const Q_PY = [
+ {id:'py_13',track:'py',lang:'Python',code:'print([1,2,3][::-1])',opts:['[1,2,3]','[3,2,1]','[3,2]','Error'],ans:1,exp:'El paso -1 invierte la lista en Python también.'},
+ {id:'py_14',track:'py',lang:'Python',code:'print(10//3, 10%3)',opts:['3.33 1','3 1','3 3','Error'],ans:1,exp:'// es división entera y % es el resto: 10 = 3*3 + 1.'},
+ {id:'py_15',track:'py',lang:'Python',code:'print("ab"*3)',opts:['ababab','ab3','Error','ab ab ab'],ans:0,exp:'Multiplicar un string por un entero lo repite ese número de veces.'},
+ {id:'py_16',track:'py',lang:'Python',code:'print(sorted([3,1,2], reverse=True))',opts:['[1,2,3]','[3,2,1]','None','Error'],ans:1,exp:'sorted devuelve una lista nueva; reverse=True la ordena de mayor a menor.'},
+ {id:'py_17',track:'py',lang:'Python',code:'print({1,1,2})',opts:['{1, 1, 2}','{1, 2}','[1, 2]','Error'],ans:1,exp:'Un set no admite elementos repetidos: {1,1,2} es {1,2}.'},
+ {id:'py_18',track:'py',lang:'Python',code:'print(not None)',opts:['True','False','None','Error'],ans:0,exp:'None es falsy, así que not None es True.'},
+ {id:'py_19',track:'py',lang:'Python',code:'print(dict(a=1).get("b", 0))',opts:['None','0','KeyError','1'],ans:1,exp:'get(key, default) devuelve el valor por defecto si la clave no existe, sin lanzar error.'},
+ {id:'py_20',track:'py',lang:'Python',code:'print("{}!".format(1))',opts:['{}!','1!','None','Error'],ans:1,exp:'format sustituye los marcadores {}. En Python 3.6+ lo normal es usar f-strings: f"{1}!".'},
+ {id:'py_21',track:'py',lang:'Python',code:'print(type([]) == list)',opts:['True','False','0','Error'],ans:0,exp:'type(x) devuelve el tipo; compararlo con list da True.'},
+ {id:'py_22',track:'py',lang:'Python',code:'print(1 == 1.0)',opts:['True','False','1','Error'],ans:0,exp:'En Python 1 == 1.0 es True: se comparan valores, no tipos. Para comparar tipos usa type() o isinstance().'},
+];
+
+const Q_CSS = [
+ {id:'css_13',track:'css',lang:'CSS',code:'¿Qué propiedad cambia el color del texto?',opts:['background','font-color','color','text-style'],ans:2,exp:'La propiedad es color. font-color no existe en CSS.'},
+ {id:'css_14',track:'css',lang:'CSS',code:'¿Qué hace display: flex?',opts:['Oculta el elemento','Activa layout flexible','Flota el elemento','Centra el texto'],ans:1,exp:'Flexbox organiza los hijos en un eje principal y permite alinearlos y distribuirlos.'},
+ {id:'css_15',track:'css',lang:'CSS',code:'¿Qué propiedad añade espacio interno?',opts:['margin','padding','border','gap'],ans:1,exp:'padding es el espacio interno; margin es el externo (separación con otros elementos).'},
+ {id:'css_16',track:'css',lang:'CSS',code:'¿Qué hace position: absolute?',opts:['Fija a la ventana','Se posiciona respecto al ancestro posicionado más cercano','Sigue el flujo normal','Oculta el elemento'],ans:1,exp:'absolute saca el elemento del flujo y usa como referencia el ancestro con position distinto de static.'},
+ {id:'css_17',track:'css',lang:'CSS',code:'¿Qué unidad es relativa al ancho de la ventana?',opts:['px','em','vw','pt'],ans:2,exp:'1vw es el 1% del ancho del viewport. 1rem es el tamaño de fuente de la raíz.'},
+ {id:'css_18',track:'css',lang:'CSS',code:'¿Cómo seleccionas la clase "caja"?',opts:['#caja','.caja','caja','*caja'],ans:1,exp:'Las clases usan punto; # es para ids y * es el selector universal.'},
+];
+
+const Q_DATA = [
+ {id:'data_13',track:'data',lang:'SQL',code:'¿Qué hace INNER JOIN?',opts:['Une sin condición','Solo filas que coinciden en ambas tablas','Une todo a la izquierda','Borra duplicados'],ans:1,exp:'INNER JOIN devuelve solo las filas que tienen coincidencia en las dos tablas.'},
+ {id:'data_14',track:'data',lang:'SQL',code:'¿Qué cláusula filtra grupos después de GROUP BY?',opts:['WHERE','HAVING','ORDER BY','LIMIT'],ans:1,exp:'WHERE filtra filas antes de agrupar; HAVING filtra los grupos ya formados.'},
+ {id:'data_15',track:'data',lang:'SQL',code:'¿Qué hace SELECT DISTINCT?',opts:['Ordena','Elimina filas duplicadas del resultado','Cuenta filas','Une tablas'],ans:1,exp:'DISTINCT devuelve solo valores únicos en las columnas seleccionadas.'},
+];
+
+const Q_EXTRA = [];
+
+/* ============================================================
+   CONTENIDO — Retos de ordenar bloques (Scratch-like)
+   ============================================================ */
+const BLOCKS = [
+ {id:'b_core_1',track:'core',title:'Programa en orden',prompt:'Ordena las líneas para que el programa se comporte como debe.',
+  blocks:[
+   {t:'let nombre = "Ada"',kind:'var'},
+   {t:'console.log("Hola " + nombre)',kind:'body'},
+   {t:'let total = 10 + 5',kind:'var'},
+   {t:'console.log(total)',kind:'body'}],
+  exp:'Primero declaras, luego usas. Usar una variable antes de crearla te da undefined.'},
+ {id:'b_core_2',track:'core',title:'Bucle que acumula',prompt:'Ordena el bucle que suma del 1 al N.',
+  blocks:[
+   {t:'let total = 0',kind:'var'},
+   {t:'para i de 1 a N',kind:'loop'},
+   {t:'total = total + i',kind:'body'},
+   {t:'mostrar total',kind:'body'}],
+  exp:'El acumulador se inicializa a 0 ANTES del bucle, si no se perdería el valor en cada vuelta.'},
+ {id:'b_core_3',track:'core',title:'Decisión',prompt:'Ordena la lógica de "subir de nivel".',
+  blocks:[
+   {t:'nivel = 1',kind:'var'},
+   {t:'si nivel < 10',kind:'cond'},
+   {t:'nivel = nivel + 1',kind:'body'},
+   {t:'sino',kind:'cond'},
+   {t:'mostrar "maestro"',kind:'body'}],
+  exp:'Se comprueba la condición y, si no se cumple, se ejecuta el sino.'},
+ {id:'b_core_4',track:'core',title:'Búsqueda binaria',prompt:'Ordena los pasos del algoritmo de búsqueda binaria.',
+  blocks:[
+   {t:'bajo = 0, alto = n - 1',kind:'var'},
+   {t:'mientras bajo <= alto',kind:'loop'},
+   {t:'mid = (bajo + alto) // 2',kind:'body'},
+   {t:'si arr[mid] == objetivo: devolver mid',kind:'cond'},
+   {t:'si arr[mid] < objetivo: bajo = mid + 1',kind:'body'},
+   {t:'sino: alto = mid - 1',kind:'body'}],
+  exp:'En cada vuelta se descarta media lista: por eso es O(log n).'},
+ {id:'b_core_5',track:'core',title:'Arranque de programa',prompt:'Ordena las fases de un programa bien hecho.',
+  blocks:[
+   {t:'importar librerías',kind:'var'},
+   {t:'definir funciones',kind:'var'},
+   {t:'leer entrada',kind:'body'},
+   {t:'procesar datos',kind:'body'},
+   {t:'mostrar resultado',kind:'body'}],
+  exp:'Definir antes de usar: leer entrada → procesar → mostrar. Es el flujo clásico de un programa.'},
+ {id:'b_js_1',track:'js',title:'Duplicar un array',prompt:'Ordena las líneas para duplicar el array con map.',
+  blocks:[
+   {t:'const numeros = [1, 2, 3]',kind:'var'},
+   {t:'const doble = numeros.map(n => n * 2)',kind:'body'},
+   {t:'console.log(doble)',kind:'body'}],
+  exp:'map devuelve un array nuevo: el original no se toca.'},
+ {id:'b_js_2',track:'js',title:'Solo los pares',prompt:'Ordena las líneas para filtrar los números pares.',
+  blocks:[
+   {t:'const numeros = [1, 2, 3, 4]',kind:'var'},
+   {t:'const pares = numeros.filter(n => n % 2 === 0)',kind:'body'},
+   {t:'console.log(pares)',kind:'body'}],
+  exp:'El resto % 2 vale 0 exactamente en los números pares.'},
+ {id:'b_js_3',track:'js',title:'Promesas encadenadas',prompt:'Ordena el encadenado de una promesa.',
+  blocks:[
+   {t:'const p = fetch(url)',kind:'body'},
+   {t:'.then(r => r.json())',kind:'body'},
+   {t:'.catch(e => console.error(e))',kind:'body'}],
+  exp:'then transforma el resultado y catch captura el error: siempre va al final.'},
+ {id:'b_js_4',track:'js',title:'Desestructurar',prompt:'Ordena las líneas para extraer propiedades de un objeto.',
+  blocks:[
+   {t:'const user = { nombre: "Ana", edad: 30 }',kind:'var'},
+   {t:'const { nombre, edad } = user',kind:'body'},
+   {t:'console.log(nombre, edad)',kind:'body'}],
+  exp:'La desestructuración crea variables a partir de las claves del objeto.'},
+ {id:'b_py_1',track:'py',title:'Lista por comprensión',prompt:'Ordena las líneas para crear la lista de cuadrados.',
+  blocks:[
+   {t:'numeros = [1, 2, 3, 4]',kind:'var'},
+   {t:'cuadrados = [n ** 2 for n in numeros]',kind:'body'},
+   {t:'print(cuadrados)',kind:'body'}],
+  exp:'La comprensión de listas es un bucle que construye la lista en una sola línea.'},
+ {id:'b_py_2',track:'py',title:'Contar palabras',prompt:'Ordena el programa que cuenta la frecuencia de cada palabra.',
+  blocks:[
+   {t:'texto = "a b a"',kind:'var'},
+   {t:'conteo = {}',kind:'var'},
+   {t:'for palabra in texto.split():',kind:'loop'},
+   {t:'conteo[palabra] = conteo.get(palabra, 0) + 1',kind:'body'},
+   {t:'print(conteo)',kind:'body'}],
+  exp:'get(clave, 0) devuelve 0 la primera vez, así que el contador arranca en 1.'},
+ {id:'b_py_3',track:'py',title:'Manejar errores',prompt:'Ordena el bloque try/except.',
+  blocks:[
+   {t:'try:',kind:'cond'},
+   {t:'resultado = operacion()',kind:'body'},
+   {t:'print(resultado)',kind:'body'},
+   {t:'except Exception as e:',kind:'cond'},
+   {t:'print("Error:", e)',kind:'body'}],
+  exp:'try protege el bloque que puede fallar; except captura la excepción y permite seguir.'},
+ {id:'b_py_4',track:'py',title:'Función con parámetros',prompt:'Ordena la definición y el uso de una función.',
+  blocks:[
+   {t:'def saludar(nombre):',kind:'var'},
+   {t:'return "Hola " + nombre',kind:'ret'},
+   {t:'saludar("Ana")',kind:'body'}],
+  exp:'Se define primero (def) y luego se llama. El return entrega el valor.'},
+ {id:'b_css_1',track:'css',title:'Centrar con Flexbox',prompt:'Ordena las tres propiedades para centrar un div.',
+  blocks:[
+   {t:'display: flex',kind:'body'},
+   {t:'justify-content: center',kind:'body'},
+   {t:'align-items: center',kind:'body'}],
+  exp:'Sin display:flex no hay ejes. justify-content centra en horizontal y align-items en vertical.'},
+ {id:'b_css_2',track:'css',title:'Tarjeta',prompt:'Ordena las declaraciones de una tarjeta redondeada con aire.',
+  blocks:[
+   {t:'padding: 20px',kind:'body'},
+   {t:'border-radius: 16px',kind:'body'},
+   {t:'box-shadow: 0 4px 10px rgba(0,0,0,.3)',kind:'body'}],
+  exp:'El padding da espacio interno, el radio redondea y la sombra da profundidad.'},
+ {id:'b_css_3',track:'css',title:'La cascada',prompt:'Ordena las reglas y descubre cuál gana.',
+  blocks:[
+   {t:'.card { color: red; }',kind:'body'},
+   {t:'.card { color: blue; }',kind:'body'},
+   {t:'.card { color: green; }',kind:'body'}],
+  exp:'En la cascada, cuando la especificidad es igual gana la ÚLTIMA regla declarada.'},
+ {id:'b_css_4',track:'css',title:'Grid de tres columnas',prompt:'Ordena las líneas de un grid de tres columnas iguales.',
+  blocks:[
+   {t:'display: grid',kind:'body'},
+   {t:'grid-template-columns: 1fr 1fr 1fr',kind:'body'},
+   {t:'gap: 12px',kind:'body'}],
+  exp:'1fr significa "una fracción del espacio disponible": tres 1fr = tres columnas iguales.'},
+ {id:'b_data_1',track:'data',title:'Agrupar y contar',prompt:'Ordena la consulta que cuenta usuarios por ciudad.',
+  blocks:[
+   {t:'SELECT city, COUNT(*) AS total',kind:'body'},
+   {t:'FROM users',kind:'body'},
+   {t:'GROUP BY city',kind:'body'},
+   {t:'HAVING COUNT(*) > 2',kind:'body'},
+   {t:'ORDER BY total DESC',kind:'body'}],
+  exp:'Orden de ejecución: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY.'},
+ {id:'b_data_2',track:'data',title:'Unir dos tablas',prompt:'Ordena la consulta que une usuarios con sus pedidos.',
+  blocks:[
+   {t:'SELECT u.name, o.total',kind:'body'},
+   {t:'FROM users u',kind:'body'},
+   {t:'JOIN orders o ON o.user_id = u.id',kind:'body'},
+   {t:'WHERE u.active = TRUE',kind:'body'},
+   {t:'ORDER BY o.total DESC',kind:'body'}],
+  exp:'El ON define cómo se relacionan las filas de las dos tablas.'},
+ {id:'b_data_3',track:'data',title:'Normalización',prompt:'Ordena los pasos de la normalización.',
+  blocks:[
+   {t:'1FN: valores atómicos',kind:'var'},
+   {t:'2FN: sin dependencias parciales',kind:'var'},
+   {t:'3FN: sin dependencias transitivas',kind:'var'}],
+  exp:'Se normaliza de menor a mayor: 1FN → 2FN → 3FN, y cada paso asume el anterior.'},
+ {id:'b_api_1',track:'api',title:'Enviar datos',prompt:'Ordena un POST con cuerpo JSON.',
+  blocks:[
+   {t:'await fetch(url, {',kind:'body'},
+   {t:'method: "POST",',kind:'body'},
+   {t:'headers: { "Content-Type": "application/json" },',kind:'body'},
+   {t:'body: JSON.stringify(data)',kind:'body'},
+   {t:'})',kind:'body'}],
+  exp:'El header Content-Type avisa al servidor de que el cuerpo es JSON.'},
+ {id:'b_api_2',track:'api',title:'Ciclo de una petición',prompt:'Ordena el ciclo completo de una llamada a una API.',
+  blocks:[
+   {t:'preparar la petición (URL, método, headers)',kind:'var'},
+   {t:'enviar al servidor',kind:'body'},
+   {t:'el servidor valida y responde',kind:'body'},
+   {t:'revisar el status code',kind:'cond'},
+   {t:'si 2xx: leer el JSON',kind:'body'},
+   {t:'si no: manejar el error',kind:'body'}],
+  exp:'Primero comprueba el status: un 404 no tiene JSON que leer, aunque la respuesta "no haya fallado" en la red.'},
+ {id:'b_oop_1',track:'oop',title:'Anatomía de una clase',prompt:'Ordena las partes de una clase.',
+  blocks:[
+   {t:'class Perro',kind:'var'},
+   {t:'constructor(nombre)',kind:'var'},
+   {t:'this.nombre = nombre',kind:'body'},
+   {t:'ladrido() → "Guau"',kind:'body'},
+   {t:'new Perro("Rex")',kind:'body'}],
+  exp:'El constructor prepara el objeto; this apunta al objeto que se está creando.'},
+ {id:'b_oop_2',track:'oop',title:'Polimorfismo',prompt:'Ordena la idea de polimorfismo.',
+  blocks:[
+   {t:'clase Base: define speak()',kind:'var'},
+   {t:'clase Perro: speak() → "Guau"',kind:'body'},
+   {t:'clase Gato: speak() → "Miau"',kind:'body'},
+   {t:'la misma llamada, distinto resultado',kind:'body'}],
+  exp:'El mismo mensaje produce comportamientos distintos según el tipo real del objeto.'},
+];
+
+/* ============================================================
+   CONTENIDO — Nodos del mapa
+   ============================================================ */
+const LEVELS = [
+ {id:'c1',track:'core',title:'Primer contacto',icon:'🧱',qids:['core_01','core_02','core_13'],block:null},
+ {id:'c2',track:'core',title:'Decisiones',icon:'🔀',qids:['core_03','core_04'],block:'b_core_3'},
+ {id:'c3',track:'core',title:'Repetir sin morir',icon:'🔁',qids:['core_05','core_06','core_14'],block:'b_core_2'},
+ {id:'c4',track:'core',title:'Funciones',icon:'🧩',qids:['core_07','core_08','core_16'],block:null},
+ {id:'c5',track:'core',title:'Jefe: Algoritmos',icon:'👑',boss:true,qids:['core_09','core_10','core_11','core_12','core_17','core_18'],block:'b_core_4'},
+
+ {id:'j1',track:'js',title:'Variables y tipos',icon:'📦',qids:['js_01','js_02','js_13'],block:null},
+ {id:'j2',track:'js',title:'Igual y diferente',icon:'⚖️',qids:['js_03','js_04','js_24','js_25'],block:null},
+ {id:'j3',track:'js',title:'Flechas y closures',icon:'➡️',qids:['js_05','js_06','js_26'],block:null},
+ {id:'j4',track:'js',title:'Arrays',icon:'📚',qids:['js_07','js_08','js_23','js_27'],block:'b_js_1'},
+ {id:'j5',track:'js',title:'Objetos y asíncrono',icon:'🗃️',qids:['js_09','js_10','js_11','js_12'],block:'b_js_3'},
+ {id:'j6',track:'js',title:'Jefe: El lenguaje completo',icon:'👑',boss:true,qids:['js_14','js_15','js_16','js_17','js_18','js_19','js_20','js_21','js_22'],block:'b_js_2'},
+
+ {id:'p1',track:'py',title:'Listas y tuplas',icon:'🐍',qids:['py_01','py_02','py_13'],block:null},
+ {id:'p2',track:'py',title:'Diccionarios',icon:'🗂️',qids:['py_03','py_04','py_19'],block:'b_py_2'},
+ {id:'p3',track:'py',title:'Comprensiones',icon:'♻️',qids:['py_05','py_06','py_14'],block:'b_py_1'},
+ {id:'p4',track:'py',title:'Funciones y args',icon:'🧵',qids:['py_07','py_08','py_15'],block:'b_py_4'},
+ {id:'p5',track:'py',title:'Clases y errores',icon:'🏗️',qids:['py_09','py_10','py_21'],block:'b_py_3'},
+ {id:'p6',track:'py',title:'Jefe: Python moderno',icon:'👑',boss:true,qids:['py_11','py_12','py_16','py_17','py_18','py_20','py_22'],block:null},
+
+ {id:'s1',track:'css',title:'Selectores y cajas',icon:'📐',qids:['css_01','css_02','css_13','css_18'],block:null},
+ {id:'s2',track:'css',title:'Flexbox',icon:'↔️',qids:['css_03','css_04'],block:'b_css_1'},
+ {id:'s3',track:'css',title:'Grid',icon:'🔲',qids:['css_05','css_06'],block:'b_css_4'},
+ {id:'s4',track:'css',title:'Capas y Position',icon:'🧱',qids:['css_07','css_08','css_16'],block:'b_css_3'},
+ {id:'s5',track:'css',title:'Jefe: Responsive',icon:'👑',boss:true,qids:['css_09','css_10','css_11','css_12','css_14','css_15','css_17'],block:'b_css_2'},
+
+ {id:'d1',track:'data',title:'Consultar',icon:'🔍',qids:['data_01','data_02','data_13'],block:null},
+ {id:'d2',track:'data',title:'Agrupar y filtrar',icon:'🧮',qids:['data_03','data_04','data_14'],block:'b_data_1'},
+ {id:'d3',track:'data',title:'Unir tablas',icon:'🔗',qids:['data_05','data_06','data_15'],block:'b_data_2'},
+ {id:'d4',track:'data',title:'Claves e índices',icon:'🔑',qids:['data_07','data_08'],block:null},
+ {id:'d5',track:'data',title:'Jefe: Modelo de datos',icon:'👑',boss:true,qids:['data_09','data_10','data_11','data_12'],block:'b_data_3'},
+
+ {id:'a1',track:'api',title:'HTTP en 60 s',icon:'🌐',qids:['api_01','api_02'],block:'b_api_1'},
+ {id:'a2',track:'api',title:'Verbos REST',icon:'🛠️',qids:['api_03','api_04'],block:null},
+ {id:'a3',track:'api',title:'Auth y errores',icon:'🔐',qids:['api_05','api_06'],block:null},
+ {id:'a4',track:'api',title:'Jefe: API real',icon:'👑',boss:true,qids:['api_07','api_08','api_09','api_10','api_11','api_12'],block:'b_api_2'},
+
+ {id:'o1',track:'oop',title:'Clases y objetos',icon:'🏛️',qids:['oop_01','oop_02'],block:'b_oop_1'},
+ {id:'o2',track:'oop',title:'Herencia y polimorfismo',icon:'🧬',qids:['oop_03','oop_04'],block:'b_oop_2'},
+ {id:'o3',track:'oop',title:'Composición y SOLID',icon:'🧩',qids:['oop_05','oop_06','oop_07','oop_08'],block:null},
+ {id:'o4',track:'oop',title:'Jefe: Patrones',icon:'👑',boss:true,qids:['oop_09','oop_10','oop_11','oop_12'],block:null},
+];
+
+/* ============================================================
+   CONTENIDO — Desafíos, escribidor, bugs y parejas
+   ============================================================ */
+const DRILLS = [
+ {id:'d1',skill:'Arrays',lang:'JS',prompt:'Suma los cuadrados de los números pares de un array.',hint:'filter, luego map, luego reduce.',xp:80},
+ {id:'d2',skill:'Strings',lang:'JS',prompt:'Invierte las palabras de una frase (no las letras).',hint:'split(" "), reverse(), join(" ").',xp:70},
+ {id:'d3',skill:'List comprehension',lang:'Python',prompt:'Crea una lista con los positivos al cubo.',hint:'[x**3 for x in nums if x>0]',xp:80},
+ {id:'d4',skill:'Diccionarios',lang:'Python',prompt:'Cuenta la frecuencia de cada palabra en una lista.',hint:'dict.get(p,0)+1 o collections.Counter.',xp:90},
+ {id:'d5',skill:'Grid',lang:'CSS',prompt:'Crea un layout de 3 columnas iguales con Grid.',hint:'display:grid; grid-template-columns:1fr 1fr 1fr;',xp:60},
+ {id:'d6',skill:'Agregación',lang:'SQL',prompt:'Promedio de edad por ciudad, solo ciudades con más de 2 usuarios.',hint:'GROUP BY city HAVING COUNT(*)>2',xp:100},
+ {id:'d7',skill:'Strings',lang:'JS',prompt:'Escribe una función que diga si una palabra es palíndromo.',hint:'Compara la palabra con su versión invertida.',xp:80},
+ {id:'d8',skill:'Arrays',lang:'JS',prompt:'Elimina los duplicados de un array.',hint:'new Set(arr) o filter con indexOf.',xp:70},
+ {id:'d9',skill:'Bucles',lang:'Python',prompt:'Devuelve el mayor de una lista sin usar max().',hint:'Recorre la lista guardando el mayor visto.',xp:80},
+ {id:'d10',skill:'Agregación',lang:'SQL',prompt:'Cuenta usuarios por país, de mayor a menor.',hint:'GROUP BY country ORDER BY COUNT(*) DESC',xp:90},
+ {id:'d11',skill:'Flexbox',lang:'CSS',prompt:'Centra un div vertical y horizontalmente con flex.',hint:'justify-content y align-items: center.',xp:60},
+ {id:'d12',skill:'Estructuras',lang:'Python',prompt:'Devuelve los elementos que aparecen en las dos listas, sin repetidos.',hint:'set(a) & set(b) o comprensiones con in.',xp:85},
+ {id:'d13',skill:'Caché',lang:'JS',prompt:'Implementa una función memoize(fn) que guarde los resultados ya calculados.',hint:'Crea un objeto clave→resultado y devuélvelo si existe.',xp:120},
+ {id:'d14',skill:'Consultas',lang:'SQL',prompt:'Devuelve el segundo producto más caro de cada categoría.',hint:'ORDER BY precio DESC + LIMIT 1 por grupo, o una CTE con ROW_NUMBER().',xp:110},
+ {id:'d15',skill:'API',lang:'JS',prompt:'Escribe una función que haga fetch con reintentos y timeout.',hint:'Promise.race con setTimeout y un contador de intentos.',xp:120},
+];
+
+const CODE_CH = [
+ {lang:'Python',track:'py',skill:'print',p:'Escribe el código que muestre: Hola',ch:['print(','"Hola"',')'],ok:[/^print\(["']hola["']\)$/],sol:'print("Hola")',hint:'print( + texto entre comillas + )',xp:40},
+ {lang:'JS',track:'js',skill:'Variables',p:'Declara una constante llamada nombre con el texto "Ana"',ch:['const ','nombre',' = ','"Ana"',';'],ok:[/^constnombre=["']ana["'];?$/],sol:'const nombre = "Ana";',hint:'const nombre = ...',xp:50},
+ {lang:'Python',track:'py',skill:'Bucles',p:'Escribe un bucle for que repita 5 veces (usa i)',ch:['for i in ','range(','5','):'],ok:[/^foriinrange\(5\):$/],sol:'for i in range(5):',hint:'for i in range(N):',xp:60},
+ {lang:'SQL',track:'data',skill:'SELECT',p:'Trae todas las columnas de la tabla users',ch:['SELECT ','*',' FROM ','users',';'],ok:[/^select\*fromusers;?$/],sol:'SELECT * FROM users;',hint:'SELECT * FROM tabla',xp:50},
+ {lang:'JS',track:'js',skill:'Flechas',p:'Crea la función flecha doble que multiplica n por 2',ch:['const doble = ','n =>',' n * 2',';'],ok:[/^(const|let)doble=\(?n\)?=>(n\*2|\{returnn\*2;?\});?$/],sol:'const doble = n => n * 2;',hint:'const doble = n => ...',xp:70},
+ {lang:'JS',track:'js',skill:'Arrays',p:'Filtra los pares del array nums',ch:['nums','.filter(','n => ','n % 2 === 0',')'],ok:[/^(const\w+=)?nums\.filter\(\(?n\)?=>n%2===?0\);?$/],sol:'nums.filter(n => n % 2 === 0)',hint:'filter + resto de dividir entre 2 igual a 0',xp:80},
+ {lang:'CSS',track:'css',skill:'Flexbox',p:'Centra un div con flex (3 propiedades en una línea)',ch:['display:flex;','justify-content:center;','align-items:center;'],ok:[/display:flex/,/justify-content:center/,/align-items:center/],sol:'display:flex; justify-content:center; align-items:center;',hint:'display, justify-content y align-items',xp:60},
+ {lang:'Python',track:'py',skill:'Diccionarios',p:'Crea un diccionario vacío llamado datos',ch:['datos = ','{}'],ok:[/^datos={}$/],sol:'datos = {}',hint:'nombre = { ... }',xp:40},
+ {lang:'JS',track:'js',skill:'Funciones',p:'Define una función saludar que devuelve "hola"',ch:['function saludar() {','return ','"hola"','; }'],ok:[/^functionsaludar\(\)(\{)?return["']hola["'];?\}?$/],sol:'function saludar(){ return "hola"; }',hint:'function saludar() { return ... }',xp:70},
+ {lang:'SQL',track:'data',skill:'Filtro',p:'Muestra los usuarios cuyo nombre empieza por A',ch:["SELECT * FROM users WHERE name LIKE 'A%'"],ok:[/^select\*fromuserswherenamelike'a%'?$/],sol:"SELECT * FROM users WHERE name LIKE 'A%';",hint:'LIKE con % al final = empieza por',xp:75},
+];
+
+const BUG_QS = [
+ {code:'function suma(a, b) {\n  return a - b;\n}',q:'¿Qué está mal?',opts:['Resta en vez de sumar','Falta return','Sobra un parámetro','Nada'],ans:0,exp:'return a - b → debería ser a + b.'},
+ {code:'const arr = [1,2,3];\nconsole.log(arr.lenght);',q:'¿Qué está mal?',opts:['lenght es typo de length','Falta punto y coma','arr no existe','Nada'],ans:0,exp:'Es length, no lenght.'},
+ {code:'for (let i = 0; i < 10; i--) {\n  console.log(i);\n}',q:'¿Qué está mal?',opts:['i-- debería ser i++','Falta inicialización','Falta condición','Nada'],ans:0,exp:'i-- decrementa: el bucle nunca termina.'},
+ {code:'let x = 10;\nif (x = 5) {\n  console.log("cinco");\n}',q:'¿Qué está mal?',opts:['Uso = en vez de ===','x debería ser const','Falta else','Nada'],ans:0,exp:'x = 5 asigna en vez de comparar.'},
+ {code:'function f() {\n  return\n  5;\n}',q:'¿Qué está mal?',opts:['return y 5 en líneas distintas → retorna undefined','Falta tipo','Falta llaves','Nada'],ans:0,exp:'El ; implícito tras return corta la función.'},
+ {code:'const obj = {a:1, b:2};\nconsole.log(obj.a + obj["c"]);',q:'¿Qué está mal?',opts:['obj["c"] no existe → NaN','obj.a falla','Falta coma','Nada'],ans:0,exp:'1 + undefined = NaN.'},
+ {code:'let n = 5;\nwhile (n > 0) {\n  console.log(n);\n}',q:'¿Qué está mal?',opts:['Falta n-- → bucle infinito','Falta return','Falta if','Nada'],ans:0,exp:'n nunca se decrementa: bucle infinito.'},
+ {code:'const nums = [1,2,3];\nnums.push(4);\nnums = [];',q:'¿Qué está mal?',opts:['const no se puede reasignar','push no funciona','Falta punto y coma','Nada'],ans:0,exp:'nums es const: no se puede reasignar (sí mutar con push).'},
+ {code:'const lista = [1,2,3];\nfor (let i = 0; i <= lista.length; i++) {\n  console.log(lista[i]);\n}',q:'¿Qué está mal?',opts:['Usa <= en vez de < (imprime undefined al final)','Falta const','lista no existe','Nada'],ans:0,exp:'El último índice válido es length-1.'},
+ {code:'function saludar(nombre) {\n  console.log("Hola " + nombre)\n}\nsaludar();',q:'¿Qué está mal?',opts:['No se pasa el argumento: imprime "Hola undefined"','Falta return','Nombre mal escrito','Nada'],ans:0,exp:'Un parámetro sin argumento vale undefined.'},
+ {code:'const n = 5;\nn = n + 1;',q:'¿Qué está mal?',opts:['const no se puede reasignar','Falta let','n no existe','Nada'],ans:0,exp:'const fija el vínculo: usa let si quieres reasignar.'},
+ {code:'JSON.parse("{a: 1}")',q:'¿Qué está mal?',opts:['Las claves JSON van entre comillas dobles','Falta paréntesis','JSON no existe','Nada'],ans:0,exp:'JSON exige comillas dobles en las claves y en los strings.'},
+];
+
+const MATCH_QS = [
+ {q:'¿Qué hace Array.map()?',opts:['Filtra','Transforma y devuelve un array nuevo','Suma','Ordena'],ans:1,exp:'map transforma cada elemento y devuelve un array nuevo.'},
+ {q:'¿Qué hace Array.filter()?',opts:['Transforma','Filtra por condición','Suma','Ordena'],ans:1,exp:'filter devuelve los que cumplen la condición.'},
+ {q:'¿Qué hace Array.reduce()?',opts:['Filtra','Transforma','Reduce a un solo valor','Ordena'],ans:2,exp:'reduce acumula todos en un único resultado.'},
+ {q:'¿Qué es una Promise?',opts:['Valor futuro','Tipo de array','Función','Error'],ans:0,exp:'Promise representa un resultado que llegará en el futuro.'},
+ {q:'¿Qué hace async/await?',opts:['Bloquea el hilo','Espera promesas sin callbacks','Crea un bucle','Importa módulos'],ans:1,exp:'await pausa la función hasta que la promesa se resuelve.'},
+ {q:'¿Qué es un closure?',opts:['Un bucle','Una función que recuerda su ámbito','Un objeto','Un error'],ans:1,exp:'Un closure captura las variables del ámbito donde se creó.'},
+ {q:'¿Qué hace JSON.parse()?',opts:['A string','String a objeto','Clona','Limpia'],ans:1,exp:'Convierte un texto JSON en un objeto de JavaScript.'},
+ {q:'¿Qué es git commit?',opts:['Sube al remoto','Guarda un snapshot local','Crea una rama','Fusiona'],ans:1,exp:'commit guarda un snapshot local en el repositorio.'},
+ {q:'¿Qué hace Array.includes()?',opts:['Ordena','Dice si un valor está en el array','Une arrays','Elimina duplicados'],ans:1,exp:'includes devuelve true o false.'},
+ {q:'¿Qué hace el operador spread (...)?',opts:['Expande los elementos de un iterable','Compara valores','Declara una variable','Detiene un bucle'],ans:0,exp:'Spread copia o expande elementos de un iterable.'},
+];
+
+const BADGES = [
+ {id:'first',emoji:'🚀',name:'Primer nodo',check:s=>(s.levelsDone||0)>=1},
+ {id:'first_boss',emoji:'👑',name:'Primer jefe',check:s=>(s.bossesDone||0)>=1},
+ {id:'streak3',emoji:'🔥',name:'Racha ×3',check:s=>(s.streak||0)>=3},
+ {id:'streak7',emoji:'⚡',name:'Racha ×7',check:s=>(s.streak||0)>=7},
+ {id:'all_core',emoji:'🧱',name:'Fundamentos',check:s=>Object.keys(s.progress||{}).length>0 && ['c1','c2','c3','c4','c5'].every(id=>(s.progress[id]||{}).done)},
+ {id:'all_js',emoji:'🟨',name:'JS completo',check:s=>['j1','j2','j3','j4','j5','j6'].every(id=>(s.progress[id]||{}).done)},
+ {id:'all_py',emoji:'🐍',name:'Python completo',check:s=>['p1','p2','p3','p4','p5','p6'].every(id=>(s.progress[id]||{}).done)},
+ {id:'all_css',emoji:'🎨',name:'CSS completo',check:s=>['s1','s2','s3','s4','s5'].every(id=>(s.progress[id]||{}).done)},
+ {id:'all_data',emoji:'🗄️',name:'Datos completo',check:s=>['d1','d2','d3','d4','d5'].every(id=>(s.progress[id]||{}).done)},
+ {id:'all_api',emoji:'🌐',name:'APIs completo',check:s=>['a1','a2','a3','a4'].every(id=>(s.progress[id]||{}).done)},
+ {id:'all_oop',emoji:'🏛️',name:'POO completo',check:s=>['o1','o2','o3','o4'].every(id=>(s.progress[id]||{}).done)},
+ {id:'exam',emoji:'🎓',name:'Aprobado',check:s=>(s.examScores||[]).some(e=>e.score>=8)},
+ {id:'cp',emoji:'📊',name:'Checkpoint',check:s=>(s.checkpoints||[]).length>=1},
+ {id:'review20',emoji:'🧠',name:'20 repasos',check:s=>(s.totalQuizzes||0)>=20},
+ {id:'perfect',emoji:'💯',name:'Nodo perfecto',check:s=>Object.values(s.progress||{}).some(p=>p.stars===3)},
+ {id:'coder',emoji:'⌨️',name:'Escritor',check:s=>(s.codeCount||0)>=5},
+ {id:'arena',emoji:'⚔️',name:'Guerrero',check:s=>(s.arenaWins||0)>=1},
+];
+
+/* ============================================================
+   BANCO AMPLIADO — 12 preguntas por tema (nivel 1 → 12)
+   ============================================================ */
+const Q_AGENT = [
+ /* ---------------- JavaScript ---------------- */
+ {id:'js_01',track:'js',lang:'JS',code:'¿Qué palabra clave declara una variable que no puede reasignarse?',isText:true,opts:['var','let','const','mutable'],ans:2,exp:'const fija el vínculo: reasignarlo lanza TypeError. let sí se puede reasignar y var tiene reglas más laxas.'},
+ {id:'js_02',track:'js',lang:'JS',code:'console.log(typeof "42")',opts:['"number"','"string"','"object"','"undefined"'],ans:1,exp:'typeof devuelve el tipo en forma de texto. "42" es texto; para obtener un número necesitas Number("42").'},
+ {id:'js_03',track:'js',lang:'JS',code:'console.log(1 === "1")',opts:['true','false','"1"','NaN'],ans:1,exp:'=== exige mismo tipo y mismo valor. 1 es número y "1" es texto, así que da false (con == sería true).'},
+ {id:'js_04',track:'js',lang:'JS',code:'¿Cuál de estos valores es FALSY (se evalúa como false)?',isText:true,opts:['[]','" "','0','"0"'],ans:2,exp:'Los falsy son 0, "", null, undefined, NaN y false. El array vacío y "0" son truthy porque son objetos/texto no vacíos.'},
+ {id:'js_05',track:'js',lang:'JS',code:'const f = () => this;',opts:['Al objeto donde se DEFINIÓ la flecha (ámbito léxico)','Al objeto que llama a la función','Al objeto global, siempre',' Siempre a undefined'],ans:0,exp:'Las funciones flecha no tienen this propio: heredan el del ámbito en el que se crearon.'},
+ {id:'js_06',track:'js',lang:'JS',code:'¿Qué es un closure (cierre)?',isText:true,opts:['Una función que recuerda las variables del ámbito donde se creó','Un bloque de código repetido','Un tipo de variable','Un bucle dentro de una función'],ans:0,exp:'Gracias a un closure un contador interno puede vivir entre llamadas: cada llamada "recuerda" su propio estado.'},
+ {id:'js_07',track:'js',lang:'JS',code:'console.log([1,2,3].reduce((a,b)=>a+b))',opts:['3','6','[1,2,3]','undefined'],ans:1,exp:'reduce acumula todos los elementos y devuelve un único valor: 1+2+3 = 6.'},
+ {id:'js_08',track:'js',lang:'JS',code:'¿Qué método devuelve el PRIMER elemento que cumple una condición?',isText:true,opts:['find','filter','some','includes'],ans:0,exp:'find devuelve el elemento; filter devuelve un array con todos los que cumplen; some devuelve true/false.'},
+ {id:'js_09',track:'js',lang:'JS',code:'const { nombre, edad } = usuario',opts:['Crea variables con esas propiedades del objeto','Copia el objeto en otro','Añade propiedades que no existían','No hace nada'],ans:0,exp:'La desestructuración extrae por nombre las propiedades del objeto en una sola línea.'},
+ {id:'js_10',track:'js',lang:'JS',code:'¿Qué hace await?',isText:true,opts:['Espera a que una promesa se resuelva y devuelve su valor','Pausa todo el programa','Crea un array','Genera un error'],ans:0,exp:'await solo funciona dentro de una función async y extrae el valor resuelto de la promesa.'},
+ {id:'js_11',track:'js',lang:'JS',code:'¿Cuál es la diferencia entre un array y un objeto?',isText:true,opts:['El array es una lista indexada; el objeto un mapa clave-valor','Son exactamente lo mismo','El array solo guarda números','El objeto no puede tener métodos'],ans:0,exp:'El array guarda elementos ordenados por índice (0,1,2…); el objeto guarda propiedades con nombre.'},
+ {id:'js_12',track:'js',lang:'JS',code:'¿Qué define una class en JavaScript?',isText:true,opts:['Una plantilla para crear objetos con sus métodos','Un tipo de array especial','Una función asíncrona','Un bloque de estilo'],ans:0,exp:'class es azúcar sintáctico sobre prototipos: define el constructor y los métodos que compartirán las instancias.'},
+
+ /* ---------------- Python ---------------- */
+ {id:'py_01',track:'py',lang:'Python',code:'¿Cuál es la diferencia entre una lista y una tupla?',isText:true,opts:['La tupla es inmutable; la lista se puede modificar','La lista no tiene orden','Son idénticas','La tupla solo admite números'],ans:0,exp:'La tupla es inmutable: no se puede cambiar tras crearla. Por eso es más rápida y puede usarse como clave de diccionario.'},
+ {id:'py_02',track:'py',lang:'Python',code:'usuario["nombre"]',opts:['Accede al valor de la clave "nombre" del diccionario','Accede al segundo elemento','Crea un diccionario','Da error siempre'],ans:0,exp:'En un diccionario se accede por clave con corchetes. Si la clave no existe salta un KeyError; usa .get(clave, defecto) para evitarlo.'},
+ {id:'py_03',track:'py',lang:'Python',code:'¿Cómo se crea una lista vacía en Python?',isText:true,opts:['[] o list()','{}','new Array()','None'],ans:0,exp:'[] y list() crean listas vacías. {} es un diccionario vacío y None es la ausencia de valor.'},
+ {id:'py_04',track:'py',lang:'Python',code:'nombre = "Ana"\nf"Hola, {nombre}"',opts:['Una f-string: una cadena con {} que se sustituye por la variable','Un comentario','Un formato de fecha','Una función'],ans:0,exp:'Las f-strings permiten interpolar variables y expresiones dentro de una cadena de forma legible.'},
+ {id:'py_05',track:'py',lang:'Python',code:'for i, valor in enumerate(lista):',opts:['Recorre la lista devolviendo índice y valor','Recorre solo los valores pares','Ordena la lista','Crea un diccionario'],ans:0,exp:'enumerate() empareja cada elemento con su posición, sin necesidad de un contador manual.'},
+ {id:'py_06',track:'py',lang:'Python',code:'lista.append(x)  vs  lista.extend(otros)',opts:['append añade UN elemento; extend añade varios','append añade varios; extend añade uno','Son idénticas','extend crea una copia'],ans:0,exp:'append("a", "b") no vale: espera un único argumento. extend([1,2]) concatena todos los elementos.'},
+ {id:'py_07',track:'py',lang:'Python',code:'@decorador\ndef funcion(): ...',opts:['Una función que envuelve a otra para ampliar su comportamiento','Una clase','Un bucle','Un import'],ans:0,exp:'El decorador recibe la función y devuelve otra (normalmente la envuelve con código extra).'},
+ {id:'py_08',track:'py',lang:'Python',code:'try:\n  risky()\nexcept ValueError as e:\n  ...',opts:['Permite gestionar un error sin romper el programa','Repite el bloque hasta que funcione','Crea una clase','Importa un módulo'],ans:0,exp:'try/except captura la excepción concreta indicada y permite seguir con un plan B.'},
+ {id:'py_09',track:'py',lang:'Python',code:'a is b   vs   a == b',opts:['is compara identidad (el mismo objeto); == compara valor','No hay diferencia','is es más rápido siempre','== solo funciona con números'],ans:0,exp:'"a" is "a" puede ser False si son cadenas distintas con el mismo contenido; == compara lo que contienen.'},
+ {id:'py_10',track:'py',lang:'Python',code:'def f(*args, **kwargs):',opts:['args agrupa los posicionales extra en una tupla; kwargs los de palabra clave en un dict','Repite la función','Crea una lista y un dict fijos','Nada especial'],ans:0,exp:'*args y **kwargs permiten funciones con número variable de argumentos.'},
+ {id:'py_11',track:'py',lang:'Python',code:'class Perro:\n    def __init__(self, nombre):',opts:['Define una plantilla de objetos; __init__ prepara cada instancia','Un comentario','Una función que no usa','Un bucle'],ans:0,exp:'__init__ se ejecuta al crear el objeto y normalmente guarda sus atributos con self.'},
+ {id:'py_12',track:'py',lang:'Python',code:'def cuenta():\n    i = 0\n    while True:\n        i += 1\n        yield i',opts:['Es un generador: produce valores bajo demanda sin cargar todo en memoria','Es una clase','Ordena la lista','Formatea texto'],ans:0,exp:'Con yield la función devuelve un generador: cada next() produce el siguiente valor y sigue donde se quedó.'},
+
+ /* ---------------- CSS ---------------- */
+ {id:'css_01',track:'css',lang:'CSS',code:'¿Qué es el "box model" de CSS?',isText:true,opts:['Cada elemento es una caja con contenido, padding, borde y margen','Cada elemento es una tabla','Solo hay dos capas','Es un tipo de variable'],ans:0,exp:'Contenido → padding → borde → margen. El ancho total depende de cómo sumes esas cuatro partes.'},
+ {id:'css_02',track:'css',lang:'CSS',code:'¿Qué selector apunta a un elemento por su id?',isText:true,opts:['#id',' .id','id','*id'],ans:0,exp:'El # precede al id y el . a las clases. El id es único en la página.'},
+ {id:'css_03',track:'css',lang:'CSS',code:'box-sizing: border-box;',opts:['El ancho declarado incluye padding y borde','Quita el margen','Fija la altura','Oculta el desbordamiento'],ans:0,exp:'Con border-box el width es el tamaño final de la caja: mucho más predecible al maquetar.'},
+ {id:'css_04',track:'css',lang:'CSS',code:'¿Qué controla justify-content en Flexbox?',isText:true,opts:['La distribución de los hijos en el eje principal','El eje secundario','El z-index','El color de fondo'],ans:0,exp:'En flex horizontal el eje principal es horizontal; en column, vertical. align-items hace el resto.'},
+ {id:'css_05',track:'css',lang:'CSS',code:'¿Qué selector elige los HIJOS DIRECTOS de un div?',isText:true,opts:['div > p','div p','div + p','div ~ p'],ans:0,exp:'> es el combinador de hijo directo; el espacio es descendiente (cualquier nivel) y + / ~ son hermanos.'},
+ {id:'css_06',track:'css',lang:'CSS',code:'¿Para qué sirve la propiedad gap en Grid o Flex?',isText:true,opts:['Para el espacio entre los hijos','Para el margen externo de la caja','Para el borde','Para el relleno interno del contenedor'],ans:0,exp:'gap separa los hijos entre sí sin necesidad de margins que se accumulan en los bordes.'},
+ {id:'css_07',track:'css',lang:'CSS',code:'¿Para qué sirve z-index?',isText:true,opts:['Para el orden de apilamiento de elementos posicionados','Para el tamaño','Para la opacidad','Para el color del texto'],ans:0,exp:'Solo afecta a elementos posicionados (o con flex/grid order): un número mayor se dibuja encima.'},
+ {id:'css_08',track:'css',lang:'CSS',code:'¿Cuál es la diferencia entre rem y px?',isText:true,opts:['rem es relativo a la fuente de la raíz; px son píxeles fijos','rem no existe','px es relativo y rem absoluto','Son iguales'],ans:0,exp:'1rem = el tamaño de fuente del html (16 px por defecto). Con rem el texto escala con las preferencias del usuario.'},
+ {id:'css_09',track:'css',lang:'CSS',code:'@media (max-width: 700px) { ... }',opts:['Aplica reglas según el tamaño de la pantalla','Es un selector','Es una propiedad','Es un framework'],ans:0,exp:'Una media query hace el diseño adaptable: cambias el layout cuando el viewport es estrecho.'},
+ {id:'css_10',track:'css',lang:'CSS',code:'position: sticky;',opts:['Se comporta como normal hasta que su contenedor se mueve, y entonces queda fijo','Siempre fijo a la ventana','Nunca se mueve','Oculta el elemento'],ans:0,exp:'Es la base de las cabeceras pegajosas: top: 0 hace que se detenga al hacer scroll.'},
+ {id:'css_11',track:'css',lang:'CSS',code:'¿Cómo logras un texto que responde al tamaño de pantalla sin media queries?',isText:true,opts:['Con clamp() y unidades relativas (%, vw, rem)','Con position: absolute','Con z-index','Con display: none'],ans:0,exp:'clamp(min, preferido, max) deja que el texto fluya entre un tamaño mínimo y uno máximo sin saltos.'},
+ {id:'css_12',track:'css',lang:'CSS',code:'¿Qué es la cascada en CSS?',isText:true,opts:['El orden en que se resuelven las reglas; gana la última si la especificidad empata','La jerarquía del HTML','El orden del DOM','El orden de carga de los archivos'],ans:0,exp:'Si dos reglas empatan en especificidad, gana la que aparece después en la hoja de estilos.'},
+
+ /* ---------------- Datos / SQL ---------------- */
+ {id:'data_01',track:'data',lang:'SQL',code:'¿Qué hace la cláusula SELECT?',isText:true,opts:['Pide columnas y filas de una tabla','Inserta filas','Borra filas','Actualiza valores'],ans:0,exp:'SELECT es la lectura; INSERT, UPDATE y DELETE son las de escritura.'},
+ {id:'data_02',track:'data',lang:'SQL',code:'¿Qué es una clave primaria?',isText:true,opts:['Una columna (o conjunto) que identifica de forma única cada fila','Una columna que se puede repetir','Una regla de formato','Un tipo de índice'],ans:0,exp:'La clave primaria no se puede repetir ni quedar vacía: es la identidad de la fila.'},
+ {id:'data_03',track:'data',lang:'SQL',code:'¿Qué es una clave foránea?',isText:true,opts:['Una columna que referencia la clave primaria de otra tabla','Una clave que se genera sola','Un índice único','Una vista'],ans:0,exp:'Mantiene la integridad referencial: no puedes insertar una orden de un usuario que no existe.'},
+ {id:'data_04',track:'data',lang:'SQL',code:'¿Qué efecto tiene crear un índice?',isText:true,opts:['Acelera las búsquedas a cambio de más espacio y escrituras más lentas','Ordena siempre la tabla','Impide duplicados','Reduce el tamaño de la tabla'],ans:0,exp:'Un índice es como el índice de un libro: buscar es más rápido, pero actualizar cada fila tiene coste.'},
+ {id:'data_05',track:'data',lang:'SQL',code:'¿Qué significa ACID en una transacción?',isText:true,opts:['Atomicidad, Consistencia, Aislamiento y Durabilidad','Una marca de agua del motor','Un tipo de consulta','Un formato de fecha'],ans:0,exp:'Las cuatro garantías que hacen fiable una transacción: o pasa todo, o no pasa nada.'},
+ {id:'data_06',track:'data',lang:'SQL',code:'BEGIN; UPDATE a; UPDATE b; COMMIT;',opts:['Un grupo de operaciones que se aplica todo o nada','Una consulta de lectura','Un índice','Un trigger'],ans:0,exp:'Si algo falla a mitad, el ROLLBACK deja la base de datos como estaba.'},
+ {id:'data_07',track:'data',lang:'SQL',code:'LEFT JOIN vs INNER JOIN',opts:['LEFT JOIN conserva todas las filas de la tabla izquierda, aun sin coincidencia','Son idénticos','LEFT JOIN solo funciona con dos columnas','INNER JOIN nunca devuelve filas'],ans:0,exp:'LEFT JOIN devuelve NULL en las columnas de la derecha cuando no hay coincidencia: ideal para listados completos.'},
+ {id:'data_08',track:'data',lang:'SQL',code:'SELECT * FROM t WHERE id IN (SELECT id FROM otra)',opts:['Una subconsulta: una consulta anidada dentro de otra','Un índice','Una vista materializada','Un trigger'],ans:0,exp:'La subconsulta se ejecuta primero y su resultado filtra la consulta principal.'},
+ {id:'data_09',track:'data',lang:'SQL',code:'¿Qué busca la normalización?',isText:true,opts:['Organizar los datos para reducir redundancia y dependencias','Duplicar datos para-speed','Evitar índices','Ordenar por fecha'],ans:0,exp:'Cada forma normal reduce la redundancia y hace que las actualizaciones no se contradigan.'},
+ {id:'data_10',track:'data',lang:'SQL',code:'¿Qué garantiza la integridad referencial?',isText:true,opts:['Que no haya referencias a filas que no existen','Que los valores sean únicos','Que la tabla esté ordenada','Que las consultas sean rápidas'],ans:0,exp:'La clave foránea impide guardar un id de usuario o producto que no está en su tabla.'},
+ {id:'data_11',track:'data',lang:'SQL',code:'CREATE VIEW resumen AS SELECT ...',opts:['Una consulta guardada que se usa como una tabla de solo lectura','Una tabla física duplicada','Un índice','Un permiso'],ans:0,exp:'La vista no guarda datos: recalcula la consulta cada vez, así que siempre está al día.'},
+ {id:'data_12',track:'data',lang:'SQL',code:'WITH ranked AS (SELECT ...) SELECT * FROM ranked',opts:['Un CTE: una consulta con nombre reutilizable dentro de otra','Una subconsulta mal formada','Un índice temporal','Una transacción'],ans:0,exp:'El CTE hace legible una consulta compleja y evita copiarte subconsultas largas.'},
+
+ /* ---------------- APIs ---------------- */
+ {id:'api_01',track:'api',lang:'API',code:'¿Qué significa HTTP?',isText:true,opts:['HyperText Transfer Protocol','High Transfer Text Process','Un lenguaje de programación','Un sistema de bases de datos'],ans:0,exp:'HTTP es el protocolo con el que el cliente y el servidor intercambian mensajes.'},
+ {id:'api_02',track:'api',lang:'API',code:'¿Qué método HTTP se usa para LEER un recurso?',isText:true,opts:['GET','POST','DELETE','PATCH'],ans:0,exp:'GET pide, POST crea, PUT/PATCH actualizan y DELETE borra.'},
+ {id:'api_03',track:'api',lang:'API',code:'¿Qué método HTTP se usa para CREAR un recurso nuevo?',isText:true,opts:['POST','GET','HEAD','OPTIONS'],ans:0,exp:'POST envía datos para que el servidor cree el recurso. Suele devolver un 201 con el nuevo recurso.'},
+ {id:'api_04',track:'api',lang:'API',code:'Una API responde con el código HTTP 404',opts:['El recurso no existe','Todo correcto','No tienes permiso','Error interno del servidor'],ans:0,exp:'404 = Not Found. Si es un 403 es que no tienes permiso; un 401, que no estás autenticado.'},
+ {id:'api_05',track:'api',lang:'API',code:'Una API responde con el código HTTP 401',opts:['No estás autenticado: falta o caduca el token','No tienes permiso sobre ese recurso','El servidor falló','El recurso no existe'],ans:0,exp:'401 significa "no sé quién eres" (falta autenticación). 403 significa "sé quién eres pero no puedes".'},
+ {id:'api_06',track:'api',lang:'API',code:'Authorization: Bearer eyJhbGciOi...',opts:['Un token de acceso que demuestra quién eres','El tipo de contenido del cuerpo','El nombre del servidor','La versión de la API'],ans:0,exp:'Bearer significa que el cliente manda el token y el servidor lo valida (típicamente un JWT).'},
+ {id:'api_07',track:'api',lang:'API',code:'¿Qué es JSON?',isText:true,opts:['Un formato de texto para datos estructurados (objetos y arrays)','Un lenguaje de programación','Un protocolo de red','Un sistema de ficheros'],ans:0,exp:'Es texto plano con clave-valor: fácil de generar en cualquier lenguaje y de leer en el navegador.'},
+ {id:'api_08',track:'api',lang:'API',code:'Una llamada desde el navegador es bloqueada por CORS',opts:['El navegador no permite que otra origen lea la respuesta sin permiso del servidor','La API está caída','Falta el token','La URL está mal escrita'],ans:0,exp:'CORS es un mecanismo del navegador: el servidor debe responder con Access-Control-Allow-Origin para permitir el origen.'},
+ {id:'api_09',track:'api',lang:'API',code:'GET /api/usuarios?pagina=2&limite=20',opts:['Ejemplo de paginación: no traes todos los registros de golpe','Un filtro por nombre','Una ordenación','Una petición eliminada'],ans:0,exp:'Paginar es obligatorio cuando hay muchos datos: la respuesta sigue siendo ligera y rápida.'},
+ {id:'api_10',track:'api',lang:'API',code:'Un PUT a la misma URL dos veces deja el recurso en el mismo estado',opts:['Es idempotente: repetir la misma petición no cambia el resultado','Falla la segunda vez','Siempre crea un recurso nuevo','Solo funciona con GET'],ans:0,exp:'GET, PUT y DELETE son idempotentes; POST no lo es. Eso permite reintentar con seguridad.'},
+ {id:'api_11',track:'api',lang:'API',code:'Una API responde con 429 Too Many Requests',opts:['Has superado el límite de peticiones: haz una pausa y reintenta','La URL no existe','Faltan permisos','El servidor está sobrecargado siempre'],ans:0,exp:'El rate limit protege la API. Suele indicar cuántos segundos esperar en la cabecera Retry-After.'},
+ {id:'api_12',track:'api',lang:'API',code:'Reintentar una petición que falla con backoff exponencial',opts:['Espera cada vez más entre reintentos para no saturar el servidor','Reintenta sin parar','Ignora los errores','Cambia el método a POST'],ans:0,exp:'Empezar rápido y espirar cada vez evita la avalancha de reintentos (thundering herd) cuando el servicio vuelve.'},
+
+ /* ---------------- POO ---------------- */
+ {id:'oop_01',track:'oop',lang:'OOP',code:'class Coche:\n    def __init__(self, color): ...',opts:['Una plantilla que describe cómo crear objetos de ese tipo','Un tipo de variable','Una función sin efecto','Una tabla de base de datos'],ans:0,exp:'La clase define la estructura (atributos) y el comportamiento (métodos) de sus instancias.'},
+ {id:'oop_02',track:'oop',lang:'OOP',code:'mi_coche = Coche("rojo")',opts:['Crea una instancia (un objeto concreto) de la clase Coche','Define una clase nueva','Llama a un método estático','Borra la clase'],ans:0,exp:'La instancia tiene sus propios valores de atributos pero comparte los métodos de la clase.'},
+ {id:'oop_03',track:'oop',lang:'OOP',code:'class Coche:\n    ...\nclass CocheElectrico(Coche):\n    ...',opts:['Herencia: la subclase reutiliza y amplía lo de la clase padre','Polimorfismo','Encapsulamiento','Abstracción'],ans:0,exp:'La herencia evita repetir código: el hijo hereda atributos y métodos del padre.'},
+ {id:'oop_04',track:'oop',lang:'OOP',code:'Cada clase implementa speak() de forma distinta pero la llamada es la misma',opts:['Polimorfismo: una misma interfaz, comportamientos distintos','Herencia','Serialización','Compilación'],ans:0,exp:'El polimorfismo permite tratar objetos distintos de la misma forma sin saber su clase real.'},
+ {id:'oop_05',track:'oop',lang:'OOP',code:'class Cuenta:\n    def __init__(self): self._saldo = 0\n    def saldo(self): return self._saldo',opts:['Encapsulamiento: el estado interno se oculta detrás de una interfaz','Herencia','Polimorfismo','Serialización'],ans:0,exp:'Con el prefijo _ se marca la intención de uso interno; quien la usa llama a saldo() y no toca el dato.'},
+ {id:'oop_06',track:'oop',lang:'OOP',code:'Una clase abstracta que define QUÉ hay que hacer pero no CÓMO',opts:['Abstracción','Encapsulamiento','Herencia múltiple','Polimorfismo'],ans:0,exp:'La abstracción oculta la complejidad: el que la usa sabe qué hace, no cómo está implementada.'},
+ {id:'oop_07',track:'oop',lang:'OOP',code:'class Motor:\n    ...\nclass Coche:\n    def __init__(self): self.motor = Motor()',opts:['Composición: un objeto está formado por otros objetos','Herencia','Abstracción','Serialización'],ans:0,exp:'La composición suele preferirse a la herencia: acopla menos y se puede cambiar la pieza.'},
+ {id:'oop_08',track:'oop',lang:'OOP',code:'¿Qué significa la "S" de SOLID?',isText:true,opts:['Single Responsibility: una clase, una responsabilidad','Subclassing: siempre heredar','Static: todo debe ser estático','Syntax: sintaxis estricta'],ans:0,exp:'Una clase que hace una sola cosa es más fácil de entender, probar y cambiar.'},
+ {id:'oop_09',track:'oop',lang:'OOP',code:'Un objeto se registra como oyente y recibe avisos cuando el estado del emisor cambia',opts:['Patrón Observador','Patrón Singleton','Patrón Factory','Patrón Strategy'],ans:0,exp:'Es la base del event listener del navegador, de las colas de mensajes y de los frameworks reactivos.'},
+ {id:'oop_10',track:'oop',lang:'OOP',code:'Una clase que garantiza que solo exista una instancia en todo el programa',opts:['Patrón Singleton','Patrón Observador','Patrón Factory','Patrón Decorador'],ans:0,exp:'Útil para recursos únicos (configuración, conexión). Con cuidado: introduce estado global.'},
+ {id:'oop_11',track:'oop',lang:'OOP',code:'crear("factura") devuelve una Factura o una FacturaRecta según el tipo',opts:['Patrón Factory: crea objetos sin acoplarse a la clase concreta','Patrón Singleton','Patrón Strategy','Patrón Observer'],ans:0,exp:'El código que llama pide "una factura" sin saber qué clase concreta se va a instanciar.'},
+ {id:'oop_12',track:'oop',lang:'OOP',code:'class Servicio:\n    def __init__(self, repo): self.repo = repo',opts:['Inyección de dependencias: las dependencias se reciben desde fuera','Herencia','Polimorfismo','Serialización'],ans:0,exp:'Al recibir el repositorio por parámetro puedes cambiarlo (por un mock en los tests) sin tocar la clase.'},
+];
+
+/* ============================================================
+   QUESTIONS — Índice maestro
+   ============================================================ */
+const ALL_QUESTIONS = [].concat(Q_CORE, Q_JS, Q_PY, Q_CSS, Q_DATA, typeof Q_AGENT!=='undefined'?Q_AGENT:[], Q_EXTRA);
+const QBY_ID = {};
+ALL_QUESTIONS.forEach(q=>{ QBY_ID[q.id]=q; });
+
+/* ============================================================
+   MAPA
+   ============================================================ */
+function levelById(id){ return LEVELS.filter(l=>l.id===id)[0]; }
+function trackLevels(t){ return LEVELS.filter(l=>l.track===t); }
+function isUnlocked(level, prevLevel){
+  if(!prevLevel) return true;
+  return !!(state.progress[prevLevel.id] && state.progress[prevLevel.id].done);
+}
+function nextLevel(){
+  for(const t of TRACK_KEYS){
+    const ls = trackLevels(t);
+    for(let i=0;i<ls.length;i++){
+      const p = state.progress[ls[i].id];
+      if(!p || !p.done) return {level:ls[i], track:t, index:i};
+    }
+  }
+  return null;
+}
+function trackProgress(t){
+  const ls = trackLevels(t);
+  const done = ls.filter(l=>(state.progress[l.id]||{}).done).length;
+  const stars = ls.reduce((a,l)=>a+((state.progress[l.id]||{}).stars||0),0);
+  return {done, total:ls.length, stars, max:ls.length*3};
+}
+function renderMap(){
+  const box = $('#mapIslands');
+  box.innerHTML = '';
+  const nxt = nextLevel();
+  TRACK_KEYS.forEach(t=>{
+    const cfg = TRACKS[t];
+    const ls = trackLevels(t);
+    const pr = trackProgress(t);
+    const sec = document.createElement('section');
+    sec.className = 'island';
+    sec.style.setProperty('--tr', cfg.color);
+    sec.innerHTML =
+      '<div class="island-head">'+
+        '<span class="ic">'+cfg.icon+'</span>'+
+        '<div><h3>'+cfg.name+'</h3><div class="meta">'+cfg.desc+' · '+pr.done+'/'+pr.total+' nodos · ⭐'+pr.stars+'</div></div>'+
+        '<div class="bar"><i style="width:'+(pr.total?Math.round(pr.done/pr.total*100):0)+'%"></i></div>'+
+      '</div>';
+    const track = document.createElement('div');
+    track.className = 'map-track';
+    ls.forEach((l,i)=>{
+      const p = state.progress[l.id]||{};
+      const unlocked = isUnlocked(l, i?ls[i-1]:null);
+      const isNext = nxt && nxt.level.id===l.id;
+      const step = document.createElement('div');
+      step.className = 'map-step';
+      const col = [2,1,2,3][i%4];
+      step.style.setProperty('--col', col);
+      const stars = [0,1,2].map(k=>'<i class="'+(k<(p.stars||0)?'on':'')+'">★</i>').join('');
+      step.innerHTML =
+        '<div class="map-link '+(p.done?'done':'')+'"></div>'+
+        '<button class="map-node '+(p.done?'done':'')+(unlocked?'':' locked')+(isNext?' current':'')+(l.boss?' boss':'')+'" '+
+          'data-level="'+l.id+'" aria-label="'+esc(l.title)+'" '+(unlocked?'':'aria-disabled="true"')+'>'+
+          '<span class="idx">'+(i+1)+'</span><span class="em">'+(l.boss?'👑':l.icon)+'</span>'+
+        '</button>'+
+        '<div class="stars">'+stars+'</div>';
+      track.appendChild(step);
+    });
+    sec.appendChild(track);
+    box.appendChild(sec);
+  });
+  $('#btnContinue').textContent = nxt ? ('▶ Continuar: '+nxt.level.title) : '🎉 ¡Aventura completada!';
+  $('#btnContinue').disabled = !nxt;
+}
+$('#mapIslands').addEventListener('click', e=>{
+  const b = e.target.closest('.map-node');
+  if(!b) return;
+  if(b.classList.contains('locked')){ toast('🔒 Completa el nodo anterior','warn'); sfx('bad'); return; }
+  sfx('click');
+  startLevel(b.dataset.level);
+});
+$('#btnContinue').addEventListener('click', ()=>{ const n=nextLevel(); if(n) startLevel(n.level.id); else toast('🏆 ¡Te has completado todas las islas!','big'); });
+$('#btnQuick').addEventListener('click', ()=>{
+  const due = dueCards();
+  if(due.length) runSession(due.slice(0,5).map(q=>({type:'q',q:shuffleOpts(q)})), {title:'Reto rápido', onEnd:()=>go('play')});
+  else {
+    const t = TRACK_KEYS.find(k=>trackProgress(k).done<trackLevels(k).total) || 'core';
+    const ls = trackLevels(t).filter(l=>!(state.progress[l.id]||{}).done);
+    const l = ls[0];
+    if(l) startLevel(l.id); else toast('Nada pendiente por ahora','info');
+  }
+});
+
+/* ============================================================
+   RUNNER (pantalla de reto)
+   ============================================================ */
+const runner = {beats:[], i:0, results:[], correct:0, perfect:0, title:'', onEnd:null, nodeId:null, wrongIds:[]};
+
+function runSession(beats, opts){
+  runner.beats = beats; runner.i = 0; runner.results = []; runner.correct = 0; runner.perfect = 0;
+  runner.title = (opts&&opts.title)||'Reto'; runner.onEnd = (opts&&opts.onEnd)||null; runner.nodeId = (opts&&opts.nodeId)||null;
+  runner.wrongIds = []; runner.xpEarned = 0;
+  const ov = $('#overlay');
+  ov.classList.add('on','runner');
+  nextBeat();
+}
+function runnerHTML(inner){
+  return '<div class="play-shell">'+
+    '<div class="play-head">'+
+      '<button class="btn btn-ghost btn-sm" id="rQuit" aria-label="Salir del reto">✕</button>'+
+      '<div class="bar"><i id="rBar" style="width:'+Math.round(runner.i/runner.beats.length*100)+'%"></i></div>'+
+      '<span class="pill" id="rCount">'+(runner.i+1)+'/'+runner.beats.length+'</span>'+
+    '</div>'+
+    '<div id="rBody">'+inner+'</div>'+
+  '</div>';
+}
+function updateRunnerBar(){
+  const b=$('#rBar'); if(b) b.style.width = Math.round(runner.i/runner.beats.length*100)+'%';
+  const c=$('#rCount'); if(c) c.textContent = Math.min(runner.i+1,runner.beats.length)+'/'+runner.beats.length;
+}
+function nextBeat(){
+  if(runner.i >= runner.beats.length){ return finishRunner(); }
+  updateRunnerBar();
+  const b = runner.beats[runner.i];
+  if(b.type==='q') renderQBeat(b.q);
+  else if(b.type==='block') renderBlockBeat(b.puzzle);
+}
+function quitRunner(){
+  const leave=()=>{
+    $('#overlay').classList.remove('on','runner');
+    $('#sheet').innerHTML='';
+    renderAll();
+  };
+  if(!runner.nodeId || runner.i===0){ leave(); return; }
+  askYesNo('¿Sales del reto?',
+    'Lo que lleves hasta aquí no se guarda en este nodo, pero todo tu resto de progreso se queda intacto.',
+    'Salir', leave);
+}
+document.addEventListener('click', e=>{
+  if(e.target.id==='rQuit') quitRunner();
+});
+
+/* ---------- Beat: pregunta ---------- */
+function renderQBeat(rawQ){
+  const q = shuffleOpts(rawQ);
+  const stem = q.isText ? '<div class="q-text">'+esc(q.code)+'</div>' : '<div class="q-code">'+esc(q.code)+'</div>';
+  const keys = ['A','B','C','D'];
+  const html = runnerHTML(
+    '<span class="q-lang">'+esc(q.lang||'')+' · '+esc(TRACKS[q.track]?TRACKS[q.track].name:'')+'</span>'+
+    '<h3 class="q-stem">¿Cuál es la respuesta?</h3>'+
+    stem+
+    '<div class="opts" id="rOpts">'+
+      q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="k">'+keys[i]+'</span><span class="txt">'+esc(o)+'</span></button>').join('')+
+    '</div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn btn-ghost btn-sm" id="rHint">💡 Pista</button></div>'+
+    '<div class="fb" id="rFb"></div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn btn-primary btn-block hidden" id="rNext">Siguiente →</button></div>'
+  );
+  $('#sheet').innerHTML = html;
+  let answered=false, tries=0, hinted=false;
+  const fb=$('#rFb');
+  $('#rHint').onclick=()=>{
+    hinted=true;
+    fb.className='fb show'; fb.innerHTML='💡 <b>Pista:</b> '+esc(q.exp||'Piensa en el comportamiento, no en la sintaxis.');
+    sfx('click');
+  };
+  $('#rOpts').addEventListener('click', e=>{
+    const b=e.target.closest('.opt'); if(!b||answered) return;
+    answered=true; tries++;
+    state.totalQuizzes++;      // cuenta el intento, acierte o no
+    const i=+b.dataset.i;
+    const ok = i===q.ans;
+    const all = $$('#rOpts .opt');
+    all.forEach(x=>x.disabled=true);
+    if(ok){
+      b.classList.add('good'); sfx('ok'); haptic(12);
+      const xp = hinted ? 15 : 25;
+      addXP(xp); runner.xpEarned += xp; addMomentum(hinted?2:5); markPractice(q.track);
+      state.totalCorrect++;
+      updateSM2(q.id, hinted?3:5);
+      runner.results.push({ok:true, first:tries===1});
+      if(tries===1) runner.perfect++;
+      burstFrom(b,'#2ee6a8',8);
+      fb.className='fb show ok';
+      fb.innerHTML='<span class="xp">✓ +'+xp+' XP</span>'+(hinted?' <span class="dim">(con pista)</span>':'')+'<div class="why">'+esc(q.exp||'')+'</div>';
+      $('#rNext').classList.remove('hidden');
+    } else {
+      b.classList.add('bad'); sfx('bad'); haptic(30);
+      if(all[q.ans]) all[q.ans].classList.add('good');
+      runner.results.push({ok:false, first:false});
+      updateSM2(q.id, tries>=2?1:2);
+      fb.className='fb show bad';
+      fb.innerHTML='<b>✗ No es esa.</b> La correcta está marcada en verde.<div class="why">'+esc(q.exp||'')+'</div>'+
+        '<div class="row" style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="rSkip">Saltar y seguir →</button></div>';
+      const sk=$('#rSkip');
+      if(sk) sk.onclick=()=>{ runner.i++; nextBeat(); };
+      $('#rNext').classList.add('hidden');
+    }
+    updateRunnerBar();
+  });
+  $('#rNext').onclick=()=>{ runner.i++; nextBeat(); };
+}
+
+/* ---------- Beat: ordenar bloques ---------- */
+const BS = {puzzle:null, order:[], sel:null};
+function renderBlockBeat(puzzle){
+  BS.puzzle = puzzle; BS.order = new Array(puzzle.blocks.length).fill(null); BS.sel = null;
+  const html = runnerHTML(
+    '<span class="q-lang">🧩 Bloques · '+esc(TRACKS[puzzle.track]?TRACKS[puzzle.track].name:'')+'</span>'+
+    '<h3 class="q-stem">'+esc(puzzle.title)+'</h3>'+
+    '<p class="hint-line">'+esc(puzzle.prompt)+'</p>'+
+    '<p class="tiny muted" style="margin:-8px 0 12px">Toca un bloque y luego una ranura (o arrástralo con el dedo).</p>'+
+    '<div id="rSlots"></div>'+
+    '<div class="card-title" style="margin:18px 0 8px">Bloques sueltos</div>'+
+    '<div class="blocks" id="rTray"></div>'+
+    '<div class="row" style="margin-top:8px"><button class="btn btn-ghost btn-sm" id="bHint">💡 Pista</button>'+
+    '<button class="btn btn-ghost btn-sm" id="bReset">↺ Reiniciar</button></div>'+
+    '<div class="fb" id="rFb"></div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn btn-primary btn-block" id="bOk">Comprobar orden</button></div>'
+  );
+  $('#sheet').innerHTML = html;
+  drawBlocks();
+  $('#bReset').onclick=()=>{ BS.order=new Array(puzzle.blocks.length).fill(null); BS.sel=null; drawBlocks(); };
+  $('#bHint').onclick=()=>{
+    const fb=$('#rFb');
+    const firstEmpty = BS.order.indexOf(null);
+    if(firstEmpty>=0){ BS.order[firstEmpty]=firstEmpty; drawBlocks(); }
+    fb.className='fb show'; fb.innerHTML='💡 <b>Pista:</b> '+esc(puzzle.exp);
+    sfx('click');
+  };
+  $('#bOk').onclick=()=>{
+    const fb=$('#rFb');
+    if(BS.order.some(x=>x===null)){ fb.className='fb show bad'; fb.innerHTML='Coloca todos los bloques antes de comprobar.'; sfx('bad'); return; }
+    let ok=true;
+    BS.order.forEach((v,i)=>{ if(v!==i) ok=false; });
+    if(ok){
+      sfx('big'); haptic(20); confetti(30);
+      addXP(40); runner.xpEarned += 40; addMomentum(6); markPractice(puzzle.track);
+      runner.results.push({ok:true, first:true}); runner.perfect++;
+      state.totalQuizzes++; state.totalCorrect++;
+      fb.className='fb show ok';
+      fb.innerHTML='<span class="xp">✓ ¡Orden correcto! +40 XP</span><div class="why">'+esc(puzzle.exp)+'</div>';
+      $('#bOk').classList.add('hidden');
+      $('#bHint').classList.add('hidden');
+      $('#bReset').classList.add('hidden');
+      const nx=document.createElement('button');
+      nx.className='btn btn-primary btn-block'; nx.id='rNext'; nx.textContent='Siguiente →'; nx.style.marginTop='14px';
+      nx.onclick=()=>{ runner.i++; nextBeat(); };
+      $('#rBody').appendChild(nx);
+    } else {
+      sfx('bad');
+      $$('#rSlots .slot').forEach((s,i)=>{
+        const block = s.querySelector('.block');
+        if(block) block.classList.add(BS.order[i]===i?'good':'bad');
+      });
+      fb.className='fb show bad';
+      fb.innerHTML='<b>✗ Casi.</b> Hay bloques en posición incorrecta.<div class="why">'+esc(puzzle.exp)+'</div>';
+    }
+  };
+}
+function drawBlocks(){
+  const slots=$('#rSlots'), tray=$('#rTray');
+  if(!slots||!tray) return;
+  slots.innerHTML = BS.puzzle.blocks.map((_,i)=>{
+    const v=BS.order[i];
+    if(v===null) return '<div class="slot" data-slot="'+i+'"><span class="num">'+(i+1)+'</span><span>Elige un bloque</span></div>';
+    const b=BS.puzzle.blocks[v];
+    return '<div class="slot filled" data-slot="'+i+'"><span class="num">'+(i+1)+'</span>'+
+      '<div class="block" data-idx="'+v+'" data-kind="'+b.kind+'"><span class="grab">⠿</span><span>'+esc(b.t)+'</span></div></div>';
+  }).join('');
+  const used = BS.order.filter(x=>x!==null);
+  tray.innerHTML = BS.puzzle.blocks.map((b,i)=>{
+    if(used.indexOf(i)>=0) return '';
+    return '<div class="block '+(BS.sel===i?'sel':'')+'" data-idx="'+i+'" data-kind="'+b.kind+'"><span class="grab">⠿</span><span>'+esc(b.t)+'</span></div>';
+  }).join('');
+}
+function bsPlace(idx, fromSlot, toSlot){
+  const has=v=>v!==null && v!==undefined;
+  if(has(fromSlot)){
+    // Si el destino ya tenía un bloque, se intercambian: nada se pierde.
+    const displaced = has(toSlot) ? BS.order[toSlot] : null;
+    BS.order[fromSlot] = has(displaced) ? displaced : null;
+  }
+  if(has(toSlot)) BS.order[toSlot]=idx;
+  BS.sel=null;
+  sfx('drop');
+  drawBlocks();
+}
+function bsSelect(idx){
+  if(BS.sel===idx){ BS.sel=null; drawBlocks(); return; }
+  BS.sel=idx; sfx('click'); drawBlocks();
+}
+document.addEventListener('click', e=>{
+  const slot = e.target.closest('#rSlots .slot');
+  if(slot && $('#overlay').classList.contains('on') && BS.puzzle){
+    const to = +slot.dataset.slot;
+    if(BS.sel!==null){ bsPlace(BS.sel, null, to); return; }
+    const blk = slot.querySelector('.block');
+    if(blk){ bsPlace(+blk.dataset.idx, to, null); }
+    return;
+  }
+  const blk = e.target.closest('#rTray .block');
+  if(blk && BS.puzzle){ bsSelect(+blk.dataset.idx); }
+});
+/* Arrastrar y soltar (ratón y táctil) */
+(function initDrag(){
+  let dragEl=null, ghost=null, startX=0, startY=0, moving=false, srcIdx=null, fromSlot=null;
+  document.addEventListener('pointerdown', e=>{
+    const b=e.target.closest('.block'); if(!b || !BS.puzzle) return;
+    if(e.button!==undefined && e.button!==0) return;
+    srcIdx=+b.dataset.idx;
+    const sl=b.closest('.slot');
+    fromSlot=sl?+sl.dataset.slot:null;
+    startX=e.clientX; startY=e.clientY; moving=false; dragEl=b;
+  });
+  document.addEventListener('pointermove', e=>{
+    if(!dragEl) return;
+    const dx=e.clientX-startX, dy=e.clientY-startY;
+    if(!moving && Math.abs(dx)+Math.abs(dy)>7){
+      moving=true;
+      const r=dragEl.getBoundingClientRect();
+      ghost=dragEl.cloneNode(true);
+      ghost.style.position='fixed'; ghost.style.zIndex='400'; ghost.style.pointerEvents='none';
+      ghost.style.width=r.width+'px'; ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px';
+      ghost.style.opacity='.92';
+      document.body.appendChild(ghost);
+      dragEl.classList.add('dragging'); dragEl.style.pointerEvents='none';
+    }
+    if(moving && ghost){ ghost.style.left=(e.clientX-ghost.offsetWidth/2)+'px'; ghost.style.top=(e.clientY-ghost.offsetHeight/2)+'px'; }
+  });
+  const end= e=>{
+    if(!dragEl) return;
+    if(ghost){ ghost.remove(); ghost=null; }
+    dragEl.classList.remove('dragging'); dragEl.style.pointerEvents='';
+    const wasMoving=moving, idx=srcIdx, fs=fromSlot;
+    dragEl=null; moving=false; srcIdx=null; fromSlot=null;
+    if(!wasMoving) return;                       // fue un clic: lo gestiona el click
+    const el=document.elementFromPoint(e.clientX,e.clientY);
+    const slot=el&&el.closest?el.closest('#rSlots .slot'):null;
+    const tray=el&&el.closest?el.closest('#rTray'):null;
+    if(slot) bsPlace(idx, fs, +slot.dataset.slot);
+    else if(tray) bsPlace(idx, fs, null);
+  };
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+})();
+
+/* ---------- Fin del reto ---------- */
+function finishRunner(){
+  const total = runner.beats.length;
+  const good = runner.results.filter(r=>r.ok).length;
+  const perfect = runner.perfect;
+  let stars = 0;
+  if(good===total) stars=3; else if(good/total>=0.6) stars=2; else if(good>0) stars=1;
+  const base = runner.nodeId ? (30 + total*15 + perfect*10) : 0;
+  if(base){ addXP(base); addGems(stars); }
+  addMomentum(stars*5);
+  if(runner.nodeId){
+    const l=levelById(runner.nodeId);
+    const prev=state.progress[runner.nodeId]||{stars:0,done:false};
+    state.progress[runner.nodeId]={done:true, stars:Math.max(prev.stars||0,stars), best:Math.max(prev.best||0,good)};
+    if(!(l&&l.boss && (state.progress[runner.nodeId].bossDone))){ }
+    state.levelsDone = Object.keys(state.progress).filter(k=>(state.progress[k]||{}).done).length;
+    state.bossesDone = LEVELS.filter(l=>l.boss && (state.progress[l.id]||{}).done).length;
+  }
+  checkBadges();
+  save(); renderAll();
+  const l = runner.nodeId?levelById(runner.nodeId):null;
+  const next = nextLevel();
+  const html =
+    '<div class="center">'+
+      '<div style="font-size:64px;line-height:1">'+(stars===3?'🏆':stars===2?'🎉':'💪')+'</div>'+
+      '<h3 style="font-size:24px;margin:10px 0 4px">'+(l?esc(l.title):esc(runner.title||'Reto completado'))+'</h3>'+
+      (runner.nodeId?('<div style="font-size:26px;letter-spacing:4px;color:var(--amber)">'+'★'.repeat(stars)+'<span style="opacity:.22">'+'★'.repeat(3-stars)+'</span></div>'):'')+
+      '<p class="tiny dim" style="margin-top:8px">'+good+' de '+total+' retos a la primera</p>'+
+      '<p style="font-size:var(--fs-xl);font-weight:900;color:var(--amber);margin:14px 0">'+
+        (runner.nodeId? ('+'+base+' XP · +'+stars+' 💎') : ('+'+runner.xpEarned+' XP'))+'</p>'+
+      '<div class="row" style="justify-content:center">'+
+        '<button class="btn btn-ghost" id="fMap">🗺️ Al mapa</button>'+
+        (next? '<button class="btn btn-primary" id="fNext">Siguiente: '+esc(next.level.title)+' →</button>':'')+
+      '</div>'+
+    '</div>';
+  $('#sheet').innerHTML = html;
+  $('#overlay').classList.remove('runner');
+  if(stars===3){ confetti(70); sfx('win'); }
+  else { confetti(30); sfx('big'); }
+  $('#fMap').onclick=()=>{ closeSheet(); go('map'); };
+  if($('#fNext')) $('#fNext').onclick=()=>{ closeSheet(); startLevel(next.level.id); };
+}
+
+/* ---------- Nodo del mapa ---------- */
+function startLevel(id){
+  const l=levelById(id);
+  if(!l) return;
+  const beats=[];
+  if(l.block){
+    const p = BLOCKS.filter(b=>b.id===l.block)[0];
+    if(p) beats.push({type:'block', puzzle:p});
+  }
+  let qs = l.qids.map(q=>QBY_ID[q]).filter(Boolean).map(shuffleOpts);
+  if(qs.length<2){
+    const extra = shuffle(ALL_QUESTIONS.filter(q=>q.track===l.track && l.qids.indexOf(q.id)<0)).slice(0,3-qs.length);
+    qs = qs.concat(extra);
+  }
+  if(!qs.length) qs = shuffle(ALL_QUESTIONS).slice(0,3);
+  qs.forEach(q=>beats.push({type:'q', q}));
+  runSession(beats, {title:l.title, nodeId:id});
+}
+
+/* ============================================================
+   JUGAR — misiones, repasos, bloques, escribidor, drills
+   ============================================================ */
+function renderPlay(){
+  const missions=[
+    {ic:'⚡', t:'Calentamiento 10 min', d:'Juega 10 minutos seguidos', r:'+100 XP', done:state.presenceToday, act:()=>toast('Sigue jugando: el contador va solo ⏱','info')},
+    {ic:'🧩', t:'Repaso SM-2', d:dueCards().length+' tarjetas pendientes', r:'XP según dominio', done:dueCards().length===0, act:()=>runReview()},
+    {ic:'🗺️', t:'Aventura', d:'Continúa tu mapa', r:'⭐ y gemas', done:false, act:()=>go('map')},
+    {ic:'⌨️', t:'Modo escribidor', d:'3 retos de código', r:'+40-80 XP c/u', done:state.codeDate===todayStr()&&(state.codeCount||0)>=3, act:()=>runCodeChallenge()},
+    {ic:'🛠️', t:'Desafío de práctica', d:'Problema real para resolver', r:'+60-100 XP', done:(state.drillsDate===todayStr()&&state.drillsToday>=1), act:()=>openDrill()},
+  ];
+  const ml=$('#missionList'); ml.innerHTML='';
+  missions.forEach(m=>{
+    const b=document.createElement('button');
+    b.className='mission'+(m.done?' done':'');
+    b.innerHTML='<span class="m-ic">'+m.ic+'</span><span class="m-body"><span class="m-title">'+esc(m.t)+'</span><span class="m-desc">'+esc(m.d)+'</span></span>'+
+                '<span class="m-reward">'+esc(m.r)+'</span><span class="m-go">'+(m.done?'✓':'→')+'</span>';
+    b.onclick=()=>{ if(m.done){ toast('Ya lo tienes hecho ✓','info'); return; } sfx('click'); m.act(); };
+    ml.appendChild(b);
+  });
+
+  const due=dueCards();
+  $('#dueSummary').textContent = due.length ? 'Tienes '+due.length+' tarjetas que repasan justo cuando estás a punto de olvidarlas.' : 'Todo al día: no hay nada pendiente. Puedes practicar de más o avisar al mapa.';
+  $('#pillDue').textContent = due.length+' repasos';
+  const bt=dueByTrack();
+  const tr=$('#dueTracks'); tr.innerHTML='';
+  TRACK_KEYS.forEach(k=>{
+    if(!bt[k]) return;
+    const cfg=TRACKS[k];
+    const row=document.createElement('div');
+    row.className='row'; row.style.justifyContent='space-between';
+    row.innerHTML='<span class="pill" style="border-color:'+cfg.color+'55">'+cfg.icon+' '+cfg.short+'</span><b class="tiny">'+bt[k]+' pendientes</b>';
+    tr.appendChild(row);
+  });
+
+  const bl=$('#blockList'); bl.innerHTML='';
+  TRACK_KEYS.forEach(k=>{
+    const p = BLOCKS.filter(b=>b.track===k)[0];
+    if(!p) return;
+    const cfg=TRACKS[k];
+    const b=document.createElement('button');
+    b.className='mission';
+    b.innerHTML='<span class="m-ic">🧩</span><span class="m-body"><span class="m-title">'+esc(p.title)+'</span><span class="m-desc">'+cfg.icon+' '+cfg.name+' · '+p.blocks.length+' bloques</span></span><span class="m-go">→</span>';
+    b.onclick=()=>{ sfx('click'); runSession([{type:'block',puzzle:p}], {title:p.title}); };
+    bl.appendChild(b);
+  });
+
+  const cl=$('#codeList'); cl.innerHTML='';
+  const mk=document.createElement('button');
+  mk.className='mission';
+  mk.innerHTML='<span class="m-ic">⌨️</span><span class="m-body"><span class="m-title">Escribir código de verdad</span><span class="m-desc">3 retos · con pistas y sin castigos</span></span><span class="m-go">→</span>';
+  mk.onclick=()=>{ sfx('click'); runCodeChallenge(); };
+  cl.appendChild(mk);
+
+  const dl=$('#drillList'); dl.innerHTML='';
+  shuffle(DRILLS).slice(0,3).forEach(d=>{
+    const b=document.createElement('button');
+    b.className='mission';
+    b.innerHTML='<span class="m-ic">🛠️</span><span class="m-body"><span class="m-title">'+esc(d.skill)+' · '+esc(d.lang)+'</span><span class="m-desc">'+esc(d.prompt)+'</span></span><span class="m-reward">+'+d.xp+'</span>';
+    b.onclick=()=>{ sfx('click'); openDrill(d); };
+    dl.appendChild(b);
+  });
+
+  const mg=$('#masteryGrid'); mg.innerHTML='';
+  TRACK_KEYS.forEach(k=>{
+    const cfg=TRACKS[k];
+    const pct=Math.round(freshness(k)*100);
+    const el=document.createElement('div');
+    el.className='mt';
+    el.innerHTML='<div class="v" style="color:'+cfg.color+'">'+state.skills[k]+'</div><div class="l">'+cfg.short+'</div>'+
+      '<div class="trackbar"><i style="width:'+pct+'%;background:'+cfg.color+'"></i></div>';
+    mg.appendChild(el);
+  });
+}
+$('#btnReview').onclick=()=>runReview();
+
+function runReview(){
+  const due=dueCards();
+  if(!due.length){ toast('Nada pendiente hoy 🎉','info'); sfx('ok'); return; }
+  const cards = shuffle(due).slice(0,10).map(shuffleOpts);
+  runSession(cards.map(q=>({type:'q',q})), {title:'Repaso espaciado'});
+}
+
+/* ---------- Drill ---------- */
+function openDrill(d){
+  if(!d) d = DRILLS[Math.floor(Math.random()*DRILLS.length)];
+  openSheet(
+    '<h3>🛠️ Desafío de práctica</h3>'+
+    '<span class="q-lang">'+esc(d.lang)+' · '+esc(d.skill)+'</span>'+
+    '<div class="q-text">'+esc(d.prompt)+'</div>'+
+    '<p class="tiny dim" style="margin-bottom:10px">💡 '+esc(d.hint)+'</p>'+
+    '<p class="tiny dim" style="margin-bottom:16px">Resuélvelo en tu editor y marca cómo te fue (sin castigo):</p>'+
+    '<div class="opts">'+
+      '<button class="opt" id="dOk"><span class="k">✓</span><span class="txt">Lo resolví sin ayuda</span></button>'+
+      '<button class="opt" id="dMid"><span class="k">~</span><span class="txt">Necesité la pista</span></button>'+
+      '<button class="opt" id="dBad"><span class="k">✗</span><span class="txt">No lo conseguí (sigo practicando)</span></button>'+
+    '</div>'
+  );
+  const done=(mult,txt)=>{
+    const xp=Math.round(d.xp*mult);
+    if(xp>0){ addXP(xp); markPractice(d.lang==='JS'?'js':d.lang==='Python'?'py':d.lang==='CSS'?'css':'data'); addMomentum(6); }
+    state.drillsToday=(state.drillsDate===todayStr()?state.drillsToday:0)+1; state.drillsDate=todayStr();
+    save(); renderAll(); toast(txt+' '+(xp?'+'+xp+' XP':''),'info'); sfx('ok'); closeSheet();
+  };
+  $('#dOk').onclick=()=>done(1,'🛠️ ¡Bien!');
+  $('#dMid').onclick=()=>done(.6,'👍 Con pista');
+  $('#dBad').onclick=()=>done(0,'💪 Sigue');
+}
+
+/* ---------- Modo escribidor ---------- */
+function runCodeChallenge(){
+  const qs = shuffle(CODE_CH).slice(0,3);
+  let i=0, gain=0, hits=0;
+  const draw=()=>{
+    if(i>=qs.length){
+      addXP(gain);
+      state.codeCount=(state.codeDate===todayStr()?state.codeCount:0)+hits; state.codeDate=todayStr();
+      checkBadges(); save(); renderAll();
+      openSheet('<div class="center"><div style="font-size:56px">'+(hits===qs.length?'🏆':'💪')+'</div>'+
+        '<h3 style="justify-content:center">'+hits+'/'+qs.length+' bien escritos</h3>'+
+        '<p style="color:var(--amber);font-weight:900;font-size:20px;margin:10px 0">+'+gain+' XP</p>'+
+        '<button class="btn btn-primary" id="ccClose">Cerrar</button></div>');
+      $('#ccClose').onclick=closeSheet;
+      if(hits===qs.length){ confetti(60); sfx('win'); }
+      return;
+    }
+    const c=qs[i]; let tries=0, hinted=false;
+    openSheet(
+      '<span class="q-lang">'+esc(c.lang)+' · '+esc(c.skill)+' · '+(i+1)+'/'+qs.length+'</span>'+
+      '<h3>⌨️ Escribe el código</h3>'+
+      '<div class="q-text">'+esc(c.p)+'</div>'+
+      '<input id="cIn" class="code-in" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="escribe aquí…" data-autofocus>'+
+      '<div class="chips" id="cCh"></div>'+
+      '<div class="fb" id="cFb"></div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn btn-ghost" id="cHint">💡 Pista</button>'+
+      '<button class="btn btn-primary" style="flex:1" id="cOk">Comprobar</button></div>'
+    );
+    const inp=$('#cIn'), fb=$('#cFb');
+    c.ch.forEach(t=>{
+      const b=document.createElement('button'); b.className='chip-code'; b.textContent=t.trim()||t;
+      b.onclick=()=>{ inp.value+=t; inp.focus(); sfx('click'); };
+      $('#cCh').appendChild(b);
+    });
+    $('#cHint').onclick=()=>{ hinted=true; fb.className='fb show'; fb.innerHTML='💡 '+esc(c.hint); };
+    const norm=v=>v.toLowerCase().replace(/\s+/g,'');
+    const go=()=>{
+      const v=norm(inp.value); if(!v) return;
+      if(c.ok.every(r=>r.test(v))){
+        sfx('ok'); const x=Math.round(c.xp*(hinted?.6:1)*(tries?.7:1));
+        gain+=x; hits++; markPractice(c.track); addMomentum(5);
+        fb.className='fb show ok'; fb.innerHTML='<span class="xp">✓ ¡Funciona! +'+x+' XP</span>';
+        inp.disabled=true;
+        setTimeout(()=>{ if($('#overlay').classList.contains('on')){ i++; draw(); } },1100);
+      } else {
+        sfx('bad'); tries++;
+        inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
+        if(tries>=3){
+          fb.className='fb show bad'; fb.innerHTML='Solución: <code>'+esc(c.sol)+'</code>';
+          inp.disabled=true;
+          setTimeout(()=>{ if($('#overlay').classList.contains('on')){ i++; draw(); } },2800);
+        } else {
+          fb.className='fb show bad';
+          fb.innerHTML = tries===1 ? 'Casi. Revisa símbolos y comillas.' : '💡 '+esc(c.hint);
+        }
+      }
+    };
+    $('#cOk').onclick=go;
+    inp.onkeydown=e=>{ if(e.key==='Enter') go(); };
+  };
+  draw();
+}
+
+/* ============================================================
+   ARENA
+   ============================================================ */
+const arenaChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('codequest_arena_v6') : null;
+const myId = 'p' + Math.random().toString(36).slice(2,8).toUpperCase();
+
+const ARENA_GAMES = {
+  duel:  {name:'Duelo de Código', emoji:'⚔️', desc:'Responde más rápido', rounds:5, color:'var(--cyan)'},
+  memory:{name:'Memoria de Código', emoji:'🧠', desc:'Memoriza el patrón', rounds:4, color:'var(--violet)'},
+  bugs:  {name:'Cacería de Bugs', emoji:'🐛', desc:'Encuentra el error', rounds:4, color:'var(--rose)'},
+  match: {name:'Parejas de Conceptos', emoji:'🎯', desc:'Concepto ↔ función', rounds:5, color:'var(--amber)'},
+};
+const MEMORY_POOL = [
+  ['const','let','var','function','return','class'],
+  ['map','filter','reduce','find','some','every'],
+  ['===','!==','==','!=','>','<='],
+  ['[]','{}','()','=>','...','?.'],
+  ['.push()','.pop()','.shift()','.unshift()','.slice()','.splice()'],
+  ['async','await','then','catch','Promise','resolve'],
+  ['null','undefined','NaN','false','0','""'],
+  ['if','else','switch','case','default','break'],
+  ['SELECT','INSERT','UPDATE','DELETE','JOIN','GROUP'],
+  ['GET','POST','PUT','PATCH','DELETE','HEAD'],
+  ['class','extends','super','this','static','constructor'],
+  ['int','float','str','bool','list','dict'],
+];
+
+let arena = {mode:null, roomCode:null, opponentId:null, difficulty:null, game:null,
+  questions:[], idx:0, myScore:0, oppScore:0, myTime:0, oppTime:0,
+  qStartTime:0, showTimeout:null, qTimeout:null, waitingForOpp:false, oppDone:false, oppResult:null};
+
+function arenaShuffle(a){ return shuffle(a); }
+function arenaCode(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<5;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+function buildQuestions(gameId){
+  const cfg=ARENA_GAMES[gameId], n=cfg.rounds;
+  if(gameId==='duel'){
+    const pool=arenaShuffle(ALL_QUESTIONS).slice(0,n);
+    return pool.map(q=>{
+      const s=shuffleOpts(q);
+      return {type:'duel', lang:s.lang, code:s.code, isText:s.isText, question:'¿Cuál es la respuesta?', opts:s.opts, ans:s.ans, exp:s.exp||''};
+    });
+  }
+  if(gameId==='bugs'){
+    const pool=arenaShuffle(BUG_QS).slice(0,n);
+    return pool.map(q=>({type:'bugs', code:q.code, question:q.q, opts:shuffle(q.opts), ans:0, exp:q.exp, _a:q.ans}));
+  }
+  if(gameId==='match'){
+    const pool=arenaShuffle(MATCH_QS).slice(0,n);
+    return pool.map(q=>({type:'match', question:q.q, opts:shuffle(q.opts), ans:0, exp:q.exp, _a:q.ans}));
+  }
+  if(gameId==='memory'){
+    const out=[];
+    for(let i=0;i<n;i++){
+      const pool=MEMORY_POOL[Math.floor(Math.random()*MEMORY_POOL.length)];
+      const shown=arenaShuffle(pool.slice()).slice(0,4);
+      const correct=shown[Math.floor(Math.random()*shown.length)];
+      const distractors=arenaShuffle(MEMORY_POOL.flat().filter(t=>shown.indexOf(t)<0)).slice(0,3);
+      const opts=arenaShuffle([correct].concat(distractors));
+      out.push({type:'memory', showItems:shown, showDuration:4200, question:'¿Cuál viste en pantalla?', opts:opts, ans:opts.indexOf(correct), exp:'Memorizar sintaxis entrena la memoria de trabajo.'});
+    }
+    return out;
+  }
+  return [];
+}
+function renderArena(){
+  const root=$('#arenaRoot');
+  if(arena.mode===null){
+    root.innerHTML =
+      '<div class="card tight" style="margin-bottom:12px"><h4 style="font-size:var(--fs-md);margin-bottom:10px">🤖 Contra el bot</h4>'+
+      '<div class="row">'+
+        '<button class="btn btn-primary btn-sm" data-diff="easy">🟢 Fácil</button>'+
+        '<button class="btn btn-amber btn-sm" data-diff="medium">🟡 Medio</button>'+
+        '<button class="btn btn-violet btn-sm" data-diff="hard">🔴 Difícil</button>'+
+      '</div></div>'+
+      '<div class="card tight"><h4 style="font-size:var(--fs-md);margin-bottom:6px">👥 Con otra pestaña</h4>'+
+      '<p class="tiny dim" style="margin-bottom:10px">Crea una sala y comparte el código de 5 caracteres con la otra pestaña del mismo navegador.</p>'+
+      '<div class="row"><button class="btn btn-cyan btn-sm" id="arCreate">➕ Crear sala</button>'+
+      '<button class="btn btn-ghost btn-sm" id="arJoin">🔗 Unirse a sala</button></div></div>';
+    root.querySelectorAll('[data-diff]').forEach(b=> b.onclick=()=>{ arena.difficulty=b.dataset.diff; arenaChooseGame('bot'); });
+    $('#arCreate').onclick=arenaCreateRoom;
+    $('#arJoin').onclick=arenaJoinRoom;
+    return;
+  }
+  if(arena.mode==='bot' && !arena.game){ arenaChooseGame('bot'); return; }
+  if(arena.mode==='host'){ arenaRenderRoom(root); return; }
+  if(arena.mode==='guest'){ arenaRenderGuest(root); return; }
+}
+function arenaChooseGame(mode){
+  const root=$('#arenaRoot');
+  root.innerHTML='<p class="tiny dim" style="margin-bottom:12px">Elige el juego:</p><div class="arena-grid">'+
+    Object.entries(ARENA_GAMES).map(([id,g])=>'<button class="arena-card" data-game="'+id+'"><span class="em">'+g.emoji+'</span><div class="nm">'+g.name+'</div><div class="ds">'+g.desc+' · '+g.rounds+' rondas</div></button>').join('')+
+    '</div><button class="btn btn-ghost btn-sm" style="margin-top:12px" id="arBack">← Volver</button>';
+  root.querySelectorAll('[data-game]').forEach(b=> b.onclick=()=>{ arena.game=b.dataset.game; arenaStart(); });
+  $('#arBack').onclick=()=>{ arena.mode=null; arena.game=null; renderArena(); };
+}
+function arenaCreateRoom(){
+  arena.mode='host'; arena.roomCode=arenaCode();
+  if(arenaChannel) arenaChannel.postMessage({type:'create',code:arena.roomCode,hostId:myId});
+  renderArena();
+}
+function arenaRenderRoom(root){
+  root.innerHTML =
+    '<div class="center" style="padding:18px 0">'+
+      '<p class="tiny dim">Código de sala</p>'+
+      '<div style="font-size:40px;font-weight:900;letter-spacing:9px;color:var(--mint);margin:8px 0">'+arena.roomCode+'</div>'+
+      '<p class="tiny dim" style="margin-bottom:16px">Abre otra pestaña, entra en la Arena y unite con este código.</p>'+
+      '<p class="tiny" id="arWait" style="color:var(--amber);font-weight:800">Esperando rival…</p>'+
+      '<div class="row" style="justify-content:center;margin-top:14px" id="arGames"></div>'+
+      '<button class="btn btn-ghost btn-sm" style="margin-top:14px" id="arCancel">Cancelar</button>'+
+    '</div>';
+  $('#arCancel').onclick=()=>{ arena.mode=null; arena.roomCode=null; arena.opponentId=null; renderArena(); };
+  if(!arena.opponentId){ $('#arGames').innerHTML=''; return; }
+  $('#arWait').textContent='✅ Rival conectado: elige juego';
+  $('#arGames').innerHTML = Object.entries(ARENA_GAMES).map(([id,g])=>'<button class="btn btn-cyan btn-sm" data-game="'+id+'">'+g.emoji+' '+g.name+'</button>').join('');
+  $('#arGames').querySelectorAll('[data-game]').forEach(b=> b.onclick=()=>{
+    arena.game=b.dataset.game;
+    arena.questions=buildQuestions(arena.game);
+    arena.idx=0; arena.myScore=0; arena.oppScore=0; arena.myTime=0; arena.oppTime=0;
+    if(arenaChannel) arenaChannel.postMessage({type:'start',code:arena.roomCode,game:arena.game,questions:arena.questions});
+    arenaRenderGame();
+  });
+}
+function arenaJoinRoom(){
+  arena.mode='guest';
+  const root=$('#arenaRoot');
+  root.innerHTML='<h3 style="margin-bottom:10px">🔗 Unirse a sala</h3>'+
+    '<input id="roomIn" class="code-in" maxlength="5" autocapitalize="characters" placeholder="CÓDIGO" style="text-align:center;letter-spacing:6px;font-size:20px;margin:10px 0">'+
+    '<div class="row"><button class="btn btn-ghost btn-sm" id="arCancel">← Cancelar</button><button class="btn btn-primary" style="flex:1" id="arGo">Unirme</button></div>';
+  const ri=$('#roomIn'); ri.focus();
+  const go=()=>arenaJoinCode(ri.value);
+  $('#arGo').onclick=go; ri.onkeydown=e=>{ if(e.key==='Enter') go(); };
+  $('#arCancel').onclick=()=>{ arena.mode=null; arena.roomCode=null; renderArena(); };
+}
+function arenaJoinCode(code){
+  const c=String(code||'').toUpperCase().trim();
+  if(c.length!==5){ toast('El código tiene 5 caracteres','warn'); return; }
+  arena.roomCode=c;
+  const root=$('#arenaRoot');
+  root.innerHTML='<div class="center" style="padding:26px 0"><div style="font-size:30px;font-weight:900;letter-spacing:7px;color:var(--cyan)">'+c+'</div>'+
+    '<p class="tiny dim" style="margin-top:12px">Conectando con la sala…</p>'+
+    '<button class="btn btn-ghost btn-sm" style="margin-top:14px" id="arCancel">Cancelar</button></div>';
+  $('#arCancel').onclick=()=>{ arena.mode=null; arena.roomCode=null; renderArena(); };
+  if(arenaChannel) arenaChannel.postMessage({type:'join',code:c,guestId:myId});
+  clearTimeout(arena._joinT);
+  arena._joinT=setTimeout(()=>{
+    if(arena.mode==='guest' && !arena.opponentId){
+      toast('No se encontró ninguna sala con ese código','warn');
+      arena.mode=null; arena.roomCode=null; renderArena();
+    }
+  },6000);
+}
+if(arenaChannel){
+  arenaChannel.onmessage=(e)=>{
+    const m=e.data; if(!m) return;
+    if(m.type==='create' && arena.mode==='guest' && m.code===arena.roomCode){
+      arena.opponentId=m.hostId;
+      arenaChannel.postMessage({type:'join-ack',code:arena.roomCode,guestId:myId,hostId:m.hostId});
+      toast('✅ Sala encontrada','info'); renderArena();
+    }
+    if(m.type==='join' && arena.mode==='host' && m.code===arena.roomCode){
+      arena.opponentId=m.guestId;
+      arenaChannel.postMessage({type:'join-ack',code:arena.roomCode,hostId:myId,guestId:m.guestId});
+      toast('✅ Rival conectado','info'); renderArena();
+    }
+    if(m.type==='join-ack'){
+      if(arena.mode==='host' && m.hostId===myId){ arena.opponentId=m.guestId; renderArena(); }
+      if(arena.mode==='guest' && m.guestId===myId){ arena.opponentId=m.hostId; clearTimeout(arena._joinT); toast('✅ Rival conectado','info'); }
+    }
+    if(m.type==='start' && arena.mode==='guest' && m.code===arena.roomCode){
+      arena.game=m.game; arena.questions=m.questions; arena.idx=0; arena.myScore=0; arena.oppScore=0; arena.myTime=0; arena.oppTime=0;
+      arenaRenderGame();
+    }
+    if(m.type==='result' && m.code===arena.roomCode && m.playerId!==myId){
+      arena.oppDone=true; arena.oppResult={score:m.score,time:m.time};
+      if(arena.idx>=arena.questions.length) arenaFinishRemote();
+    }
+  };
+}
+function arenaStart(){
+  arena.mode='bot'; arena.questions=buildQuestions(arena.game);
+  arena.idx=0; arena.myScore=0; arena.oppScore=0; arena.myTime=0; arena.oppTime=0;
+  arenaRenderGame();
+}
+function arenaRenderGame(){
+  const root=$('#arenaRoot');
+  if(arena.idx>=arena.questions.length){ arenaFinish(); return; }
+  const q=arena.questions[arena.idx];
+  const cfg=ARENA_GAMES[arena.game];
+  if(q.type==='memory'){
+    root.innerHTML='<div class="center"><h3 style="justify-content:center">'+cfg.emoji+' '+cfg.name+'</h3>'+
+      '<p class="tiny dim">Ronda '+(arena.idx+1)+'/'+arena.questions.length+' · Memoriza:</p>'+
+      '<div class="mem-grid" id="memGrid">'+q.showItems.map((t,i)=>'<div class="mem-card" id="mc'+i+'" style="animation-delay:'+(i*.06)+'s">'+esc(t)+'</div>').join('')+'</div>'+
+      '<p class="tiny dim">Se ocultará en <b id="memCount">4</b>s…</p></div>';
+    let rem=4; const ci=setInterval(()=>{ rem--; const el=$('#memCount'); if(el) el.textContent=rem; if(rem<=0) clearInterval(ci); },1000);
+    arena.showTimeout=setTimeout(()=>{ clearInterval(ci); arenaRenderQuestion(q); }, q.showDuration);
+    return;
+  }
+  arenaRenderQuestion(q);
+}
+function arenaRenderQuestion(q){
+  const root=$('#arenaRoot');
+  const cfg=ARENA_GAMES[arena.game];
+  const content = q.type==='bugs' ? '<div class="q-code">'+esc(q.code)+'</div>' : '';
+  root.innerHTML =
+    '<div class="row" style="justify-content:space-between;margin-bottom:10px">'+
+      '<span class="q-lang">'+cfg.emoji+' '+cfg.name+' · '+(arena.idx+1)+'/'+arena.questions.length+'</span>'+
+      '<span id="arenaTimer" style="font-weight:900;color:var(--amber);font-size:var(--fs-md)">15s</span>'+
+    '</div>'+
+    '<h3 style="margin-bottom:12px">'+esc(q.question||'¿Cuál es la respuesta?')+'</h3>'+
+    content+
+    '<div class="opts" id="arenaOpts">'+
+      q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="k">'+'ABCD'[i]+'</span><span class="txt">'+esc(o)+'</span></button>').join('')+
+    '</div>'+
+    '<div class="fb" id="arenaFb"></div>';
+  arena.qStartTime=Date.now();
+  let tl=15;
+  clearInterval(arena.qTimeout);
+  arena.qTimeout=setInterval(()=>{
+    tl--; const el=$('#arenaTimer'); if(el){ el.textContent=tl+'s'; el.style.color = tl<=5?'var(--rose)':'var(--amber)'; }
+    if(tl<=0){ clearInterval(arena.qTimeout); arenaAnswer(-1,null); }
+  },1000);
+  $('#arenaOpts').addEventListener('click', e=>{
+    const b=e.target.closest('.opt'); if(!b||b.disabled) return;
+    arenaAnswer(+b.dataset.i, b);
+  });
+}
+function arenaAnswer(i,btn){
+  clearInterval(arena.qTimeout);
+  const q=arena.questions[arena.idx];
+  const all=$$('#arenaOpts .opt'); all.forEach(b=>b.disabled=true);
+  const fb=$('#arenaFb');
+  const correctIdx = (q._a!=null)? q._a : q.ans;
+  const ok = i===correctIdx;
+  const elapsed=Date.now()-arena.qStartTime; arena.myTime+=elapsed;
+  if(ok){
+    arena.myScore++; if(btn) btn.classList.add('good');
+    fb.className='fb show ok'; fb.innerHTML='<span class="xp">✓ +1 · '+(elapsed/1000).toFixed(1)+'s</span><div class="why">'+esc(q.exp||'')+'</div>';
+    sfx('ok'); burstFrom(btn,'#2ee6a8',8);
+  } else {
+    if(btn) btn.classList.add('bad');
+    if(all[correctIdx]) all[correctIdx].classList.add('good');
+    fb.className='fb show bad'; fb.innerHTML='<b>✗ Era: '+esc(q.opts[correctIdx])+'</b><div class="why">'+esc(q.exp||'')+'</div>';
+    sfx('bad');
+  }
+  setTimeout(()=>{ arena.idx++; if(arena.idx>=arena.questions.length) arenaFinish(); else arenaRenderGame(); }, ok?1200:1900);
+}
+function arenaFinish(){
+  if(arena.mode==='bot'){
+    const acc = arena.difficulty==='easy'?0.5:arena.difficulty==='medium'?0.7:0.9;
+    const speed= arena.difficulty==='easy'?5000:arena.difficulty==='medium'?3500:2000;
+    arena.oppScore=0; arena.oppTime=0;
+    for(let i=0;i<arena.questions.length;i++){ if(Math.random()<acc) arena.oppScore++; arena.oppTime+=speed+Math.random()*1500; }
+    arenaShowResult();
+  } else {
+    if(arenaChannel) arenaChannel.postMessage({type:'result',code:arena.roomCode,playerId:myId,score:arena.myScore,time:arena.myTime});
+    if(arena.oppDone) arenaFinishRemote();
+    else $('#arenaRoot').innerHTML='<div class="center" style="padding:26px 0"><div style="font-size:44px">⏳</div>'+
+      '<h3 style="justify-content:center">Tu puntaje: '+arena.myScore+'/'+arena.questions.length+'</h3>'+
+      '<p class="tiny dim" style="margin-top:8px">Esperando a tu rival…</p></div>';
+  }
+}
+function arenaFinishRemote(){
+  if(!arena.oppResult) return;
+  arena.oppScore=arena.oppResult.score; arena.oppTime=arena.oppResult.time;
+  arenaShowResult();
+}
+function arenaShowResult(){
+  const cfg=ARENA_GAMES[arena.game];
+  const win = arena.myScore>arena.oppScore || (arena.myScore===arena.oppScore && arena.myTime<arena.oppTime);
+  const tie = arena.myScore===arena.oppScore && Math.abs(arena.myTime-arena.oppTime)<1;
+  if(state.arenaDay!==todayStr()){ state.arenaDay=todayStr(); state.arenaCount=0; }
+  const rewarded=(state.arenaCount||0)<5;
+  if(rewarded) state.arenaCount=(state.arenaCount||0)+1;
+  const xp = rewarded ? (win?300:tie?150:80) : 0;
+  if(xp) addXP(xp);
+  if(win){ state.arenaWins=(state.arenaWins||0)+1; }
+  checkBadges(); save(); renderAll();
+  $('#arenaRoot').innerHTML =
+    '<div class="center">'+
+      '<div style="font-size:58px">'+(win?'🏆':tie?'🤝':'💪')+'</div>'+
+      '<h3 style="justify-content:center;color:'+(win?'var(--amber)':tie?'var(--cyan)':'var(--rose)')+'">'+(win?'¡Victoria!':tie?'Empate':'Derrota')+'</h3>'+
+      '<p class="tiny dim">'+cfg.emoji+' '+cfg.name+'</p>'+
+      '<div class="vs"><div class="sc"><b style="color:var(--mint)">'+arena.myScore+'</b><small>TÚ</small></div>'+
+        '<div class="mid">vs</div>'+
+        '<div class="sc"><b style="color:var(--rose)">'+arena.oppScore+'</b><small>RIVAL</small></div></div>'+
+      '<p class="tiny dim">Tu tiempo: '+((arena.myTime/1000).toFixed(1))+'s · Rival: '+((arena.oppTime/1000).toFixed(1))+'s</p>'+
+      '<p style="color:var(--amber);font-weight:900;font-size:var(--fs-xl);margin:12px 0">'+(rewarded?'+'+xp+' XP':'Sin XP: límite de 5 partidas diarias')+'</p>'+
+      '<div class="row" style="justify-content:center">'+
+        '<button class="btn btn-primary" id="arAgain">🔄 Revancha</button>'+
+        '<button class="btn btn-ghost" id="arMenu">← Arena</button>'+
+      '</div>'+
+    '</div>';
+  $('#arAgain').onclick=()=>{
+    arena.idx=0; arena.myScore=0; arena.oppScore=0; arena.myTime=0; arena.oppTime=0; arena.oppDone=false; arena.oppResult=null;
+    arena.questions=buildQuestions(arena.game);
+    if(arena.mode==='host' && arenaChannel) arenaChannel.postMessage({type:'start',code:arena.roomCode,game:arena.game,questions:arena.questions});
+    arenaRenderGame();
+  };
+  $('#arMenu').onclick=()=>{ arena.mode=null; arena.game=null; arena.roomCode=null; arena.opponentId=null; renderArena(); };
+  if(win){ confetti(60); sfx('win'); } else sfx('ok');
+}
+
+/* ============================================================
+   PERFIL — estadísticas, logros, checkpoint, registro
+   ============================================================ */
+function renderProfile(){
+  const ps=$('#profileStats'); ps.innerHTML='';
+  const today = state.todaySeconds||0;
+  const total = Object.keys(state.history).reduce((a,k)=>a+(state.history[k]||0),0);
+  const acc = state.totalQuizzes? Math.round(state.totalCorrect/state.totalQuizzes*100):0;
+  const stats=[
+    {l:'XP total', v:state.xp, c:'var(--amber)'},
+    {l:'Nivel', v:levelFromXP(state.xp), c:'var(--mint)'},
+    {l:'Racha', v:(state.streak||0)+'d', c:'var(--rose)'},
+    {l:'Hoy', v:Math.round(today/60)+'m', c:'var(--cyan)'},
+    {l:'Total', v:Math.round(total/60)+'m', c:'var(--violet)'},
+    {l:'Precisión', v:acc+'%', c:'var(--lime)'},
+    {l:'Nodos', v:(state.levelsDone||0)+'/'+LEVELS.length, c:'var(--mint)'},
+    {l:'Gemas', v:state.gems, c:'var(--cyan)'},
+  ];
+  stats.forEach(s=>{
+    const d=document.createElement('div'); d.className='mt';
+    d.innerHTML='<div class="v" style="color:'+s.c+'">'+s.v+'</div><div class="l">'+s.l+'</div>';
+    ps.appendChild(d);
+  });
+
+  const hm=$('#heatmap'); hm.innerHTML='';
+  for(let i=29;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const k=dateStr(d);
+    const s=state.history[k]||0;
+    const cell=document.createElement('i');
+    if(s>0) cell.classList.add('l1');
+    if(s>=600) cell.classList.add('l2');
+    if(s>=1800) cell.classList.add('l3');
+    if(s>=state.goalSeconds) cell.classList.add('l4');
+    if(i===0) cell.classList.add('today');
+    cell.title=k+': '+Math.round(s/60)+' min';
+    hm.appendChild(cell);
+  }
+
+  const bg=$('#badges'); bg.innerHTML='';
+  BADGES.forEach(b=>{
+    const on=state.badges.indexOf(b.id)>=0;
+    const d=document.createElement('div');
+    d.className='badge'+(on?' on':'');
+    d.innerHTML='<div class="em">'+b.emoji+'</div><small>'+esc(b.name)+'</small>';
+    d.title = on ? 'Desbloqueado' : 'Bloqueado';
+    bg.appendChild(d);
+  });
+
+  const cp=$('#checkpointContent');
+  if(!state.checkpoints.length){
+    cp.innerHTML='<p class="tiny dim">Cada 7 días de racha se abre un checkpoint: valoras tu código y tu comprensión, y se desbloquea un examen.</p>';
+  } else {
+    const l=state.checkpoints[state.checkpoints.length-1];
+    cp.innerHTML='<div class="tiny" style="line-height:1.8"><b>'+l.date+'</b><br>'+
+      'Calidad '+l.quality+'/5 · Funcionalidad '+l.funcionalidad+'/5 · Comprensión '+l.understanding+'/5'+
+      (l.notes?'<br><span class="dim">'+esc(l.notes)+'</span>':'')+'</div>';
+  }
+  const eb=$('#evalButtons'); eb.innerHTML='';
+  if(Math.floor(state.checkpoints.length/7)>state.examScores.length){
+    const b=document.createElement('button'); b.className='btn btn-primary btn-sm'; b.textContent='🎓 Examen semanal';
+    b.onclick=openExam; eb.appendChild(b);
+  }
+  const w=document.createElement('button'); w.className='btn btn-ghost btn-sm'; w.textContent='📊 Resumen del mes';
+  w.onclick=openWrapped; eb.appendChild(w);
+
+  const ll=$('#logList');
+  const keys=Object.keys(state.log).sort().reverse().slice(0,8);
+  ll.innerHTML = keys.length ? keys.map(k=>'<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+k+'</b> — '+esc(state.log[k])+'</div>').join('') : 'Todavía no has escrito qué desbloqueaste hoy.';
+}
+function checkBadges(){
+  let changed=false;
+  BADGES.forEach(b=>{
+    if(state.badges.indexOf(b.id)<0){ try{ if(b.check(state)){ state.badges.push(b.id); toast('🏆 '+b.emoji+' '+b.name,'info',3400); sfx('ok'); changed=true; } }catch(e){} }
+  });
+  if(changed) save();
+}
+
+/* ---------- Examen ---------- */
+function openExam(){
+  const qs = shuffle(ALL_QUESTIONS).slice(0,10).map(shuffleOpts);
+  let idx=0, correct=0, timer=null;
+  const intro=()=>{
+    openSheet('<div class="center"><div style="font-size:52px">🎓</div><h3 style="justify-content:center">Examen semanal</h3>'+
+      '<p class="tiny dim" style="margin:10px 0">10 preguntas · 30 s cada una · necesitas 8 para aprobar</p>'+
+      '<button class="btn btn-primary" id="exStart" data-autofocus>▶ Empezar</button></div>');
+    $('#exStart').onclick=render;
+  };
+  const render=()=>{
+    if(idx>=qs.length) return finish();
+    const q=qs[idx]; let tl=30;
+    const content = q.isText ? '<div class="q-text">'+esc(q.code)+'</div>' : '<div class="q-code">'+esc(q.code)+'</div>';
+    openSheet('<div class="row" style="justify-content:space-between;margin-bottom:10px">'+
+      '<span class="q-lang">'+esc(q.lang||'')+' · '+(idx+1)+'/'+qs.length+'</span>'+
+      '<span id="exT" style="font-weight:900;color:var(--amber)">30s</span></div>'+
+      '<h3 style="margin-bottom:12px">¿Cuál es la respuesta?</h3>'+content+
+      '<div class="opts" id="exOpts">'+q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="k">'+'ABCD'[i]+'</span><span class="txt">'+esc(o)+'</span></button>').join('')+'</div>'+
+      '<div class="fb" id="exFb"></div>');
+    const fb=$('#exFb');
+    const answer=(i,btn)=>{
+      clearInterval(timer);
+      const all=$$('#exOpts .opt'); all.forEach(b=>b.disabled=true);
+      const ok=i===q.ans;
+      if(ok){ correct++; if(btn) btn.classList.add('good'); sfx('ok'); }
+      else { if(btn) btn.classList.add('bad'); if(all[q.ans]) all[q.ans].classList.add('good'); sfx('bad'); }
+      fb.className='fb show '+(ok?'ok':'bad');
+      fb.innerHTML=(ok?'<span class="xp">✓ Correcto</span>':'<b>✗ No era esa</b>')+'<div class="why">'+esc(q.exp||'')+'</div>';
+      setTimeout(()=>{ if(!$('#overlay').classList.contains('on')) return; idx++; if(idx<qs.length) render(); else finish(); }, ok?700:1400);
+    };
+    $('#exOpts').addEventListener('click', e=>{
+      const b=e.target.closest('.opt'); if(!b||b.disabled) return;
+      answer(+b.dataset.i,b);
+    });
+    clearInterval(timer);
+    timer=setInterval(()=>{
+      tl--; const el=$('#exT'); if(el){ el.textContent=tl+'s'; el.style.color=tl<=10?'var(--rose)':'var(--amber)'; }
+      if(tl<=0){ clearInterval(timer); answer(-1,null); }
+    },1000);
+  };
+  const finish=()=>{
+    clearInterval(timer);
+    const grade = correct>=8?'A':correct>=6?'B':'C';
+    const xp = correct>=8?1200:correct>=6?600:120;
+    addXP(xp); state.examScores.push({date:todayStr(),score:correct,total:qs.length,grade});
+    state.totalQuizzes+=qs.length; state.totalCorrect+=correct;
+    checkBadges(); save(); renderAll();
+    openSheet('<div class="center"><div style="font-size:56px">'+(correct>=8?'🥇':correct>=6?'🎉':'💪')+'</div>'+
+      '<h3 style="justify-content:center">'+correct+'/'+qs.length+' · Nota '+grade+'</h3>'+
+      '<p style="color:var(--amber);font-weight:900;font-size:22px;margin:10px 0">+'+xp+' XP</p>'+
+      '<button class="btn btn-primary" id="exClose">Cerrar</button></div>');
+    $('#exClose').onclick=closeSheet;
+    if(correct>=8){ confetti(70); sfx('win'); }
+  };
+  intro();
+}
+
+/* ---------- Resumen mensual ---------- */
+function openWrapped(){
+  const mk=todayStr().slice(0,7);
+  let secs=0, xp=0, days=0;
+  Object.keys(state.history).forEach(k=>{ if(k.indexOf(mk)===0){ secs+=state.history[k]; if(state.history[k]>0) days++; } });
+  Object.keys(state.xpLog).forEach(k=>{ if(k.indexOf(mk)===0) xp+=state.xpLog[k]; });
+  const ratio = state.totalQuizzes? Math.round(state.totalCorrect/state.totalQuizzes*100):0;
+  const nodes = Object.keys(state.progress).filter(k=>state.progress[k].done).length;
+  openSheet('<div class="center">'+
+    '<div style="font-size:60px">🎉</div>'+
+    '<h3 style="justify-content:center">Tu mes en CodeQuest</h3>'+
+    '<div style="font-size:46px;font-weight:900;background:linear-gradient(135deg,var(--mint),var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin:10px 0">'+
+      Math.floor(secs/3600)+'h '+pad(Math.floor((secs%3600)/60))+'m</div>'+
+    '<p class="tiny dim">en '+days+' días activos</p>'+
+    '<div class="card tight" style="text-align:left;margin-top:18px">'+
+      '<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span class="tiny">⭐ XP del mes</span><b>'+xp+'</b></div>'+
+      '<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span class="tiny">🎯 Precisión</span><b>'+ratio+'%</b></div>'+
+      '<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span class="tiny">🗺️ Nodos superados</span><b>'+nodes+'/'+LEVELS.length+'</b></div>'+
+      '<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span class="tiny">🏆 Logros</span><b>'+state.badges.length+'/'+BADGES.length+'</b></div>'+
+      '<div class="row" style="justify-content:space-between;padding:7px 0"><span class="tiny">🔥 Racha</span><b>'+(state.streak||0)+' días</b></div>'+
+    '</div>'+
+    '<button class="btn btn-primary" style="margin-top:16px" id="wpClose">Cerrar</button></div>');
+  $('#wpClose').onclick=closeSheet;
+  confetti(50); sfx('big');
+}
+
+/* ---------- Checkpoint ---------- */
+function openCheckpoint(){
+  openSheet('<h3>📊 Checkpoint semanal</h3>'+
+    '<p class="tiny dim" style="margin-bottom:14px">Sé honesto contigo: es para ver tu progreso real, no para puntuar.</p>'+
+    '<label class="tiny" style="font-weight:800">Calidad del código (1-5)</label><input type="range" id="qQ" min="1" max="5" value="3">'+
+    '<label class="tiny" style="font-weight:800">Funcionalidad (1-5)</label><input type="range" id="qF" min="1" max="5" value="3">'+
+    '<label class="tiny" style="font-weight:800">Comprensión (1-5)</label><input type="range" id="qU" min="1" max="5" value="3">'+
+    '<textarea id="qN" placeholder="Notas: ¿qué se te atraviesa? ¿qué te costó más?"></textarea>'+
+    '<div class="row-actions"><button class="btn btn-ghost" id="cpCancel">Cancelar</button><button class="btn btn-primary" id="cpSave">Guardar</button></div>');
+  $('#cpCancel').onclick=closeSheet;
+  $('#cpSave').onclick=()=>{
+    state.checkpoints.push({date:todayStr(), quality:+$('#qQ').value, funcionalidad:+$('#qF').value, understanding:+$('#qU').value, notes:$('#qN').value.trim()});
+    checkBadges(); save(); renderAll(); closeSheet();
+    toast('📊 Checkpoint guardado','info'); sfx('big');
+    if(Math.floor(state.checkpoints.length/7)>state.examScores.length) setTimeout(()=>toast('🎓 Ya puedes hacer el examen semanal en Perfil','info',4000),600);
+  };
+}
+
+/* ============================================================
+   AJUSTES
+   ============================================================ */
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', state.settings.theme==='light'?'light':'dark');
+  const m=$('meta[name=theme-color]');
+  if(m) m.setAttribute('content', state.settings.theme==='light'?'#f2f4fb':'#07070f');
+}
+function applyMotion(){
+  document.documentElement.setAttribute('data-motion', state.settings.motion?'off':'on');
+}
+$('#btnTheme').onclick=()=>{ state.settings.theme = state.settings.theme==='light'?'dark':'light'; applyTheme(); save(); toast('Tema: '+(state.settings.theme==='light'?'claro':'oscuro'),'info',1500); };
+$('#swMotion').onclick=function(){ state.settings.motion=!state.settings.motion; this.setAttribute('aria-checked',String(state.settings.motion)); applyMotion(); save(); };
+$('#swSound').onclick=function(){ state.settings.sound=!state.settings.sound; this.setAttribute('aria-checked',String(state.settings.sound)); save(); if(state.settings.sound) sfx('ok'); };
+$('#swHaptic').onclick=function(){ state.settings.haptic=!state.settings.haptic; this.setAttribute('aria-checked',String(state.settings.haptic)); save(); };
+$('#swTimer').onclick=function(){ state.settings.timer=!state.settings.timer; this.setAttribute('aria-checked',String(state.settings.timer)); save(); toast(state.settings.timer?'Contador activo':'Contador pausado','info',1800); };
+$('#selGoal').onchange=function(){
+  state.goalSeconds=+this.value; state.settings.goalSeconds=+this.value; save(); renderTimer(); renderAll();
+  toast('Meta diaria: '+(this.value/60)+' min','info',1800);
+};
+$('#btnShield').onclick=()=>{
+  if(!state.shields){ toast('No tienes escudos. Ganas 1 por cada 3 días de racha.','warn'); return; }
+  openSheet('<h3>🛡️ Usar escudo</h3><p class="tiny dim" style="margin-bottom:14px">El escudo consume un día de racha perdido y lo convierte en un día de gracia. Tienes '+state.shields+'.</p>'+
+    '<div class="row-actions"><button class="btn btn-ghost" id="shCancel">Cancelar</button><button class="btn btn-primary" id="shOk">Usar ahora</button></div>');
+  $('#shCancel').onclick=closeSheet;
+  $('#shOk').onclick=()=>{ state.shields--; state.streak=Math.max(1,(state.streak||0)); save(); renderAll(); closeSheet(); toast('🛡️ Escudo gastado: tu racha está a salvo','info'); };
+};
+$('#hudSound').onclick=()=>{ state.settings.sound=!state.settings.sound; $('#hudSound').textContent=state.settings.sound?'🔊':'🔇'; save(); if(state.settings.sound) sfx('ok'); };
+$('#btnExport').onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='codequest-progreso-'+todayStr()+'.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('⬇ Progreso exportado','info');
+};
+const btnImportDo=document.createElement('button');
+btnImportDo.className='btn btn-primary btn-sm'; btnImportDo.textContent='Importar'; btnImportDo.classList.add('hidden');
+btnImportDo.onclick=()=>{
+  try{
+    const data=JSON.parse($('#importBox').value);
+    if(!data || typeof data!=='object') throw new Error('formato');
+    state=Object.assign(freshState(), data);
+    TRACK_KEYS.forEach(k=>{ if(state.skills[k]==null) state.skills[k]=0; if(!(k in state.lastPractice)) state.lastPractice[k]=null; });
+    save(); applyTheme(); applyMotion(); renderAll();
+    $('#importBox').classList.add('hidden'); btnImportDo.classList.add('hidden');
+    toast('⬆ Progreso importado','info'); sfx('ok');
+  }catch(e){ toast('El JSON no es válido','bad'); }
+};
+$('#importBox').parentNode.appendChild(btnImportDo);
+$('#btnImport').onclick=()=>{
+  const box=$('#importBox');
+  const hidden=box.classList.toggle('hidden');
+  btnImportDo.classList.toggle('hidden', hidden);
+  if(!hidden){ box.focus(); toast('Pega tu JSON y pulsa "Importar"','info',3000); }
+};
+$('#btnReset').onclick=()=>{
+  openSheet('<h3>🗑 Borrar progreso</h3><p class="tiny dim" style="margin-bottom:14px">Se borrará TODO: XP, racha, nodos, repasos y ajustes. No hay vuelta atrás. Si quieres, exporta antes.</p>'+
+    '<div class="row-actions"><button class="btn btn-ghost" id="rsCancel">Cancelar</button><button class="btn btn-danger" id="rsOk">Borrar todo</button></div>');
+  $('#rsCancel').onclick=closeSheet;
+  $('#rsOk').onclick=()=>{
+    try{ localStorage.removeItem(APP); }catch(e){}
+    state=freshState(); save(); applyTheme(); applyMotion(); closeSheet(); renderAll();
+    toast('Progreso borrado','info');
+  };
+};
+
+/* ============================================================
+   TIMER / HUD
+   ============================================================ */
+function renderTimer(){
+  const s=state.todaySeconds||0;
+  const goal=state.goalSeconds||3600;
+  const el=$('#goalArc');
+  if(el){
+    const C=263.9; const p=clamp(s/goal,0,1);
+    el.style.strokeDashoffset = C*(1-p);
+    const ph = p<1/6?0:p<2/3?1:p<11/12?2:3;
+    el.style.stroke = PHASE_COLORS[ph];
+  }
+  const g=$('#goalMin'); if(g) g.textContent = Math.min(goal,Math.round(s/60));
+  const gp=$('#goalPhase'); if(gp) gp.textContent = s>=goal?'¡Hecho!':PHASE_NAMES[currentPhase(s)];
+  const gl=$('#goalLabel'); if(gl) gl.textContent=(goal/60)+' minutos';
+  const sl=$('#shieldLabel'); if(sl) sl.textContent=(state.shields||0)+' disponibles';
+}
+function currentPhase(s){
+  const goal=state.goalSeconds||3600, p=s/goal;
+  if(p<1/6) return 0; if(p<2/3) return 1; if(p<11/12) return 2; return 3;
+}
+function renderAll(){
+  renderHUD(); renderTimer(); renderMap(); renderPlay(); renderProfile();
+  if(currentView==='arena') renderArena();
+  $('#swMotion').setAttribute('aria-checked', String(state.settings.motion));
+  $('#swSound').setAttribute('aria-checked', String(state.settings.sound));
+  $('#swHaptic').setAttribute('aria-checked', String(state.settings.haptic));
+  $('#swTimer').setAttribute('aria-checked', String(state.settings.timer));
+  $('#selGoal').value = String(state.goalSeconds||3600);
+  $('#hudSound').textContent = state.settings.sound?'🔊':'🔇';
+}
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+function greet(){
+  const h=new Date().getHours();
+  const n=nextLevel();
+  let s = h<6?'Buenas noches,':h<12?'Buenos días,':h<20?'Buenas,':'Buenas noches,';
+  $('#mapGreeting').textContent = s+' explorador.';
+  const lastSeen = state.lastSeen? dayGap(dateStr(new Date(state.lastSeen)), todayStr()) : 0;
+  const sub=$('#mapSub');
+  if(!state.levelsDone && !state.totalQuizzes){
+    sub.textContent='Tu aventura empieza aquí: cada nodo es un reto corto, sin muros de texto y sin teclear sintaxis.';
+  } else if(lastSeen>=2){
+    sub.textContent='Han pasado '+lastSeen+' días. No pasa nada: elige el reto más corto y vuelve a entrar sin culpa.';
+  } else if(n){
+    sub.textContent='Sigue con «'+n.level.title+'» en '+TRACKS[n.track].name+'. Todo lo que haces se guarda solo.';
+  } else {
+    sub.textContent='Has completado todas las islas. Ahora el juego es repasar para que no se te olvide.';
+  }
+}
+function boot(){
+  load();
+  rollover();
+  initSM2();
+  applyTheme(); applyMotion();
+  startTicker();
+  greet();
+  renderAll();
+  checkBadges();
+  save();
+  setInterval(()=>{ greet(); }, 60000);
+  setInterval(()=>{ renderTimer(); }, 5000);
+  if(state.migratedFrom){
+    toast('⬆ Progreso migrado desde CodeStreak v5','info',4000);
+    state.migratedFrom=null; save();
+  }
+}
+boot();
+
+</script>
+</body>
+</html>

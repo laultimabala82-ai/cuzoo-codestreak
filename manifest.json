@@ -1,0 +1,21 @@
+{
+  "name": "CodeQuest · Aventura de código",
+  "short_name": "CodeQuest",
+  "description": "Aprende a programar jugando: mapa de aventura, retos sin teclear, repetición espaciada y arena. Pensado para mentes dispersas.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07070f",
+  "theme_color": "#07070f",
+  "lang": "es",
+  "categories": ["education", "productivity", "games"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Repaso del día", "url": "./index.html#play" },
+    { "name": "Mapa de aventura", "url": "./index.html#map" }
+  ]
+}
