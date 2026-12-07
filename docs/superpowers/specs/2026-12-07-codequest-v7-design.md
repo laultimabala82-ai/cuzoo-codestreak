@@ -81,3 +81,13 @@ Python ejecutable con Pyodide (carga opcional y descarga cuando hay red), compar
 
 ## Verificación esperada
 Pruebas en navegador (Playwright) de: migración de estado, cada tipo de actividad, ejecución en sandbox con bucle infinito, 0 errores de consola, contraste y móvil.
+
+
+## Adenda V8 (2026-12-08): objetivos aspiracionales y CQR
+Sistema de puntos CQR 1–1000: ver `docs/superpowers/specs/2026-12-08-cqr-rating.md`.
+**Objetivos de producto (mínimo al que se apunta, no techo; se reportan los números reales aunque queden por debajo):**
+- 80 % de quienes empiezan llega a CQR 100 en 2–5 semanas.
+- 40 % llega a CQR 300 en 5 semanas.
+- Más de 3 h/día de práctica con atención para quien lo quiera (Modo Intensivo, opcional), y CQR 300 en ~1.5 semanas.
+- Medir y mostrar: abandono por aburrimiento, abandono por otros motivos y quién no cumple la hora diaria.
+Simulación de referencia (`sim/RESULTADOS_V8.md`): V8 nominal 72 % a CQR 100 y 28 % a CQR 300 a 35 días; los objetivos solo se alcanzan con efectos optimistas, así que el diseño prioriza las palancas de mayor impacto simulado (bloques repartidos, ruta enfocada, tutor con feedback por error, contenido ×3, cohorte/mentor).

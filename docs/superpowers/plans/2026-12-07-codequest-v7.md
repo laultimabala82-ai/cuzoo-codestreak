@@ -446,3 +446,75 @@ tests/                         # *.test.cjs con Playwright
 - [ ] **Step 3: Pasada final**: `node build.mjs && node --test tests/*.test.cjs` (todo en verde), 0 errores de consola en el recorrido completo (mapa → código → mundo → minijuego → jefe → perfil), capturas finales a `deviceScaleFactor: 2`.
 - [ ] **Step 4: Empaquetar** `dist/codequest-v7.zip` con `index.html`, `sw.js`, `manifest.json`, iconos, README.
 - [ ] **Step 5: Commit** `release: CodeQuest V7`.
+
+
+---
+
+## Adenda V8 — Tasks 22-30 (ejecutar tras la Task 20; la Task 21 de release va al final)
+
+**Spec:** además del diseño V7, `docs/superpowers/specs/2026-12-08-cqr-rating.md` y la adenda V8 del diseño. Ordenadas por impacto simulado (`sim/RESULTADOS_V8.md`).
+
+### Task 22: Motor CQR (puntos 1–1000)
+
+**Files:** Create `src/js/62-cqr.js`, `tests/cqr.test.cjs`. Modify `src/js/00-core.js` (`freshState`: `cqr:{peak:number}`, `concepts:{[id]:{rec:number, prod:number, stab:number, last:string|null}}`), `src/js/20-engine-v6.js` (HUD y Perfil muestran CQR).
+**Interfaces:**
+- Produces: `CONCEPTS: Array<{id:string, track:string, w:number}>` (160; los 40 primeros `w=2.8`, el resto `w=7.4`), `conceptMastery(id): number` = `0.35·rec + 0.65·prod`, `recordEvidence(conceptId:string, kind:'rec'|'prod', ok:boolean, difficulty:number /*1-1000*/): void`, `computeCQR(today?:string): number` (1–1000, entero), `cqrBand(cqr:number): {name:string, min:number, max:number}`, `nextMilestone(): {at:number, etaHours:number|null}`, `HITOS = {100:'proyecto web + juego', 250:..., 450:..., 700:..., 900:...}` y techo del tramo mientras falte el hito (99, 249, 449, 699, 899).
+- Fórmula por concepto: `w × min(1, M/0.70) × (0.70 + 0.30·exp(−días/estabilidad))`.
+- [ ] **Step 1: Tests** — estado vacío → `computeCQR()===1`; 40 conceptos núcleo con `rec=prod=0.72` y hitos 100 hechos → `>=100`; mismos conceptos sin hito → `99`; sin repasar 30 días baja pero nunca por debajo del 70 % de los puntos; `recordEvidence(...,'prod',true,800)` sube más que `'rec'` de dificultad 100; `cqrBand(100).name==='Constructor'`.
+- [ ] **Step 2:** FAIL → **Step 3:** implementar y conectar `finishRunner` (cada beat con `concept` llama `recordEvidence`; contenido existente se mapea por pista) → **Step 4:** PASS → **Step 5:** commit `feat: motor CQR 1-1000`.
+
+### Task 23: Bloques de tiempo repartidos y Modo Intensivo opcional
+
+**Files:** Create `src/js/63-blocks.js`, `tests/blocks.test.cjs`. Modify `src/js/00-core.js` (contador de tiempo suma todas las sesiones del día), `src/js/20-engine-v6.js` (mapa muestra "Hoy: 25/60 min").
+**Interfaces:** `dailyGoalMinutes(): 60|180` (según `state.settings.intensive`), `startBlock(minutes:number=20): void` (bloque con sesión guiada + descanso activo de 3-5 min con mini-actividad física/estiramientos en texto), `blockSummary(): {minutesToday:number, blocksToday:number, nextSuggested:string}`, `burnoutGuard(): 'ok'|'warn'|'stop'` (avisa a las 3 h seguidas, `stop` a las 4 h con recomendación de parar; nunca bloquea). Los 60 min diarios cuentan sumando bloques separados.
+- [ ] **Step 1: Tests** — 3 bloques de 20 min en el mismo día suman 60 y activan la Hora extra una sola vez; con `intensive` la meta es 180; a 240 min `burnoutGuard()==='stop'` y la UI sigue usable; cambio de medianoche reinicia el contador; Escape cierra el aviso.
+- [ ] **Steps 2-5:** FAIL → implementar → PASS → commit `feat: bloques de tiempo y modo intensivo opcional`.
+
+### Task 24: Test de colocación y ruta enfocada
+
+**Files:** Create `src/js/64-placement.js`, `tests/placement.test.cjs`. Modify `src/js/20-engine-v6.js` (`nextLevel`).
+**Interfaces:** `runPlacement(): void` (8 min, 16 beats adaptativos de distintas pistas del núcleo; fija `state.concepts[*]` de lo ya dominado y `state.rung`), `focusedPath(goal:'cqr100'|'cqr300'): string[]` (ids de nivel en orden mínimo, saltando lo dominado), `nextLevel()` usa la ruta enfocada si `state.settings.focus!==false`.
+- [ ] **Step 1: Tests** — alguien que acierta todo el bloque de variables salta esos nodos; `focusedPath('cqr100')` no incluye nodos de pistas fuera del núcleo; la colocación se puede omitir y repetir.
+- [ ] **Steps 2-5.** Commit `feat: colocación y ruta enfocada`.
+
+### Task 25: Tutor local de feedback por error
+
+**Files:** Create `src/js/65-tutor.js`, `tests/tutor.test.cjs`. Modify `src/js/43-act-code.js`, `src/js/42-act-fix.js`.
+**Interfaces:** `explainError(ctx:{code:string, error:string|null, results:Array<{name:string,pass:boolean,got:any,want:any}>, lang:string}): {title:string, why:string, tryThis:string}` — clasificador por reglas: falta `return`, desfase de 1 (off-by-one), variable no definida, `=` en vez de `===`, paréntesis/llaves sin cerrar, bucle sin salida, tipo equivocado (cadena vs número), función sin llamar; si nada coincide, pista genérica según el peldaño. Cada actividad puede traer `errorNotes` propios que tienen prioridad.
+- [ ] **Step 1: Tests** — al menos 10 casos de código erróneo con su explicación esperada; código correcto → `null`; texto sin culpa (no contiene "mal"/"error tuyo").
+- [ ] **Steps 2-5.** Commit `feat: tutor local de errores`.
+
+### Task 26: Escuadrón, duelos asíncronos y cohorte
+
+**Files:** Create `src/js/66-squad.js`, `tests/squad.test.cjs`. Modify `src/js/20-engine-v6.js` (Arena).
+**Interfaces:** sin servidor: `squadCode(): string` (código de 6 caracteres que fija el compañero en la misma máquina/BroadcastChannel o intercambiado por enlace), `exportGhost(): string` y `importGhost(text:string): boolean` (una partida grabada se puede enviar por mensaje y jugarse "contra el fantasma" en cualquier momento), `weeklyLeague(): Array<{name,cqr}>` con fantasmas importados, `cohortInvite(): string` (texto + `.ics` semanal para una sesión en directo con mentor/amigos, creada en el calendario del jugador). El mentor humano queda fuera del alcance del código: solo se facilita la cita.
+- [ ] **Step 1: Tests** — exportar e importar un fantasma devuelve las mismas respuestas; importar texto corrupto devuelve `false` sin lanzar; el `.ics` generado es válido (`BEGIN:VCALENDAR`, `RRULE:FREQ=WEEKLY`).
+- [ ] **Steps 2-5.** Commit `feat: escuadron, fantasmas y cohorte`.
+
+### Task 27: Hábito, recordatorios y compromiso opcional
+
+**Files:** Create `src/js/67-habit.js`, `tests/habit.test.cjs`. Modify `src/js/00-core.js`, `sw.js`.
+**Interfaces:** `planHabit(when:{days:number[], time:string}, where:string): void` (intenciones de implementación "cuándo y dónde"), `scheduleReminders(): Promise<'granted'|'denied'|'unsupported'>` (Notification API local, opt-in), `exportCalendar(): string` (`.ics` diario/semanal), `pledge(text:string, friend?:string): void` (promesa pública compartible; sin dinero ni depósitos en la app), `welcomeBack(daysAway:number): {msg:string, bonus:number}` (retorno sin culpa).
+- [ ] **Step 1: Tests** — con permiso denegado la app no lanza y muestra alternativa; `welcomeBack(5)` nunca contiene culpa y da `bonus>0`; `.ics` válido.
+- [ ] **Steps 2-5.** Commit `feat: habito, recordatorios y compromiso opcional`.
+
+### Task 28: Intercalado, ejemplos que se desvanecen y portafolio
+
+**Files:** Create `src/js/68-learning.js`, `tests/learning.test.cjs`. Modify `src/js/20-engine-v6.js` (`startLevel`, `runReview`).
+**Interfaces:** `interleavedReview(n:number): Array<beat>` (mezcla conceptos de varias islas, prioriza lo más olvidado), `fadeLevel(concept:string): 0|1|2|3` (cuántos pasos del ejemplo resuelto se ocultan según dominio), `portfolio(): Array<{id,title,html}>` + `exportPortfolio(): string` (HTML autocontenido con los proyectos hechos, para mostrar).
+- [ ] **Step 1: Tests** — con un concepto dominado `fadeLevel` sube y el ejemplo oculta pasos; `interleavedReview(6)` incluye ≥ 3 pistas distintas si existen; el portafolio exportado abre sin errores en un iframe `sandbox`.
+- [ ] **Steps 2-5.** Commit `feat: intercalado, desvanecido y portafolio`.
+
+### Task 29: Medición de producto (aburrimiento, abandono y hora diaria)
+
+**Files:** Create `src/js/69-metrics.js`, `tests/metrics.test.cjs`.
+**Interfaces:** `trackSessionEnd(info:{minutes:number, reason:'goal'|'tired'|'bored'|'life'|'unknown', funSignal:number})`: registra por día en `state.log.sessions`; `boredomSignals(): {fastWrong:number, skips:number, quickExits:number, level:0|1|2}` (aciertos al azar muy rápidos, saltos, salidas rápidas) y, si `level>=1`, sugiere cambiar de actividad (`suggestVariety()`); `weeklyReport(): {minutes:number, daysWithGoal:number, cqrDelta:number, reasonsShort:Record<string,number>}`; todo local, sin red. Exportable para validar el modelo (`exportMetrics()` → JSON).
+- [ ] **Step 1: Tests** — sesión de 12 min con razón `bored` cuenta como "no cumplió por aburrimiento"; 4 respuestas muy rápidas y erróneas seguidas suben `level` y disparan la sugerencia de variedad una sola vez; `exportMetrics()` no incluye datos personales.
+- [ ] **Steps 2-5.** Commit `feat: metricas de aburrimiento y hora diaria`.
+
+### Task 30: Contenido ×3 (hasta ~1200 ítems) y proyectos 100/300
+
+**Files:** Create `src/js/75-content-100-core.js`, `src/js/76-content-300.js`, `tests/content-v8.test.cjs`.
+**Interfaces:** el validador de la Task 15 debe seguir en verde. Contenido mínimo: cada uno de los 40 conceptos del núcleo (CQR 100) con ≥ 12 ítems repartidos en toda la escalera (≥ 3 de producción) y los 2 proyectos del hito (web interactiva y juego jugable con el Mundo/canvas simple); conceptos 41-100 (hasta CQR ~300) con ≥ 8 ítems cada uno; todos con `concept` para alimentar el CQR. Total `ALL_QUESTIONS.length + Object.keys(ACTIVITIES).length >= 1200`.
+- [ ] **Step 1: Tests** — validador global en verde; cada concepto tiene los ítems mínimos; los 2 proyectos del hito se resuelven con su solución.
+- [ ] **Steps 2-5.** Autoría por paquetes (cada paquete = un subagente), commit por paquete `content: ...`.
