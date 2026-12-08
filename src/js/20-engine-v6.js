@@ -746,7 +746,18 @@ let arena = {mode:null, roomCode:null, opponentId:null, difficulty:null, game:nu
 
 function arenaShuffle(a){ return shuffle(a); }
 function arenaCode(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<5;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
-function buildQuestions(gameId){
+function arenaRandSeed(){
+  try{ const u=new Uint32Array(1); crypto.getRandomValues(u); return u[0]; }catch(e){ return Math.floor(Math.random()*4294967296)>>>0; }
+}
+function seededRandom(seed){ let a=seed>>>0; return function(){ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
+/* Con la misma semilla se obtienen las mismas preguntas y el mismo orden (duelos contra fantasma). */
+function buildQuestions(gameId, seed){
+  const s=(seed==null)?arenaRandSeed():(seed>>>0);
+  arena.seed=s;
+  const orig=Math.random; Math.random=seededRandom(s);
+  try{ return buildQuestionsRaw(gameId); } finally { Math.random=orig; }
+}
+function buildQuestionsRaw(gameId){
   const cfg=ARENA_GAMES[gameId], n=cfg.rounds;
   if(gameId==='duel'){
     const pool=arenaShuffle(ALL_QUESTIONS).slice(0,n);
@@ -790,10 +801,12 @@ function renderArena(){
       '<div class="card tight"><h4 style="font-size:var(--fs-md);margin-bottom:6px">👥 Con otra pestaña</h4>'+
       '<p class="tiny dim" style="margin-bottom:10px">Crea una sala y comparte el código de 5 caracteres con la otra pestaña del mismo navegador.</p>'+
       '<div class="row"><button class="btn btn-cyan btn-sm" id="arCreate">➕ Crear sala</button>'+
-      '<button class="btn btn-ghost btn-sm" id="arJoin">🔗 Unirse a sala</button></div></div>';
+      '<button class="btn btn-ghost btn-sm" id="arJoin">🔗 Unirse a sala</button></div></div>'+
+      '<div id="squadPanel"></div>';
     root.querySelectorAll('[data-diff]').forEach(b=> b.onclick=()=>{ arena.difficulty=b.dataset.diff; arenaChooseGame('bot'); });
     $('#arCreate').onclick=arenaCreateRoom;
     $('#arJoin').onclick=arenaJoinRoom;
+    if(typeof renderSquadPanel==='function') renderSquadPanel();
     return;
   }
   if(arena.mode==='bot' && !arena.game){ arenaChooseGame('bot'); return; }
@@ -831,7 +844,7 @@ function arenaRenderRoom(root){
     arena.game=b.dataset.game;
     arena.questions=buildQuestions(arena.game);
     arena.idx=0; arena.myScore=0; arena.oppScore=0; arena.myTime=0; arena.oppTime=0;
-    if(arenaChannel) arenaChannel.postMessage({type:'start',code:arena.roomCode,game:arena.game,questions:arena.questions});
+    if(arenaChannel) arenaChannel.postMessage({type:'start',code:arena.roomCode,game:arena.game,seed:arena.seed,questions:arena.questions});
     arenaRenderGame();
   });
 }
@@ -882,7 +895,7 @@ if(arenaChannel){
       if(arena.mode==='guest' && m.guestId===myId){ arena.opponentId=m.hostId; clearTimeout(arena._joinT); toast('✅ Rival conectado','info'); }
     }
     if(m.type==='start' && arena.mode==='guest' && m.code===arena.roomCode){
-      arena.game=m.game; arena.questions=m.questions; arena.idx=0; arena.myScore=0; arena.oppScore=0; arena.myTime=0; arena.oppTime=0;
+      arena.game=m.game; arena.questions=m.questions; arena.seed=(typeof m.seed==='number')?m.seed:null; arena.idx=0; arena.myScore=0; arena.oppScore=0; arena.myTime=0; arena.oppTime=0;
       arenaRenderGame();
     }
     if(m.type==='result' && m.code===arena.roomCode && m.playerId!==myId){
@@ -899,6 +912,7 @@ function arenaStart(){
 function arenaRenderGame(){
   const root=$('#arenaRoot');
   if(arena.idx>=arena.questions.length){ arenaFinish(); return; }
+  if(arena.idx===0) arena.rec=[];
   const q=arena.questions[arena.idx];
   const cfg=ARENA_GAMES[arena.game];
   if(q.type==='memory'){
@@ -947,6 +961,7 @@ function arenaAnswer(i,btn){
   const correctIdx = (q._a!=null)? q._a : q.ans;
   const ok = i===correctIdx;
   const elapsed=Date.now()-arena.qStartTime; arena.myTime+=elapsed;
+  (arena.rec||(arena.rec=[]))[arena.idx]={id:arena.game+arena.idx, ok:ok, ms:Math.max(0,Math.min(60000,Math.round(elapsed)))};
   if(ok){
     arena.myScore++; if(btn) btn.classList.add('good');
     fb.className='fb show ok'; fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ +1 · '+(elapsed/1000).toFixed(1)+'s</span><div class="why">'+esc(q.exp||'')+'</div>';
@@ -960,7 +975,10 @@ function arenaAnswer(i,btn){
   setTimeout(()=>{ arena.idx++; if(arena.idx>=arena.questions.length) arenaFinish(); else arenaRenderGame(); }, ok?1200:1900);
 }
 function arenaFinish(){
-  if(arena.mode==='bot'){
+  if(arena.mode==='ghost' && arena.ghost){
+    arena.oppScore=arena.ghost.score; arena.oppTime=arena.ghost.answers.reduce((a,x)=>a+x.ms,0);
+    arenaShowResult();
+  } else if(arena.mode==='bot'){
     const acc = arena.difficulty==='easy'?0.5:arena.difficulty==='medium'?0.7:0.9;
     const speed= arena.difficulty==='easy'?5000:arena.difficulty==='medium'?3500:2000;
     arena.oppScore=0; arena.oppTime=0;
@@ -981,6 +999,8 @@ function arenaFinishRemote(){
 }
 function arenaShowResult(){
   const cfg=ARENA_GAMES[arena.game];
+  const isGhost = arena.mode==='ghost';
+  if(typeof squadRecordRun==='function') squadRecordRun();
   const win = arena.myScore>arena.oppScore || (arena.myScore===arena.oppScore && arena.myTime<arena.oppTime);
   const tie = arena.myScore===arena.oppScore && Math.abs(arena.myTime-arena.oppTime)<1;
   if(state.arenaDay!==todayStr()){ state.arenaDay=todayStr(); state.arenaCount=0; }
@@ -993,11 +1013,11 @@ function arenaShowResult(){
   $('#arenaRoot').innerHTML =
     '<div class="center">'+
       '<div style="font-size:58px">'+(win?'🏆':tie?'🤝':'💪')+'</div>'+
-      '<h3 style="justify-content:center;color:'+(win?'var(--amber)':tie?'var(--cyan)':'var(--rose)')+'">'+(win?'¡Victoria!':tie?'Empate':'Derrota')+'</h3>'+
+      '<h3 style="justify-content:center;color:'+(win?'var(--amber)':tie?'var(--cyan)':'var(--rose)')+'">'+(isGhost ? (win?'¡Superaste al fantasma!':tie?'Empate con el fantasma':'El fantasma ganó esta vez. ¡Buen intento!') : (win?'¡Victoria!':tie?'Empate':'Derrota'))+'</h3>'+
       '<p class="tiny dim">'+cfg.emoji+' '+cfg.name+'</p>'+
       '<div class="vs"><div class="sc"><b style="color:var(--mint)">'+arena.myScore+'</b><small>TÚ</small></div>'+
         '<div class="mid">vs</div>'+
-        '<div class="sc"><b style="color:var(--rose)">'+arena.oppScore+'</b><small>RIVAL</small></div></div>'+
+        '<div class="sc"><b style="color:var(--rose)">'+arena.oppScore+'</b><small>'+(isGhost?'FANTASMA':'RIVAL')+'</small></div></div>'+
       '<p class="tiny dim">Tu tiempo: '+((arena.myTime/1000).toFixed(1))+'s · Rival: '+((arena.oppTime/1000).toFixed(1))+'s</p>'+
       '<p style="color:var(--amber);font-weight:900;font-size:var(--fs-xl);margin:12px 0">'+(rewarded?'+'+xp+' XP':'Sin XP: límite de 5 partidas diarias')+'</p>'+
       '<div class="row" style="justify-content:center">'+
@@ -1007,11 +1027,11 @@ function arenaShowResult(){
     '</div>';
   $('#arAgain').onclick=()=>{
     arena.idx=0; arena.myScore=0; arena.oppScore=0; arena.myTime=0; arena.oppTime=0; arena.oppDone=false; arena.oppResult=null;
-    arena.questions=buildQuestions(arena.game);
-    if(arena.mode==='host' && arenaChannel) arenaChannel.postMessage({type:'start',code:arena.roomCode,game:arena.game,questions:arena.questions});
+    arena.questions=buildQuestions(arena.game, arena.mode==='ghost'&&arena.ghost?arena.ghost.seed:undefined);
+    if(arena.mode==='host' && arenaChannel) arenaChannel.postMessage({type:'start',code:arena.roomCode,game:arena.game,seed:arena.seed,questions:arena.questions});
     arenaRenderGame();
   };
-  $('#arMenu').onclick=()=>{ arena.mode=null; arena.game=null; arena.roomCode=null; arena.opponentId=null; renderArena(); };
+  $('#arMenu').onclick=()=>{ arena.mode=null; arena.game=null; arena.ghost=null; arena.roomCode=null; arena.opponentId=null; renderArena(); };
   if(win){ confetti(60); sfx('win'); } else sfx('ok');
 }
 
@@ -1351,6 +1371,7 @@ function boot(){
   startEngagement();
   greet();
   renderAll();
+  if(typeof squadBoot==='function') squadBoot();
   scrollMapToCurrent();
   checkBadges();
   save();
