@@ -5,6 +5,8 @@ const { openApp } = require('./helpers.cjs');
 const T = { timeout: 30000 };
 async function seed(app, nBug = 10, nFill = 10) {
   await app.page.evaluate(([nb, nf]) => {
+    // hermético: el contenido real (paquetes de contenido) no debe contar para los pools de los mini-juegos
+    Object.keys(ACTIVITIES).forEach((k) => { if (!k.startsWith('t11-')) delete ACTIVITIES[k]; });
     const list = [];
     for (let i = 0; i < nb; i++) list.push({ id: 't11-b' + i, type: 'bug', track: 'core', lines: ['let a = 1;', 'let b = a +* 2;', 'log(b);'], bugLine: 1, fixes: ['let b = a + 2;', 'let b = a;', 'let b = 2;'], correctFix: 0 });
     for (let i = 0; i < nf; i++) list.push({ id: 't11-f' + i, type: 'fill', track: 'core', template: 'let x = ___;', blanks: [{ accept: ['5'] }] });

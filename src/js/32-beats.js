@@ -12,7 +12,7 @@ registerBeat('block', (b)=>renderBlockBeat(b.puzzle));
 function addActivities(list){
   list.forEach(a=>{ if(ACTIVITIES[a.id]) throw new Error('actividad duplicada: '+a.id); });
   list.forEach(a=>{ ACTIVITIES[a.id]=a; });
-  if(typeof state!=='undefined' && state && state.sm2) initSM2();
+  if(window.__cqLoaded) initSM2();   // antes de boot() el estado aún es el de fábrica: initSM2 guardaría encima del progreso guardado
 }
 function addQuestions(list){
   const seen={};
@@ -21,7 +21,7 @@ function addQuestions(list){
     seen[q.id]=1;
   });
   list.forEach(q=>{ ALL_QUESTIONS.push(q); QBY_ID[q.id]=q; });
-  if(typeof state!=='undefined' && state && state.sm2) initSM2();
+  if(window.__cqLoaded) initSM2();   // antes de boot() el estado aún es el de fábrica: initSM2 guardaría encima del progreso guardado
 }
 function addLevels(list){
   list.forEach(l=>{

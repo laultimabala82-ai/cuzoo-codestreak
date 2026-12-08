@@ -1231,6 +1231,7 @@ function greet(){
 }
 function boot(){
   load();
+  window.__cqLoaded = true;
   rollover();
   initSM2();
   applyTheme(); applyMotion();
