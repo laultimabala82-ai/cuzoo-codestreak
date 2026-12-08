@@ -10,11 +10,15 @@ registerBeat('example', (beat, {body, done}) => {
   (beat.notes||[]).forEach(n => { notes[n.line] = n.text; });
   const noteIdx = Object.keys(notes).map(Number);
   const shown = new Set();
+  // desvanecido: los k primeros pasos con nota se piden como "intenta explicar" antes de revelarse
+  const faded = new Set(noteIdx.slice().sort((a, b) => a - b).slice(0, Math.min(noteIdx.length, typeof fadeForBeat==='function' ? fadeForBeat(beat) : 0)));
+  let selfExplained = 0;
   body.innerHTML =
     (beat.title ? '<h3 class="q-stem">'+esc(beat.title)+'</h3>' : '') +
     '<p class="ex-prog dim">Toca cada línea con nota para leer qué hace.</p>' +
     '<div class="ex-code">' + beat.lines.map((l,i) =>
-      '<button type="button" class="ex-line" data-i="'+i+'"><span class="ex-src">'+esc(l)+'</span></button>').join('') + '</div>' +
+      '<button type="button" class="ex-line'+(faded.has(i)?' ex-faded':'')+'" data-i="'+i+'"><span class="ex-src">'+esc(l)+'</span>'+(faded.has(i)?'<span class="ex-note ex-ask">🤔 Completa tú: ¿qué hace esta línea?</span>':'')+'</button>'+
+        (faded.has(i)?'<button type="button" class="btn btn-sm ex-try" data-i="'+i+'">Intentar explicar</button>':'')).join('') + '</div>' +
     '<h3 class="q-stem">'+esc(beat.check.q)+'</h3>' + optsHTML(beat.check.opts, true) +
     '<div class="fb" id="actFb"></div><div id="actEnd"></div>';
   const prog = body.querySelector('.ex-prog');
@@ -25,14 +29,26 @@ registerBeat('example', (beat, {body, done}) => {
     if (left <= 0 && !answered) opts.forEach(o => { o.disabled = false; });
   };
   let answered = false;
+  const reveal = (i, b) => {
+    shown.add(i); b.classList.add('shown');
+    const ask = b.querySelector('.ex-ask'); if(ask) ask.remove();
+    const s = document.createElement('span'); s.className = 'ex-note'; s.textContent = '💬 ' + notes[i];
+    b.appendChild(s);
+    updateProg();
+  };
   body.querySelectorAll('.ex-line').forEach(b => {
     b.onclick = () => {
       const i = +b.dataset.i;
-      if (!(i in notes) || shown.has(i)) return;
-      shown.add(i); b.classList.add('shown');
-      const s = document.createElement('span'); s.className = 'ex-note'; s.textContent = '💬 ' + notes[i];
-      b.appendChild(s);
-      updateProg();
+      if(!(i in notes) || shown.has(i) || faded.has(i)) return;
+      reveal(i, b);
+    };
+  });
+  body.querySelectorAll('.ex-try').forEach(t => {
+    t.onclick = () => {
+      const i = +t.dataset.i;
+      const b = body.querySelector('.ex-line[data-i="'+i+'"]');
+      if(!b || shown.has(i)) return;
+      selfExplained++; t.remove(); reveal(i, b);
     };
   });
   updateProg();
@@ -42,7 +58,7 @@ registerBeat('example', (beat, {body, done}) => {
     answered = true;
     opts.forEach(o => { o.disabled = true; });
     const ok = +b.dataset.i === beat.check.correct;
-    if (ok) { b.classList.add('good'); done({ok:true, firstTry:true}); return; }
+    if (ok) { b.classList.add('good'); done({ok:true, firstTry:true, selfExplained}); return; }
     b.classList.add('bad'); opts[beat.check.correct].classList.add('good');
     const fb = body.querySelector('#actFb');
     fb.className = 'fb show bad';

@@ -119,6 +119,12 @@ function renderMap(){
         track.appendChild(step);
       });
       sec.appendChild(track);
+      if(t==='lab' && open){
+        const note = document.createElement('p');
+        note.className = 'tiny dim lab-portfolio'; note.style.margin = 'var(--sp-3) 0 0';
+        note.textContent = '🗂️ Tus proyectos terminados se juntan en «Mi portafolio» (Perfil) para que los enseñes.';
+        sec.appendChild(note);
+      }
     }
     frag.appendChild(sec);
   });
@@ -618,11 +624,9 @@ function renderPlay(){
 $('#btnReview').onclick=()=>runReview();
 
 function runReview(){
-  const due=dueCards();
-  if(!due.length){ mascotSay('sleep','Nada pendiente hoy: descansa o juega un reto libre.'); sfx('ok'); return; }
-  const acts = shuffle(due.filter(c=>ACTIVITIES[c.id])).slice(0,2);
-  const qs = shuffle(due.filter(c=>!ACTIVITIES[c.id])).slice(0,5-acts.length);
-  runSession(shuffle(acts.concat(qs)).map(reviewBeat), {title:'Repaso espaciado'});
+  const beats = typeof interleavedReview==='function' ? interleavedReview(5) : [];
+  if(!beats.length){ mascotSay('sleep','Nada pendiente hoy: descansa o juega un reto libre.'); sfx('ok'); return; }
+  runSession(beats, {title:'Repaso espaciado'});
 }
 
 /* ---------- Drill ---------- */
@@ -1103,6 +1107,7 @@ function renderProfile(){
   const w=document.createElement('button'); w.className='btn btn-ghost btn-sm'; w.textContent='📊 Resumen del mes';
   w.onclick=openWrapped; eb.appendChild(w);
 
+  if(typeof renderPortfolioCard==='function') renderPortfolioCard();
   const ll=$('#logList');
   const keys=Object.keys(state.log).filter(k=>k!=='mini'&&k!=='storySeen').sort().reverse().slice(0,8);
   ll.innerHTML = keys.length ? keys.map(k=>'<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+k+'</b> — '+esc(state.log[k])+'</div>').join('') : 'Todavía no has escrito qué desbloqueaste hoy.';

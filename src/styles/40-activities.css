@@ -66,3 +66,7 @@
 .code-prev-h{margin:10px 0 4px;font-size:var(--fs-sm,13px)}
 .tutor-box{margin-top:var(--sp-4);padding:var(--sp-3) var(--sp-4);border-radius:var(--r);border:1px dashed currentColor;font-size:var(--fs-sm);line-height:1.5}
 .tutor-box p{margin:4px 0 0}
+.ex-faded:not(.shown){border-style:dashed}
+.ex-ask{color:var(--t-warn,#e6b450)}
+.ex-try{margin:4px 0 8px}
+.lab-portfolio{padding:0 var(--sp-3,12px)}

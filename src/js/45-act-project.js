@@ -87,7 +87,8 @@ registerBeat('project', (beat, ctx) => {
     pi = parts.length; paint();
     const prev = state.projects && state.projects[beat.id];
     if(!state.projects || typeof state.projects !== 'object') state.projects = {};
-    state.projects[beat.id] = {done:true, at:(prev && prev.at) || new Date().toISOString(), clean:allOk};
+    state.projects[beat.id] = {done:true, at:(prev && prev.at) || new Date().toISOString(), clean:allOk, title:String(beat.title || ''), html:''};
+    try { const h = buildProjectHTML(beat, last || {}); if(h.length <= 61440) state.projects[beat.id].html = h; } catch(e){}
     updateCqr(); save();
     arena.innerHTML =
       '<div class="proj-end" id="projEnd" tabindex="-1">' +
