@@ -462,6 +462,7 @@ function finishRunner(){
   updateCqr();
   checkBadges();
   save(); renderAll();
+  if(typeof blockRunnerFinished==='function' && blockRunnerFinished()) return;
   const l = runner.nodeId?levelById(runner.nodeId):null;
   const next = nextLevel();
   const html =
@@ -486,9 +487,7 @@ function finishRunner(){
 }
 
 /* ---------- Nodo del mapa ---------- */
-function startLevel(id){
-  const l=levelById(id);
-  if(!l) return;
+function levelBeats(l){
   const beats=[];
   if(l.steps){
     const rung = (state.rung&&state.rung[l.track])||3;
@@ -505,9 +504,7 @@ function startLevel(id){
         beats.push({type:'q', q:shuffleOpts(q)});
       }
     });
-    if(!beats.length){ toast('Nodo sin contenido para tu nivel','info'); return; }
-    runSession(beats, {title:l.title, nodeId:id});
-    return;
+    return beats;
   }
   if(l.block){
     const p = BLOCKS.filter(b=>b.id===l.block)[0];
@@ -520,6 +517,13 @@ function startLevel(id){
   }
   if(!qs.length) qs = shuffle(ALL_QUESTIONS).slice(0,3);
   qs.forEach(q=>beats.push({type:'q', q}));
+  return beats;
+}
+function startLevel(id){
+  const l=levelById(id);
+  if(!l) return;
+  const beats=levelBeats(l);
+  if(!beats.length){ toast('Nodo sin contenido para tu nivel','info'); return; }
   runSession(beats, {title:l.title, nodeId:id});
 }
 
@@ -1215,6 +1219,11 @@ $('#btnTheme').onclick=()=>{ state.settings.theme = state.settings.theme==='ligh
 $('#swMotion').onclick=function(){ state.settings.motion=!state.settings.motion; this.setAttribute('aria-checked',String(state.settings.motion)); applyMotion(); save(); };
 $('#swSound').onclick=function(){ state.settings.sound=!state.settings.sound; this.setAttribute('aria-checked',String(state.settings.sound)); save(); if(state.settings.sound) sfx('ok'); };
 $('#swHaptic').onclick=function(){ state.settings.haptic=!state.settings.haptic; this.setAttribute('aria-checked',String(state.settings.haptic)); save(); };
+$('#swIntensive').onclick=function(){
+  state.settings.intensive=!state.settings.intensive; this.setAttribute('aria-checked',String(state.settings.intensive)); save();
+  $('#selGoal').disabled = !!state.settings.intensive; renderTimer();
+  toast(state.settings.intensive?'Modo Intensivo: meta opcional de 3 h, a tu ritmo':'Modo Intensivo desactivado','info',2200);
+};
 $('#swTimer').onclick=function(){ state.settings.timer=!state.settings.timer; this.setAttribute('aria-checked',String(state.settings.timer)); save(); toast(state.settings.timer?'Contador activo':'Contador pausado','info',1800); };
 $('#selGoal').onchange=function(){
   state.goalSeconds=+this.value; state.settings.goalSeconds=+this.value; save(); renderTimer(); renderAll();
@@ -1271,7 +1280,7 @@ $('#btnReset').onclick=()=>{
    ============================================================ */
 function renderTimer(){
   const s=state.todaySeconds||0;
-  const goal=state.goalSeconds||3600;
+  const goal=goalSecs();
   const el=$('#goalArc');
   if(el){
     const C=263.9; const p=clamp(s/goal,0,1);
@@ -1283,9 +1292,10 @@ function renderTimer(){
   const gp=$('#goalPhase'); if(gp) gp.textContent = s>=goal?'¡Hecho!':PHASE_NAMES[currentPhase(s)];
   const gl=$('#goalLabel'); if(gl) gl.textContent=(goal/60)+' minutos';
   const sl=$('#shieldLabel'); if(sl) sl.textContent=(state.shields||0)+' disponibles';
+  if(typeof renderBlockToday==='function') renderBlockToday();
 }
 function currentPhase(s){
-  const goal=state.goalSeconds||3600, p=s/goal;
+  const goal=goalSecs(), p=s/goal;
   if(p<1/6) return 0; if(p<2/3) return 1; if(p<11/12) return 2; return 3;
 }
 function renderAll(){
@@ -1296,6 +1306,8 @@ function renderAll(){
   $('#swHaptic').setAttribute('aria-checked', String(state.settings.haptic));
   $('#swTimer').setAttribute('aria-checked', String(state.settings.timer));
   $('#selGoal').value = String(state.goalSeconds||3600);
+  $('#selGoal').disabled = !!state.settings.intensive;
+  $('#swIntensive').setAttribute('aria-checked', String(!!state.settings.intensive));
   $('#hudSound').textContent = state.settings.sound?'🔊':'🔇';
 }
 

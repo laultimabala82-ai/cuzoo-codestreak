@@ -1,0 +1,16 @@
+/* Bloques de tiempo, descanso activo y guarda de agotamiento */
+.block-today{display:flex;flex-direction:column;gap:6px;margin:0 0 var(--sp-4,16px);padding:10px 14px;border-radius:14px;background:var(--surface-2,#222);border:1px solid var(--surface-3,#333)}
+.block-today .bt-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;min-width:0}
+.block-today .btn{min-height:44px;min-width:44px}
+.block-today .bt-text,.block-today .tiny{line-height:20px}
+.bt-bar,.bb-bar{height:10px;border-radius:999px;background:var(--surface-3,#333);overflow:hidden}
+.bt-bar i,.bb-bar i{display:block;height:100%;width:0;background:var(--mint,#4ade80);border-radius:999px;transition:width .4s ease}
+html[data-motion="off"] .bt-bar i,html[data-motion="off"] .bb-bar i{transition:none}
+@media (prefers-reduced-motion:reduce){.bt-bar i,.bb-bar i{transition:none}}
+.block-break{z-index:170}
+.block-break .btn{min-height:44px;min-width:44px}
+.bb-act{font-size:var(--fs-lg,18px);font-weight:800;line-height:1.5;margin:12px 0;min-height:3em}
+.bb-count{font-size:32px;font-weight:900;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.guard-sheet{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:160;box-sizing:border-box;width:min(440px,calc(100vw - 24px));
+  display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:var(--surface-2,#222);border:2px solid var(--amber,#ffc857);box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.guard-sheet .btn{min-height:44px;min-width:44px}

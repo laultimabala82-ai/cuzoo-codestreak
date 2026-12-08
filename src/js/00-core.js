@@ -58,10 +58,10 @@ function freshState(){
     codeCount:0, codeDate:null, drillsToday:0, drillsDate:null,
     arenaDay:null, arenaCount:0, arenaWins:0,
     createdAt:Date.now(), lastSeen:Date.now(),
-    settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600},
+    settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600, intensive:false},
     seenIntro:false,
     rung:{}, rungStreak:{}, bonus:{date:null,open:false,chests:0,xpEarned:0}, chestPity:0,
-    sessionStart:0, lastBreakAt:0, projects:{}, worldProgress:{}, cqr:{peak:0, hitos:{}}, concepts:{}, schema:7
+    sessionStart:0, lastBreakAt:0, blocks:{date:null,count:0,workSec:0}, projects:{}, worldProgress:{}, cqr:{peak:0, hitos:{}}, concepts:{}, schema:7
   };
   TRACK_KEYS.forEach(k=>{ s.skills[k]=0; s.lastPractice[k]=null; s.rung[k]=3; });
   return s;
@@ -119,6 +119,9 @@ function load(){
   st.sound = st.sound!==false; st.motion = !!st.motion; st.haptic = st.haptic!==false; st.timer = st.timer!==false;
   st.theme = st.theme==='light'?'light':'dark';
   st.goalSeconds = state.goalSeconds||3600;
+  st.intensive = st.intensive===true;
+  if(!state.blocks || typeof state.blocks!=='object' || Array.isArray(state.blocks)) state.blocks = {date:null,count:0,workSec:0};
+  state.blocks.count = Math.max(0,+state.blocks.count||0); state.blocks.workSec = Math.max(0,+state.blocks.workSec||0);
   TRACK_KEYS.forEach(k=>{ if(state.skills[k]==null) state.skills[k]=0; if(!(k in state.lastPractice)) state.lastPractice[k]=null; });
   if(!state.log || typeof state.log!=='object' || Array.isArray(state.log)) state.log={};
   if(!state.log.mini || typeof state.log.mini!=='object' || Array.isArray(state.log.mini)) state.log.mini={};
@@ -147,6 +150,7 @@ function rollover(){
   state.todayDate = t;
   state.todaySeconds = 0;
   state.goalHit = false;
+  state.blocks = {date:null,count:0,workSec:0};
   state.bonus = {date:null,open:false,chests:0,xpEarned:0};
   state.presenceToday = false;
   state.drillsToday = 0; state.drillsDate = t;
@@ -342,12 +346,23 @@ function startTicker(){
   lastTick=Date.now(); lastAct=Date.now();
   tickInt = setInterval(tick, 1000);
 }
+/* Meta diaria en segundos: viene de dailyGoalMinutes() (63-blocks.js: 60 min, o 180 con Modo Intensivo). */
+function goalSecs(){
+  return (typeof dailyGoalMinutes==='function' ? dailyGoalMinutes() : (state.goalSeconds||3600)/60)*60;
+}
 function tick(){
   const now=Date.now();
   const dt=Math.min(2,(now-lastTick)/1000); lastTick=now;
-  const active = state.settings.timer && !document.hidden && (now-lastAct)<60000;
+  /* El descanso activo (63-blocks.js) no suma al total diario: solo cuenta tiempo de trabajo. */
+  const onBreak = typeof blockOnBreak==='function' && blockOnBreak();
+  const active = state.settings.timer && !document.hidden && !onBreak && (now-lastAct)<60000;
   if(active!==running){ running=active; renderTimer(); }
   if(!active){ save(); return; }
+  creditSeconds(dt);
+}
+/* Suma segundos de trabajo al total del dia (todas las sesiones/bloques del dia se acumulan aqui). */
+function creditSeconds(dt){
+  if(state.todayDate!==todayStr()) rollover();
   state.todaySeconds += dt;
   const t=state.todayDate||todayStr();
   state.history[t]=Math.max(state.history[t]||0, state.todaySeconds);
@@ -360,7 +375,7 @@ function tick(){
     state.presenceToday=true; addXP(100); addMomentum(10); addGems(1);
     toast('⚡ +100 XP · Presencia','info'); sfx('ok');
   }
-  if(state.todaySeconds>=state.goalSeconds && !state.goalHit){
+  if(state.todaySeconds>=goalSecs() && !state.goalHit){
     state.goalHit=true; addXP(500); addMomentum(30); addGems(3);
     toast('🏆 ¡Meta del día conseguida! +500 XP','big'); sfx('big'); confetti(60); haptic(30);
     if(typeof openBonusHour==='function') openBonusHour();

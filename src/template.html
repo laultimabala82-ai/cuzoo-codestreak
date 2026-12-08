@@ -68,6 +68,7 @@
         <button class="btn btn-ghost btn-sm" id="btnQuick">⚡ Reto rápido</button>
         <span class="pill" id="pillDue">0 repasos</span>
       </div>
+      <div class="block-today" id="blockToday" aria-label="Tiempo de hoy"></div>
 
       <div id="mapIslands"></div>
     </section>
@@ -204,6 +205,10 @@
               <option value="3600" selected>60 minutos</option>
               <option value="5400">90 minutos</option>
             </select>
+          </div>
+          <div class="set-row">
+            <div class="lbl"><b>Modo Intensivo (opcional)</b><span>Un objetivo de 3 h al día, repartidas en bloques cortos con descansos activos. Nunca es obligatorio: si hoy no llegas, no pasa nada y no pierdes nada.</span></div>
+            <button class="switch" id="swIntensive" role="switch" aria-checked="false" aria-label="Modo Intensivo"></button>
           </div>
           <div class="set-row">
             <div class="lbl"><b>Escudo de racha</b><span id="shieldLabel">0 disponibles</span></div>

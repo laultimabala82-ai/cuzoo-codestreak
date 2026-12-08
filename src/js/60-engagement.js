@@ -123,6 +123,7 @@ function engagementTick(){
   _engLast = now;
   if(state.todayDate !== todayStr()){ rollover(); renderAll(); }
   breakReminder();
+  if(typeof blocksTick==='function') blocksTick();
 }
 function startEngagement(){
   if(_engTimer) clearInterval(_engTimer);
