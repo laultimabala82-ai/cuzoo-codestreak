@@ -1,0 +1,16 @@
+.boss{display:flex;flex-direction:column;gap:10px}
+.boss-head{display:flex;flex-direction:column;gap:8px}
+.boss-name{font-weight:900;font-size:1.2rem}
+.boss-hpbar{height:16px;border-radius:8px;background:var(--surface-3);overflow:hidden}
+.boss-hpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--warn,var(--bad)))}
+.boss-hearts{display:flex;gap:6px;font-size:1.4rem;min-height:44px;align-items:center}
+.boss-fx{min-height:1.4em;font-weight:700}
+.boss-end{text-align:center;display:flex;flex-direction:column;gap:10px}
+.boss-end:focus{outline:none}
+.boss-big{font-size:1.6rem;font-weight:900}
+.boss-end .btn,#bossContinue{min-height:44px}
+@keyframes bossHit{0%{transform:scaleY(1.6);filter:brightness(1.8)}100%{transform:none;filter:none}}
+@keyframes bossHurt{0%{transform:translateX(-6px)}50%{transform:translateX(6px)}100%{transform:none}}
+[data-motion="on"] .boss-hpbar.boss-hit{animation:bossHit .4s ease-out}
+[data-motion="on"] .boss-hearts.boss-hurt{animation:bossHurt .3s ease-out}
+@media (prefers-reduced-motion:reduce){.boss-hpbar.boss-hit,.boss-hearts.boss-hurt{animation:none!important}}
