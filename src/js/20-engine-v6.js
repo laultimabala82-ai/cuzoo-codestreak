@@ -205,6 +205,7 @@ function makeBeatCtx(beat){
     const rec = hints?{ok, first, hints}:{ok, first};
     if(ok && r.extraStar) rec.extraStar = true;
     runner.results.push(rec);
+    cqrFromBeat(beat, ok, hints||r.hintsUsed);
     if(beat.id) updateSM2(beat.id, ok ? (r.hintsUsed?3:5) : 1);
     runner.i++; nextBeat();
   };
@@ -267,6 +268,7 @@ function renderQBeat(rawQ){
       state.totalCorrect++;
       updateSM2(q.id, hinted?3:5);
       runner.results.push({ok:true, first:tries===1});
+      cqrFromBeat({type:'q',q:q,id:q.id,track:q.track}, true, hinted);
       if(tries===1) runner.perfect++;
       burstFrom(b,'#2ee6a8',8);
       fb.className='fb show ok';
@@ -276,6 +278,7 @@ function renderQBeat(rawQ){
       b.classList.add('bad'); sfx('bad'); haptic(30);
       if(all[q.ans]) all[q.ans].classList.add('good');
       runner.results.push({ok:false, first:false});
+      cqrFromBeat({type:'q',q:q,id:q.id,track:q.track}, false, false);
       updateSM2(q.id, tries>=2?1:2);
       fb.className='fb show bad';
       fb.innerHTML=mascotFb('oops')+'<b>✗ No es esa.</b> La correcta está marcada en verde.<div class="why">'+esc(q.exp||'')+'</div>'+
@@ -325,6 +328,7 @@ function renderBlockBeat(puzzle){
       sfx('big'); haptic(20); confetti(30);
       addXP(40); runner.xpEarned += 40; addMomentum(6); markPractice(puzzle.track);
       runner.results.push({ok:true, first:true}); runner.perfect++;
+      cqrFromBeat({type:'block',puzzle:BS.puzzle,track:BS.puzzle&&BS.puzzle.track,id:BS.puzzle&&BS.puzzle.id}, true, false);
       state.totalQuizzes++; state.totalCorrect++;
       fb.className='fb show ok';
       fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ ¡Orden correcto! +40 XP</span><div class="why">'+esc(puzzle.exp)+'</div>';
@@ -455,6 +459,7 @@ function finishRunner(){
   const nodeTrack = runner.nodeId && levelById(runner.nodeId) ? levelById(runner.nodeId).track : null;
   runner.results.forEach((r,i)=>{ const b=runner.beats[i]; const tr=(b&&b.track)||nodeTrack; if(tr) adaptRung(tr, !!r.ok, !!r.first); });
   if(runner.nodeId) awardChest(rollChest());
+  updateCqr();
   checkBadges();
   save(); renderAll();
   const l = runner.nodeId?levelById(runner.nodeId):null;

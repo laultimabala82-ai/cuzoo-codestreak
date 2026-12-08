@@ -61,7 +61,7 @@ function freshState(){
     settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600},
     seenIntro:false,
     rung:{}, rungStreak:{}, bonus:{date:null,open:false,chests:0,xpEarned:0}, chestPity:0,
-    sessionStart:0, lastBreakAt:0, projects:{}, worldProgress:{}, schema:7
+    sessionStart:0, lastBreakAt:0, projects:{}, worldProgress:{}, cqr:{peak:0, hitos:{}}, concepts:{}, schema:7
   };
   TRACK_KEYS.forEach(k=>{ s.skills[k]=0; s.lastPractice[k]=null; s.rung[k]=3; });
   return s;
@@ -83,6 +83,7 @@ function load(){
         state.rungStreak = Object.assign(base.rungStreak, saved.rungStreak&&typeof saved.rungStreak==='object'?saved.rungStreak:{});
         state.rung = Object.assign(base.rung, saved.rung&&typeof saved.rung==='object'?saved.rung:{});
         ['projects','worldProgress'].forEach(k=>{ if(!state[k]||typeof state[k]!=='object') state[k]={}; });
+        if(typeof cqrState==='function') cqrState(); else { if(!state.cqr||typeof state.cqr!=='object') state.cqr={peak:0,hitos:{}}; if(!state.concepts||typeof state.concepts!=='object') state.concepts={}; }
         state.schema = 7;
         if(fromPrev) save();
       }
@@ -174,6 +175,7 @@ function renderHUD(){
   $('#hudXp').textContent = state.xp;
   $('#hudStreak').textContent = state.streak||0;
   $('#hudGems').textContent = state.gems||0;
+  if(typeof renderCqrHud==='function') renderCqrHud();
 }
 
 /* ---------------- Feedback: toast, sonido, confeti ---------------- */

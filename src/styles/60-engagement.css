@@ -28,3 +28,10 @@
 .str-rung{color:var(--text-2);text-align:right;white-space:nowrap}
 @media (max-width:420px){.str-row{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) 28px 70px;gap:6px}.island-head .bar{width:18vw}}
 .island.collapsed .map-track{display:none}
+
+/* CQR */
+.chip.cqr{color:var(--t-violet,#c9a7ff)}
+.cqr-card{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.cqr-card .cqr-num{font-size:34px;font-weight:900;line-height:1;color:var(--t-violet,#c9a7ff)}
+.cqr-card .cqr-info{min-width:0}
+@media (max-width:480px){ .chip.lvl{display:none} .hud{gap:3px} .hud .chip{padding:5px 8px} }

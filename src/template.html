@@ -23,6 +23,7 @@
     <div class="brand"><span class="brand-mark">⚡</span><span class="brand-name">CodeQuest</span></div>
     <div class="hud" id="hud">
       <span class="chip lvl" title="Nivel">Nv<span class="v" id="hudLvl">1</span></span>
+      <span class="chip cqr" title="CodeQuest Rating (1–1000)">CQR <span class="v" id="hudCqr">1</span></span>
       <span class="chip xp" title="Experiencia"><span class="v" id="hudXp">0</span> XP</span>
       <span class="chip streak" title="Racha de días">🔥<span class="v" id="hudStreak">0</span></span>
       <span class="chip gem" title="Gemas">💎<span class="v" id="hudGems">0</span></span>
@@ -135,6 +136,7 @@
       <div class="grid g2 sect">
         <div class="card">
           <div class="card-title">📊 Tu viaje</div>
+          <div class="cqr-card" id="cqrCard" aria-live="polite"></div>
           <div class="mastery" id="profileStats"></div>
         </div>
         <div class="card">

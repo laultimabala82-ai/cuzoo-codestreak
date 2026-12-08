@@ -74,6 +74,7 @@ registerBeat('project', (beat, ctx) => {
     const child = {body, done:r => {
       if(answered) return; answered = true;
       const ok = !!(r && r.ok);
+      cqrFromBeat(a, ok, false);
       if(!ok) allOk = false;
       if(!(r && r.firstTry)) allFirst = false;
       last = readCode(a, body, ok);
@@ -87,7 +88,7 @@ registerBeat('project', (beat, ctx) => {
     const prev = state.projects && state.projects[beat.id];
     if(!state.projects || typeof state.projects !== 'object') state.projects = {};
     state.projects[beat.id] = {done:true, at:(prev && prev.at) || new Date().toISOString(), clean:allOk};
-    save();
+    updateCqr(); save();
     arena.innerHTML =
       '<div class="proj-end" id="projEnd" tabindex="-1">' +
         '<div class="proj-badge" aria-hidden="true">🏅</div>' +
