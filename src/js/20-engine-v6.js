@@ -82,7 +82,7 @@ $('#btnQuick').addEventListener('click', ()=>{
     const t = TRACK_KEYS.find(k=>trackProgress(k).done<trackLevels(k).total) || 'core';
     const ls = trackLevels(t).filter(l=>!(state.progress[l.id]||{}).done);
     const l = ls[0];
-    if(l) startLevel(l.id); else toast('Nada pendiente por ahora','info');
+    if(l) startLevel(l.id); else mascotSay('sleep','Nada pendiente por ahora.');
   }
 });
 
@@ -184,7 +184,7 @@ function renderQBeat(rawQ){
   const fb=$('#rFb');
   $('#rHint').onclick=()=>{
     hinted=true;
-    fb.className='fb show'; fb.innerHTML='💡 <b>Pista:</b> '+esc(q.exp||'Piensa en el comportamiento, no en la sintaxis.');
+    fb.className='fb show'; fb.innerHTML=mascotFb('think')+'<b>Pista:</b> '+esc(q.exp||'Piensa en el comportamiento, no en la sintaxis.');
     sfx('click');
   };
   $('#rOpts').addEventListener('click', e=>{
@@ -205,7 +205,7 @@ function renderQBeat(rawQ){
       if(tries===1) runner.perfect++;
       burstFrom(b,'#2ee6a8',8);
       fb.className='fb show ok';
-      fb.innerHTML='<span class="xp">✓ +'+xp+' XP</span>'+(hinted?' <span class="dim">(con pista)</span>':'')+'<div class="why">'+esc(q.exp||'')+'</div>';
+      fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ +'+xp+' XP</span>'+(hinted?' <span class="dim">(con pista)</span>':'')+'<div class="why">'+esc(q.exp||'')+'</div>';
       $('#rNext').classList.remove('hidden');
     } else {
       b.classList.add('bad'); sfx('bad'); haptic(30);
@@ -213,7 +213,7 @@ function renderQBeat(rawQ){
       runner.results.push({ok:false, first:false});
       updateSM2(q.id, tries>=2?1:2);
       fb.className='fb show bad';
-      fb.innerHTML='<b>✗ No es esa.</b> La correcta está marcada en verde.<div class="why">'+esc(q.exp||'')+'</div>'+
+      fb.innerHTML=mascotFb('oops')+'<b>✗ No es esa.</b> La correcta está marcada en verde.<div class="why">'+esc(q.exp||'')+'</div>'+
         '<div class="row" style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="rSkip">Saltar y seguir →</button></div>';
       const sk=$('#rSkip');
       if(sk) sk.onclick=()=>{ runner.i++; nextBeat(); };
@@ -248,7 +248,7 @@ function renderBlockBeat(puzzle){
     const fb=$('#rFb');
     const firstEmpty = BS.order.indexOf(null);
     if(firstEmpty>=0){ BS.order[firstEmpty]=firstEmpty; drawBlocks(); }
-    fb.className='fb show'; fb.innerHTML='💡 <b>Pista:</b> '+esc(puzzle.exp);
+    fb.className='fb show'; fb.innerHTML=mascotFb('think')+'<b>Pista:</b> '+esc(puzzle.exp);
     sfx('click');
   };
   $('#bOk').onclick=()=>{
@@ -262,7 +262,7 @@ function renderBlockBeat(puzzle){
       runner.results.push({ok:true, first:true}); runner.perfect++;
       state.totalQuizzes++; state.totalCorrect++;
       fb.className='fb show ok';
-      fb.innerHTML='<span class="xp">✓ ¡Orden correcto! +40 XP</span><div class="why">'+esc(puzzle.exp)+'</div>';
+      fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ ¡Orden correcto! +40 XP</span><div class="why">'+esc(puzzle.exp)+'</div>';
       $('#bOk').classList.add('hidden');
       $('#bHint').classList.add('hidden');
       $('#bReset').classList.add('hidden');
@@ -277,7 +277,7 @@ function renderBlockBeat(puzzle){
         if(block) block.classList.add(BS.order[i]===i?'good':'bad');
       });
       fb.className='fb show bad';
-      fb.innerHTML='<b>✗ Casi.</b> Hay bloques en posición incorrecta.<div class="why">'+esc(puzzle.exp)+'</div>';
+      fb.innerHTML=mascotFb('oops')+'<b>✗ Casi.</b> Hay bloques en posición incorrecta.<div class="why">'+esc(puzzle.exp)+'</div>';
     }
   };
 }
@@ -396,11 +396,11 @@ function finishRunner(){
   const next = nextLevel();
   const html =
     '<div class="center">'+
-      '<div style="font-size:64px;line-height:1">'+(stars===3?'🏆':stars===2?'🎉':'💪')+'</div>'+
+      '<div class="fb-finish">'+mascotSVG(stars===3?'cheer':stars===2?'happy':'oops',104)+'</div>'+
       '<h3 style="font-size:24px;margin:10px 0 4px">'+(l?esc(l.title):esc(runner.title||'Reto completado'))+'</h3>'+
       (runner.nodeId?('<div style="font-size:26px;letter-spacing:4px;color:var(--amber)">'+'★'.repeat(stars)+'<span style="opacity:.22">'+'★'.repeat(3-stars)+'</span></div>'):'')+
       '<p class="tiny dim" style="margin-top:8px">'+good+' de '+total+' retos a la primera</p>'+
-      '<p style="font-size:var(--fs-xl);font-weight:900;color:var(--amber);margin:14px 0">'+
+      '<p style="font-size:var(--fs-xl);font-weight:900;color:var(--t-amber);margin:14px 0">'+
         (runner.nodeId? ('+'+base+' XP · +'+stars+' 💎') : ('+'+runner.xpEarned+' XP'))+'</p>'+
       '<div class="row" style="justify-content:center">'+
         '<button class="btn btn-ghost" id="fMap">🗺️ Al mapa</button>'+
@@ -533,7 +533,7 @@ $('#btnReview').onclick=()=>runReview();
 
 function runReview(){
   const due=dueCards();
-  if(!due.length){ toast('Nada pendiente hoy 🎉','info'); sfx('ok'); return; }
+  if(!due.length){ mascotSay('sleep','Nada pendiente hoy: descansa o juega un reto libre.'); sfx('ok'); return; }
   const acts = shuffle(due.filter(c=>ACTIVITIES[c.id])).slice(0,2);
   const qs = shuffle(due.filter(c=>!ACTIVITIES[c.id])).slice(0,5-acts.length);
   runSession(shuffle(acts.concat(qs)).map(reviewBeat), {title:'Repaso espaciado'});
@@ -599,26 +599,26 @@ function runCodeChallenge(){
       b.onclick=()=>{ inp.value+=t; inp.focus(); sfx('click'); };
       $('#cCh').appendChild(b);
     });
-    $('#cHint').onclick=()=>{ hinted=true; fb.className='fb show'; fb.innerHTML='💡 '+esc(c.hint); };
+    $('#cHint').onclick=()=>{ hinted=true; fb.className='fb show'; fb.innerHTML=mascotFb('think')+esc(c.hint); };
     const norm=v=>v.toLowerCase().replace(/\s+/g,'');
     const go=()=>{
       const v=norm(inp.value); if(!v) return;
       if(c.ok.every(r=>r.test(v))){
         sfx('ok'); const x=Math.round(c.xp*(hinted?.6:1)*(tries?.7:1));
         gain+=x; hits++; markPractice(c.track); addMomentum(5);
-        fb.className='fb show ok'; fb.innerHTML='<span class="xp">✓ ¡Funciona! +'+x+' XP</span>';
+        fb.className='fb show ok'; fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ ¡Funciona! +'+x+' XP</span>';
         inp.disabled=true;
         setTimeout(()=>{ if($('#overlay').classList.contains('on')){ i++; draw(); } },1100);
       } else {
         sfx('bad'); tries++;
         inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
         if(tries>=3){
-          fb.className='fb show bad'; fb.innerHTML='Solución: <code>'+esc(c.sol)+'</code>';
+          fb.className='fb show bad'; fb.innerHTML=mascotFb('oops')+'Solución: <code>'+esc(c.sol)+'</code>';
           inp.disabled=true;
           setTimeout(()=>{ if($('#overlay').classList.contains('on')){ i++; draw(); } },2800);
         } else {
           fb.className='fb show bad';
-          fb.innerHTML = tries===1 ? 'Casi. Revisa símbolos y comillas.' : '💡 '+esc(c.hint);
+          fb.innerHTML = mascotFb(tries===1?'oops':'think')+(tries===1 ? 'Casi. Revisa símbolos y comillas.' : esc(c.hint));
         }
       }
     };
@@ -864,12 +864,12 @@ function arenaAnswer(i,btn){
   const elapsed=Date.now()-arena.qStartTime; arena.myTime+=elapsed;
   if(ok){
     arena.myScore++; if(btn) btn.classList.add('good');
-    fb.className='fb show ok'; fb.innerHTML='<span class="xp">✓ +1 · '+(elapsed/1000).toFixed(1)+'s</span><div class="why">'+esc(q.exp||'')+'</div>';
+    fb.className='fb show ok'; fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ +1 · '+(elapsed/1000).toFixed(1)+'s</span><div class="why">'+esc(q.exp||'')+'</div>';
     sfx('ok'); burstFrom(btn,'#2ee6a8',8);
   } else {
     if(btn) btn.classList.add('bad');
     if(all[correctIdx]) all[correctIdx].classList.add('good');
-    fb.className='fb show bad'; fb.innerHTML='<b>✗ Era: '+esc(q.opts[correctIdx])+'</b><div class="why">'+esc(q.exp||'')+'</div>';
+    fb.className='fb show bad'; fb.innerHTML=mascotFb('oops')+'<b>✗ Era: '+esc(q.opts[correctIdx])+'</b><div class="why">'+esc(q.exp||'')+'</div>';
     sfx('bad');
   }
   setTimeout(()=>{ arena.idx++; if(arena.idx>=arena.questions.length) arenaFinish(); else arenaRenderGame(); }, ok?1200:1900);
@@ -1036,7 +1036,7 @@ function openExam(){
       if(ok){ correct++; if(btn) btn.classList.add('good'); sfx('ok'); }
       else { if(btn) btn.classList.add('bad'); if(all[q.ans]) all[q.ans].classList.add('good'); sfx('bad'); }
       fb.className='fb show '+(ok?'ok':'bad');
-      fb.innerHTML=(ok?'<span class="xp">✓ Correcto</span>':'<b>✗ No era esa</b>')+'<div class="why">'+esc(q.exp||'')+'</div>';
+      fb.innerHTML=mascotFb(ok?'cheer':'oops')+(ok?'<span class="xp">✓ Correcto</span>':'<b>✗ No era esa</b>')+'<div class="why">'+esc(q.exp||'')+'</div>';
       setTimeout(()=>{ if(!$('#overlay').classList.contains('on')) return; idx++; if(idx<qs.length) render(); else finish(); }, ok?700:1400);
     };
     $('#exOpts').addEventListener('click', e=>{

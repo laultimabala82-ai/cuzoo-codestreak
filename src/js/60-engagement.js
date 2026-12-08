@@ -77,7 +77,7 @@ function awardChest(ch){
   if(!ch) return;
   const name = ch.kind==='big' ? 'grande' : ch.kind==='medium' ? 'mediano' : 'pequeño';
   addXP(ch.xp); if(ch.gems) addGems(ch.gems);
-  toast('🎁 Cofre '+name+': +'+ch.xp+' XP'+(ch.gems?' · +'+ch.gems+' 💎':''),'info',2500);
+  sfx('chest'); toast('🎁 Cofre '+name+': +'+ch.xp+' XP'+(ch.gems?' · +'+ch.gems+' 💎':''),'info',2500);
   sfx('ok');
 }
 

@@ -161,7 +161,7 @@ function addXP(n){
   const t = todayStr();
   state.xpLog[t] = (state.xpLog[t]||0)+n;
   const after = levelFromXP(state.xp);
-  if(after>before){ toast('⬆️ ¡Nivel '+after+'!','big'); sfx('level'); burstAt(window.innerWidth/2, 90, '#ffc857', 26); }
+  if(after>before){ toast('⬆️ ¡Nivel '+after+'!','big'); sfx('levelup'); burstAt(window.innerWidth/2, 90, '#ffc857', 26); }
   renderHUD(); save();
 }
 function addGems(n){ state.gems = Math.max(0, state.gems+n); if(n>0){ renderHUD(); save(); } }
@@ -195,7 +195,8 @@ function beep(freqs,dur){
 const SFX = {
   ok:()=>beep([660,880]), bad:()=>beep([300,190]), click:()=>beep([520],.05),
   big:()=>beep([523,659,784,1047],.16), level:()=>beep([392,523,659,784,1047],.2),
-  drop:()=>beep([240,340],.07), win:()=>beep([659,784,988,1319],.2)
+  drop:()=>beep([240,340],.07), win:()=>beep([659,784,988,1319],.2),
+  pop:()=>beep([700,1000],.05), chest:()=>beep([392,494,587,784,988],.13), levelup:()=>beep([440,554,659,880,1109,1319],.16)
 };
 function sfx(k){ if(SFX[k]) SFX[k](); }
 function haptic(ms){ if(state.settings.haptic && navigator.vibrate){ try{ navigator.vibrate(ms||12); }catch(e){} } }

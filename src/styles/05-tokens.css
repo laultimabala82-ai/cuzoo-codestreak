@@ -1,0 +1,44 @@
+/* ============================================================
+   0. TOKENS DE COLOR Y ESTILO CARICATURA (V7)
+   Fuente única de la paleta. Cada par texto/fondo usado en la UI
+   cumple >= 4.5:1 (lo comprueba tests/visual.test.cjs).
+   ============================================================ */
+:root{
+  /* superficies */
+  --bg:#14152e; --bg-2:#1b1d3d; --surface:#222551; --surface-2:#2c2f62; --surface-3:#383c75;
+  --line:#434889; --line-2:#5b61a8;
+  /* tinta: contorno y sombra plana */
+  --ink:#05051a; --outline:3px;
+  /* texto */
+  --text:#ffffff; --text-2:#dadcf7; --muted:#bcc0e8;
+  /* paleta viva (fondos, bordes, iconos) */
+  --mint:#2ee6a8; --cyan:#38e0ff; --violet:#b985ff; --amber:#ffd04d; --rose:#ff6f8f; --lime:#a6f23a; --orange:#ff9f43;
+  --ok:#2ee6a8; --bad:#ff6f8f;
+  /* acentos usados como COLOR DE TEXTO sobre superficies */
+  --t-mint:#2ee6a8; --t-cyan:#38e0ff; --t-violet:#cfaeff; --t-amber:#ffd04d; --t-rose:#ff8aa4; --t-orange:#ffb066;
+  --t-ok:#2ee6a8; --t-bad:#ff8aa4;
+  /* texto sobre fondos de acento */
+  --on-mint:#00291b; --on-cyan:#002530; --on-amber:#2a1c00; --on-rose:#2d0011; --on-violet:#190536;
+  /* código */
+  --code-bg:#0a0b22; --code-text:#d2f6ff;
+  --flat:0 4px 0 var(--ink);
+  --flat-sm:0 3px 0 var(--ink);
+  --shadow-1:0 2px 0 var(--ink);
+  --shadow-2:0 6px 0 var(--ink);
+  --page-wash:#14152e;
+}
+[data-theme="light"]{
+  --bg:#fff7e6; --bg-2:#ffffff; --surface:#ffffff; --surface-2:#fff0cc; --surface-3:#ffe5a3;
+  --line:#c9b27a; --line-2:#8d7a4a;
+  --ink:#1a1b3d;
+  --text:#14153a; --text-2:#33375f; --muted:#4b4f78;
+  --mint:#18c98d; --cyan:#1fb8e0; --violet:#9a5cf0; --amber:#ffb81f; --rose:#ff5c85; --lime:#7ac70c; --orange:#ff8a1f;
+  --ok:#0a7d57; --bad:#c4153f;
+  --t-mint:#00694a; --t-cyan:#005f78; --t-violet:#5b21b6; --t-amber:#7a4b00; --t-rose:#b3123a; --t-orange:#a63d00;
+  --t-ok:#00694a; --t-bad:#b3123a;
+  --code-bg:#14153a; --code-text:#e3f7ff;
+  --page-wash:#fff7e6;
+}
+@media (prefers-contrast:more){
+  :root{--muted:#e2e5ff;--text-2:#f0f1ff;--line:#6a70b8}
+}

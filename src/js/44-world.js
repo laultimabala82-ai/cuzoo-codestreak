@@ -108,7 +108,7 @@ function worldPaint(body, def, s, gl){
     let h = '';
     if(c.classList.contains('goal')) h += '<span class="wd-goal" aria-hidden="true">🏁</span>';
     if(gl.indexOf(x + ',' + y) >= 0) h += '<span class="wd-gem" aria-hidden="true">💎</span>';
-    if(s.x === x && s.y === y) h += '<span class="wd-bot" aria-hidden="true">🤖<i class="wd-dir" style="transform:rotate(' + s.dir * 90 + 'deg)">▲</i></span>';
+    if(s.x === x && s.y === y) h += '<span class="wd-bot" aria-hidden="true">' + mascotSVG('happy', 30, true) + '<i class="wd-dir" style="transform:rotate(' + s.dir * 90 + 'deg)">▲</i></span>';
     c.innerHTML = h;
   });
 }
