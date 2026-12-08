@@ -127,6 +127,7 @@ function renderMap(){
   $('#btnContinue').disabled = !nxt;
   if(typeof renderBonusBanner==='function') renderBonusBanner();
   if(typeof renderFocusBanner==='function') renderFocusBanner();
+  if(typeof renderHabitChip==='function') renderHabitChip();
 }
 $('#mapIslands').addEventListener('click', e=>{
   const ok = e.target.closest('.story-ok');
@@ -1339,6 +1340,7 @@ function renderAll(){
   $('#swIntensive').setAttribute('aria-checked', String(!!state.settings.intensive));
   $('#hudSound').textContent = state.settings.sound?'🔊':'🔇';
   if(typeof syncFocusUI==='function') syncFocusUI();
+  if(typeof renderHabitPanel==='function') renderHabitPanel();
 }
 
 /* ============================================================
@@ -1364,6 +1366,7 @@ function greet(){
 function boot(){
   load();
   window.__cqLoaded = true;
+  const awayDays = state.lastSeen? dayGap(dateStr(new Date(state.lastSeen)), todayStr()) : 0;
   rollover();
   initSM2();
   applyTheme(); applyMotion();
@@ -1372,6 +1375,7 @@ function boot(){
   greet();
   renderAll();
   if(typeof squadBoot==='function') squadBoot();
+  if(typeof habitBoot==='function') habitBoot(awayDays);
   scrollMapToCurrent();
   checkBadges();
   save();

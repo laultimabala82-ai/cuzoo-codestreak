@@ -1,0 +1,19 @@
+/* Hábito */
+.habit-chip{display:inline-flex;align-items:center;min-height:44px;margin:6px 0;padding:0 14px;border-radius:999px;background:var(--card,rgba(255,255,255,.06));border:1px solid var(--line);font-size:var(--fs-xs,13px);font-weight:700;max-width:100%;overflow-wrap:anywhere}
+#habitPanel{padding-top:8px}
+.habit{display:flex;flex-direction:column;gap:10px;min-width:0}
+.habit .lbl b{display:block;font-size:var(--fs-sm);font-weight:800}
+.habit .lbl span{font-size:var(--fs-xs);color:var(--muted)}
+.habit-days{display:flex;flex-wrap:wrap;gap:6px}
+.habit-day{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font-weight:800;cursor:pointer}
+.habit-day[aria-pressed="true"]{background:var(--mint,#2ee6a8);color:#06231a;border-color:transparent}
+.habit-fields{display:flex;flex-wrap:wrap;gap:10px}
+.habit-fields label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-xs);flex:1 1 130px;min-width:0}
+.habit input[type=text],.habit input[type=time]{min-height:44px;width:100%;box-sizing:border-box;font-size:16px}
+.habit .btn{min-height:44px;min-width:44px}
+.habit-row{flex-wrap:wrap;gap:8px}
+.habit-sentence{font-weight:700;overflow-wrap:anywhere}
+.habit-alt{padding:10px;border-radius:12px;border:1px dashed var(--line);font-size:var(--fs-sm)}
+.habit-pledge{display:flex;flex-direction:column;gap:8px}
+.habit-welcome .btn{min-height:44px}
+.habit-welcome p{margin:8px 0 14px;overflow-wrap:anywhere}

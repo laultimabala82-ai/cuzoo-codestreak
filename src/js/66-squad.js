@@ -183,7 +183,7 @@ function weeklyLeague(){
 }
 
 /* ---------- Cohorte (.ics) ---------- */
-function icsEscape(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function icsEscape(s){ return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
 function icsFold(line){
   const out=[]; let cur='', bytes=0;
   for(const ch of line){

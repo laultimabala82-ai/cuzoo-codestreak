@@ -1,5 +1,5 @@
 /* CodeQuest · Service worker — red primero, caché como respaldo */
-const CACHE = 'codequest-v7-9b4d71cb';
+const CACHE = 'codequest-v7-194633f2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-maskable.svg'];
 
 self.addEventListener('install', event => {
@@ -16,6 +16,24 @@ self.addEventListener('activate', event => {
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
+  );
+});
+
+// Recordatorios del hábito: sin servidor push, solo avisos locales (mensaje desde la app).
+self.addEventListener('message', event => {
+  const d = event.data;
+  if (!d || d.type !== 'cq-notify') return;
+  event.waitUntil(self.registration.showNotification(String(d.title || 'CodeQuest').slice(0, 60), {
+    body: String(d.body || '').slice(0, 140), tag: 'cq-habit', icon: 'icon.svg'
+  }).catch(() => {}));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const c of list) { if ('focus' in c) return c.focus(); }
+      return self.clients.openWindow ? self.clients.openWindow('./') : undefined;
+    })
   );
 });
 
