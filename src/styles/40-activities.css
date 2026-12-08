@@ -17,3 +17,17 @@
 .act-real{margin-top:12px;padding:10px 12px;border-radius:8px;border-left:3px solid var(--accent,#7aa2ff);background:var(--surface-2,#1a1f2e)}
 .act-real pre{margin:4px 0 0;white-space:pre-wrap;font-family:var(--mono,ui-monospace,monospace)}
 .act-actions .btn{min-height:44px}
+
+/* Parsons (41-act-parsons.js) */
+.pz-zone-t{font-weight:600;margin:12px 0 4px;font-size:var(--fs-sm,13px)}
+.pz-pool,.pz-sol{display:flex;flex-direction:column;gap:4px;min-height:52px;padding:8px;border-radius:10px;border:1px dashed var(--line-2,#334)}
+.pz-sol{border-style:solid}
+.pz-empty{opacity:.6;font-size:var(--fs-sm,13px)}
+.pz-line{display:block;flex:1;min-height:44px;text-align:left;font-family:var(--mono,ui-monospace,monospace);font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--line-2,#334);background:var(--surface-2,#1a1f2e);color:inherit;cursor:pointer;white-space:pre-wrap;box-sizing:border-box}
+.pz-pool .pz-line{width:100%;flex:none}
+.pz-row{display:flex;align-items:center;gap:4px}
+.pz-ind{min-width:44px;min-height:44px;border-radius:8px;border:1px solid var(--line-2,#334);background:var(--surface-3,#222a3c);color:inherit;cursor:pointer}
+.pz-ind:disabled{opacity:.35;cursor:default}
+.pz-line:focus-visible,.pz-ind:focus-visible{outline:2px solid var(--accent,#7aa2ff);outline-offset:2px}
+.pz-row.pz-bad .pz-line{border-color:var(--bad,#ff5d7a);background:color-mix(in srgb,var(--bad,#ff5d7a) 16%,transparent)}
+.pz-mark{color:var(--bad,#ff5d7a);font-weight:700;min-width:1.2em;text-align:center}
