@@ -23,6 +23,9 @@ const TRACKS = {
   oop: {name:'POO',         short:'POO',  icon:'🏛️', color:'#ff5d7e', desc:'Clases, patrones y diseño'},
 };
 const TRACK_KEYS = Object.keys(TRACKS);
+/* Registro de contenido extensible (beats y actividades); ver 32-beats.js */
+const BEAT_TYPES = {};
+const ACTIVITIES = {};
 
 const PHASE_NAMES = ['Calentamiento','Construcción','Jefe final','Cierre'];
 const PHASE_EMOJI = ['🔥','🛠️','⚔️','🏁'];
@@ -272,9 +275,14 @@ function initSM2(){
   ALL_QUESTIONS.forEach(q=>{
     if(!state.sm2[q.id]){ state.sm2[q.id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0}; changed=true; }
   });
+  Object.keys(ACTIVITIES).forEach(id=>{
+    if(!state.sm2[id]){ state.sm2[id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0}; changed=true; }
+  });
   if(changed) save();
 }
 function updateSM2(id, quality){
+  if(!state.sm2) state.sm2={};
+  if(!state.sm2[id] && ACTIVITIES[id]) state.sm2[id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0};
   const c = state.sm2[id]; if(!c) return;
   if(quality < 3){
     c.reps=0; c.interval=0; c.due=todayStr(); c.lapses=(c.lapses||0)+1;
@@ -290,7 +298,8 @@ function updateSM2(id, quality){
 }
 function dueCards(){
   const t = todayStr();
-  return ALL_QUESTIONS.filter(q=>{ const c=state.sm2[q.id]; return c && c.due<=t; });
+  const isDue=q=>{ const c=state.sm2[q.id]; return c && c.due<=t; };
+  return ALL_QUESTIONS.filter(isDue).concat(Object.keys(ACTIVITIES).map(id=>ACTIVITIES[id]).filter(isDue));
 }
 function dueByTrack(){
   const m={}; TRACK_KEYS.forEach(k=>m[k]=0);

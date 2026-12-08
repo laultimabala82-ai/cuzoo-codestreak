@@ -759,6 +759,9 @@ const TRACKS = {
   oop: {name:'POO',         short:'POO',  icon:'🏛️', color:'#ff5d7e', desc:'Clases, patrones y diseño'},
 };
 const TRACK_KEYS = Object.keys(TRACKS);
+/* Registro de contenido extensible (beats y actividades); ver 32-beats.js */
+const BEAT_TYPES = {};
+const ACTIVITIES = {};
 
 const PHASE_NAMES = ['Calentamiento','Construcción','Jefe final','Cierre'];
 const PHASE_EMOJI = ['🔥','🛠️','⚔️','🏁'];
@@ -1008,9 +1011,14 @@ function initSM2(){
   ALL_QUESTIONS.forEach(q=>{
     if(!state.sm2[q.id]){ state.sm2[q.id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0}; changed=true; }
   });
+  Object.keys(ACTIVITIES).forEach(id=>{
+    if(!state.sm2[id]){ state.sm2[id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0}; changed=true; }
+  });
   if(changed) save();
 }
 function updateSM2(id, quality){
+  if(!state.sm2) state.sm2={};
+  if(!state.sm2[id] && ACTIVITIES[id]) state.sm2[id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0};
   const c = state.sm2[id]; if(!c) return;
   if(quality < 3){
     c.reps=0; c.interval=0; c.due=todayStr(); c.lapses=(c.lapses||0)+1;
@@ -1026,7 +1034,8 @@ function updateSM2(id, quality){
 }
 function dueCards(){
   const t = todayStr();
-  return ALL_QUESTIONS.filter(q=>{ const c=state.sm2[q.id]; return c && c.due<=t; });
+  const isDue=q=>{ const c=state.sm2[q.id]; return c && c.due<=t; };
+  return ALL_QUESTIONS.filter(isDue).concat(Object.keys(ACTIVITIES).map(id=>ACTIVITIES[id]).filter(isDue));
 }
 function dueByTrack(){
   const m={}; TRACK_KEYS.forEach(k=>m[k]=0);
@@ -1678,7 +1687,7 @@ $('#mapIslands').addEventListener('click', e=>{
 $('#btnContinue').addEventListener('click', ()=>{ const n=nextLevel(); if(n) startLevel(n.level.id); else toast('🏆 ¡Te has completado todas las islas!','big'); });
 $('#btnQuick').addEventListener('click', ()=>{
   const due = dueCards();
-  if(due.length) runSession(due.slice(0,5).map(q=>({type:'q',q:shuffleOpts(q)})), {title:'Reto rápido', onEnd:()=>go('play')});
+  if(due.length) runSession(due.slice(0,5).map(reviewBeat), {title:'Reto rápido', onEnd:()=>go('play')});
   else {
     const t = TRACK_KEYS.find(k=>trackProgress(k).done<trackLevels(k).total) || 'core';
     const ls = trackLevels(t).filter(l=>!(state.progress[l.id]||{}).done);
@@ -1718,8 +1727,34 @@ function nextBeat(){
   if(runner.i >= runner.beats.length){ return finishRunner(); }
   updateRunnerBar();
   const b = runner.beats[runner.i];
-  if(b.type==='q') renderQBeat(b.q);
-  else if(b.type==='block') renderBlockBeat(b.puzzle);
+  const def = BEAT_TYPES[b.type];
+  if(!def){ console.warn('beat desconocido: '+b.type); runner.i++; return nextBeat(); }
+  def(b, makeBeatCtx(b));
+}
+/* ctx de un beat registrado: body = #rBody del runner; done es idempotente por beat */
+function makeBeatCtx(beat){
+  let finished=false;
+  if(!$('#rBody')) $('#sheet').innerHTML = runnerHTML('');
+  const done=(r)=>{
+    if(finished) return; finished=true;
+    r = r||{};
+    const ok = !!r.ok, first = ok && r.firstTry!==false;
+    state.totalQuizzes++;
+    if(ok){
+      const xp = r.hintsUsed ? 15 : 25;
+      addXP(xp); runner.xpEarned += xp; addMomentum(r.hintsUsed?2:5);
+      if(beat.track) markPractice(beat.track);
+      state.totalCorrect++; runner.correct++;
+      if(first) runner.perfect++;
+    } else if(beat.id) runner.wrongIds.push(beat.id);
+    runner.results.push({ok, first});
+    if(beat.id) updateSM2(beat.id, ok ? (r.hintsUsed?3:5) : 1);
+    runner.i++; nextBeat();
+  };
+  return {body:$('#rBody'), done};
+}
+function reviewBeat(c){
+  return ACTIVITIES[c.id] ? Object.assign({}, ACTIVITIES[c.id]) : {type:'q', q:shuffleOpts(c)};
 }
 function quitRunner(){
   const leave=()=>{
@@ -1989,6 +2024,25 @@ function startLevel(id){
   const l=levelById(id);
   if(!l) return;
   const beats=[];
+  if(l.steps){
+    const rung = (state.rung&&state.rung[l.track])||3;
+    l.steps.forEach(st=>{
+      if(st.minRung!=null && rung<st.minRung) return;
+      if(st.maxRung!=null && rung>st.maxRung) return;
+      if(st.ref){
+        const a=ACTIVITIES[st.ref];
+        if(!a){ console.warn('actividad no encontrada: '+st.ref); return; }
+        beats.push(Object.assign({}, a));
+      } else if(st.type==='q'){
+        const q=QBY_ID[st.id];
+        if(!q){ console.warn('pregunta no encontrada: '+st.id); return; }
+        beats.push({type:'q', q:shuffleOpts(q)});
+      }
+    });
+    if(!beats.length){ toast('Nodo sin contenido para tu nivel','info'); return; }
+    runSession(beats, {title:l.title, nodeId:id});
+    return;
+  }
   if(l.block){
     const p = BLOCKS.filter(b=>b.id===l.block)[0];
     if(p) beats.push({type:'block', puzzle:p});
@@ -2082,8 +2136,9 @@ $('#btnReview').onclick=()=>runReview();
 function runReview(){
   const due=dueCards();
   if(!due.length){ toast('Nada pendiente hoy 🎉','info'); sfx('ok'); return; }
-  const cards = shuffle(due).slice(0,10).map(shuffleOpts);
-  runSession(cards.map(q=>({type:'q',q})), {title:'Repaso espaciado'});
+  const acts = shuffle(due.filter(c=>ACTIVITIES[c.id])).slice(0,2);
+  const qs = shuffle(due.filter(c=>!ACTIVITIES[c.id])).slice(0,5-acts.length);
+  runSession(shuffle(acts.concat(qs)).map(reviewBeat), {title:'Repaso espaciado'});
 }
 
 /* ---------- Drill ---------- */
@@ -3155,6 +3210,48 @@ function mountEditor(host, opts) {
       root.remove();
     }
   };
+}
+/* ============================================================
+   REGISTRO DE BEATS Y API DE CONTENIDO (V7)
+   ============================================================ */
+function registerBeat(type, render){
+  if(typeof render!=='function') throw new Error('beat inválido: '+type);
+  BEAT_TYPES[type] = render;
+}
+// Los beats V6 conservan su UI: levantan su propio shell de runner.
+registerBeat('q', (b)=>renderQBeat(b.q));
+registerBeat('block', (b)=>renderBlockBeat(b.puzzle));
+
+function addActivities(list){
+  list.forEach(a=>{ if(ACTIVITIES[a.id]) throw new Error('actividad duplicada: '+a.id); });
+  list.forEach(a=>{ ACTIVITIES[a.id]=a; });
+  if(typeof state!=='undefined' && state && state.sm2) initSM2();
+}
+function addQuestions(list){
+  const seen={};
+  list.forEach(q=>{
+    if(QBY_ID[q.id] || seen[q.id]) throw new Error('pregunta duplicada: '+q.id);
+    seen[q.id]=1;
+  });
+  list.forEach(q=>{ ALL_QUESTIONS.push(q); QBY_ID[q.id]=q; });
+  if(typeof state!=='undefined' && state && state.sm2) initSM2();
+}
+function addLevels(list){
+  list.forEach(l=>{
+    if(!TRACKS[l.track]) throw new Error('track inexistente: '+l.track+' (nivel '+l.id+')');
+    if(levelById(l.id)) throw new Error('nivel duplicado: '+l.id);
+  });
+  list.forEach(l=>LEVELS.push(l));
+}
+function addTrack(key, meta){
+  if(TRACKS[key]) return;
+  TRACKS[key] = meta;
+  TRACK_KEYS.push(key);
+  if(typeof state!=='undefined' && state){
+    if(state.skills && state.skills[key]==null) state.skills[key]=0;
+    if(state.lastPractice && !(key in state.lastPractice)) state.lastPractice[key]=null;
+    if(state.rung && state.rung[key]==null) state.rung[key]=3;
+  }
 }
 boot();
 </script>

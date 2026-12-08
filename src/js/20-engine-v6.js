@@ -76,7 +76,7 @@ $('#mapIslands').addEventListener('click', e=>{
 $('#btnContinue').addEventListener('click', ()=>{ const n=nextLevel(); if(n) startLevel(n.level.id); else toast('🏆 ¡Te has completado todas las islas!','big'); });
 $('#btnQuick').addEventListener('click', ()=>{
   const due = dueCards();
-  if(due.length) runSession(due.slice(0,5).map(q=>({type:'q',q:shuffleOpts(q)})), {title:'Reto rápido', onEnd:()=>go('play')});
+  if(due.length) runSession(due.slice(0,5).map(reviewBeat), {title:'Reto rápido', onEnd:()=>go('play')});
   else {
     const t = TRACK_KEYS.find(k=>trackProgress(k).done<trackLevels(k).total) || 'core';
     const ls = trackLevels(t).filter(l=>!(state.progress[l.id]||{}).done);
@@ -116,8 +116,34 @@ function nextBeat(){
   if(runner.i >= runner.beats.length){ return finishRunner(); }
   updateRunnerBar();
   const b = runner.beats[runner.i];
-  if(b.type==='q') renderQBeat(b.q);
-  else if(b.type==='block') renderBlockBeat(b.puzzle);
+  const def = BEAT_TYPES[b.type];
+  if(!def){ console.warn('beat desconocido: '+b.type); runner.i++; return nextBeat(); }
+  def(b, makeBeatCtx(b));
+}
+/* ctx de un beat registrado: body = #rBody del runner; done es idempotente por beat */
+function makeBeatCtx(beat){
+  let finished=false;
+  if(!$('#rBody')) $('#sheet').innerHTML = runnerHTML('');
+  const done=(r)=>{
+    if(finished) return; finished=true;
+    r = r||{};
+    const ok = !!r.ok, first = ok && r.firstTry!==false;
+    state.totalQuizzes++;
+    if(ok){
+      const xp = r.hintsUsed ? 15 : 25;
+      addXP(xp); runner.xpEarned += xp; addMomentum(r.hintsUsed?2:5);
+      if(beat.track) markPractice(beat.track);
+      state.totalCorrect++; runner.correct++;
+      if(first) runner.perfect++;
+    } else if(beat.id) runner.wrongIds.push(beat.id);
+    runner.results.push({ok, first});
+    if(beat.id) updateSM2(beat.id, ok ? (r.hintsUsed?3:5) : 1);
+    runner.i++; nextBeat();
+  };
+  return {body:$('#rBody'), done};
+}
+function reviewBeat(c){
+  return ACTIVITIES[c.id] ? Object.assign({}, ACTIVITIES[c.id]) : {type:'q', q:shuffleOpts(c)};
 }
 function quitRunner(){
   const leave=()=>{
@@ -387,6 +413,25 @@ function startLevel(id){
   const l=levelById(id);
   if(!l) return;
   const beats=[];
+  if(l.steps){
+    const rung = (state.rung&&state.rung[l.track])||3;
+    l.steps.forEach(st=>{
+      if(st.minRung!=null && rung<st.minRung) return;
+      if(st.maxRung!=null && rung>st.maxRung) return;
+      if(st.ref){
+        const a=ACTIVITIES[st.ref];
+        if(!a){ console.warn('actividad no encontrada: '+st.ref); return; }
+        beats.push(Object.assign({}, a));
+      } else if(st.type==='q'){
+        const q=QBY_ID[st.id];
+        if(!q){ console.warn('pregunta no encontrada: '+st.id); return; }
+        beats.push({type:'q', q:shuffleOpts(q)});
+      }
+    });
+    if(!beats.length){ toast('Nodo sin contenido para tu nivel','info'); return; }
+    runSession(beats, {title:l.title, nodeId:id});
+    return;
+  }
   if(l.block){
     const p = BLOCKS.filter(b=>b.id===l.block)[0];
     if(p) beats.push({type:'block', puzzle:p});
@@ -480,8 +525,9 @@ $('#btnReview').onclick=()=>runReview();
 function runReview(){
   const due=dueCards();
   if(!due.length){ toast('Nada pendiente hoy 🎉','info'); sfx('ok'); return; }
-  const cards = shuffle(due).slice(0,10).map(shuffleOpts);
-  runSession(cards.map(q=>({type:'q',q})), {title:'Repaso espaciado'});
+  const acts = shuffle(due.filter(c=>ACTIVITIES[c.id])).slice(0,2);
+  const qs = shuffle(due.filter(c=>!ACTIVITIES[c.id])).slice(0,5-acts.length);
+  runSession(shuffle(acts.concat(qs)).map(reviewBeat), {title:'Repaso espaciado'});
 }
 
 /* ---------- Drill ---------- */
