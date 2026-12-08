@@ -7,7 +7,8 @@ function isUnlocked(level, prevLevel){
   if(!prevLevel) return true;
   return !!(state.progress[prevLevel.id] && state.progress[prevLevel.id].done);
 }
-function nextLevel(){
+/* Orden clásico: primer nodo sin completar en el orden de las islas. */
+function legacyNextLevel(){
   for(const t of TRACK_KEYS){
     const ls = trackLevels(t);
     for(let i=0;i<ls.length;i++){
@@ -16,6 +17,13 @@ function nextLevel(){
     }
   }
   return null;
+}
+/* Ruta enfocada (64-placement.js) salvo que se desactive en Ajustes; sin ruta, orden clásico. */
+function nextLevel(){
+  if(state.settings && state.settings.focus===false) return legacyNextLevel();
+  let n=null;
+  if(typeof focusedNextLevel==='function'){ try{ n=focusedNextLevel(); }catch(e){ console.warn('ruta enfocada', e); } }
+  return n || legacyNextLevel();
 }
 function trackProgress(t){
   const ls = trackLevels(t);
@@ -118,6 +126,7 @@ function renderMap(){
   $('#btnContinue').textContent = nxt ? ('▶ Continuar: '+nxt.level.title) : '🎉 ¡Aventura completada!';
   $('#btnContinue').disabled = !nxt;
   if(typeof renderBonusBanner==='function') renderBonusBanner();
+  if(typeof renderFocusBanner==='function') renderFocusBanner();
 }
 $('#mapIslands').addEventListener('click', e=>{
   const ok = e.target.closest('.story-ok');
@@ -1309,6 +1318,7 @@ function renderAll(){
   $('#selGoal').disabled = !!state.settings.intensive;
   $('#swIntensive').setAttribute('aria-checked', String(!!state.settings.intensive));
   $('#hudSound').textContent = state.settings.sound?'🔊':'🔇';
+  if(typeof syncFocusUI==='function') syncFocusUI();
 }
 
 /* ============================================================

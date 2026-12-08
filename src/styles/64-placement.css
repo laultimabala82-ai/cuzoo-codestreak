@@ -1,0 +1,11 @@
+/* Prueba de colocación y ruta enfocada */
+.focus-banner{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 var(--sp-4,16px);padding:10px 14px;border-radius:14px;background:var(--surface-2,#222);border:1px solid var(--surface-3,#333)}
+.focus-banner .fb-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}
+.focus-banner .tiny{line-height:18px}
+.focus-banner strong{line-height:20px}
+.focus-banner .btn,.placement-shell .btn{min-height:44px;min-width:44px}
+.placement-shell .play-head{gap:8px}
+.placement-shell .pl-title{font-weight:800;white-space:nowrap}
+.placement-shell .pl-note{margin:0 0 12px}
+.pl-result .pl-msg{font-size:var(--fs-lg,18px);font-weight:800;line-height:1.5;margin:8px 0}
+@media (max-width:480px){.placement-shell .pl-title{display:none}}

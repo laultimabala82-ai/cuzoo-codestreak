@@ -58,10 +58,10 @@ function freshState(){
     codeCount:0, codeDate:null, drillsToday:0, drillsDate:null,
     arenaDay:null, arenaCount:0, arenaWins:0,
     createdAt:Date.now(), lastSeen:Date.now(),
-    settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600, intensive:false},
+    settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600, intensive:false, focus:true},
     seenIntro:false,
     rung:{}, rungStreak:{}, bonus:{date:null,open:false,chests:0,xpEarned:0}, chestPity:0,
-    sessionStart:0, lastBreakAt:0, blocks:{date:null,count:0,workSec:0}, projects:{}, worldProgress:{}, cqr:{peak:0, hitos:{}}, concepts:{}, schema:7
+    sessionStart:0, lastBreakAt:0, blocks:{date:null,count:0,workSec:0}, projects:{}, worldProgress:{}, cqr:{peak:0, hitos:{}}, concepts:{}, placement:null, schema:7
   };
   TRACK_KEYS.forEach(k=>{ s.skills[k]=0; s.lastPractice[k]=null; s.rung[k]=3; });
   return s;
@@ -120,6 +120,8 @@ function load(){
   st.theme = st.theme==='light'?'light':'dark';
   st.goalSeconds = state.goalSeconds||3600;
   st.intensive = st.intensive===true;
+  st.focus = st.focus!==false;
+  if(!state.placement || typeof state.placement!=='object' || Array.isArray(state.placement)) state.placement=null;
   if(!state.blocks || typeof state.blocks!=='object' || Array.isArray(state.blocks)) state.blocks = {date:null,count:0,workSec:0};
   state.blocks.count = Math.max(0,+state.blocks.count||0); state.blocks.workSec = Math.max(0,+state.blocks.workSec||0);
   TRACK_KEYS.forEach(k=>{ if(state.skills[k]==null) state.skills[k]=0; if(!(k in state.lastPractice)) state.lastPractice[k]=null; });

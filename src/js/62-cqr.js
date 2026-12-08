@@ -72,9 +72,14 @@ function cqrConcept(id, create){
   return e;
 }
 
+/* Colocación (64-placement.js): e.pl = dominio estimado por la prueba (<= 0.70) y e.plAt su fecha.
+   Cuenta como dominio para saltar nodos, pero en puntos CQR vale como máximo CQR_PLACEMENT_FACTOR (70 %)
+   de lo que daría práctica real; la práctica real lo supera cuando llega. */
+const CQR_PLACEMENT_FACTOR = 0.7;
 function conceptMastery(id){
   const e=cqrConcept(id,false); if(!e) return 0;
-  return 0.35*clamp(e.rec,0,1)+0.65*clamp(e.prod,0,1);
+  const real=0.35*clamp(e.rec,0,1)+0.65*clamp(e.prod,0,1);
+  return Math.max(real, clamp(+e.pl||0,0,0.7));
 }
 
 function recordEvidence(conceptId, kind, ok, difficulty){
@@ -98,10 +103,18 @@ function cqrPoints(today){
     const c=CONCEPTS[i], e=state.concepts[c.id];
     if(!e || typeof e!=='object') continue;
     const m=0.35*clamp(+e.rec||0,0,1)+0.65*clamp(+e.prod||0,0,1);
-    if(m<=0) continue;
-    const days = e.last ? Math.max(0, dayGap(e.last, today)) : 0;
     const stab = (+e.stab>0)?+e.stab:1;
-    sum += c.w*Math.min(1, m/0.70)*(0.70+0.30*Math.exp(-days/stab));
+    let pts=0;
+    if(m>0){
+      const days = e.last ? Math.max(0, dayGap(e.last, today)) : 0;
+      pts = c.w*Math.min(1, m/0.70)*(0.70+0.30*Math.exp(-days/stab));
+    }
+    const pl=clamp(+e.pl||0,0,0.7);
+    if(pl>0){
+      const pd = e.plAt ? Math.max(0, dayGap(e.plAt, today)) : 0;
+      pts = Math.max(pts, CQR_PLACEMENT_FACTOR*c.w*Math.min(1, pl/0.70)*(0.70+0.30*Math.exp(-pd/stab)));
+    }
+    sum += pts;
   }
   return sum;
 }
