@@ -1,0 +1,7 @@
+.bonus-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 var(--sp-4,16px);padding:12px 14px;border-radius:14px;background:var(--surface-2,#222);border:1px solid var(--amber,#ffc857)}
+.bonus-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bonus-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bonus-banner .btn,.break-sheet .btn{min-height:44px;min-width:44px}
+.break-sheet{z-index:170}
+[data-motion="on"] .bonus-banner{animation:bonusIn .3s ease-out}
+@keyframes bonusIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}

@@ -37,7 +37,7 @@ function renderMap(){
     sec.innerHTML =
       '<div class="island-head">'+
         '<span class="ic">'+cfg.icon+'</span>'+
-        '<div><h3>'+cfg.name+'</h3><div class="meta">'+cfg.desc+' · '+pr.done+'/'+pr.total+' nodos · ⭐'+pr.stars+'</div></div>'+
+        '<div><h3>'+cfg.name+'</h3><div class="meta">'+cfg.desc+' · '+pr.done+'/'+pr.total+' nodos · ⭐'+pr.stars+(pr.total-pr.done===1?' · ¡Te falta 1!':'')+'</div></div>'+
         '<div class="bar"><i style="width:'+(pr.total?Math.round(pr.done/pr.total*100):0)+'%"></i></div>'+
       '</div>';
     const track = document.createElement('div');
@@ -65,6 +65,7 @@ function renderMap(){
   });
   $('#btnContinue').textContent = nxt ? ('▶ Continuar: '+nxt.level.title) : '🎉 ¡Aventura completada!';
   $('#btnContinue').disabled = !nxt;
+  if(typeof renderBonusBanner==='function') renderBonusBanner();
 }
 $('#mapIslands').addEventListener('click', e=>{
   const b = e.target.closest('.map-node');
@@ -385,6 +386,10 @@ function finishRunner(){
     state.levelsDone = Object.keys(state.progress).filter(k=>(state.progress[k]||{}).done).length;
     state.bossesDone = LEVELS.filter(l=>l.boss && (state.progress[l.id]||{}).done).length;
   }
+  /* Dificultad adaptativa por resultado y cofre tras nodo completado. */
+  const nodeTrack = runner.nodeId && levelById(runner.nodeId) ? levelById(runner.nodeId).track : null;
+  runner.results.forEach((r,i)=>{ const b=runner.beats[i]; const tr=(b&&b.track)||nodeTrack; if(tr) adaptRung(tr, !!r.ok, !!r.first); });
+  if(runner.nodeId) awardChest(rollChest());
   checkBadges();
   save(); renderAll();
   const l = runner.nodeId?levelById(runner.nodeId):null;
@@ -1230,6 +1235,7 @@ function boot(){
   initSM2();
   applyTheme(); applyMotion();
   startTicker();
+  startEngagement();
   greet();
   renderAll();
   checkBadges();

@@ -60,7 +60,7 @@ function freshState(){
     createdAt:Date.now(), lastSeen:Date.now(),
     settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600},
     seenIntro:false,
-    rung:{}, bonus:{date:null,open:false,chests:0,xpEarned:0}, chestPity:0,
+    rung:{}, rungStreak:{}, bonus:{date:null,open:false,chests:0,xpEarned:0}, chestPity:0,
     sessionStart:0, lastBreakAt:0, projects:{}, worldProgress:{}, schema:7
   };
   TRACK_KEYS.forEach(k=>{ s.skills[k]=0; s.lastPractice[k]=null; s.rung[k]=3; });
@@ -80,6 +80,7 @@ function load(){
         Object.assign(state, base, saved);
         // Objetos anidados nuevos: completar lo que falte sin pisar lo guardado.
         state.bonus = Object.assign(base.bonus, saved.bonus&&typeof saved.bonus==='object'?saved.bonus:{});
+        state.rungStreak = Object.assign(base.rungStreak, saved.rungStreak&&typeof saved.rungStreak==='object'?saved.rungStreak:{});
         state.rung = Object.assign(base.rung, saved.rung&&typeof saved.rung==='object'?saved.rung:{});
         ['projects','worldProgress'].forEach(k=>{ if(!state[k]||typeof state[k]!=='object') state[k]={}; });
         state.schema = 7;
@@ -142,6 +143,7 @@ function rollover(){
   state.todayDate = t;
   state.todaySeconds = 0;
   state.goalHit = false;
+  state.bonus = {date:null,open:false,chests:0,xpEarned:0};
   state.presenceToday = false;
   state.drillsToday = 0; state.drillsDate = t;
   state.lastSeen = Date.now();
@@ -153,6 +155,7 @@ function rollover(){
 const levelFromXP = xp => Math.floor(xp/500);
 function addXP(n){
   if(n<=0) return;
+  if(typeof bonusMultiplier==='function') n = Math.round(n*bonusMultiplier());
   const before = levelFromXP(state.xp);
   state.xp += n;
   const t = todayStr();
@@ -354,6 +357,7 @@ function tick(){
   if(state.todaySeconds>=state.goalSeconds && !state.goalHit){
     state.goalHit=true; addXP(500); addMomentum(30); addGems(3);
     toast('🏆 ¡Meta del día conseguida! +500 XP','big'); sfx('big'); confetti(60); haptic(30);
+    if(typeof openBonusHour==='function') openBonusHour();
   }
   renderTimer(); save();
 }
