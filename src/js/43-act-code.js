@@ -76,6 +76,8 @@ function gradeWeb(html, css, checks){
   });
 }
 
+window.gradeWebChecks = gradeWeb;   // expuesto para el validador de contenido
+
 /* ---- UI común ---- */
 function shell(beat, extra){
   return '<h3 class="q-stem">' + esc(beat.prompt || '') + '</h3>' + extra +

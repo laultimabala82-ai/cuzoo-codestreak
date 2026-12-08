@@ -60,6 +60,14 @@ async function playBeat(page, b) {
       await q('#codeRun').click();
       await q('#actContinue').click({ timeout: 8000 });
       break;
+    case 'webcode':
+      await page.evaluate((sol) => {
+        const set = (sel, v) => { const t = document.querySelector(sel + ' textarea'); t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); };
+        set('#edHtml', sol.html); set('#edCss', sol.css);
+      }, b.solution);
+      await q('#codeRun').click();
+      await q('#actContinue').click({ timeout: 8000 });
+      break;
     default:
       throw new Error('beat sin driver: ' + b.type);
   }
@@ -106,6 +114,29 @@ test('jugada completa del primer nivel nuevo de py y data (paquete B)', { timeou
         await page.waitForFunction((n) => runner.i > n, i, { timeout: 8000 });
       }
       for (const t of ['example', 'predict', 'parsons', 'bug', 'fill', 'q']) assert.ok(types.includes(t), id + ': falta ' + t);
+      await page.waitForFunction((id) => state.progress[id] && state.progress[id].done === true, id);
+    }
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('jugada completa del primer nivel nuevo de html y api (paquete C)', { timeout: 240000 }, async () => {
+  const app = await openApp();
+  try {
+    const { page } = app;
+    for (const id of ['n7-html-sem', 'n7-api-http']) {
+      await page.evaluate((id) => startLevel(id), id);
+      const total = await page.evaluate(() => runner.beats.length);
+      assert.ok(total >= 8, id + ': al menos 8 beats');
+      const types = [];
+      for (let i = 0; i < total; i++) {
+        const b = await page.evaluate(() => JSON.parse(JSON.stringify(runner.beats[runner.i])));
+        types.push(b.type);
+        await playBeat(page, b);
+        await page.waitForFunction((n) => runner.i > n, i, { timeout: 8000 });
+      }
+      for (const t of ['example', 'predict', 'parsons', 'bug', 'fill', 'q']) assert.ok(types.includes(t), id + ': falta ' + t);
+      if (id === 'n7-html-sem') assert.ok(types.includes('webcode'), 'html-sem: falta webcode');
       await page.waitForFunction((id) => state.progress[id] && state.progress[id].done === true, id);
     }
     assert.deepStrictEqual(app.errors, []);
