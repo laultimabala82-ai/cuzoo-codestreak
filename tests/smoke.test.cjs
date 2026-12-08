@@ -6,8 +6,8 @@ test('la app arranca sin errores y con el contenido V6', async () => {
   const app = await openApp();
   try {
     assert.deepStrictEqual(app.errors, []);
-    assert.strictEqual(await app.page.evaluate(() => document.querySelectorAll('.map-node').length), 35 + 9); // 35 de V6 + 9 nodos del paquete A
-    assert.ok(await app.page.evaluate(() => ALL_QUESTIONS.length) >= 154);
+    assert.strictEqual(await app.page.evaluate(() => document.querySelectorAll('.map-node').length), 35 + 9 + 14); // 35 de V6 + 9 (paquete A) + 14 (paquete B)
+    assert.ok(await app.page.evaluate(() => ALL_QUESTIONS.length) >= 194);
     assert.strictEqual(await app.page.evaluate(() => state.xp), 0);
   } finally {
     await app.close();

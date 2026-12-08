@@ -11,6 +11,8 @@ async function validateContent() {
   const bad = (id, msg) => fails.push(id + ': ' + msg);
   const isStr = (s) => typeof s === 'string' && s.trim().length > 0;
   const inRange = (n, len) => Number.isInteger(n) && n >= 0 && n < len;
+  // Solo js/core se ejecutan: las salidas de predict de py/data (Python y SQL) NO se ejecutan
+  // aqui y se verificaron a mano con python3/sqlite3 (informe de la tarea 16).
   const JS_TRACKS = { js: 1, core: 1 };
   const acts = Object.keys(ACTIVITIES).map((k) => ACTIVITIES[k]);
 
@@ -184,7 +186,7 @@ test('volumen y escalera del paquete A (core y js)', { timeout: 60000 }, async (
   try {
     const r = await app.page.evaluate(() => {
       const out = [];
-      if (ALL_QUESTIONS.length < 154) out.push('ALL_QUESTIONS.length=' + ALL_QUESTIONS.length + ' < 154');
+      if (ALL_QUESTIONS.length < 194) out.push('ALL_QUESTIONS.length=' + ALL_QUESTIONS.length + ' < 194');
       const newQ = ALL_QUESTIONS.filter((q) => /^n7-/.test(q.id) && (q.track === 'core' || q.track === 'js'));
       if (newQ.length < 30) out.push('preguntas nuevas core/js: ' + newQ.length + ' < 30');
       const newL = LEVELS.filter((l) => /^n7-/.test(l.id) && (l.track === 'core' || l.track === 'js'));
@@ -202,6 +204,40 @@ test('volumen y escalera del paquete A (core y js)', { timeout: 60000 }, async (
         if (types.indexOf('predict') < 0 && types.indexOf('trace') < 0) out.push(l.id + ': falta predict/trace');
       });
       if (!newL.some((l) => l.boss && l.track === 'js')) out.push('falta el jefe de js');
+      return out;
+    });
+    assert.deepStrictEqual(r, []);
+  } finally { await app.close(); }
+});
+
+test('volumen y escalera del paquete B (py y data)', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const r = await app.page.evaluate(() => {
+      const out = [];
+      const newQ = ALL_QUESTIONS.filter((q) => /^n7-(py|data)-/.test(q.id));
+      if (newQ.length < 40) out.push('preguntas nuevas py/data: ' + newQ.length + ' < 40');
+      const newL = LEVELS.filter((l) => /^n7-(py|data)-/.test(l.id));
+      if (newL.length < 8) out.push('niveles nuevos py/data: ' + newL.length + ' < 8');
+      const order = ['example', 'predict', 'trace', 'parsons', 'bug', 'fill'];
+      newL.filter((l) => !l.boss).forEach((l) => {
+        const types = l.steps.filter((s) => s.ref).map((s) => ACTIVITIES[s.ref].type);
+        let last = -1;
+        types.forEach((t) => { const i = order.indexOf(t); if (i < 0) out.push(l.id + ': tipo no permitido ' + t); if (i < last) out.push(l.id + ': rompe la escalera en ' + t); last = Math.max(last, i); });
+        ['example', 'parsons', 'bug', 'fill'].forEach((t) => { if (types.indexOf(t) < 0) out.push(l.id + ': falta ' + t); });
+        if (types.indexOf('predict') < 0 && types.indexOf('trace') < 0) out.push(l.id + ': falta predict/trace');
+      });
+      ['py', 'data'].forEach((t) => {
+        const b = newL.find((l) => l.boss && l.track === t);
+        if (!b) { out.push('falta el jefe de ' + t); return; }
+        const act = ACTIVITIES[b.steps[0].ref];
+        if (!act || act.type !== 'boss') out.push(b.id + ': su step no es un boss');
+        if (newL.filter((l) => l.track === t).length < 4) out.push('isla ' + t + ': pocos niveles nuevos');
+      });
+      Object.values(ACTIVITIES).filter((a) => /^n7-(py|d)/.test(a.id) && (a.track === 'py' || a.track === 'data')).forEach((a) => {
+        if (a.type === 'code' || a.type === 'webcode') out.push(a.id + ': py/data no ejecutan codigo');
+        if (a.type === 'fill' && a.tests) out.push(a.id + ': fill de py/data sin tests');
+      });
       return out;
     });
     assert.deepStrictEqual(r, []);

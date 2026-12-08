@@ -89,3 +89,25 @@ test('jugada completa del primer nivel nuevo (n7-core-vars)', { timeout: 120000 
     assert.deepStrictEqual(app.errors, []);
   } finally { await app.close(); }
 });
+
+test('jugada completa del primer nivel nuevo de py y data (paquete B)', { timeout: 240000 }, async () => {
+  const app = await openApp();
+  try {
+    const { page } = app;
+    for (const id of ['n7-py-vars', 'n7-data-select']) {
+      await page.evaluate((id) => startLevel(id), id);
+      const total = await page.evaluate(() => runner.beats.length);
+      assert.ok(total >= 8, id + ': al menos 8 beats');
+      const types = [];
+      for (let i = 0; i < total; i++) {
+        const b = await page.evaluate(() => JSON.parse(JSON.stringify(runner.beats[runner.i])));
+        types.push(b.type);
+        await playBeat(page, b);
+        await page.waitForFunction((n) => runner.i > n, i, { timeout: 8000 });
+      }
+      for (const t of ['example', 'predict', 'parsons', 'bug', 'fill', 'q']) assert.ok(types.includes(t), id + ': falta ' + t);
+      await page.waitForFunction((id) => state.progress[id] && state.progress[id].done === true, id);
+    }
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
