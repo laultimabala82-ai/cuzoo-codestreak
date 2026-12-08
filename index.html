@@ -505,9 +505,9 @@ textarea{resize:vertical;min-height:80px;font-size:var(--fs-sm)}
 /* Editor de código */
 .ed{--ed-kw:#c792ff;--ed-str:#2ee6a8;--ed-num:#ffc857;--ed-com:#9397bd;display:flex;flex-direction:column;gap:var(--sp-2);min-width:0}
 [data-theme="light"] .ed{--ed-kw:#7b1fc2;--ed-str:#0b6b4e;--ed-num:#8a5a00;--ed-com:#5c6488}
-.ed-box{display:grid;position:relative;overflow:auto;max-height:60vh;background:var(--bg-2);border:1px solid var(--line-2);border-radius:var(--r-sm)}
+.ed-box{display:grid;grid-template-columns:minmax(max-content,1fr);position:relative;overflow:auto;max-height:60vh;max-height:60dvh;background:var(--bg-2);border:1px solid var(--line-2);border-radius:var(--r-sm)}
 .ed-box:focus-within{border-color:var(--cyan)}
-.ed-hl,.ed-ta{grid-area:1/1;margin:0;padding:12px;border:0;font:14px/1.5 var(--mono);letter-spacing:0;tab-size:2;white-space:pre;word-wrap:normal;overflow-wrap:normal;min-width:100%}
+.ed-hl,.ed-ta{grid-area:1/1;margin:0;padding:12px;border:0;font:14px/1.5 var(--mono);letter-spacing:0;tab-size:2;white-space:pre;word-wrap:normal;overflow-wrap:normal;min-width:0}
 .ed-hl{color:var(--text);pointer-events:none}
 .ed-ta{background:transparent;color:transparent;caret-color:var(--text);resize:none;outline:none;overflow:hidden;width:100%;height:100%;-webkit-text-fill-color:transparent}
 .ed-ta::selection{background:rgba(56,224,255,.35);-webkit-text-fill-color:transparent}
@@ -518,6 +518,7 @@ textarea{resize:vertical;min-height:80px;font-size:var(--fs-sm)}
 .ed-symbols button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 .ed-hint{font-size:11px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.ed *{transition:none!important;animation:none!important}}
+.ed-meas{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;font:14px/1.5 var(--mono);padding:0;pointer-events:none}
 </style>
 </head>
 
@@ -2994,11 +2995,14 @@ function mountEditor(host, opts) {
   root.className = 'ed';
   root.innerHTML =
     '<div class="ed-box"><pre class="ed-hl" aria-hidden="true"></pre>' +
-    '<textarea class="ed-ta" aria-label="Editor de código" aria-describedby="' + uid + '-h" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>' +
+    '<textarea class="ed-ta" aria-label="Editor de código" aria-describedby="' + uid + '-h" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>' +
+    '<span class="ed-meas" aria-hidden="true"></span></div>' +
     '<div class="ed-symbols" role="group" aria-label="Símbolos"></div>' +
     '<p class="ed-hint" id="' + uid + '-h">Pulsa Esc y luego Tab para salir del editor.</p>';
   const ta = root.querySelector('textarea');
   const pre = root.querySelector('pre');
+  const box = root.querySelector('.ed-box');
+  const meas = root.querySelector('.ed-meas');
   const bar = root.querySelector('.ed-symbols');
   symbols.forEach((s) => {
     const b = document.createElement('button');
@@ -3010,91 +3014,122 @@ function mountEditor(host, opts) {
   });
   host.appendChild(root);
 
-  let escaped = false;
-  const fire = () => { render(); if (opts.onChange) opts.onChange(ta.value); };
+  let escaped = false, busy = false, vvOn = false;
+  const vv = window.visualViewport;
+  const LH = 21, PAD = 12;
+  const fire = () => { render(); keepCaret(); if (opts.onChange) opts.onChange(ta.value); };
   function render() {
     const v = ta.value;
     pre.innerHTML = edHighlight(v, lang) + '\n';
     const lines = Math.max(minLines, v.split('\n').length + 1);
     ta.style.minHeight = 'calc(' + lines + ' * 1.5em + 24px)';
   }
-  function insert(txt, caretOffset) {
-    const s = ta.selectionStart, e = ta.selectionEnd;
-    ta.setRangeText(txt, s, e, 'end');
-    if (caretOffset != null) ta.selectionStart = ta.selectionEnd = s + caretOffset;
-    fire();
-  }
   const lineStart = (v, i) => v.lastIndexOf('\n', i - 1) + 1;
+  // Mantiene el cursor visible: solo .ed-box hace scroll.
+  function keepCaret() {
+    const v = ta.value, s = ta.selectionEnd;
+    const ls = lineStart(v, s);
+    meas.textContent = v.slice(ls, s);
+    const x = PAD + meas.offsetWidth, y = PAD + (v.slice(0, s).split('\n').length - 1) * LH;
+    meas.textContent = '';
+    const cw = box.clientWidth, ch = box.clientHeight;
+    if (x + 8 > box.scrollLeft + cw) box.scrollLeft = x + 8 - cw;
+    else if (x - 8 < box.scrollLeft) box.scrollLeft = Math.max(0, x - 8);
+    if (y + LH + 4 > box.scrollTop + ch) box.scrollTop = y + LH + 4 - ch;
+    else if (y - 4 < box.scrollTop) box.scrollTop = Math.max(0, y - 4);
+  }
+  // Edita conservando la pila de deshacer nativa; fallback a setRangeText.
+  function edit(start, end, txt, caret) {
+    let ok = false;
+    if (txt === '' && start === end) return;
+    busy = true;
+    try {
+      ta.setSelectionRange(start, end);
+      ok = txt === '' ? document.execCommand('delete') : document.execCommand('insertText', false, txt);
+    } catch (_) { ok = false; }
+    busy = false;
+    if (!ok) { ta.setRangeText(txt, start, end, 'end'); }
+    const c = caret == null ? start + txt.length : caret;
+    ta.setSelectionRange(c, c);
+    if (!ok) fire(); else keepCaret();
+  }
   function outdent() {
     const v = ta.value, s = ta.selectionStart;
     const ls = lineStart(v, s);
     const m = /^ {1,2}/.exec(v.slice(ls));
     if (!m) return;
-    ta.setRangeText('', ls, ls + m[0].length, 'preserve');
-    const pos = Math.max(ls, s - m[0].length);
-    ta.selectionStart = ta.selectionEnd = pos;
-    fire();
+    edit(ls, ls + m[0].length, '', Math.max(ls, s - m[0].length));
   }
   function onKeyDown(ev) {
     if (ev.isComposing) return;
+    if (ev.key === 'Shift' || ev.key === 'Control' || ev.key === 'Alt' || ev.key === 'Meta') return;
     if (ev.key === 'Escape') { escaped = true; return; }
     if (ev.key === 'Tab') {
       if (escaped || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       ev.preventDefault();
-      if (ev.shiftKey) outdent(); else insert('  ');
+      if (ev.shiftKey) outdent(); else edit(ta.selectionStart, ta.selectionEnd, '  ');
       return;
     }
     escaped = false;
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
-    if (ev.key === 'Enter') {
+    if (ev.key === 'Backspace' && s === e && s > 0 && ED_PAIRS[v[s - 1]] === v[s]) {
+      ev.preventDefault();
+      edit(s - 1, s + 1, '', s - 1);
+    }
+  }
+  // Enter y caracteres de par/cierre se manejan en beforeinput (funciona con IME móvil).
+  function onBeforeInput(ev) {
+    if (busy || ev.isComposing) return;
+    const t = ev.inputType, v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+    if (t === 'insertLineBreak' || t === 'insertParagraph') {
       ev.preventDefault();
       const ls = lineStart(v, s);
       const ind = /^ */.exec(v.slice(ls, s))[0];
       const prev = v[s - 1], next = v[s];
-      const opener = '{([:'.includes(prev || '#') && prev !== undefined;
-      if (opener && ((prev === '{' && next === '}') || (prev === '(' && next === ')') || (prev === '[' && next === ']'))) {
-        const t = '\n' + ind + '  ';
-        insert(t + '\n' + ind, t.length);
-      } else insert('\n' + ind + (opener ? '  ' : ''));
+      const opener = prev !== undefined && '{([:'.includes(prev);
+      if ((prev === '{' && next === '}') || (prev === '(' && next === ')') || (prev === '[' && next === ']')) {
+        const txt = '\n' + ind + '  ';
+        edit(s, e, txt + '\n' + ind, s + txt.length);
+      } else edit(s, e, '\n' + ind + (opener ? '  ' : ''));
       return;
     }
-    if (ev.key === 'Backspace' && s === e && s > 0 && ED_PAIRS[v[s - 1]] === v[s] && v[s - 1] !== undefined) {
-      ev.preventDefault();
-      ta.setRangeText('', s - 1, s + 1, 'end');
-      fire();
-      return;
-    }
-    if (ev.key.length !== 1) return;
-    const k = ev.key;
-    if (s === e && ')]}"\''.includes(k) && v[s] === k) { ev.preventDefault(); ta.selectionStart = ta.selectionEnd = s + 1; return; }
+    if (t !== 'insertText' || !ev.data || ev.data.length !== 1) return;
+    const k = ev.data;
+    if (s === e && ')]}"\''.includes(k) && v[s] === k) { ev.preventDefault(); ta.setSelectionRange(s + 1, s + 1); keepCaret(); return; }
     if (ED_PAIRS[k]) {
       const quote = k === '"' || k === "'";
       if (quote && /\w/.test(v[s - 1] || '')) return;
       if (s === e && /\w/.test(v[s] || '')) return;
       ev.preventDefault();
-      if (s !== e) { ta.setRangeText(k + v.slice(s, e) + ED_PAIRS[k], s, e, 'end'); ta.selectionStart = s + 1; ta.selectionEnd = e + 1; fire(); return; }
-      insert(k + ED_PAIRS[k], 1);
+      if (s !== e) { edit(s, e, k + v.slice(s, e) + ED_PAIRS[k], e + 2); ta.setSelectionRange(s + 1, e + 1); return; }
+      edit(s, e, k + ED_PAIRS[k], s + 1);
     }
   }
   const onInput = () => fire();
-  const onFocus = () => { escaped = false; if (root.scrollIntoView) root.scrollIntoView({ block: 'nearest' }); };
+  const onVV = () => { keepCaret(); if (bar.scrollIntoView) bar.scrollIntoView({ block: 'nearest' }); };
+  function vvAttach() { if (vv && !vvOn) { vv.addEventListener('resize', onVV); vv.addEventListener('scroll', onVV); vvOn = true; } }
+  function vvDetach() { if (vv && vvOn) { vv.removeEventListener('resize', onVV); vv.removeEventListener('scroll', onVV); vvOn = false; } }
+  const onFocus = () => { escaped = false; vvAttach(); if (root.scrollIntoView) root.scrollIntoView({ block: 'nearest' }); };
+  const onBlur = () => vvDetach();
   const onBarDown = (ev) => { if (ev.target.closest('button')) ev.preventDefault(); };
   const onBarClick = (ev) => {
     const b = ev.target.closest('button');
     if (!b) return;
     ta.focus();
-    const sym = b.dataset.sym;
-    if (sym === 'Tab') insert('  ');
-    else if ('([{'.includes(sym)) insert(sym + ED_PAIRS[sym], 1);
-    else if (')]}'.includes(sym) && ta.value[ta.selectionStart] === sym && ta.selectionStart === ta.selectionEnd) ta.selectionStart = ta.selectionEnd = ta.selectionStart + 1;
-    else insert(sym);
+    const sym = b.dataset.sym, s = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
+    if (sym === 'Tab') edit(s, e, '  ');
+    else if ('([{'.includes(sym)) edit(s, e, sym + ED_PAIRS[sym], s + 1);
+    else if (')]}'.includes(sym) && v[s] === sym && s === e) { ta.setSelectionRange(s + 1, s + 1); keepCaret(); }
+    else edit(s, e, sym);
   };
-  const onScroll = () => { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; };
   ta.addEventListener('keydown', onKeyDown);
+  ta.addEventListener('beforeinput', onBeforeInput);
   ta.addEventListener('input', onInput);
   ta.addEventListener('focus', onFocus);
-  ta.addEventListener('scroll', onScroll);
+  ta.addEventListener('blur', onBlur);
+  ta.addEventListener('keyup', keepCaret);
+  ta.addEventListener('pointerup', keepCaret);
   bar.addEventListener('mousedown', onBarDown);
   bar.addEventListener('pointerdown', onBarDown);
   bar.addEventListener('click', onBarClick);
@@ -3106,10 +3141,14 @@ function mountEditor(host, opts) {
     setValue(v) { ta.value = v == null ? '' : String(v); fire(); },
     focus() { ta.focus(); },
     destroy() {
+      vvDetach();
       ta.removeEventListener('keydown', onKeyDown);
+      ta.removeEventListener('beforeinput', onBeforeInput);
       ta.removeEventListener('input', onInput);
       ta.removeEventListener('focus', onFocus);
-      ta.removeEventListener('scroll', onScroll);
+      ta.removeEventListener('blur', onBlur);
+      ta.removeEventListener('keyup', keepCaret);
+      ta.removeEventListener('pointerup', keepCaret);
       bar.removeEventListener('mousedown', onBarDown);
       bar.removeEventListener('pointerdown', onBarDown);
       bar.removeEventListener('click', onBarClick);
