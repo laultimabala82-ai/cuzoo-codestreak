@@ -373,6 +373,31 @@ const BADGES = [
  {id:'coder',emoji:'⌨️',name:'Escritor',check:s=>(s.codeCount||0)>=5},
  {id:'arena',emoji:'⚔️',name:'Guerrero',check:s=>(s.arenaWins||0)>=1},
 ];
+/* Insignias V7: icon (= emoji), nombre, descripción y condición sobre state (tolerante a campos ausentes). */
+(function(){
+  const cnt=(s,k)=>((s.counts&&s.counts[k])||0);
+  const lvDone=(s,t)=>LEVELS.filter(l=>l.track===t&&(s.progress||{})[l.id]&&s.progress[l.id].done).length;
+  const minis=s=>Object.keys((s.log&&s.log.mini)||{}).reduce((a,k)=>a+((s.log.mini[k]&&s.log.mini[k].plays)||0),0);
+  const projs=s=>Object.keys(s.projects||{}).filter(k=>s.projects[k]&&s.projects[k].done).length;
+  const isl=s=>TRACK_KEYS.filter(t=>lvDone(s,t)>=1).length;
+  [
+   ['code1','⌨️','Primera misión de código','Resuelve tu primera actividad de código escribiendo tú el programa.',s=>cnt(s,'code')>=1],
+   ['bug10','🐛','Cazabugs','Encuentra y arregla 10 bugs.',s=>cnt(s,'bug')>=10],
+   ['fill10','🧩','Rellenahuecos','Completa 10 huecos de código correctamente.',s=>cnt(s,'fill')>=10],
+   ['boss3','🏰','Tres jefes caídos','Derrota a 3 jefes de isla.',s=>(s.bossesDone||0)>=3],
+   ['project1','🧪','Proyecto terminado','Termina tu primer mini-proyecto del Laboratorio.',s=>projs(s)>=1],
+   ['project3','🧰','Tres proyectos','Termina 3 mini-proyectos del Laboratorio.',s=>projs(s)>=3],
+   ['streak14','🔥','Dos semanas seguidas','Mantén una racha de 14 días.',s=>(s.streak||0)>=14],
+   ['world1','🤖','Primer nivel de Mundo vivo','Guía a Bit hasta la meta por primera vez.',s=>lvDone(s,'world')>=1],
+   ['world8','🗺️','Piloto de Bit','Completa 8 niveles de Mundo vivo.',s=>lvDone(s,'world')>=8],
+   ['chest5','🎁','Cazatesoros','Abre 5 cofres.',s=>cnt(s,'chests')>=5],
+   ['mini3','🎮','Jugón','Juega 3 partidas de minijuegos.',s=>minis(s)>=3],
+   ['web1','🌐','Constructor de la web','Escribe tu primera página con HTML y CSS.',s=>cnt(s,'webcode')>=1],
+   ['bonus1','⏳','Hora extra','Activa la Hora extra por primera vez.',s=>cnt(s,'bonus')>=1],
+   ['shield1','🛡️','Racha protegida','Consigue un escudo de racha.',s=>(s.shields||0)>=1],
+   ['islands6','🏝️','Explorador de islas','Completa al menos un nivel en 6 islas distintas.',s=>isl(s)>=6],
+  ].forEach(a=>BADGES.push({id:a[0],emoji:a[1],icon:a[1],name:a[2],desc:a[3],check:a[4]}));
+})();
 
 /* ============================================================
    BANCO AMPLIADO — 12 preguntas por tema (nivel 1 → 12)

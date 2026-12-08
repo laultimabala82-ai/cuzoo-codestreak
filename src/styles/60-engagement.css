@@ -5,3 +5,26 @@
 .break-sheet{z-index:170}
 [data-motion="on"] .bonus-banner{animation:bonusIn .3s ease-out}
 @keyframes bonusIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ---- Mapa de islas (V7): cabeceras plegables, historia, fortalezas ---- */
+.island-head{cursor:pointer;user-select:none;min-width:0}
+.island-head .ih-txt{min-width:0;flex:1 1 auto}
+.island-head .ih-txt h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.island-head .bar{flex:0 0 auto;width:min(110px,22vw);margin-left:0}
+.island-head .chev{font-size:18px;opacity:.7;flex:0 0 auto}
+.island.collapsed{margin-bottom:var(--sp-3)}
+.island.collapsed .island-head{margin-bottom:0}
+.story-card{display:flex;gap:12px;align-items:flex-start;margin:0 0 var(--sp-4);padding:12px 14px;border-radius:var(--r-lg);
+  background:var(--surface-2);border:2px solid color-mix(in srgb,var(--tr,var(--mint)) 55%,var(--ink,#1a1b3d))}
+.story-card .story-bit{flex:0 0 auto}
+.story-card p{margin:2px 0 8px;font-size:var(--fs-sm,14px);line-height:1.45;color:var(--text-2)}
+.story-card b{font-weight:900}
+#strengths{display:flex;flex-direction:column;gap:8px}
+.str-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 34px 86px;align-items:center;gap:8px;font-size:var(--fs-xs,12px);font-weight:700}
+.str-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.str-bar{height:10px;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden}
+.str-bar i{display:block;height:100%;background:var(--tr,var(--mint));border-radius:var(--r-pill)}
+.str-val{text-align:right;font-weight:900}
+.str-rung{color:var(--text-2);text-align:right;white-space:nowrap}
+@media (max-width:420px){.str-row{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) 28px 70px;gap:6px}.island-head .bar{width:18vw}}
+.island.collapsed .map-track{display:none}

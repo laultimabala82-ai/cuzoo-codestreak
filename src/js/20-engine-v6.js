@@ -23,56 +23,120 @@ function trackProgress(t){
   const stars = ls.reduce((a,l)=>a+((state.progress[l.id]||{}).stars||0),0);
   return {done, total:ls.length, stars, max:ls.length*3};
 }
+/* Historias de isla (2 frases, Bit el robot). Se muestran una vez al abrir la isla. */
+const TRACK_STORY = {
+  core:'Bit despierta en la Isla Fundamentos con un tornillo suelto y muchas ganas de aprender. Ayúdale a entender variables y lógica: ¡son los ladrillos de todo lo demás!',
+  js:'En la Isla JavaScript todo se mueve: botones que saltan y páginas que reaccionan. Bit ha encontrado una chispa amarilla y no sabe qué hace, ¿le enseñas?',
+  py:'La Isla Python es tranquila y está llena de serpientes amistosas que odian el desorden. Bit promete escribir código tan limpio que hasta ellas lo entenderán.',
+  css:'En la Isla CSS el mundo es gris hasta que alguien le pone color. Bit lleva una brocha en el brazo y necesita tu ojo de diseñador para no pintarlo todo de rosa.',
+  data:'Bajo la Isla Datos hay un archivo gigante que Bit no consigue ordenar. Con SQL puedes preguntarle lo que quieras y encontrar cualquier dato en un santiamén.',
+  api:'La Isla APIs es un puerto donde llegan mensajes de todo el mundo en barquitos de datos. Bit hace de cartero, pero necesita saber cómo se piden y se entregan.',
+  oop:'En la Isla POO viven los objetos: cada uno con su forma y sus trucos. Bit quiere fabricar un ejército de robots amigos, y para eso necesita planos: las clases.',
+  html:'La Isla HTML y DOM es un esqueleto enorme esperando carne. Bit sabe poner etiquetas, pero a veces se le olvida cerrarlas y la página se vuelve un lío.',
+  dbg:'La Isla Depuración está infestada de bichos, y Bit trae una lupa nueva. Cada bug que atrapes te hará más difícil de engañar, ¡a cazar!',
+  algo:'En la Isla Lógica y algoritmos los acertijos van antes que el teclado. Bit descubrió que pensar un buen plan ahorra mil errores: ¿le ayudas a trazar el suyo?',
+  world:'¡Mundo vivo! Aquí tú programas a Bit de verdad: avanzar, girar, repetir y llegar a la meta. Si te equivocas, él se ríe y vuelve a intentarlo.',
+  lab:'El Laboratorio de Bit huele a cables quemados y a ideas nuevas. Aquí no solo practicas: construyes mini-proyectos que podrás descargar y enseñar a tus amigos.'
+};
+const mapOpen = {};
+function islandOpen(t, nxt){
+  if(t in mapOpen) return !!mapOpen[t];
+  return !!(nxt && nxt.track===t);
+}
+function markStorySeen(t){
+  if(!state.log || typeof state.log!=='object') state.log={};
+  if(!state.log.storySeen || typeof state.log.storySeen!=='object') state.log.storySeen={};
+  if(!state.log.storySeen[t]){ state.log.storySeen[t]=true; save(); }
+}
+function openIsland(t){
+  mapOpen[t]=true;
+  go('map');
+  setTimeout(()=>{ const el=document.querySelector('section.island[data-track="'+t+'"]'); if(el) el.scrollIntoView({block:'start', behavior:state.settings.motion?'auto':'smooth'}); },60);
+}
+function scrollMapToCurrent(){
+  requestAnimationFrame(()=>{
+    const el=document.querySelector('#mapIslands .map-node.current');
+    if(!el || !document.querySelector('#view-map.on')){ window.scrollTo({top:0}); return; }
+    const r=el.getBoundingClientRect();
+    window.scrollTo({top:Math.max(0, window.scrollY + r.top - window.innerHeight/2), behavior:state.settings.motion?'auto':'smooth'});
+  });
+}
 function renderMap(){
   const box = $('#mapIslands');
   box.innerHTML = '';
   const nxt = nextLevel();
+  const frag = document.createDocumentFragment();
   TRACK_KEYS.forEach(t=>{
     const cfg = TRACKS[t];
     const ls = trackLevels(t);
     const pr = trackProgress(t);
+    const open = islandOpen(t, nxt);
     const sec = document.createElement('section');
-    sec.className = 'island';
+    sec.className = 'island'+(open?'':' collapsed');
+    sec.dataset.track = t;
     sec.style.setProperty('--tr', cfg.color);
     sec.innerHTML =
-      '<div class="island-head">'+
+      '<div class="island-head" role="button" tabindex="0" aria-expanded="'+open+'">'+
         '<span class="ic">'+cfg.icon+'</span>'+
-        '<div><h3>'+cfg.name+'</h3><div class="meta">'+cfg.desc+' · '+pr.done+'/'+pr.total+' nodos · ⭐'+pr.stars+(pr.total-pr.done===1?' · ¡Te falta 1!':'')+'</div></div>'+
+        '<div class="ih-txt"><h3>'+cfg.name+'</h3><div class="meta">'+pr.done+'/'+pr.total+' nodos · ⭐'+pr.stars+(pr.total-pr.done===1?' · ¡Te falta 1!':'')+'</div></div>'+
         '<div class="bar"><i style="width:'+(pr.total?Math.round(pr.done/pr.total*100):0)+'%"></i></div>'+
+        '<span class="chev" aria-hidden="true">'+(open?'▾':'▸')+'</span>'+
       '</div>';
-    const track = document.createElement('div');
-    track.className = 'map-track';
-    ls.forEach((l,i)=>{
-      const p = state.progress[l.id]||{};
-      const unlocked = isUnlocked(l, i?ls[i-1]:null);
-      const isNext = nxt && nxt.level.id===l.id;
-      const step = document.createElement('div');
-      step.className = 'map-step';
-      const col = [2,1,2,3][i%4];
-      step.style.setProperty('--col', col);
-      const stars = [0,1,2].map(k=>'<i class="'+(k<(p.stars||0)?'on':'')+'">★</i>').join('');
-      step.innerHTML =
-        '<div class="map-link '+(p.done?'done':'')+'"></div>'+
-        '<button class="map-node '+(p.done?'done':'')+(unlocked?'':' locked')+(isNext?' current':'')+(l.boss?' boss':'')+'" '+
-          'data-level="'+l.id+'" aria-label="'+esc(l.title)+'" '+(unlocked?'':'aria-disabled="true"')+'>'+
-          '<span class="idx">'+(i+1)+'</span><span class="em">'+(l.boss?'👑':l.icon)+'</span>'+
-        '</button>'+
-        '<div class="stars">'+stars+'</div>';
-      track.appendChild(step);
-    });
-    sec.appendChild(track);
-    box.appendChild(sec);
+    {
+      if(open && TRACK_STORY[t] && !(state.log&&state.log.storySeen&&state.log.storySeen[t])){
+        const card = document.createElement('div');
+        card.className = 'story-card'; card.dataset.track = t;
+        card.innerHTML = '<span class="story-bit">'+mascotSVG('happy',52,true)+'</span>'+
+          '<div class="story-txt"><b>'+esc(cfg.name)+'</b><p>'+esc(TRACK_STORY[t])+'</p>'+
+          '<button type="button" class="btn btn-sm story-ok">¡Vamos!</button></div>';
+        sec.appendChild(card);
+      }
+      const track = document.createElement('div');
+      track.className = 'map-track';
+      ls.forEach((l,i)=>{
+        const p = state.progress[l.id]||{};
+        const unlocked = isUnlocked(l, i?ls[i-1]:null);
+        const isNext = nxt && nxt.level.id===l.id;
+        const step = document.createElement('div');
+        step.className = 'map-step';
+        step.style.setProperty('--col', [2,1,2,3][i%4]);
+        const stars = [0,1,2].map(k=>'<i class="'+(k<(p.stars||0)?'on':'')+'">★</i>').join('');
+        step.innerHTML =
+          '<div class="map-link '+(p.done?'done':'')+'"></div>'+
+          '<button class="map-node '+(p.done?'done':'')+(unlocked?'':' locked')+(isNext?' current':'')+(l.boss?' boss':'')+'" '+
+            'data-level="'+l.id+'" aria-label="'+esc(l.title)+'" '+(unlocked?'':'aria-disabled="true"')+'>'+
+            '<span class="idx">'+(i+1)+'</span><span class="em">'+(l.boss?'👑':l.icon)+'</span>'+
+          '</button>'+
+          '<div class="stars">'+stars+'</div>';
+        track.appendChild(step);
+      });
+      sec.appendChild(track);
+    }
+    frag.appendChild(sec);
   });
+  box.appendChild(frag);
   $('#btnContinue').textContent = nxt ? ('▶ Continuar: '+nxt.level.title) : '🎉 ¡Aventura completada!';
   $('#btnContinue').disabled = !nxt;
   if(typeof renderBonusBanner==='function') renderBonusBanner();
 }
 $('#mapIslands').addEventListener('click', e=>{
+  const ok = e.target.closest('.story-ok');
+  if(ok){ const c=ok.closest('.story-card'); markStorySeen(c.dataset.track); c.remove(); sfx('click'); return; }
+  const head = e.target.closest('.island-head');
+  if(head){
+    const t = head.parentNode.dataset.track;
+    mapOpen[t] = head.getAttribute('aria-expanded')!=='true';
+    sfx('click'); renderMap(); return;
+  }
   const b = e.target.closest('.map-node');
   if(!b) return;
   if(b.classList.contains('locked')){ toast('🔒 Completa el nodo anterior','warn'); sfx('bad'); return; }
   sfx('click');
+  const l = levelById(b.dataset.level); if(l) markStorySeen(l.track);
   startLevel(b.dataset.level);
+});
+$('#mapIslands').addEventListener('keydown', e=>{
+  if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('island-head')){ e.preventDefault(); e.target.click(); }
 });
 $('#btnContinue').addEventListener('click', ()=>{ const n=nextLevel(); if(n) startLevel(n.level.id); else toast('🏆 ¡Te has completado todas las islas!','big'); });
 $('#btnQuick').addEventListener('click', ()=>{
@@ -135,6 +199,7 @@ function makeBeatCtx(beat){
       addXP(xp); runner.xpEarned += xp; addMomentum(r.hintsUsed?2:5);
       if(beat.track) markPractice(beat.track);
       state.totalCorrect++; runner.correct++;
+      if(state.counts && beat.type && beat.type in state.counts) state.counts[beat.type]++;
       if(first) runner.perfect++;
     } else if(beat.id) runner.wrongIds.push(beat.id);
     const rec = hints?{ok, first, hints}:{ok, first};
@@ -462,6 +527,8 @@ function renderPlay(){
     {ic:'🧩', t:'Repaso SM-2', d:dueCards().length+' tarjetas pendientes', r:'XP según dominio', done:dueCards().length===0, act:()=>runReview()},
     {ic:'🗺️', t:'Aventura', d:'Continúa tu mapa', r:'⭐ y gemas', done:false, act:()=>go('map')},
     {ic:'⌨️', t:'Modo escribidor', d:'3 retos de código', r:'+40-80 XP c/u', done:state.codeDate===todayStr()&&(state.codeCount||0)>=3, act:()=>runCodeChallenge()},
+    {ic:'🤖', t:'Mundo vivo', d:'Programa a Bit hasta la meta', r:'⭐ y gemas', done:trackLevels('world').length>0&&trackProgress('world').done>=trackLevels('world').length, act:()=>{ const l=trackLevels('world').filter(x=>!(state.progress[x.id]||{}).done)[0]; if(l){ markStorySeen('world'); startLevel(l.id); } else openIsland('world'); }},
+    {ic:'🧪', t:'Laboratorio', d:'Mini-proyectos que puedes enseñar', r:'Insignias', done:false, act:()=>openIsland('lab')},
     {ic:'🛠️', t:'Desafío de práctica', d:'Problema real para resolver', r:'+60-100 XP', done:(state.drillsDate===todayStr()&&state.drillsToday>=1), act:()=>openDrill()},
   ];
   const ml=$('#missionList'); ml.innerHTML='';
@@ -969,13 +1036,14 @@ function renderProfile(){
     hm.appendChild(cell);
   }
 
+  renderStrengths();
   const bg=$('#badges'); bg.innerHTML='';
   BADGES.forEach(b=>{
     const on=state.badges.indexOf(b.id)>=0;
     const d=document.createElement('div');
     d.className='badge'+(on?' on':'');
     d.innerHTML='<div class="em">'+b.emoji+'</div><small>'+esc(b.name)+'</small>';
-    d.title = on ? 'Desbloqueado' : 'Bloqueado';
+    d.title = (b.desc?b.desc+' · ':'')+(on ? 'Desbloqueado' : 'Bloqueado');
     bg.appendChild(d);
   });
 
@@ -997,8 +1065,25 @@ function renderProfile(){
   w.onclick=openWrapped; eb.appendChild(w);
 
   const ll=$('#logList');
-  const keys=Object.keys(state.log).filter(k=>k!=='mini').sort().reverse().slice(0,8);
+  const keys=Object.keys(state.log).filter(k=>k!=='mini'&&k!=='storySeen').sort().reverse().slice(0,8);
   ll.innerHTML = keys.length ? keys.map(k=>'<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+k+'</b> — '+esc(state.log[k])+'</div>').join('') : 'Todavía no has escrito qué desbloqueaste hoy.';
+}
+const RUNG_LABELS = ['Calentando','Calentando','En ritmo','En ritmo','Retador','Retador','Experto','Experto'];
+function rungLabel(r){ r=Math.max(1,Math.min(8,Math.round(+r||3))); return RUNG_LABELS[r-1]; }
+function renderStrengths(){
+  const box=$('#strengths'); if(!box) return;
+  const rung=(state.rung&&typeof state.rung==='object')?state.rung:{};
+  const sk=(state.skills&&typeof state.skills==='object')?state.skills:{};
+  let sum=0;
+  box.innerHTML = TRACK_KEYS.map(k=>{
+    const cfg=TRACKS[k], v=+sk[k]||0, r=+rung[k]||3; sum+=r;
+    return '<div class="str-row" style="--tr:'+cfg.color+'"><span class="str-name">'+cfg.icon+' '+esc(cfg.name)+'</span>'+
+      '<span class="str-bar" role="img" aria-label="Fortaleza '+v+'"><i style="width:'+Math.min(100,v)+'%"></i></span>'+
+      '<span class="str-val">'+v+'</span><span class="str-rung">'+rungLabel(r)+'</span></div>';
+  }).join('');
+  const avg = TRACK_KEYS.length? sum/TRACK_KEYS.length : 3;
+  const el=$('#rungLabel'); if(el) el.textContent = rungLabel(avg);
+  const rv=$('#rungVal'); if(rv) rv.textContent = avg.toFixed(1).replace(/\.0$/,'');
 }
 function checkBadges(){
   let changed=false;
@@ -1239,6 +1324,7 @@ function boot(){
   startEngagement();
   greet();
   renderAll();
+  scrollMapToCurrent();
   checkBadges();
   save();
   setInterval(()=>{ greet(); }, 60000);

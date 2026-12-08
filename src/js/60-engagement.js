@@ -34,6 +34,7 @@ function bonusMultiplier(){
 function openBonusHour(){
   if(state.bonus.open) return;
   state.bonus.open = true; state.bonus.date = todayStr(); state.bonus.hidden = false;
+  if(state.counts) state.counts.bonus = (state.counts.bonus||0)+1;
   save(); renderBonusBanner();
   toast('⏳ Hora extra: +25 % XP, si te apetece','info',3000);
 }
@@ -76,6 +77,7 @@ function rollChest(){
 function awardChest(ch){
   if(!ch) return;
   const name = ch.kind==='big' ? 'grande' : ch.kind==='medium' ? 'mediano' : 'pequeño';
+  if(state.counts) state.counts.chests = (state.counts.chests||0)+1;
   addXP(ch.xp); if(ch.gems) addGems(ch.gems);
   sfx('chest'); toast('🎁 Cofre '+name+': +'+ch.xp+' XP'+(ch.gems?' · +'+ch.gems+' 💎':''),'info',2500);
   sfx('ok');

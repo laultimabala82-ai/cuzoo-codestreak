@@ -50,7 +50,7 @@ function freshState(){
     xp:0, gems:0, shields:0,
     todayDate:null, todaySeconds:0, goalSeconds:3600, goalHit:false, presenceToday:false,
     streak:0, lastActiveDate:null,
-    history:{}, xpLog:{}, log:{mini:{}}, badges:[],
+    history:{}, xpLog:{}, log:{mini:{},storySeen:{}}, badges:[], counts:{code:0,webcode:0,bug:0,fill:0,world:0,chests:0,bonus:0},
     skills:{}, lastPractice:{},
     sm2:{}, progress:{},
     totalQuizzes:0, totalCorrect:0, levelsDone:0, bossesDone:0,
@@ -121,6 +121,9 @@ function load(){
   TRACK_KEYS.forEach(k=>{ if(state.skills[k]==null) state.skills[k]=0; if(!(k in state.lastPractice)) state.lastPractice[k]=null; });
   if(!state.log || typeof state.log!=='object' || Array.isArray(state.log)) state.log={};
   if(!state.log.mini || typeof state.log.mini!=='object' || Array.isArray(state.log.mini)) state.log.mini={};
+  if(!state.log.storySeen || typeof state.log.storySeen!=='object' || Array.isArray(state.log.storySeen)) state.log.storySeen={};
+  state.counts = Object.assign(freshState().counts, state.counts&&typeof state.counts==='object'&&!Array.isArray(state.counts)?state.counts:{});
+  if(!Array.isArray(state.badges)) state.badges=[];
   if(!state.progress) state.progress={};
   if(!state.sm2) state.sm2={};
   state.goalSeconds = st.goalSeconds;
@@ -397,7 +400,8 @@ function go(view){
   if(el) el.classList.add('on');
   $$('.nav button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.view===view)));
   renderAll();
-  window.scrollTo({top:0, behavior: state.settings.motion?'auto':'smooth'});
+  if(view==='map' && typeof scrollMapToCurrent==='function') scrollMapToCurrent();
+  else window.scrollTo({top:0, behavior: state.settings.motion?'auto':'smooth'});
 }
 document.addEventListener('click', e=>{
   const b = e.target.closest('.nav button');
