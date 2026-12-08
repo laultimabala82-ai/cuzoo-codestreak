@@ -1,0 +1,12 @@
+.proj{display:flex;flex-direction:column;gap:10px}
+.proj-title{font-weight:900;font-size:1.2rem}
+.proj-prog{display:flex;align-items:center;gap:10px}
+.proj-prog .bar{flex:1}
+.proj-prog .bar i{display:block;height:100%}
+.proj-end{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.proj-end:focus{outline:none}
+.proj-badge{font-size:3rem}
+.proj-big{font-size:1.6rem;font-weight:900}
+.proj-end .btn{min-height:44px}
+.proj-prog .bar{height:12px;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden}
+.proj-prog .bar i{width:0;background:linear-gradient(90deg,var(--mint),var(--cyan));border-radius:var(--r-pill);transition:width .4s var(--ease)}

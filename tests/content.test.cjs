@@ -167,12 +167,21 @@ async function validateContent() {
         if (!a.notes || !a.notes.length) bad(id, 'example sin notes');
         (a.notes || []).forEach((n) => { if (!inRange(n.line, a.lines.length) || !isStr(n.text)) bad(id, 'nota inválida (línea ' + n.line + ')'); });
         if (!a.check || !isStr(a.check.q) || !Array.isArray(a.check.opts) || !inRange(a.check.correct, a.check.opts.length)) bad(id, 'check inválido');
+      } else if (a.type === 'project') {
+        if (!isStr(a.title) || !isStr(a.badge)) bad(id, 'project sin title/badge');
+        if (a.track !== 'lab') bad(id, 'project debe ser de la pista lab');
+        if (!Array.isArray(a.parts) || a.parts.length < 3 || a.parts.length > 5) { bad(id, 'project necesita 3-5 partes'); continue; }
+        a.parts.forEach((p, i) => {
+          const part = p && ACTIVITIES[p.ref];
+          if (!part) bad(id, 'parts[' + i + '].ref inexistente: ' + (p && p.ref));
+          else if (part.type !== 'code' && part.type !== 'webcode') bad(id, 'parts[' + i + '] debe ser code o webcode (' + part.type + ')');
+        });
       } else if (a.type === 'boss') {
         if (!(a.hp > 0) || !Array.isArray(a.rounds) || !a.rounds.length) bad(id, 'boss sin hp/rondas');
         const dmg = (a.rounds || []).reduce((s, r) => s + (r.dmg || 0), 0);
         if (dmg < a.hp) bad(id, 'el daño total de las rondas (' + dmg + ') no alcanza el hp (' + a.hp + ')');
       }
-      if (['example', 'predict', 'trace', 'parsons', 'bug', 'fill', 'code', 'webcode', 'world', 'boss'].indexOf(a.type) < 0) bad(id, 'tipo desconocido ' + a.type);
+      if (['example', 'predict', 'trace', 'parsons', 'bug', 'fill', 'code', 'webcode', 'world', 'boss', 'project'].indexOf(a.type) < 0) bad(id, 'tipo desconocido ' + a.type);
       if (a.type !== 'code' && a.type !== 'webcode' && a.type !== 'world') checkHints(a, false);
     } catch (e) {
       bad(id, 'excepción al validar: ' + String((e && e.message) || e));
@@ -323,6 +332,36 @@ test('volumen y escalera del paquete D (oop, dbg y algo)', { timeout: 60000 }, a
       newL.filter((l) => l.track === 'dbg' && !l.boss).forEach((l) => {
         const types = l.steps.filter((s) => s.ref).map((s) => ACTIVITIES[s.ref].type);
         ['trace', 'bug', 'code'].forEach((t) => { if (types.indexOf(t) < 0) out.push(l.id + ': falta ' + t); });
+      });
+      return out;
+    });
+    assert.deepStrictEqual(r, []);
+  } finally { await app.close(); }
+});
+
+test('volumen del paquete E (world y lab) y 12 pistas', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const r = await app.page.evaluate(() => {
+      const out = [];
+      if (ALL_QUESTIONS.length < 341) out.push('ALL_QUESTIONS.length=' + ALL_QUESTIONS.length + ' < 341');
+      const newQ = ALL_QUESTIONS.filter((q) => /^n7-(world|lab)-/.test(q.id));
+      if (newQ.length < 40) out.push('preguntas nuevas world/lab: ' + newQ.length + ' < 40');
+      const keys = ['core', 'js', 'py', 'css', 'data', 'api', 'oop', 'html', 'dbg', 'algo', 'world', 'lab'];
+      if (TRACK_KEYS.length !== 12) out.push('TRACK_KEYS.length=' + TRACK_KEYS.length);
+      keys.forEach((k) => { if (!TRACKS[k]) out.push('falta la pista ' + k); });
+      const wl = LEVELS.filter((l) => l.track === 'world');
+      if (wl.length < 14) out.push('niveles world: ' + wl.length + ' < 14');
+      const worlds = Object.values(ACTIVITIES).filter((a) => a.type === 'world');
+      if (worlds.length < 14) out.push('actividades world: ' + worlds.length + ' < 14');
+      worlds.forEach((a) => { if (!a.solutionCode) out.push(a.id + ': sin solutionCode'); if (!a.def || !(a.def.maxSteps >= 50 && a.def.maxSteps <= 500)) out.push(a.id + ': maxSteps'); });
+      const wb = wl.find((l) => l.boss);
+      if (!wb || ACTIVITIES[wb.steps[0].ref].type !== 'boss') out.push('falta el jefe de world');
+      const projects = Object.values(ACTIVITIES).filter((a) => a.type === 'project');
+      if (projects.length < 6) out.push('proyectos: ' + projects.length + ' < 6');
+      projects.forEach((p) => {
+        const lv = LEVELS.filter((l) => l.track === 'lab' && l.steps.length === 1 && l.steps[0].ref === p.id);
+        if (lv.length !== 1) out.push(p.id + ': debe ser el único paso de un nivel lab');
       });
       return out;
     });
