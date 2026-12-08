@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { openApp } = require('./helpers.cjs');
 
-const ENFORCED = [[0, 14]];
+const ENFORCED = [[0, 27]];
 
 /* Dentro de la pagina: cuenta items por concepto con el MISMO clasificador de 62-cqr.js. */
 function countConcepts() {
@@ -171,6 +171,60 @@ test('jugada completa por la UI de todos los niveles v8-a', { timeout: 420000 },
       for (let i = 0; i < total; i++) {
         const b = await page.evaluate(() => JSON.parse(JSON.stringify(runner.beats[runner.i])));
         await page.evaluate(() => { if (typeof closeVarietyCard === 'function') closeVarietyCard(); });  // la tarjeta de ritmo (metricas) puede tapar la UI
+        await playBeat(page, b);
+        await page.waitForFunction((n) => runner.i > n, i, { timeout: 8000 });
+      }
+      await page.waitForFunction((id) => state.progress[id] && state.progress[id].done === true, id);
+    }
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('niveles v8-b: escalera, tamano 6-12 beats y orden dentro de la isla', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const r = await app.page.evaluate(() => {
+      const out = [], order = ['example', 'predict', 'trace', 'parsons', 'bug', 'fill', 'code', 'webcode'];
+      const rank = (t) => (t === 'webcode' ? order.indexOf('code') : order.indexOf(t));
+      const lv = LEVELS.filter((l) => /^v8-b-/.test(l.id));
+      if (lv.length !== 13) out.push('niveles v8-b: ' + lv.length);
+      lv.forEach((l) => {
+        if (l.steps.length < 6 || l.steps.length > 12) out.push(l.id + ': ' + l.steps.length + ' beats');
+        let last = -1;
+        l.steps.filter((s) => s.ref).forEach((s) => { const i = rank(ACTIVITIES[s.ref].type); if (i < last) out.push(l.id + ': rompe la escalera en ' + s.ref); last = Math.max(last, i); });
+        const prodTypes = l.track === 'html' ? ['webcode'] : ['code'];
+        const types = l.steps.filter((s) => s.ref).map((s) => ACTIVITIES[s.ref].type);
+        if (types.filter((t) => prodTypes.indexOf(t) >= 0).length < 3) out.push(l.id + ': menos de 3 de produccion');
+        if (types.indexOf('fill') < 0) out.push(l.id + ': sin fill');
+        l.steps.filter((s) => s.ref && ACTIVITIES[s.ref].type === 'code').forEach((s) => {
+          const a = ACTIVITIES[s.ref];
+          if (a.tests.length < 3 || !a.tests.some((t) => t.hidden) || a.hints.length !== 3 || !a.solution) out.push(a.id + ': code incompleto');
+        });
+        l.steps.filter((s) => s.ref && ACTIVITIES[s.ref].type === 'webcode').forEach((s) => {
+          const a = ACTIVITIES[s.ref];
+          if (a.checks.length < 2 || a.hints.length !== 3 || !a.solution || typeof a.solution.html !== 'string') out.push(a.id + ': webcode incompleto');
+        });
+      });
+      ['js', 'html'].forEach((t) => {
+        let seenB = false;
+        LEVELS.filter((l) => l.track === t).forEach((l) => { if (/^v8-b-/.test(l.id)) seenB = true; else if (seenB && !/^v8-/.test(l.id)) out.push(l.id + ': aparece despues de un nivel v8-b'); });
+      });
+      return out;
+    });
+    assert.deepStrictEqual(r, []);
+  } finally { await app.close(); }
+});
+
+test('jugada completa por la UI de un nivel v8-b de JS y uno de HTML', { timeout: 120000 }, async () => {
+  const app = await openApp();
+  try {
+    const { page } = app;
+    for (const id of ['v8-b-js-eventos', 'v8-b-html-tablas']) {
+      await page.evaluate((id) => startLevel(id), id);
+      const total = await page.evaluate(() => runner.beats.length);
+      for (let i = 0; i < total; i++) {
+        const b = await page.evaluate(() => JSON.parse(JSON.stringify(runner.beats[runner.i])));
+        await page.evaluate(() => { if (typeof closeVarietyCard === 'function') closeVarietyCard(); });
         await playBeat(page, b);
         await page.waitForFunction((n) => runner.i > n, i, { timeout: 8000 });
       }
