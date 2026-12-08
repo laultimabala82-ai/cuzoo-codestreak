@@ -105,7 +105,7 @@ tests/                         # *.test.cjs con Playwright
 
 **Interfaces:**
 - Produces:
-  - `runJS(code: string, opts?: {tests?: Array<{name:string, call:string, want:any, hidden?:boolean}>, timeoutMs?: number, expose?: string[]}) → Promise<{ok:boolean, timedOut:boolean, error:string|null, logs:string[], results:Array<{name:string, pass:boolean, got:any, want:any, hidden:boolean}>}>`. `call` es una expresión evaluada tras el código (p. ej. `"sumar(2,3)"`); comparación por `JSON.stringify`. `logs` captura `console.log` (máx. 50 líneas, 200 caracteres c/u).
+  - `runJS(code: string, opts?: {tests?: Array<{name:string, call:string, want:any, hidden?:boolean}>, timeoutMs?: number, prelude?: string}) → Promise<{ok:boolean, timedOut:boolean, error:string|null, logs:string[], results:Array<{name:string, pass:boolean, got:any, want:any, hidden:boolean}>}>`. `call` es una expresión evaluada tras el código (p. ej. `"sumar(2,3)"`); comparación por `JSON.stringify`. `logs` captura `console.log` (máx. 50 líneas, 200 caracteres c/u).
   - `runHTML(host: HTMLElement, html: string, css: string) → {frame: HTMLIFrameElement, query(selector:string) → Promise<{count:number, text:string, style:Record<string,string>}>}`; iframe con `sandbox="allow-scripts"` y `srcdoc`, nunca `allow-same-origin`; `query` usa `postMessage`.
 
 - [ ] **Step 1: Tests** en `tests/sandbox.test.cjs`:

@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 
 const SIMS = +process.env.SIMS || 100, PEOPLE = +process.env.PEOPLE || 1000, DAYS = 42;
+const FORCE = +process.env.FORCE || 0;   // minutos diarios que TODOS cumplen (60 o 180); 0 = comportamiento libre
 const EFF_SCALE = +process.env.EFFSCALE || 1;
 const CONDS = (process.env.CONDS || '').split(',').filter(Boolean);
 
@@ -91,7 +92,8 @@ function makePeople(r){
 }
 
 /* ---------- una persona en una condición ---------- */
-function simulatePerson(p, C, th, arenaPool){
+function simulatePerson(p, C0, th, arenaPool){
+  const C = FORCE >= 120 ? {...C0, intensive: true} : C0;       // con 3 h/día se aplica la fatiga de carga alta
   const r = rng(p.seed);
   const E = f => C[f] ? th.eff[f] : 0;
   const rec = new Float32Array(NC), prod = new Float32Array(NC), stab = new Float32Array(NC).fill(th.stab0), last = new Float32Array(NC), seen = new Uint8Array(NC);
@@ -128,8 +130,8 @@ function simulatePerson(p, C, th, arenaPool){
     if(C.commit && p.pledge) z += 0.7 * E('commit');          // compromiso opcional (depósito reembolsable / promesa pública)
     if(C.portfolio) z += 0.25 * E('portfolio') * prog;
     if(day === 0) z = 3;
-    const life = r() < th.life;                                  // imprevisto real del día
-    let plays = !life && r() < sig(z);
+    const life = FORCE ? false : r() < th.life;                                  // imprevisto real del día
+    let plays = FORCE ? true : (!life && r() < sig(z));
     if(!plays && C.micro && !life && r() < 0.45 * E('micro')){   // micro-sesión: 3 min que sostienen la racha
       let ci = -1, bm = 9; for(let i = lo; i < unlocked; i++){ const m = M(i); if(m < bm){ bm = m; ci = i; } }
       if(ci >= 0){ rec[ci] = clamp(rec[ci] + th.gain * 1.8 * (1 - rec[ci]), 0, 1); seen[ci] = 1; last[ci] = day; }
@@ -146,8 +148,8 @@ function simulatePerson(p, C, th, arenaPool){
       missed = 0; streak++;
       if(C.shields && streak % 3 === 0 && shields < 3) shields++;
       let total = 0, sessions = 0, lastType = null, boredSessionEnd = 0, otherSessionEnd = 0;
-      const maxSessions = C.intensive ? 7 : (C.split ? 3 : 1);
-      const goalMin = C.intensive ? 180 : 60;
+      const maxSessions = FORCE ? 1 : (C.intensive ? 7 : (C.split ? 3 : 1));
+      const goalMin = FORCE || (C.intensive ? 180 : 60);
       const baseBudget = (C.intensive && p.freeTime) ? p.budgetFree : p.budget * (C.intensive ? 1 + 0.3 * E('boot') : 1);
       const budget = baseBudget * (0.75 + 0.5 * r()) * (C.split ? 1 + 0.25 * E('split') : 1);
       const span = p.span * (C.split ? 1 + 0.12 * E('split') : 1);
@@ -216,6 +218,7 @@ function simulatePerson(p, C, th, arenaPool){
           if(C.rest && sessMin >= 50) pc *= 0.55;
           if(total >= (C.intensive ? 300 : 120)) pc = 0;
           if(attention < 0.12) pc *= 0.5;
+          if(FORCE){ if(total >= goalMin){ endedBy = 'other'; break; } continue; }
           if(r() > clamp(pc, 0, 0.97)){ endedBy = funTerm < budgetTerm - 0.3 ? 'bored' : 'other'; break; }
         }
         if(total >= goalMin) break;
@@ -252,7 +255,7 @@ function simulatePerson(p, C, th, arenaPool){
     if(C.fastStart && day < 3) hq *= 1 - 0.4 * E('fastStart');
     if(reach100 >= 0 && day + 1 > reach100) hq *= 0.6;           // quien llegó a 100 tiene un hito logrado
     if(C.intensive) hq += 0.05 * Math.max(0, load - 100) / 80 * (1 - 0.35 * E('breaks'));      // agotamiento por carga alta
-    if(r() < hq){ quitDay = day; quitReason = (B > 0.4 || motiv < 0.3) ? 'aburrimiento' : (C.intensive && load > 110 ? 'agotamiento' : 'otros'); }
+    if(!FORCE && r() < hq){ quitDay = day; quitReason = (B > 0.4 || motiv < 0.3) ? 'aburrimiento' : (C.intensive && load > 110 ? 'agotamiento' : 'otros'); }
   }
   cqr = fullScore(DAYS);
   const core = coreScore(DAYS);

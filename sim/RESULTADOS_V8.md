@@ -28,3 +28,26 @@ El resto (mascota extra, historia, compromiso, Arena asíncrona, micro-sesión, 
 | V8 modo intensivo 3 h | **0 %** | **0 %** | **8.7 %** | 14.5 % | 1.2 % |
 | mismo, efectos ×1.5 | 0 % | 0 % | 30 % | 42 % | 1.2 % |
 Aun dejando 35 % de la población con tiempo libre real (170 min/día), con descansos, cohorte y compromiso, nadie sostiene 3 h/día en el modelo: la atención cae y la carga alta provoca abandono. El 100 % es inalcanzable con cualquier diseño. Lo que sí sube con el modo intensivo es la velocidad de quien aguanta (CQR 300 a los 35 días: 31 % → 46 %).
+
+## Escenario "todos cumplen" (sin abandono, nadie falla un día; ver `FORCE=60|180` en `sim/sim8.mjs`)
+Cada persona hace exactamente la meta diaria (el modelo mantiene la fatiga de atención: más minutos no rinden lo mismo).
+Efectos nominales de V8. 300 simulaciones × 1000 personas (1 h), 120 × 1000 (3 h).
+
+**Todos hacen 1 h/día**
+| | CQR≥100 día 14 | día 21 | día 28 | día 35 | día 42 | CQR≥300 día 35 | día 42 |
+|---|---|---|---|---|---|---|---|
+| V6 | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % | 0 % |
+| V7 | 0 % | 2 % | 7 % | 16 % | 25 % | 0 % | 2 % |
+| **V8** | **41 %** | 57 % | 68 % | **76 %** | 82 % | **33 %** | 45 % |
+| V8 pesimista (efectos ×0.5) | 17 % | 31 % | 46 % | 57 % | 65 % | 13 % | 23 % |
+Para llegar a 80 % en CQR 100 y 40 % en CQR 300 a los 35 días con 1 h/día hacen falta efectos ≈ ×1.15 de los nominales (83 % y 43 %).
+
+**Todos hacen 3 h/día**
+| | CQR≥100 día 14 | día 35 | CQR≥300 día 11 (1.5 semanas) | día 14 | día 35 |
+|---|---|---|---|---|---|
+| V6 | 0 % | 20 % | 0 % | 0 % | 0 % |
+| V7 | 37 % | 91 % | 2 % | 5 % | 52 % |
+| **V8** | **91 %** | 99 % | **62 %** | 71 % | 91 % |
+| V8 modo intensivo (descansos + cohorte) | 91 % | 99 % | 64 % | 73 % | 92 % |
+| V8 pesimista (efectos ×0.5) | 78 % | 97 % | 37 % | 47 % | 80 % |
+Lectura: si todos cumplen 3 h/día, V8 supera el objetivo de 100 en 2 semanas (91 %) y deja a 62 % en CQR 300 en 1.5 semanas. El cuello de botella es la adherencia, no el contenido; con 1 h/día el objetivo es alcanzable pero ajustado.
