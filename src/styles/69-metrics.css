@@ -1,0 +1,10 @@
+/* Metricas: tarjetas no bloqueantes */
+.mt-card{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:165;box-sizing:border-box;width:min(440px,calc(100vw - 24px));display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;background:var(--surface-2,#222);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.4)}
+.mt-variety{bottom:auto;top:64px;z-index:166}
+.mt-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mt-row{display:flex;flex-wrap:wrap;gap:8px}
+.mt-card .btn,.mt-fun,.mt-chip{min-height:44px;min-width:44px}
+.mt-fun,.mt-chip{border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font-weight:700;cursor:pointer;padding:0 12px}
+.mt-fun{font-size:24px}
+.mt-fun[aria-pressed="true"],.mt-chip[aria-pressed="true"]{background:var(--mint,#2ee6a8);color:#06231a;border-color:transparent}
+.mt-week{font-weight:800;overflow-wrap:anywhere}

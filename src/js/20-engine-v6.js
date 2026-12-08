@@ -175,6 +175,7 @@ function runSession(beats, opts){
   runner.beats = beats; runner.i = 0; runner.results = []; runner.correct = 0; runner.perfect = 0;
   runner.title = (opts&&opts.title)||'Reto'; runner.onEnd = (opts&&opts.onEnd)||null; runner.nodeId = (opts&&opts.nodeId)||null;
   runner.wrongIds = []; runner.xpEarned = 0;
+  if(typeof metricsStart==='function') metricsStart();
   const ov = $('#overlay');
   ov.classList.add('on','runner');
   nextBeat();
@@ -203,7 +204,7 @@ function nextBeat(){
 }
 /* ctx de un beat registrado: body = #rBody del runner; done es idempotente por beat */
 function makeBeatCtx(beat){
-  let finished=false;
+  let finished=false; const t0=Date.now();
   if(!$('#rBody')) $('#sheet').innerHTML = runnerHTML('');
   const done=(r)=>{
     if(finished) return; finished=true;
@@ -222,6 +223,7 @@ function makeBeatCtx(beat){
     if(ok && r.extraStar) rec.extraStar = true;
     runner.results.push(rec);
     cqrFromBeat(beat, ok, hints||r.hintsUsed);
+    if(typeof metricsBeat==='function') metricsBeat(ok, Date.now()-t0);
     if(beat.id) updateSM2(beat.id, ok ? (r.hintsUsed?3:5) : 1);
     runner.i++; nextBeat();
   };
@@ -235,6 +237,7 @@ function quitRunner(){
     $('#overlay').classList.remove('on','runner');
     $('#sheet').innerHTML='';
     renderAll();
+    if(typeof metricsRunnerEnd==='function') metricsRunnerEnd('quit');
   };
   if(!runner.nodeId || runner.i===0){ leave(); return; }
   askYesNo('¿Sales del reto?',
@@ -262,7 +265,7 @@ function renderQBeat(rawQ){
     '<div class="row" style="margin-top:14px"><button class="btn btn-primary btn-block hidden" id="rNext">Siguiente →</button></div>'
   );
   $('#sheet').innerHTML = html;
-  let answered=false, tries=0, hinted=false;
+  let answered=false, tries=0, hinted=false; const t0=Date.now(); let wrongAt=0;
   const fb=$('#rFb');
   $('#rHint').onclick=()=>{
     hinted=true;
@@ -285,6 +288,7 @@ function renderQBeat(rawQ){
       updateSM2(q.id, hinted?3:5);
       runner.results.push({ok:true, first:tries===1});
       cqrFromBeat({type:'q',q:q,id:q.id,track:q.track}, true, hinted);
+      if(typeof metricsBeat==='function') metricsBeat(true, Date.now()-t0);
       if(tries===1) runner.perfect++;
       burstFrom(b,'#2ee6a8',8);
       fb.className='fb show ok';
@@ -295,12 +299,14 @@ function renderQBeat(rawQ){
       if(all[q.ans]) all[q.ans].classList.add('good');
       runner.results.push({ok:false, first:false});
       cqrFromBeat({type:'q',q:q,id:q.id,track:q.track}, false, false);
+      wrongAt=Date.now();
+      if(typeof metricsBeat==='function') metricsBeat(false, wrongAt-t0);
       updateSM2(q.id, tries>=2?1:2);
       fb.className='fb show bad';
       fb.innerHTML=mascotFb('oops')+'<b>✗ No es esa.</b> La correcta está marcada en verde.<div class="why">'+esc(q.exp||'')+'</div>'+
         '<div class="row" style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="rSkip">Saltar y seguir →</button></div>';
       const sk=$('#rSkip');
-      if(sk) sk.onclick=()=>{ runner.i++; nextBeat(); };
+      if(sk) sk.onclick=()=>{ if(Date.now()-wrongAt<METRICS_FAST_MS && typeof metricsSkip==='function') metricsSkip(); runner.i++; nextBeat(); };
       $('#rNext').classList.add('hidden');
     }
     updateRunnerBar();
@@ -455,6 +461,7 @@ document.addEventListener('click', e=>{
 
 /* ---------- Fin del reto ---------- */
 function finishRunner(){
+  if(typeof metricsRunnerEnd==='function') metricsRunnerEnd('finish');
   const total = runner.beats.length;
   const good = runner.results.filter(r=>r.ok).length;
   const perfect = runner.perfect;
@@ -1108,6 +1115,7 @@ function renderProfile(){
   w.onclick=openWrapped; eb.appendChild(w);
 
   if(typeof renderPortfolioCard==='function') renderPortfolioCard();
+  if(typeof renderMetricsCard==='function') renderMetricsCard();
   const ll=$('#logList');
   const keys=Object.keys(state.log).filter(k=>k!=='mini'&&k!=='storySeen').sort().reverse().slice(0,8);
   ll.innerHTML = keys.length ? keys.map(k=>'<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+k+'</b> — '+esc(state.log[k])+'</div>').join('') : 'Todavía no has escrito qué desbloqueaste hoy.';
@@ -1373,6 +1381,7 @@ function boot(){
   window.__cqLoaded = true;
   const awayDays = state.lastSeen? dayGap(dateStr(new Date(state.lastSeen)), todayStr()) : 0;
   rollover();
+  if(typeof metricsSnapshot==='function') metricsSnapshot();
   initSM2();
   applyTheme(); applyMotion();
   startTicker();

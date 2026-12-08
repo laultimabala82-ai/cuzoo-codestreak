@@ -197,6 +197,7 @@ function skipPlacement(){
   const wasActive=_pl.active;
   _pl.active=false; _pl.token++; _pl.cur=null;
   if(wasActive){
+    if(typeof metricsSkip==='function') metricsSkip();
     const prev=placementState();
     if(!prev || !prev.done) state.placement={done:false, skipped:true, at:todayStr(), score:0};
     save();

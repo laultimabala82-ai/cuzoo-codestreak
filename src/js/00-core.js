@@ -61,7 +61,7 @@ function freshState(){
     settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600, intensive:false, focus:true},
     seenIntro:false,
     rung:{}, rungStreak:{}, bonus:{date:null,open:false,chests:0,xpEarned:0}, chestPity:0,
-    sessionStart:0, lastBreakAt:0, blocks:{date:null,count:0,workSec:0}, projects:{}, worldProgress:{}, cqr:{peak:0, hitos:{}}, concepts:{}, placement:null, squad:{code:null,name:'',ghosts:[],friends:[],league:{},lastRun:null}, habit:{plan:null,pledge:null,remind:false,lastWelcome:null}, schema:7
+    sessionStart:0, lastBreakAt:0, blocks:{date:null,count:0,workSec:0}, projects:{}, worldProgress:{}, cqr:{peak:0, hitos:{}}, concepts:{}, placement:null, squad:{code:null,name:'',ghosts:[],friends:[],league:{},lastRun:null}, habit:{plan:null,pledge:null,remind:false,lastWelcome:null}, metrics:{sessions:{},signals:{},suggested:{},cqr:{}}, schema:7
   };
   TRACK_KEYS.forEach(k=>{ s.skills[k]=0; s.lastPractice[k]=null; s.rung[k]=3; });
   return s;
@@ -86,6 +86,7 @@ function load(){
         if(typeof cqrState==='function') cqrState(); else { if(!state.cqr||typeof state.cqr!=='object') state.cqr={peak:0,hitos:{}}; if(!state.concepts||typeof state.concepts!=='object') state.concepts={}; }
         if(typeof squadState==='function') squadState(); else if(!state.squad||typeof state.squad!=='object'||Array.isArray(state.squad)) state.squad={code:null,name:'',ghosts:[],friends:[],league:{},lastRun:null};
         if(typeof habitState==='function') habitState(); else if(!state.habit||typeof state.habit!=='object'||Array.isArray(state.habit)) state.habit={plan:null,pledge:null,remind:false,lastWelcome:null};
+        if(typeof metricsState==='function') metricsState(); else if(!state.metrics||typeof state.metrics!=='object'||Array.isArray(state.metrics)) state.metrics={sessions:{},signals:{},suggested:{},cqr:{}};
         state.schema = 7;
         if(fromPrev) save();
       }
