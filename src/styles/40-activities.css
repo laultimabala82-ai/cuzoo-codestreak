@@ -64,3 +64,5 @@
 .code-tab.on{border-color:var(--accent,#7aa2ff)}
 .code-prev{border-radius:8px;overflow:hidden;border:1px solid var(--line-2,#334)}
 .code-prev-h{margin:10px 0 4px;font-size:var(--fs-sm,13px)}
+.tutor-box{margin-top:var(--sp-4);padding:var(--sp-3) var(--sp-4);border-radius:var(--r);border:1px dashed currentColor;font-size:var(--fs-sm);line-height:1.5}
+.tutor-box p{margin:4px 0 0}

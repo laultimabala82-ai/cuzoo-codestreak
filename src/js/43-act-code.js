@@ -88,6 +88,7 @@ function shell(beat, extra){
     '<div class="code-hints" id="codeHints" role="status" aria-live="polite"></div>' +
     '<div class="fb" id="codeMsg" role="status" aria-live="polite"></div>' +
     '<div class="code-res" id="codeRes"></div>' +
+    '<div id="tutorHost" aria-live="polite"></div>' +
     '<div id="codeEnd"></div>';
 }
 function controller(beat, body, done, grade){
@@ -104,6 +105,16 @@ function controller(beat, body, done, grade){
     if (hints >= hs.length) hintBtn.disabled = true;
     else hintBtn.textContent = 'Pista (' + hints + '/' + hs.length + ')';
   };
+  /* Explicación del tutor: no cuenta como pista (no toca hints) */
+  function tutor(ctx){
+    const host = $q('#tutorHost');
+    if (!host) return;
+    host.innerHTML = '';
+    let t = null;
+    try { t = window.explainError && window.explainError(Object.assign({ lang: 'js', track: beat.track, errorNotes: beat.errorNotes }, ctx)); } catch (e) {}
+    if (!t) return;
+    host.innerHTML = '<div class="tutor-box" id="tutorBox" role="note" aria-live="polite"><b>Pista del tutor: ' + esc(t.title) + '</b><p>' + esc(t.why) + '</p><p><b>Prueba esto:</b> ' + esc(t.tryThis) + '</p></div>';
+  }
   function finish(ok){
     finished = true;
     run.disabled = true; hintBtn.disabled = true;
@@ -129,7 +140,8 @@ function controller(beat, body, done, grade){
     if (busy || finished) return;
     busy = true; run.disabled = true;
     try {
-      const r = await grade({ setMsg, res });
+      const th = $q('#tutorHost'); if (th) th.innerHTML = '';
+      const r = await grade({ setMsg, res, tutor });
       if (r === 'empty') return;
       if (r === 'ok') { setMsg('ok', '<b>✓ ¡Lo lograste!</b>'); finish(true); }
       else { fails++; offerSolution(); }
@@ -143,14 +155,14 @@ function controller(beat, body, done, grade){
 registerBeat('code', (beat, {body, done}) => {
   body.innerHTML = shell(beat, '<div id="codeEd"></div>');
   const ed = mountEditor(body.querySelector('#codeEd'), { lang: 'js', value: beat.starter || '', minLines: 8 });
-  controller(beat, body, done, async ({setMsg, res}) => {
+  controller(beat, body, done, async ({setMsg, res, tutor}) => {
     const code = ed.getValue();
     if (!code.trim()) { setMsg('bad', 'Escribe algo primero'); return 'empty'; }
     setMsg('', 'Probando…');
     const r = await runJS(code, { tests: (beat.tests || []).map(t => ({ name: t.name || t.call, call: t.call, want: t.want, hidden: !!t.hidden })), timeoutMs: beat.timeoutMs || 1500 });
     res.innerHTML = '';
-    if (r.timedOut) { setMsg('bad', '✗ Tiempo agotado: tu código tardó demasiado'); return 'fail'; }
-    if (!r.ok) { setMsg('bad', '✗ Tu código tiene un error: ' + esc(r.error || '')); return 'fail'; }
+    if (r.timedOut) { setMsg('bad', '✗ Tiempo agotado: tu código tardó demasiado'); tutor({ code, error: 'timeout', results: [] }); return 'fail'; }
+    if (!r.ok) { setMsg('bad', '✗ Tu código tiene un error: ' + esc(r.error || '')); tutor({ code, error: r.error || 'error', results: [] }); return 'fail'; }
     let html = '', bad = 0;
     r.results.forEach((x, i) => {
       const hidden = (beat.tests[i] || {}).hidden;
@@ -162,7 +174,11 @@ registerBeat('code', (beat, {body, done}) => {
       }
     });
     res.innerHTML = '<ul class="code-list">' + html + '</ul>';
-    if (bad) { setMsg('bad', '✗ ' + bad + (bad === 1 ? ' prueba falla' : ' pruebas fallan')); return 'fail'; }
+    if (bad) {
+      setMsg('bad', '✗ ' + bad + (bad === 1 ? ' prueba falla' : ' pruebas fallan'));
+      tutor({ code, error: null, results: r.results.map((x, i) => (beat.tests[i] || {}).hidden ? { name: 'oculto', pass: x.pass, hidden: true } : x) });
+      return 'fail';
+    }
     return 'ok';
   });
 });

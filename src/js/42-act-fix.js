@@ -79,6 +79,11 @@ registerBeat('fill', (beat, {body, done}) => {
   });
   inputs.forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') btn.click(); }));
 
+  function tutorNote(code, error, results){
+    let t = null;
+    try { t = window.explainError && window.explainError({ code, error, results, lang: 'js', track: beat.track, errorNotes: beat.errorNotes }); } catch (e) {}
+    if (t) msg.insertAdjacentHTML('beforeend', '<div class="tutor-box" id="tutorBox" role="note" aria-live="polite"><b>Pista del tutor: '+esc(t.title)+'</b><p>'+esc(t.why)+'</p><p><b>Prueba esto:</b> '+esc(t.tryThis)+'</p></div>');
+  }
   btn.onclick = async () => {
     if (finished || busy) return;
     const vals = inputs.map(i => i.value);
@@ -109,12 +114,14 @@ registerBeat('fill', (beat, {body, done}) => {
         const r = await runJS(code, {tests: beat.tests.map(t => ({name:t.call, call:t.call, want:t.want}))});
         if (!r.ok) {
           setMsg('bad', r.timedOut ? '✗ El código tardó demasiado en ejecutarse.' : '✗ El código da error: '+esc(r.error||''));
+          tutorNote(code, r.timedOut ? 'timeout' : (r.error||'error'), []);
           return;
         }
         const failed = r.results.filter(x => !x.pass);
         if (failed.length) {
           const f = failed[0];
           setMsg('bad', '✗ La prueba <code>'+esc(f.name)+'</code> falla: esperaba <code>'+esc(JSON.stringify(f.want))+'</code> y obtuve <code>'+esc(JSON.stringify(f.got))+'</code>.');
+          tutorNote(code, null, r.results);
           return;
         }
       }
