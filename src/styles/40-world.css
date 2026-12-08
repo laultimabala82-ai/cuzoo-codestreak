@@ -1,0 +1,15 @@
+.wd-grid{display:grid;gap:3px;margin:10px auto;max-width:min(100%,360px)}
+.wd-cell{aspect-ratio:1;min-height:44px;display:flex;align-items:center;justify-content:center;position:relative;border-radius:8px;background:var(--surface-2,#1a1f2e);border:1px solid var(--line-2,#334);font-size:22px}
+.wd-cell.wall{background:#3a3f55;border-color:#555b78}
+.wd-cell.wall::after{content:"🧱";font-size:20px}
+.wd-cell.goal{border-color:var(--ok,#2ee6a8)}
+.wd-goal,.wd-gem{position:absolute;font-size:16px;line-height:1}
+.wd-goal{top:2px;right:3px}
+.wd-gem{bottom:2px;left:3px}
+.wd-bot{position:relative;font-size:24px;line-height:1}
+.wd-dir{position:absolute;left:50%;top:-8px;margin-left:-5px;width:10px;font-style:normal;font-size:10px;color:var(--accent,#7aa2ff);transform-origin:5px 20px}
+.wd-status{min-height:28px;margin:6px 0;font-weight:700;text-align:center}
+.wd-status.ok{color:var(--ok,#2ee6a8)}
+.wd-status.bad{color:var(--bad,#ff5d7a)}
+.wd-api code{margin-right:4px}
+#worldRun,#worldHint,#worldSol{min-height:44px}

@@ -136,7 +136,9 @@ function makeBeatCtx(beat){
       state.totalCorrect++; runner.correct++;
       if(first) runner.perfect++;
     } else if(beat.id) runner.wrongIds.push(beat.id);
-    runner.results.push(hints?{ok, first, hints}:{ok, first});
+    const rec = hints?{ok, first, hints}:{ok, first};
+    if(ok && r.extraStar) rec.extraStar = true;
+    runner.results.push(rec);
     if(beat.id) updateSM2(beat.id, ok ? (r.hintsUsed?3:5) : 1);
     runner.i++; nextBeat();
   };
