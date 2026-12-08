@@ -14,4 +14,4 @@
 .ed-symbols button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 .ed-hint{font-size:11px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.ed *{transition:none!important;animation:none!important}}
-.ed-meas{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;font:14px/1.5 var(--mono);padding:0;pointer-events:none}
+.ed-meas{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;font:14px/1.5 var(--mono);tab-size:2;padding:0;pointer-events:none}

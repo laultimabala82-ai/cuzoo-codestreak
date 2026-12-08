@@ -190,3 +190,34 @@ test('editor: deshacer recorre las ediciones programáticas', async () => {
     assert.strictEqual(hl, v2 + '\n');
   } finally { await app.close(); }
 });
+
+test('editor: onChange exactamente una vez por edición', async () => {
+  const app = await openApp();
+  const { page } = app;
+  try {
+    await mount(page, {});
+    await page.evaluate(() => __ed.focus());
+    const count = () => page.evaluate(() => __chg.length);
+    const step = async (label, fn, want) => {
+      const before = await count();
+      await fn();
+      assert.strictEqual((await count()) - before, want, label);
+    };
+    await step('(', () => page.keyboard.type('('), 1);
+    await step('Enter entre ()', () => page.keyboard.press('Enter'), 1);
+    await page.evaluate(() => __ed.setValue('')); await page.evaluate(() => __ed.focus());
+    await page.keyboard.type('{');
+    await step('Enter tras {', () => page.keyboard.press('Enter'), 1);
+    await step('Tab', () => page.keyboard.press('Tab'), 1);
+    await step('paste', () => page.evaluate(() => {
+      const ta = document.querySelector('#edhost textarea');
+      const dt = new DataTransfer(); dt.setData('text/plain', 'pq');
+      ta.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+      document.execCommand('insertText', false, 'pq');
+    }), 1);
+    await step('fallback IME-like input', () => page.evaluate(() => {
+      const ta = document.querySelector('#edhost textarea');
+      ta.value += 'z'; ta.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true }));
+    }), 1);
+  } finally { await app.close(); }
+});

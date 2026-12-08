@@ -518,7 +518,7 @@ textarea{resize:vertical;min-height:80px;font-size:var(--fs-sm)}
 .ed-symbols button:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 .ed-hint{font-size:11px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.ed *{transition:none!important;animation:none!important}}
-.ed-meas{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;font:14px/1.5 var(--mono);padding:0;pointer-events:none}
+.ed-meas{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;font:14px/1.5 var(--mono);tab-size:2;padding:0;pointer-events:none}
 </style>
 </head>
 
@@ -3051,7 +3051,7 @@ function mountEditor(host, opts) {
     if (!ok) { ta.setRangeText(txt, start, end, 'end'); }
     const c = caret == null ? start + txt.length : caret;
     ta.setSelectionRange(c, c);
-    if (!ok) fire(); else keepCaret();
+    fire();
   }
   function outdent() {
     const v = ta.value, s = ta.selectionStart;
@@ -3106,7 +3106,7 @@ function mountEditor(host, opts) {
       edit(s, e, k + ED_PAIRS[k], s + 1);
     }
   }
-  const onInput = () => fire();
+  const onInput = () => { if (!busy) fire(); };
   const onVV = () => { keepCaret(); if (bar.scrollIntoView) bar.scrollIntoView({ block: 'nearest' }); };
   function vvAttach() { if (vv && !vvOn) { vv.addEventListener('resize', onVV); vv.addEventListener('scroll', onVV); vvOn = true; } }
   function vvDetach() { if (vv && vvOn) { vv.removeEventListener('resize', onVV); vv.removeEventListener('scroll', onVV); vvOn = false; } }

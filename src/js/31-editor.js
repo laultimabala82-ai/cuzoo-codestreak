@@ -106,7 +106,7 @@ function mountEditor(host, opts) {
     if (!ok) { ta.setRangeText(txt, start, end, 'end'); }
     const c = caret == null ? start + txt.length : caret;
     ta.setSelectionRange(c, c);
-    if (!ok) fire(); else keepCaret();
+    fire();
   }
   function outdent() {
     const v = ta.value, s = ta.selectionStart;
@@ -161,7 +161,7 @@ function mountEditor(host, opts) {
       edit(s, e, k + ED_PAIRS[k], s + 1);
     }
   }
-  const onInput = () => fire();
+  const onInput = () => { if (!busy) fire(); };
   const onVV = () => { keepCaret(); if (bar.scrollIntoView) bar.scrollIntoView({ block: 'nearest' }); };
   function vvAttach() { if (vv && !vvOn) { vv.addEventListener('resize', onVV); vv.addEventListener('scroll', onVV); vvOn = true; } }
   function vvDetach() { if (vv && vvOn) { vv.removeEventListener('resize', onVV); vv.removeEventListener('scroll', onVV); vvOn = false; } }
