@@ -127,7 +127,7 @@ function makeBeatCtx(beat){
   const done=(r)=>{
     if(finished) return; finished=true;
     r = r||{};
-    const ok = !!r.ok, first = ok && r.firstTry!==false;
+    const ok = !!r.ok, hints = +r.hints||0, first = ok && r.firstTry!==false && !hints;
     state.totalQuizzes++;
     if(ok){
       const xp = r.hintsUsed ? 15 : 25;
@@ -136,7 +136,7 @@ function makeBeatCtx(beat){
       state.totalCorrect++; runner.correct++;
       if(first) runner.perfect++;
     } else if(beat.id) runner.wrongIds.push(beat.id);
-    runner.results.push({ok, first});
+    runner.results.push(hints?{ok, first, hints}:{ok, first});
     if(beat.id) updateSM2(beat.id, ok ? (r.hintsUsed?3:5) : 1);
     runner.i++; nextBeat();
   };

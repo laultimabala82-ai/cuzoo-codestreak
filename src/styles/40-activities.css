@@ -50,3 +50,17 @@
 .fill-in.good{border-color:var(--ok,#2ee6a8)}
 .fill-in:focus-visible{outline:2px solid var(--accent,#7aa2ff);outline-offset:2px}
 .fill-hint{min-height:44px}
+
+/* Misiones de código (43-act-code.js) */
+.code-actions{margin-top:12px;gap:8px;display:flex}
+.code-actions .btn{min-height:44px}
+.code-hint{margin:8px 0;padding:8px 12px;border-radius:8px;background:var(--surface-2,#1a1f2e);font-size:var(--fs-sm,13px)}
+.code-list{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm,13px)}
+.code-ok{color:var(--ok,#2ee6a8)}
+.code-bad{color:var(--bad,#ff5d7a)}
+.code-sol{white-space:pre-wrap;font-family:var(--mono,ui-monospace,monospace);font-size:13px;padding:10px 12px;border-radius:8px;background:var(--surface-2,#1a1f2e);overflow-x:auto}
+.code-tabs{display:flex;gap:6px;margin:8px 0}
+.code-tab{min-height:44px;min-width:64px}
+.code-tab.on{border-color:var(--accent,#7aa2ff)}
+.code-prev{border-radius:8px;overflow:hidden;border:1px solid var(--line-2,#334)}
+.code-prev-h{margin:10px 0 4px;font-size:var(--fs-sm,13px)}
