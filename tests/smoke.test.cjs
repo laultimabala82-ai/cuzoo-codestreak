@@ -6,8 +6,8 @@ test('la app arranca sin errores y con el contenido V6', async () => {
   const app = await openApp();
   try {
     assert.deepStrictEqual(app.errors, []);
-    assert.strictEqual(await app.page.evaluate(() => document.querySelectorAll('.map-node').length), 35 + 9 + 14 + 16); // 35 de V6 + 9 (A) + 14 (B) + 16 (C: 5 html + 6 css + 5 api)
-    assert.ok(await app.page.evaluate(() => ALL_QUESTIONS.length) >= 249);
+    assert.strictEqual(await app.page.evaluate(() => document.querySelectorAll('.map-node').length), 35 + 9 + 14 + 16 + 16); // 35 de V6 + 9 (A) + 14 (B) + 16 (C) + 16 (D: 6 oop + 5 dbg + 5 algo)
+    assert.ok(await app.page.evaluate(() => ALL_QUESTIONS.length) >= 301);
     assert.strictEqual(await app.page.evaluate(() => state.xp), 0);
   } finally {
     await app.close();

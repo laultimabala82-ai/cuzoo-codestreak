@@ -142,3 +142,26 @@ test('jugada completa del primer nivel nuevo de html y api (paquete C)', { timeo
     assert.deepStrictEqual(app.errors, []);
   } finally { await app.close(); }
 });
+
+test('jugada completa del primer nivel nuevo de dbg y algo (paquete D)', { timeout: 240000 }, async () => {
+  const app = await openApp();
+  try {
+    const { page } = app;
+    for (const id of ['n7-dbg-leer', 'n7-algo-buscar']) {
+      await page.evaluate((id) => startLevel(id), id);
+      const total = await page.evaluate(() => runner.beats.length);
+      assert.ok(total >= 8, id + ': al menos 8 beats');
+      const types = [];
+      for (let i = 0; i < total; i++) {
+        const b = await page.evaluate(() => JSON.parse(JSON.stringify(runner.beats[runner.i])));
+        types.push(b.type);
+        await playBeat(page, b);
+        await page.waitForFunction((n) => runner.i > n, i, { timeout: 8000 });
+      }
+      const need = id === 'n7-dbg-leer' ? ['q', 'trace', 'bug', 'code'] : ['example', 'predict', 'parsons', 'bug', 'fill', 'code'];
+      for (const t of need) assert.ok(types.includes(t), id + ': falta ' + t);
+      await page.waitForFunction((id) => state.progress[id] && state.progress[id].done === true, id);
+    }
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});

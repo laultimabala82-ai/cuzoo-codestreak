@@ -13,7 +13,7 @@ async function validateContent() {
   const inRange = (n, len) => Number.isInteger(n) && n >= 0 && n < len;
   // Solo js/core se ejecutan: las salidas de predict de py/data (Python y SQL) NO se ejecutan
   // aqui y se verificaron a mano con python3/sqlite3 (informe de la tarea 16).
-  const JS_TRACKS = { js: 1, core: 1, api: 1 };  // api: predicts de JSON son JS real; HTTP y async (runJS no captura logs diferidos) llevan jsCode:false y se verificaron con node
+  const JS_TRACKS = { js: 1, core: 1, api: 1, oop: 1, dbg: 1, algo: 1 };  // oop/dbg/algo: JS real (predicts y fill ejecutados)  // api: predicts de JSON son JS real; HTTP y async (runJS no captura logs diferidos) llevan jsCode:false y se verificaron con node
   const acts = Object.keys(ACTIVITIES).map((k) => ACTIVITIES[k]);
 
   // (a) ids únicos
@@ -195,7 +195,7 @@ test('volumen y escalera del paquete A (core y js)', { timeout: 60000 }, async (
   try {
     const r = await app.page.evaluate(() => {
       const out = [];
-      if (ALL_QUESTIONS.length < 249) out.push('ALL_QUESTIONS.length=' + ALL_QUESTIONS.length + ' < 249');
+      if (ALL_QUESTIONS.length < 301) out.push('ALL_QUESTIONS.length=' + ALL_QUESTIONS.length + ' < 301');
       const newQ = ALL_QUESTIONS.filter((q) => /^n7-/.test(q.id) && (q.track === 'core' || q.track === 'js'));
       if (newQ.length < 30) out.push('preguntas nuevas core/js: ' + newQ.length + ' < 30');
       const newL = LEVELS.filter((l) => /^n7-/.test(l.id) && (l.track === 'core' || l.track === 'js'));
@@ -281,6 +281,49 @@ test('volumen y escalera del paquete C (html, css y api)', { timeout: 60000 }, a
         if (newL.filter((l) => l.track === t).length < 4) out.push('isla ' + t + ': pocos niveles nuevos');
       });
       Object.values(ACTIVITIES).filter((a) => a.track === 'api' && /^n7-/.test(a.id)).forEach((a) => { if (a.type === 'code' || a.type === 'webcode') out.push(a.id + ': api no ejecuta red'); });
+      return out;
+    });
+    assert.deepStrictEqual(r, []);
+  } finally { await app.close(); }
+});
+
+test('volumen y escalera del paquete D (oop, dbg y algo)', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const r = await app.page.evaluate(() => {
+      const out = [];
+      const T = ['oop', 'dbg', 'algo'];
+      const newQ = ALL_QUESTIONS.filter((q) => /^n7-(oop|dbg|algo)-/.test(q.id));
+      if (newQ.length < 45) out.push('preguntas nuevas oop/dbg/algo: ' + newQ.length + ' < 45');
+      const newL = LEVELS.filter((l) => /^n7-(oop|dbg|algo)-/.test(l.id));
+      if (newL.length < 12) out.push('niveles nuevos: ' + newL.length + ' < 12');
+      T.forEach((t) => {
+        if (!TRACKS[t]) out.push('falta la pista ' + t);
+        const b = newL.find((l) => l.boss && l.track === t);
+        if (!b) out.push('falta el jefe de ' + t);
+        else if (ACTIVITIES[b.steps[0].ref].type !== 'boss') out.push(b.id + ': su step no es un boss');
+        if (newL.filter((l) => l.track === t && !l.boss).length < 4) out.push('isla ' + t + ': pocos niveles nuevos');
+      });
+      const acts = Object.values(ACTIVITIES).filter((a) => /^n7-(oop|dbg|algo)-/.test(a.id));
+      acts.filter((a) => a.type === 'code').forEach((a) => {
+        if (a.tests.length < 3 || !a.tests.some((x) => x.hidden)) out.push(a.id + ': tests (>=3, uno oculto)');
+        if (!a.solution) out.push(a.id + ': sin solution');
+      });
+      // dbg: solo bug + trace + code (y los jefes que los agrupan)
+      acts.filter((a) => a.track === 'dbg').forEach((a) => { if (['bug', 'trace', 'code', 'boss'].indexOf(a.type) < 0) out.push(a.id + ': dbg solo admite bug/trace/code (' + a.type + ')'); });
+      Object.values(ACTIVITIES).filter((a) => a.type === 'boss' && a.track === 'dbg' && /^n7-/.test(a.id)).forEach((b) => b.rounds.forEach((r) => { if (['bug', 'trace', 'code'].indexOf(ACTIVITIES[r.ref].type) < 0) out.push(b.id + ': ronda no permitida'); }));
+      // escalera en oop y algo
+      const order = ['example', 'predict', 'trace', 'parsons', 'bug', 'fill', 'code'];
+      newL.filter((l) => !l.boss && l.track !== 'dbg').forEach((l) => {
+        const types = l.steps.filter((s) => s.ref).map((s) => ACTIVITIES[s.ref].type);
+        let last = -1;
+        types.forEach((t) => { const i = order.indexOf(t); if (i < last) out.push(l.id + ': rompe la escalera en ' + t); last = Math.max(last, i); });
+        ['example', 'predict', 'parsons', 'bug', 'fill', 'code'].forEach((t) => { if (types.indexOf(t) < 0) out.push(l.id + ': falta ' + t); });
+      });
+      newL.filter((l) => l.track === 'dbg' && !l.boss).forEach((l) => {
+        const types = l.steps.filter((s) => s.ref).map((s) => ACTIVITIES[s.ref].type);
+        ['trace', 'bug', 'code'].forEach((t) => { if (types.indexOf(t) < 0) out.push(l.id + ': falta ' + t); });
+      });
       return out;
     });
     assert.deepStrictEqual(r, []);
