@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { openApp } = require('./helpers.cjs');
 
-const ENFORCED = [[0, 40]];
+const ENFORCED = [[0, 70]];
 
 /* Dentro de la pagina: cuenta items por concepto con el MISMO clasificador de 62-cqr.js. */
 function countConcepts() {
@@ -37,7 +37,7 @@ test('minimos por concepto del CQR en los rangos ENFORCED', { timeout: 60000 }, 
     const deficits = [];
     ENFORCED.forEach(([from, to]) => {
       r.rows.filter((x) => x.i >= from && x.i < to).forEach((x) => {
-        const minItems = x.i < 40 ? 12 : 8, minProd = x.i < 40 ? 3 : 0;
+        const minItems = x.i < 40 ? 12 : 8, minProd = x.i < 40 ? 3 : 2;
         if (x.items < minItems || x.prod < minProd) deficits.push({ idx: x.i, concepto: x.id, items: x.items + '/' + minItems, prod: x.prod + '/' + minProd });
       });
     });
@@ -53,7 +53,7 @@ test('informe de recuento por concepto (informativo)', { timeout: 60000 }, async
   const app = await openApp();
   try {
     const r = await app.page.evaluate(`(${countConcepts.toString()})()`);
-    if (process.env.CQ_TABLE) console.table(r.rows.slice(0, 40));
+    if (process.env.CQ_TABLE) console.table(r.rows.slice(0, 70));
     assert.ok(r.total > 0);
   } finally { await app.close(); }
 });
@@ -316,5 +316,57 @@ test('hito Constructor: los 40 conceptos del nucleo son alcanzables y su dominio
     assert.deepStrictEqual(r.missing, []);
     assert.strictEqual(r.sin, 99);
     assert.ok(r.con >= 100, 'con hito: ' + r.con);
+  } finally { await app.close(); }
+});
+
+test('niveles v8-d: escalera, tamano 6-12 beats, >=2 de produccion y orden dentro de la isla', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const r = await app.page.evaluate(() => {
+      const out = [], order = ['example', 'predict', 'trace', 'parsons', 'bug', 'fill', 'code', 'webcode'];
+      const rank = (t) => (t === 'webcode' ? order.indexOf('code') : order.indexOf(t));
+      const lv = LEVELS.filter((l) => /^v8-d-/.test(l.id));
+      if (lv.length !== 30) out.push('niveles v8-d: ' + lv.length);
+      lv.forEach((l) => {
+        if (l.steps.length < 6 || l.steps.length > 12) out.push(l.id + ': ' + l.steps.length + ' beats');
+        let last = -1;
+        l.steps.filter((s) => s.ref).forEach((s) => { const i = rank(ACTIVITIES[s.ref].type); if (i < last) out.push(l.id + ': rompe la escalera en ' + s.ref); last = Math.max(last, i); });
+        if (l.steps.filter((s) => s.ref && cqrKind(ACTIVITIES[s.ref]) === 'prod').length < 2) out.push(l.id + ': menos de 2 de produccion');
+        l.steps.filter((s) => s.ref && ACTIVITIES[s.ref].type === 'code').forEach((s) => {
+          const a = ACTIVITIES[s.ref];
+          if (a.tests.length < 3 || !a.tests.some((t) => t.hidden) || a.hints.length !== 3 || !a.solution) out.push(a.id + ': code incompleto');
+        });
+        l.steps.filter((s) => s.ref && ACTIVITIES[s.ref].type === 'webcode').forEach((s) => {
+          const a = ACTIVITIES[s.ref];
+          if (a.checks.length < 2 || a.hints.length !== 3 || !a.solution || typeof a.solution.html !== 'string') out.push(a.id + ': webcode incompleto');
+          Object.keys(a.checks.reduce((m, c) => Object.assign(m, c.style || {}), {})).forEach((k) => { if (/^(margin|padding|border|font|background|list-style|transition|animation|grid-template|gap)$/.test(k)) out.push(a.id + ': estilo abreviado ' + k); });
+        });
+        if (l.track !== 'js' && l.track !== 'html' && l.track !== 'css' && l.track !== 'api') out.push(l.id + ': pista inesperada ' + l.track);
+      });
+      ['js', 'html', 'css', 'api'].forEach((t) => {
+        let seenD = false;
+        LEVELS.filter((l) => l.track === t).forEach((l) => { if (/^v8-d-/.test(l.id)) seenD = true; else if (seenD && !/^v8-/.test(l.id)) out.push(l.id + ': aparece despues de un nivel v8-d'); });
+      });
+      return out;
+    });
+    assert.deepStrictEqual(r, []);
+  } finally { await app.close(); }
+});
+
+test('jugada completa por la UI de un nivel v8-d de JavaScript', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const { page } = app;
+    const id = 'v8-d-js-closures';
+    await page.evaluate((id) => startLevel(id), id);
+    const total = await page.evaluate(() => runner.beats.length);
+    for (let i = 0; i < total; i++) {
+      const b = await page.evaluate(() => JSON.parse(JSON.stringify(runner.beats[runner.i])));
+      await page.evaluate(() => { if (typeof closeVarietyCard === 'function') closeVarietyCard(); });
+      await playBeat(page, b);
+      await page.waitForFunction((n) => runner.i > n, i, { timeout: 8000 });
+    }
+    await page.waitForFunction((id) => state.progress[id] && state.progress[id].done === true, id);
+    assert.deepStrictEqual(app.errors, []);
   } finally { await app.close(); }
 });
