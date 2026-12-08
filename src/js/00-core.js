@@ -50,7 +50,7 @@ function freshState(){
     xp:0, gems:0, shields:0,
     todayDate:null, todaySeconds:0, goalSeconds:3600, goalHit:false, presenceToday:false,
     streak:0, lastActiveDate:null,
-    history:{}, xpLog:{}, log:{}, badges:[],
+    history:{}, xpLog:{}, log:{mini:{}}, badges:[],
     skills:{}, lastPractice:{},
     sm2:{}, progress:{},
     totalQuizzes:0, totalCorrect:0, levelsDone:0, bossesDone:0,
@@ -118,6 +118,8 @@ function load(){
   st.theme = st.theme==='light'?'light':'dark';
   st.goalSeconds = state.goalSeconds||3600;
   TRACK_KEYS.forEach(k=>{ if(state.skills[k]==null) state.skills[k]=0; if(!(k in state.lastPractice)) state.lastPractice[k]=null; });
+  if(!state.log || typeof state.log!=='object' || Array.isArray(state.log)) state.log={};
+  if(!state.log.mini || typeof state.log.mini!=='object' || Array.isArray(state.log.mini)) state.log.mini={};
   if(!state.progress) state.progress={};
   if(!state.sm2) state.sm2={};
   state.goalSeconds = st.goalSeconds;

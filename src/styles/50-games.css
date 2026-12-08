@@ -1,0 +1,36 @@
+/* Minijuegos */
+.mg-overlay{position:fixed;inset:0;z-index:130;display:flex;align-items:stretch;justify-content:center;background:color-mix(in srgb,var(--bg) 94%,transparent);overflow:auto}
+.mg-sheet{width:min(640px,100%);padding:var(--sp-4,16px);display:flex;flex-direction:column;gap:12px}
+.mg-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mg-title{font-size:1.1rem}
+.mg-stat{flex:1;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.mg-quit{min-width:44px;min-height:44px}
+.mg-bar{height:10px;border-radius:6px;background:var(--surface-3);overflow:hidden}
+.mg-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--mint),var(--ok))}
+.mg-body{display:flex;flex-direction:column;gap:12px}
+.mg-goal{font-weight:800}
+.mg-code{display:flex;flex-direction:column;gap:6px}
+.mg-line{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;text-align:left;font-family:var(--mono,monospace);background:var(--surface-2);border:2px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer}
+.mg-line:disabled{cursor:default}
+.mg-line.sel{border-color:var(--ok)}
+.mg-line.bad{border-color:var(--bad);opacity:.7}
+.mg-n{opacity:.5;min-width:1.4em}
+.mg-fixes{display:flex;flex-direction:column;gap:8px}
+.mg-fix{min-height:44px;text-align:left;font-family:var(--mono,monospace)}
+.mg-fill{background:var(--surface-2);border-radius:10px;padding:12px;white-space:pre-wrap;font-family:var(--mono,monospace)}
+.mg-in{min-height:44px;min-width:7em;font:inherit;padding:4px 8px;border-radius:8px;border:2px solid var(--line-2,var(--line));background:var(--surface);color:var(--text)}
+.mg-fixed{background:var(--surface-3);padding:0 4px;border-radius:4px}
+.mg-actions{gap:8px;flex-wrap:wrap}
+.mg-actions .btn,#mgCheck{min-height:44px}
+.mg-msg{min-height:1.4em}
+.mg-lane{display:flex;justify-content:space-between;align-items:center;font-size:2rem;padding:12px;background:var(--surface-2);border-radius:12px}
+.mg-results{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.mg-results:focus{outline:none}
+.mg-big{font-size:2rem;font-weight:900}
+.mg-results .row{justify-content:center}
+.mg-card.mg-locked{opacity:.55}
+/* Animaciones solo bajo .mg-anim (nunca con movimiento reducido) */
+@keyframes mgFall{from{transform:translateX(-30px) scale(1.3);opacity:1}to{transform:translateY(8px) scale(.8);opacity:.6}}
+@keyframes mgMarch{from{transform:translateX(-40px)}to{transform:none}}
+.mg-enemy.mg-anim.mg-hit{animation:mgFall .4s ease-out}
+.mg-enemy.mg-anim.mg-miss{animation:mgMarch .4s ease-out}

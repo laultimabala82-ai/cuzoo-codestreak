@@ -511,6 +511,8 @@ function renderPlay(){
     dl.appendChild(b);
   });
 
+  if(typeof renderMiniCards==='function') renderMiniCards();
+
   const mg=$('#masteryGrid'); mg.innerHTML='';
   TRACK_KEYS.forEach(k=>{
     const cfg=TRACKS[k];
@@ -990,7 +992,7 @@ function renderProfile(){
   w.onclick=openWrapped; eb.appendChild(w);
 
   const ll=$('#logList');
-  const keys=Object.keys(state.log).sort().reverse().slice(0,8);
+  const keys=Object.keys(state.log).filter(k=>k!=='mini').sort().reverse().slice(0,8);
   ll.innerHTML = keys.length ? keys.map(k=>'<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+k+'</b> — '+esc(state.log[k])+'</div>').join('') : 'Todavía no has escrito qué desbloqueaste hoy.';
 }
 function checkBadges(){
