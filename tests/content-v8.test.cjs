@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { openApp } = require('./helpers.cjs');
 
-const ENFORCED = [[0, 27]];
+const ENFORCED = [[0, 40]];
 
 /* Dentro de la pagina: cuenta items por concepto con el MISMO clasificador de 62-cqr.js. */
 function countConcepts() {
@@ -231,5 +231,90 @@ test('jugada completa por la UI de un nivel v8-b de JS y uno de HTML', { timeout
       await page.waitForFunction((id) => state.progress[id] && state.progress[id].done === true, id);
     }
     assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('niveles v8-c: escalera, tamano 6-12 beats, produccion y orden dentro de la isla', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const r = await app.page.evaluate(() => {
+      const out = [], order = ['example', 'predict', 'trace', 'parsons', 'bug', 'fill', 'code', 'webcode'];
+      const rank = (t) => (t === 'webcode' ? order.indexOf('code') : order.indexOf(t));
+      const lv = LEVELS.filter((l) => /^v8-c-/.test(l.id));
+      if (lv.length !== 13) out.push('niveles v8-c: ' + lv.length);
+      lv.forEach((l) => {
+        if (l.steps.length < 6 || l.steps.length > 12) out.push(l.id + ': ' + l.steps.length + ' beats');
+        let last = -1;
+        l.steps.filter((s) => s.ref).forEach((s) => { const i = rank(ACTIVITIES[s.ref].type); if (i < last) out.push(l.id + ': rompe la escalera en ' + s.ref); last = Math.max(last, i); });
+        const types = l.steps.filter((s) => s.ref).map((s) => ACTIVITIES[s.ref].type);
+        const prod = l.steps.filter((s) => s.ref && cqrKind(ACTIVITIES[s.ref]) === 'prod').length;
+        if (prod < 3) out.push(l.id + ': menos de 3 de produccion');
+        if (!(l.track === 'css' || l.track === 'html') && types.filter((t) => t === 'code').length < 2) out.push(l.id + ': menos de 2 code');
+        l.steps.filter((s) => s.ref && ACTIVITIES[s.ref].type === 'code').forEach((s) => {
+          const a = ACTIVITIES[s.ref];
+          if (a.tests.length < 3 || !a.tests.some((t) => t.hidden) || a.hints.length !== 3 || !a.solution) out.push(a.id + ': code incompleto');
+        });
+        l.steps.filter((s) => s.ref && ACTIVITIES[s.ref].type === 'webcode').forEach((s) => {
+          const a = ACTIVITIES[s.ref];
+          if (a.checks.length < 2 || a.hints.length !== 3 || !a.solution || typeof a.solution.html !== 'string') out.push(a.id + ': webcode incompleto');
+          Object.keys(a.checks.reduce((m, c) => Object.assign(m, c.style || {}), {})).forEach((k) => { if (/^(margin|padding|border|font|background|list-style)$/.test(k)) out.push(a.id + ': estilo abreviado ' + k); });
+        });
+      });
+      ['html', 'css', 'api', 'dbg'].forEach((t) => {
+        let seenC = false;
+        LEVELS.filter((l) => l.track === t).forEach((l) => { if (/^v8-c-/.test(l.id)) seenC = true; else if (seenC && !/^v8-/.test(l.id)) out.push(l.id + ': aparece despues de un nivel v8-c'); });
+      });
+      return out;
+    });
+    assert.deepStrictEqual(r, []);
+  } finally { await app.close(); }
+});
+
+test('jugada completa por la UI de un nivel v8-c de depuracion', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const { page } = app;
+    const id = 'v8-c-dbg-consolelog';
+    await page.evaluate((id) => startLevel(id), id);
+    const total = await page.evaluate(() => runner.beats.length);
+    for (let i = 0; i < total; i++) {
+      const b = await page.evaluate(() => JSON.parse(JSON.stringify(runner.beats[runner.i])));
+      await page.evaluate(() => { if (typeof closeVarietyCard === 'function') closeVarietyCard(); });
+      await playBeat(page, b);
+      await page.waitForFunction((n) => runner.i > n, i, { timeout: 8000 });
+    }
+    await page.waitForFunction((id) => state.progress[id] && state.progress[id].done === true, id);
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('hito Constructor: los 40 conceptos del nucleo son alcanzables y su dominio da CQR >= 100', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const r = await app.page.evaluate(() => {
+      const used = {};
+      LEVELS.forEach((l) => (l.steps || []).forEach((s) => { used[s.ref || s.id] = 1; }));
+      const reach = {};
+      CONCEPTS.slice(0, 40).forEach((c) => { reach[c.id] = { any: 0, prod: 0 }; });
+      const add = (b) => {
+        if (!b || !used[b.id] || b.type === 'boss' || b.type === 'project') return;
+        const c = conceptForBeat(b);
+        if (!reach[c]) return;
+        reach[c].any++;
+        if (cqrKind(b) === 'prod') reach[c].prod++;
+      };
+      ALL_QUESTIONS.forEach(add);
+      Object.keys(ACTIVITIES).forEach((k) => add(ACTIVITIES[k]));
+      const missing = Object.keys(reach).filter((k) => !reach[k].any || !reach[k].prod);
+      state.concepts = {};
+      CONCEPTS.slice(0, 40).forEach((c) => { state.concepts[c.id] = { rec: 0.72, prod: 0.72, stab: 5, last: todayStr() }; });
+      const sin = computeCQR();
+      state.cqr.hitos[100] = true;
+      return { missing, sin, con: computeCQR() };
+    });
+    console.log('CQR con los 40 conceptos al 0.72: sin hito ' + r.sin + ', con hito 100 ' + r.con);
+    assert.deepStrictEqual(r.missing, []);
+    assert.strictEqual(r.sin, 99);
+    assert.ok(r.con >= 100, 'con hito: ' + r.con);
   } finally { await app.close(); }
 });

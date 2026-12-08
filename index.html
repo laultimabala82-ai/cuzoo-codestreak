@@ -10463,6 +10463,458 @@ addLevels([
   steps:S('v8-b-tbl-ex','v8-b-q-tbl1','v8-b-tbl-p1','v8-b-tbl-p2','v8-b-q-tbl2','v8-b-tbl-pz','v8-b-tbl-bug','v8-b-tbl-fill','v8-b-tbl-web1','v8-b-tbl-web2','v8-b-tbl-web3')},
 ]);
 })();
+/* ============================================================
+   CONTENIDO V8 — Paquete C: conceptos 28-40 del CQR (cierre de los 40 de «Constructor»)
+   (html: semántica; css: selectores, caja, color y tipografía, flexbox, posición, especificidad;
+    api: HTTP, JSON y fetch, REST; dbg: leer errores, console.log, depurador).
+   Solo usa addQuestions / addActivities / addLevels. Cada ítem lleva `concept` explícito.
+   Sin red: el código de API se practica con funciones puras sobre datos simulados (estados, URLs, JSON).
+   ============================================================ */
+(function(){
+const J = (...l) => l.join('\n');
+const LANG = {html:'HTML', css:'CSS', api:'API', dbg:'JS'};
+const DQ = (c, list) => list.map(x => Object.assign({track:c.split('.')[0], lang:LANG[c.split('.')[0]], concept:c}, x));
+const DA = (c, list) => list.map(x => Object.assign({track:c.split('.')[0], concept:c}, x));
+const S = (...ids) => ids.map(id => /^v8-c-q-/.test(id) ? {type:'q',id} : {ref:id});
+/* webcode: html + css de arranque, solución y checks (claves de estilo en formato largo) */
+const WP = (id, prompt, starterHTML, starterCSS, solution, checks, hints) =>
+  ({id, type:'webcode', prompt, starterHTML, starterCSS, solution, checks, hints});
+
+const C = {sem:'html.semantica', sel:'css.selectores', cja:'css.caja', col:'css.color-tipografia', flx:'css.flexbox',
+  pos:'css.posicion', esp:'css.especificidad', http:'api.http', jfe:'api.json-fetch', rst:'api.rest',
+  ler:'dbg.leer-errores', clg:'dbg.console-log', dep:'dbg.depurador'};
+
+/* ---------- Preguntas ---------- */
+addQuestions([].concat(
+ DQ(C.sem,[
+  {id:'v8-c-q-sem1',code:'¿Qué ventaja tiene <nav> frente a un <div> para el menú?',isText:true,opts:['Dice qué es: los lectores de pantalla y los buscadores lo reconocen como navegación','Se ve más grande','Carga más rápido','Solo se puede usar una vez'],ans:0,exp:'Una etiqueta semántica da significado. Un <div> no dice nada de su contenido.'},
+  {id:'v8-c-q-sem2',code:'¿Cuántos <main> debe haber (visibles) en una página?',isText:true,opts:['Uno','Uno por cada sección','Dos: uno arriba y otro abajo','Ninguno, es opcional en cualquier caso'],ans:0,exp:'<main> es el contenido principal y único de la página.'}]),
+ DQ(C.sel,[
+  {id:'v8-c-q-sel1',code:'¿Qué selecciona  .a, .b { color: red; } ?',isText:true,opts:['Los elementos con clase a y también los de clase b','Solo los que tienen las dos clases','Un .a dentro de un .b','Los elementos con id a o b'],ans:0,exp:'La coma separa selectores distintos que comparten las mismas declaraciones.'}]),
+ DQ(C.cja,[
+  {id:'v8-c-q-cja1',code:'En el modelo de caja, ¿qué capa queda más hacia fuera?',isText:true,opts:['El margen (margin)','El relleno (padding)','El borde (border)','El contenido'],ans:0,exp:'De dentro a fuera: contenido, padding, borde y margin.'}]),
+ DQ(C.col,[
+  {id:'v8-c-q-col1',code:'¿Qué propiedad cambia el color DEL TEXTO?',isText:true,opts:['color','background-color','font-color','text-color'],ans:0,exp:'color es el del texto; background-color es el del fondo. font-color y text-color no existen.'}]),
+ DQ(C.flx,[
+  {id:'v8-c-q-flx1',code:'En un contenedor flex en fila, ¿sobre qué eje actúa justify-content?',isText:true,opts:['El eje principal (horizontal en fila)','El eje transversal (vertical)','Ninguno: solo vale con grid','Los dos a la vez'],ans:0,exp:'justify-content reparte en el eje principal y align-items en el transversal.'}]),
+ DQ(C.pos,[
+  {id:'v8-c-q-pos1',code:'Un elemento con position: absolute se coloca respecto a…',isText:true,opts:['El ancestro más cercano con position distinto de static','Siempre la ventana','Su propia posición normal','El elemento anterior'],ans:0,exp:'Por eso se pone position: relative al padre: así sirve de referencia.'}]),
+ DQ(C.esp,[
+  {id:'v8-c-q-esp1',code:'¿Qué selector gana si todo lo demás es igual?',isText:true,opts:['#caja','.caja','div.caja','div'],ans:0,exp:'Un id pesa más que una clase y una clase más que una etiqueta.'}]),
+ DQ(C.http,[
+  {id:'v8-c-q-http1',code:'¿Qué verbo HTTP se usa para leer datos sin modificar nada en el servidor?',isText:true,opts:['GET','POST','PUT','DELETE'],ans:0,exp:'GET solo pide datos. Los otros crean, reemplazan o borran.'}]),
+ DQ(C.jfe,[
+  {id:'v8-c-q-jfe1',code:'En fetch, ¿qué devuelve res.json()?',isText:true,opts:['Una promesa que resuelve con el objeto ya convertido','El objeto directamente','Un texto sin procesar','Un array vacío'],ans:0,exp:'res.json() es asíncrono: hay que esperarlo con await o con .then.'}]),
+ DQ(C.rst,[
+  {id:'v8-c-q-rst1',code:'¿Qué URL REST es la más adecuada para los pedidos del usuario 4?',isText:true,opts:['GET /usuarios/4/pedidos','GET /obtenerPedidosDeUsuario?id=4','POST /pedidos/usuario/4/leer','GET /verPedidos4'],ans:0,exp:'En REST la URL nombra recursos (sustantivos) y el verbo indica la acción.'}]),
+ DQ(C.ler,[
+  {id:'v8-c-q-ler1',code:'"TypeError: x is not a function" significa que…',isText:true,opts:['Intentas llamar con () algo que no es una función','x no está definida','Falta un punto y coma','El bucle es infinito'],ans:0,exp:'Si x no existiera sería ReferenceError. Aquí existe, pero su valor no es una función.'},
+  {id:'v8-c-q-ler2',code:'En un error, ¿qué indica  app.js:12:5 ?',isText:true,opts:['Archivo app.js, línea 12, columna 5','Versión 12.5 del archivo','Error número 12, gravedad 5','Doce errores en app.js'],ans:0,exp:'La pila de errores indica archivo:línea:columna. Empieza por la primera línea de la pila.'}]),
+ DQ(C.clg,[
+  {id:'v8-c-q-clg1',code:'console.log("a", 1, true)  imprime…',opts:['a 1 true','"a",1,true','a1true','[a, 1, true]'],ans:0,exp:'Con varios argumentos console.log los muestra separados por espacios.'},
+  {id:'v8-c-q-clg2',code:J('const o = {a: 1};','console.log("o = " + o);'),opts:['o = [object Object]','o = {a: 1}','o = 1','Error'],ans:0,exp:'Al concatenar con texto el objeto se convierte en "[object Object]". Mejor console.log("o =", o).'}]),
+ DQ(C.dep,[
+  {id:'v8-c-q-dep1',code:'¿Qué hace un breakpoint (punto de interrupción)?',isText:true,opts:['Pausa la ejecución en esa línea para inspeccionar variables','Borra la línea','Salta al final del programa','Imprime la línea en consola'],ans:0,exp:'Con el programa en pausa puedes ver el valor de cada variable y avanzar paso a paso.'}])
+));
+
+/* ---------- Actividades ---------- */
+addActivities([].concat(
+ /* ===== HTML · Semántica ===== */
+ DA(C.sem,[
+  {id:'v8-c-sem-ex',type:'example',title:'Estructura semántica',
+   lines:['<header><h1>Mi blog</h1></header>','<nav><a href="/">Inicio</a></nav>','<main>','  <article><h2>Primer post</h2></article>','</main>','<footer>© 2026</footer>'],
+   notes:[{line:0,text:'<header> es la cabecera de la página (o de una sección).'},{line:1,text:'<nav> agrupa los enlaces de navegación.'},{line:2,text:'<main> contiene el contenido principal, solo uno por página.'},{line:3,text:'<article> es un contenido con sentido propio, como un post.'},{line:5,text:'<footer> es el pie: autor, derechos, contacto.'}],
+   check:{q:'¿Qué etiqueta envuelve el contenido principal de la página?',opts:['<main>','<nav>','<footer>','<aside>'],correct:0}},
+  {id:'v8-c-sem-p1',type:'predict',code:'<footer><p>Contacto: hola@ejemplo.com</p></footer>',opts:['El pie de la página con datos de contacto','La cabecera de la página','Un menú de navegación','Una barra lateral'],correct:0,why:'<footer> marca el cierre de la página o de una sección: datos de contacto, derechos, enlaces finales.'},
+  {id:'v8-c-sem-pz',type:'parsons',goal:'Una página con cabecera y contenido principal',hint:'Cabecera primero, luego main con un article dentro.',
+   lines:[{t:'<header>',indent:0},{t:'<h1>Mi sitio</h1>',indent:1},{t:'</header>',indent:0},{t:'<main>',indent:0},{t:'<article>',indent:1},{t:'<p>Hola</p>',indent:2},{t:'</article>',indent:1},{t:'</main>',indent:0}],
+   distractors:['<div class="main">']},
+  {id:'v8-c-sem-bug',type:'bug',goal:'La página no debe romperse al cerrar <main>',
+   lines:['<body>','  <header><h1>Blog</h1></header>','  <main><p>Hola</p></div>','</body>'],bugLine:2,
+   fixes:['  <main><p>Hola</p></main>','  <main><p>Hola</p>','  <div><p>Hola</p></div>'],correctFix:0,
+   why:'Cada etiqueta se cierra con su propio nombre: <main> con </main>.'},
+  {id:'v8-c-sem-fill',type:'fill',goal:'Completa la estructura con etiquetas semánticas',
+   template:J('<___>','  <h1>Mi sitio</h1>','  <___><a href="/">Inicio</a></___>','</___>'),
+   blanks:[{accept:['header'],hint:'La cabecera de la página.'},{accept:['nav'],hint:'Enlaces de navegación.'},{accept:['nav'],hint:'Se cierra con el mismo nombre.'},{accept:['header'],hint:'Cierra la cabecera.'}]},
+  WP('v8-c-sem-web1','Crea una página con <header>, un <nav> con 2 enlaces, un <main> y un <footer>.',
+   '<!-- Tu código -->','',
+   {html:J('<header><h1>Mi sitio</h1></header>','<nav><a href="/">Inicio</a><a href="/contacto">Contacto</a></nav>','<main><p>Bienvenida</p></main>','<footer>© 2026</footer>'),css:''},
+   [{desc:'Un <header>',selector:'header'},{desc:'Un <nav> con 2 enlaces',selector:'nav a',count:2},{desc:'Un <main>',selector:'main'},{desc:'Un <footer>',selector:'footer'}],
+   ['Cuatro bloques: header, nav, main y footer.','Dentro de <nav> van dos <a>.','<nav><a href="/">Inicio</a><a href="/c">Contacto</a></nav>']),
+  WP('v8-c-sem-web2','Dentro de <main> crea un <article> con un <h2> y un <p>.',
+   '<main>\n</main>','',
+   {html:J('<main>','  <article>','    <h2>Primer post</h2>','    <p>Hoy empiezo mi blog.</p>','  </article>','</main>'),css:''},
+   [{desc:'Un <article> dentro de <main>',selector:'main > article'},{desc:'Un <h2> dentro del article',selector:'article h2'},{desc:'Un <p> dentro del article',selector:'article p'}],
+   ['El article va dentro de <main>.','Dentro del article: <h2> y <p>.','<article><h2>Título</h2><p>Texto</p></article>']),
+  WP('v8-c-sem-web3','Crea un <aside> y una <figure> con una <img> (con alt) y un <figcaption>.',
+   '<!-- Tu código -->','',
+   {html:J('<aside>Enlaces relacionados</aside>','<figure>','  <img src="gato.jpg" alt="Un gato dormido">','  <figcaption>Mi gato</figcaption>','</figure>'),css:''},
+   [{desc:'Un <aside>',selector:'aside'},{desc:'Una imagen con alt dentro de <figure>',selector:'figure img[alt]'},{desc:'Un <figcaption> dentro de <figure>',selector:'figure > figcaption'}],
+   ['<aside> es contenido lateral o relacionado.','<figure> agrupa la imagen y su <figcaption>.','<figure><img src="a.jpg" alt="x"><figcaption>pie</figcaption></figure>'])
+ ]),
+ /* ===== CSS · Selectores ===== */
+ DA(C.sel,[
+  {id:'v8-c-sel-ex',type:'example',title:'Tipos de selector',
+   lines:['p { color: blue; }','.aviso { color: red; }','#logo { width: 80px; }','nav a { color: gray; }','li > a { font-weight: bold; }'],
+   notes:[{line:0,text:'Selector de etiqueta: todos los <p>.'},{line:1,text:'Con punto, de clase: los que tienen class="aviso".'},{line:2,text:'Con almohadilla, de id: el único con id="logo".'},{line:3,text:'Con espacio, descendiente: los <a> dentro de un <nav>, a cualquier profundidad.'},{line:4,text:'Con >, hijo directo: los <a> que son hijos inmediatos de un <li>.'}],
+   check:{q:'¿Qué elementos selecciona  nav a ?',opts:['Los enlaces que están dentro de un nav','Los nav que están dentro de un enlace','Todos los nav y todos los enlaces','Los enlaces con clase nav'],correct:0}},
+  {id:'v8-c-sel-p1',type:'predict',code:J('<p class="a">Uno</p>','<p>Dos</p>','.a { color: red; }','/* ¿Qué texto se pone rojo? */'),opts:['Solo "Uno"','Los dos','Solo "Dos"','Ninguno'],correct:0,why:'.a solo elige los elementos con class="a": el primer párrafo.'},
+  {id:'v8-c-sel-bug',type:'bug',goal:'Debe afectar a los elementos con class="nota"',
+   lines:['nota {','  color: red;','}'],bugLine:0,
+   fixes:['.nota {','nota. {','#nota {'],correctFix:0,
+   why:'Sin punto se busca una etiqueta <nota>. Las clases llevan punto delante.'},
+  {id:'v8-c-sel-fill',type:'fill',goal:'Un selector para cada caso',
+   template:J('___ { color: blue; }   /* todos los h2 */','___ { color: red; }    /* los de clase aviso */','___ { color: green; }  /* el elemento con id logo */'),
+   blanks:[{accept:['h2'],hint:'Una etiqueta se escribe tal cual.'},{accept:['.aviso'],hint:'Las clases llevan punto.'},{accept:['#logo'],hint:'Los ids llevan almohadilla.'}]},
+  WP('v8-c-sel-web1','Haz que el párrafo de clase "destacado" sea rojo y en negrita.',
+   '<p>Uno</p>\n<p class="destacado">Dos</p>\n<p>Tres</p>','',
+   {html:'<p>Uno</p>\n<p class="destacado">Dos</p>\n<p>Tres</p>',css:'.destacado { color: red; font-weight: bold; }'},
+   [{desc:'.destacado en rojo',selector:'.destacado',style:{color:'red'}},{desc:'.destacado en negrita',selector:'.destacado',style:{fontWeight:'bold'}}],
+   ['El selector de clase empieza con punto.','.destacado { ... } con dos declaraciones.','.destacado { color: red; font-weight: bold; }']),
+  WP('v8-c-sel-web2','Con un selector descendiente, pon en verde los enlaces dentro de .menu y quita las viñetas de la lista.',
+   '<ul class="menu">\n  <li><a href="#">Uno</a></li>\n  <li><a href="#">Dos</a></li>\n</ul>','',
+   {html:'<ul class="menu">\n  <li><a href="#">Uno</a></li>\n  <li><a href="#">Dos</a></li>\n</ul>',css:J('.menu a { color: green; }','.menu { list-style-type: none; }')},
+   [{desc:'Los enlaces de .menu son verdes',selector:'.menu a',style:{color:'green'}},{desc:'La lista no tiene viñetas',selector:'ul.menu',style:{listStyleType:'none'}}],
+   ['.menu a elige los <a> dentro de .menu.','Las viñetas se quitan con list-style-type.','.menu a { color: green; } .menu { list-style-type: none; }']),
+  WP('v8-c-sel-web3','Con un selector de grupo, pon h1 y h2 en morado, y con uno de id, el #intro a 20px.',
+   '<h1>Título</h1>\n<h2>Subtítulo</h2>\n<p id="intro">Intro</p>','',
+   {html:'<h1>Título</h1>\n<h2>Subtítulo</h2>\n<p id="intro">Intro</p>',css:J('h1, h2 { color: purple; }','#intro { font-size: 20px; }')},
+   [{desc:'El h1 es morado',selector:'h1',style:{color:'purple'}},{desc:'El h2 es morado',selector:'h2',style:{color:'purple'}},{desc:'#intro mide 20px',selector:'#intro',style:{fontSize:'20px'}}],
+   ['Separa selectores con coma para compartir reglas.','#intro es el selector del id.','h1, h2 { color: purple; } #intro { font-size: 20px; }'])
+ ]),
+ /* ===== CSS · Modelo de caja ===== */
+ DA(C.cja,[
+  {id:'v8-c-cja-ex',type:'example',title:'box-sizing y márgenes',
+   lines:['* { box-sizing: border-box; }','.caja { width: 200px; padding: 20px; }','.centrada { width: 300px; margin: 0 auto; }','.sep { margin: 10px 20px; }'],
+   notes:[{line:0,text:'border-box hace que width incluya padding y borde: más fácil de calcular.'},{line:1,text:'Con border-box esta caja mide 200px en total, no 240px.'},{line:2,text:'margin: 0 auto centra una caja con ancho fijo en horizontal.'},{line:3,text:'Con dos valores: arriba/abajo 10px, izquierda/derecha 20px.'}],
+   check:{q:'¿Qué consigue  margin: 0 auto  en una caja con width?',opts:['Centrarla en horizontal','Quitarle el borde','Hacerla invisible','Alinearla a la derecha'],correct:0}},
+  {id:'v8-c-cja-p1',type:'predict',code:J('.d { padding: 5px 10px 15px 20px; }','/* ¿Cuánto vale el padding izquierdo? */'),opts:['20px','5px','10px','15px'],correct:0,why:'Con cuatro valores el orden es arriba, derecha, abajo, izquierda (en sentido horario): la izquierda es la última, 20px.'},
+  {id:'v8-c-cja-bug',type:'bug',goal:'La caja debe centrarse y tener padding',
+   lines:['.caja {','  width: 100px;','  margin: 0 auto','  padding: 10px;','}'],bugLine:2,
+   fixes:['  margin: 0 auto;','  margin: 0, auto;','  margin: 0 auto:'],correctFix:0,
+   why:'Cada declaración termina en punto y coma. Sin él, la siguiente se interpreta mal y se pierde.'},
+  WP('v8-c-cja-web1','Centra .tarjeta en horizontal: ancho de 200px y margen automático a izquierda y derecha.',
+   '<div class="tarjeta">Hola</div>','',
+   {html:'<div class="tarjeta">Hola</div>',css:'.tarjeta { width: 200px; margin: 0 auto; }'},
+   [{desc:'Ancho de 200px',selector:'.tarjeta',style:{width:'200px'}},{desc:'margen izquierdo automático',selector:'.tarjeta',style:{marginLeft:'auto'}},{desc:'margen derecho automático',selector:'.tarjeta',style:{marginRight:'auto'}}],
+   ['Necesitas un width para poder centrar.','margin con auto a los lados.','.tarjeta { width: 200px; margin: 0 auto; }']),
+  WP('v8-c-cja-web2','Haz que .panel mida 300px en total contando su padding de 20px (box-sizing: border-box).',
+   '<div class="panel">Panel</div>','',
+   {html:'<div class="panel">Panel</div>',css:'.panel { box-sizing: border-box; width: 300px; padding: 20px; }'},
+   [{desc:'box-sizing: border-box',selector:'.panel',style:{boxSizing:'border-box'}},{desc:'Ancho de 300px',selector:'.panel',style:{width:'300px'}},{desc:'padding izquierdo de 20px',selector:'.panel',style:{paddingLeft:'20px'}}],
+   ['La propiedad se llama box-sizing.','El valor es border-box.','.panel { box-sizing: border-box; width: 300px; padding: 20px; }']),
+  WP('v8-c-cja-web3','Dale al botón relleno vertical de 8px y horizontal de 16px, borde sólido de 1px y esquinas redondeadas de 6px.',
+   '<button class="btn">Pulsa</button>','',
+   {html:'<button class="btn">Pulsa</button>',css:'.btn { padding: 8px 16px; border: 1px solid black; border-radius: 6px; }'},
+   [{desc:'padding superior de 8px',selector:'.btn',style:{paddingTop:'8px'}},{desc:'padding izquierdo de 16px',selector:'.btn',style:{paddingLeft:'16px'}},{desc:'borde sólido de 1px',selector:'.btn',style:{borderTopWidth:'1px',borderTopStyle:'solid'}},{desc:'esquina redondeada de 6px',selector:'.btn',style:{borderTopLeftRadius:'6px'}}],
+   ['padding con dos valores: vertical y horizontal.','border: 1px solid negro; y border-radius.','.btn { padding: 8px 16px; border: 1px solid black; border-radius: 6px; }'])
+ ]),
+ /* ===== CSS · Color y tipografía ===== */
+ DA(C.col,[
+  {id:'v8-c-col-ex',type:'example',title:'Color y texto',
+   lines:['color: #1e90ff;','background-color: rgb(30, 144, 255);','font-family: Georgia, serif;','font-size: 1.5rem;','font-weight: 700;','line-height: 1.4;'],
+   notes:[{line:0,text:'Color de texto en hexadecimal (rojo, verde y azul en pares de cifras).'},{line:1,text:'El fondo, aquí en formato rgb().'},{line:2,text:'Una lista de fuentes: si la primera no existe se usa la siguiente.'},{line:3,text:'rem es relativo al tamaño base: 1.5rem = una vez y media el normal.'},{line:4,text:'700 equivale a bold (negrita).'},{line:5,text:'line-height es el interlineado: 1.4 veces el tamaño de letra.'}],
+   check:{q:'¿Para qué sirve la lista en  font-family: Georgia, serif ?',opts:['Para tener una fuente de reserva si falta la primera','Para mezclar dos fuentes en cada letra','Para hacer el texto más grande','Para dar color al texto'],correct:0}},
+  {id:'v8-c-col-p1',type:'predict',code:J('p { color: #00ff00; }','/* ¿De qué color se ve el texto? */'),opts:['Verde','Rojo','Azul','Negro'],correct:0,why:'#rrggbb: rojo 00, verde ff (máximo), azul 00. Es verde puro.'},
+  {id:'v8-c-col-bug',type:'bug',goal:'El título debe verse azul',
+   lines:['h1 {','  text-color: blue;','}'],bugLine:1,
+   fixes:['  color: blue;','  font-color: blue;','  text: blue;'],correctFix:0,
+   why:'La propiedad del color del texto se llama simplemente color. text-color no existe y se ignora.'},
+  {id:'v8-c-col-fill',type:'fill',goal:'Propiedades de texto',
+   template:J('p {','  ___: 18px;     /* tamaño de letra */','  ___: bold;     /* negrita */','  ___: center;   /* centrado */','}'),
+   blanks:[{accept:['font-size'],hint:'Tamaño de la fuente.'},{accept:['font-weight'],hint:'Grosor de la letra.'},{accept:['text-align'],hint:'Alineación del texto.'}]},
+  WP('v8-c-col-web1','Pon el h1 en color tomato y con tamaño de 32px.',
+   '<h1>Hola</h1>','',
+   {html:'<h1>Hola</h1>',css:'h1 { color: tomato; font-size: 32px; }'},
+   [{desc:'El h1 es tomato',selector:'h1',style:{color:'tomato'}},{desc:'El h1 mide 32px',selector:'h1',style:{fontSize:'32px'}}],
+   ['Una regla para h1.','color y font-size.','h1 { color: tomato; font-size: 32px; }']),
+  WP('v8-c-col-web2','Dale al .texto la fuente Georgia con serif de reserva, alineado al centro y con interlineado de 1.5.',
+   '<p class="texto">Una frase para leer con calma.</p>','',
+   {html:'<p class="texto">Una frase para leer con calma.</p>',css:'.texto { font-family: Georgia, serif; text-align: center; line-height: 1.5; }'},
+   [{desc:'font-family Georgia, serif',selector:'.texto',style:{fontFamily:'Georgia, serif'}},{desc:'Texto centrado',selector:'.texto',style:{textAlign:'center'}},{desc:'Interlineado de 1.5',selector:'.texto',style:{lineHeight:'1.5'}}],
+   ['Tres propiedades sobre .texto.','font-family, text-align y line-height.','.texto { font-family: Georgia, serif; text-align: center; line-height: 1.5; }']),
+  WP('v8-c-col-web3','Crea un aviso: fondo #fff3cd y texto #664d03.',
+   '<div class="aviso">Cuidado</div>','',
+   {html:'<div class="aviso">Cuidado</div>',css:'.aviso { background-color: #fff3cd; color: #664d03; }'},
+   [{desc:'Fondo #fff3cd',selector:'.aviso',style:{backgroundColor:'#fff3cd'}},{desc:'Texto #664d03',selector:'.aviso',style:{color:'#664d03'}}],
+   ['El fondo es background-color.','El texto es color.','.aviso { background-color: #fff3cd; color: #664d03; }'])
+ ]),
+ /* ===== CSS · Flexbox ===== */
+ DA(C.flx,[
+  {id:'v8-c-flx-ex',type:'example',title:'Más flexbox',
+   lines:['.fila { display: flex; flex-wrap: wrap; gap: 8px; }','.item { flex: 1; }','.centro { display: flex; justify-content: center; align-items: center; }'],
+   notes:[{line:0,text:'flex-wrap deja que los hijos pasen a otra línea si no caben; gap los separa.'},{line:1,text:'flex: 1 hace que cada hijo reparta el espacio sobrante a partes iguales.'},{line:2,text:'Centrar en los dos ejes: justify-content (principal) y align-items (transversal).'}],
+   check:{q:'¿Qué hace  flex: 1  en cada hijo?',opts:['Se reparten el espacio libre a partes iguales','Se ordenan al revés','Se ocultan','Se ponen en columna'],correct:0}},
+  {id:'v8-c-flx-p1',type:'predict',code:J('<div class="f"><span>A</span><span>B</span><span>C</span></div>','.f { display: flex; flex-direction: row-reverse; }','/* ¿En qué orden se ven? */'),opts:['C B A','A B C','A, B y C apilados','B A C'],correct:0,why:'row-reverse mantiene la fila pero invierte el orden: C, B, A.'},
+  {id:'v8-c-flx-bug',type:'bug',goal:'Los hijos deben ir en fila',
+   lines:['.fila {','  display: block;','  gap: 10px;','}'],bugLine:1,
+   fixes:['  display: flex;','  display: flexbox;','  flex: row;'],correctFix:0,
+   why:'Flexbox se activa en el contenedor con display: flex. flexbox no es un valor válido.'},
+  {id:'v8-c-flx-fill',type:'fill',goal:'Centra el contenido en los dos ejes',
+   template:J('.caja {','  display: ___;','  justify-content: ___;','  align-items: ___;','}'),
+   blanks:[{accept:['flex'],hint:'Activa flexbox.'},{accept:['center'],hint:'Centra en el eje principal.'},{accept:['center'],hint:'Centra en el eje transversal.'}]},
+  WP('v8-c-flx-web1','Convierte .barra en un contenedor flex que reparta sus hijos con espacio alrededor (space-around) y los centre en vertical.',
+   '<div class="barra"><a>Uno</a><a>Dos</a><a>Tres</a></div>','',
+   {html:'<div class="barra"><a>Uno</a><a>Dos</a><a>Tres</a></div>',css:'.barra { display: flex; justify-content: space-around; align-items: center; }'},
+   [{desc:'.barra es flex',selector:'.barra',style:{display:'flex'}},{desc:'justify-content: space-around',selector:'.barra',style:{justifyContent:'space-around'}},{desc:'align-items: center',selector:'.barra',style:{alignItems:'center'}}],
+   ['Primero display: flex.','Dos propiedades de alineación.','.barra { display: flex; justify-content: space-around; align-items: center; }']),
+  WP('v8-c-flx-web2','Apila los hijos de .pila en vertical con flexbox y 12px de separación.',
+   '<div class="pila"><p>1</p><p>2</p><p>3</p></div>','',
+   {html:'<div class="pila"><p>1</p><p>2</p><p>3</p></div>',css:'.pila { display: flex; flex-direction: column; gap: 12px; }'},
+   [{desc:'.pila es flex',selector:'.pila',style:{display:'flex'}},{desc:'Dirección en columna',selector:'.pila',style:{flexDirection:'column'}},{desc:'Separación de 12px entre filas',selector:'.pila',style:{rowGap:'12px'}}],
+   ['display: flex y flex-direction.','column apila en vertical; gap separa.','.pila { display: flex; flex-direction: column; gap: 12px; }']),
+  WP('v8-c-flx-web3','Haz que cada .item crezca para ocupar el mismo espacio (flex: 1) y que .fila permita salto de línea (wrap).',
+   '<div class="fila"><div class="item">A</div><div class="item">B</div></div>','',
+   {html:'<div class="fila"><div class="item">A</div><div class="item">B</div></div>',css:J('.fila { display: flex; flex-wrap: wrap; }','.item { flex: 1; }')},
+   [{desc:'.fila es flex con wrap',selector:'.fila',style:{display:'flex',flexWrap:'wrap'}},{desc:'Cada .item crece (flex-grow 1)',selector:'.item',style:{flexGrow:'1'}}],
+   ['.fila es flex; .item lleva la regla de crecer.','flex-wrap: wrap y flex: 1.','.fila { display: flex; flex-wrap: wrap; } .item { flex: 1; }'])
+ ]),
+ /* ===== CSS · Posicionamiento ===== */
+ DA(C.pos,[
+  {id:'v8-c-pos-ex',type:'example',title:'Los valores de position',
+   lines:['.padre { position: relative; }','.badge { position: absolute; top: 0; right: 0; }','.barra { position: fixed; bottom: 0; }','.nota { position: sticky; top: 10px; }'],
+   notes:[{line:0,text:'relative mantiene el elemento en su sitio y lo convierte en referencia para sus hijos.'},{line:1,text:'absolute lo saca del flujo y lo coloca respecto al ancestro posicionado: aquí, en su esquina superior derecha.'},{line:2,text:'fixed lo clava a la ventana: no se mueve al hacer scroll.'},{line:3,text:'sticky se comporta como normal hasta que llega a 10px del borde y entonces se queda pegado.'}],
+   check:{q:'¿Qué valor deja un elemento siempre visible en la ventana al hacer scroll?',opts:['fixed','relative','static','absolute'],correct:0}},
+  {id:'v8-c-pos-p1',type:'predict',code:J('.a { position: relative; left: 20px; }','/* ¿Qué pasa con .a? */'),opts:['Se desplaza 20px a la derecha de donde estaría','Se pega a 20px del borde izquierdo de la ventana','Se mueve 20px a la izquierda','No pasa nada'],correct:0,why:'Con relative, left empuja el elemento desde su posición normal (hacia la derecha).'},
+  {id:'v8-c-pos-bug',type:'bug',goal:'El .badge debe quedar en la esquina de la .tarjeta, no de la página',
+   lines:['.tarjeta { width: 200px; }','.badge {','  position: absolute;','  top: 0; right: 0;','}'],bugLine:0,
+   fixes:['.tarjeta { width: 200px; position: relative; }','.tarjeta { width: 200px; position: static; }','.tarjeta { width: 200px; z-index: 1; }'],correctFix:0,
+   why:'Un absolute busca su ancestro con position distinto de static. Sin él, usa la página entera.'},
+  WP('v8-c-pos-web1','Coloca el .badge en la esquina superior derecha de .tarjeta (relative en el padre y absolute en el hijo).',
+   '<div class="tarjeta">Mensaje <span class="badge">!</span></div>','',
+   {html:'<div class="tarjeta">Mensaje <span class="badge">!</span></div>',css:J('.tarjeta { position: relative; }','.badge { position: absolute; top: 0; right: 0; }')},
+   [{desc:'.tarjeta es relative',selector:'.tarjeta',style:{position:'relative'}},{desc:'.badge es absolute',selector:'.badge',style:{position:'absolute'}},{desc:'.badge pegado arriba (top: 0)',selector:'.badge',style:{top:'0px'}},{desc:'.badge pegado a la derecha (right: 0)',selector:'.badge',style:{right:'0px'}}],
+   ['El padre necesita position: relative.','El hijo usa absolute con top y right.','.badge { position: absolute; top: 0; right: 0; }']),
+  WP('v8-c-pos-web2','Fija la .cabecera arriba de la ventana: position fixed, top 0 y left 0.',
+   '<div class="cabecera">Siempre visible</div>','',
+   {html:'<div class="cabecera">Siempre visible</div>',css:'.cabecera { position: fixed; top: 0; left: 0; }'},
+   [{desc:'position: fixed',selector:'.cabecera',style:{position:'fixed'}},{desc:'top: 0',selector:'.cabecera',style:{top:'0px'}},{desc:'left: 0',selector:'.cabecera',style:{left:'0px'}}],
+   ['Usa position: fixed.','Añade top: 0 y left: 0.','.cabecera { position: fixed; top: 0; left: 0; }']),
+  WP('v8-c-pos-web3','Haz que .menu se quede pegado arriba al hacer scroll (sticky, top 0) y que .modal quede por encima (z-index 10).',
+   '<div class="menu">Menú</div>\n<div class="modal">Aviso</div>','',
+   {html:'<div class="menu">Menú</div>\n<div class="modal">Aviso</div>',css:J('.menu { position: sticky; top: 0; }','.modal { position: relative; z-index: 10; }')},
+   [{desc:'.menu es sticky',selector:'.menu',style:{position:'sticky'}},{desc:'.menu se pega en top: 0',selector:'.menu',style:{top:'0px'}},{desc:'.modal tiene z-index 10',selector:'.modal',style:{zIndex:'10'}}],
+   ['sticky necesita un top.','z-index solo actúa en elementos posicionados.','.menu { position: sticky; top: 0; } .modal { position: relative; z-index: 10; }'])
+ ]),
+ /* ===== CSS · Especificidad ===== */
+ DA(C.esp,[
+  {id:'v8-c-esp-p1',type:'predict',code:J('<p id="x" class="y">Hola</p>','p { color: red; }','.y { color: blue; }','/* ¿De qué color se ve? */'),opts:['Azul','Rojo','Negro','Depende del navegador'],correct:0,why:'Una clase (.y) tiene más especificidad que una etiqueta (p), sin importar el orden.'},
+  {id:'v8-c-esp-p2',type:'predict',code:J('<p id="x" class="y">Hola</p>','#x { color: green; }','.y { color: blue; }','/* ¿De qué color se ve? */'),opts:['Verde','Azul','Negro','Los dos a rayas'],correct:0,why:'El id (#x) pesa más que la clase (.y).'},
+  {id:'v8-c-esp-p3',type:'predict',code:J('<p class="a">Hola</p>','.a { color: red; }','.a { color: blue; }','/* ¿De qué color se ve? */'),opts:['Azul','Rojo','Morado','Negro'],correct:0,why:'Con la misma especificidad gana la regla que aparece la última.'},
+  {id:'v8-c-esp-bug',type:'bug',goal:'El texto debe verse rojo',
+   lines:['<p id="t" class="t">Hola</p>','#t { color: blue; }','.t { color: red; }'],bugLine:2,
+   fixes:['#t { color: red; }','p.t { color: red; }','.t { color: red; color: red; }'],correctFix:0,
+   why:'#t gana a .t aunque esté antes. Hay que igualar o superar su especificidad (p.t seguiría perdiendo contra un id).'},
+  WP('v8-c-esp-web1','El texto debe verse verde y en negrita. Ahora lo gana la regla #b: cámbiala.',
+   '<p class="a" id="b">Texto</p>','#b { color: blue; }\n.a { color: red; }',
+   {html:'<p class="a" id="b">Texto</p>',css:'#b { color: green; font-weight: bold; }\n.a { color: red; }'},
+   [{desc:'El texto es verde',selector:'p',style:{color:'green'}},{desc:'El texto está en negrita',selector:'p',style:{fontWeight:'bold'}}],
+   ['El id #b es el que manda.','Cambia su color y añade el peso.','#b { color: green; font-weight: bold; }']),
+  WP('v8-c-esp-web2','Haz que el enlace .enlace sea naranja y de 18px aunque ya exista la regla  nav a  (una clase le gana a dos etiquetas).',
+   '<nav><a class="enlace" href="#">Ir</a></nav>','nav a { color: gray; }',
+   {html:'<nav><a class="enlace" href="#">Ir</a></nav>',css:'nav a { color: gray; }\n.enlace { color: orange; font-size: 18px; }'},
+   [{desc:'El enlace es naranja',selector:'a',style:{color:'orange'}},{desc:'El enlace mide 18px',selector:'a',style:{fontSize:'18px'}}],
+   ['Una clase pesa más que dos etiquetas.','Añade una regla para .enlace.','.enlace { color: orange; font-size: 18px; }']),
+  WP('v8-c-esp-web3','Escribe tres reglas: los <p> azules, los .a rojos y #b verde, para que cada párrafo se vea de su color.',
+   '<p>Uno</p>\n<p class="a">Dos</p>\n<p class="a" id="b">Tres</p>','',
+   {html:'<p>Uno</p>\n<p class="a">Dos</p>\n<p class="a" id="b">Tres</p>',css:'p { color: blue; }\n.a { color: red; }\n#b { color: green; }'},
+   [{desc:'El primer párrafo es azul',selector:'p:not(.a)',style:{color:'blue'}},{desc:'El segundo párrafo es rojo',selector:'p.a:not(#b)',style:{color:'red'}},{desc:'#b es verde',selector:'#b',style:{color:'green'}}],
+   ['De menos a más específico: etiqueta, clase, id.','Tres reglas.','p { color: blue; } .a { color: red; } #b { color: green; }'])
+ ]),
+ /* ===== API · HTTP ===== */
+ DA(C.http,[
+  {id:'v8-c-http-ex',type:'example',title:'Anatomía de una petición',
+   lines:['GET /api/items?page=2 HTTP/1.1','Host: ejemplo.com','Accept: application/json','','HTTP/1.1 200 OK','Content-Type: application/json'],
+   notes:[{line:0,text:'Verbo, ruta y parámetros de consulta (después de ?).'},{line:1,text:'Host dice a qué servidor va la petición.'},{line:2,text:'Accept pide el formato de respuesta que queremos: JSON.'},{line:4,text:'La respuesta empieza con el código de estado: 200 es éxito.'},{line:5,text:'Content-Type confirma el formato del cuerpo.'}],
+   check:{q:'En  /api/items?page=2 , ¿qué es  page=2 ?',opts:['Un parámetro de consulta','Una cabecera','El verbo','El código de estado'],correct:0}},
+  {id:'v8-c-http-p1',type:'predict',jsCode:false,code:J('GET /usuarios/3','→ HTTP/1.1 403 Forbidden','/* ¿Qué pasa? */'),opts:['El servidor entiende la petición pero no te permite acceder','El recurso no existe','El servidor se ha caído','Todo ha ido bien'],correct:0,why:'403: tienes que tener permiso y no lo tienes. No confundir con 404, que es "no existe".'},
+  {id:'v8-c-http-p2',type:'predict',code:'console.log(encodeURIComponent("a b&c"));',opts:['a%20b%26c','a b&c','a+b+c','a%20b&c'],correct:0,why:'encodeURIComponent codifica los caracteres especiales para usarlos en una URL: el espacio es %20 y & es %26.'},
+  {id:'v8-c-http-bug',type:'bug',goal:'Debe pedir la lista de usuarios (la ruta correcta es /usuarios)',
+   lines:['GET /usuario HTTP/1.1','Host: api.ejemplo.com'],bugLine:0,
+   fixes:['GET /usuarios HTTP/1.1','POST /usuario HTTP/1.1','GET /usuario/ HTTP/1.1'],correctFix:0,
+   why:'La ruta debe coincidir exactamente con la de la API: /usuarios. Un nombre distinto da 404.'},
+  {id:'v8-c-http-fill',type:'fill',goal:'Clasifica un código de estado',
+   template:J('function categoria(codigo) {','  if (codigo >= 500) return "servidor";','  if (codigo >= 400) return "cliente";','  if (codigo >= 300) return "redireccion";','  if (codigo >= ___) return "exito";','  return "otro";','}'),
+   blanks:[{accept:['200'],hint:'Los éxitos empiezan en 200.'}],
+   tests:[{call:'categoria(200)',want:'exito'},{call:'categoria(404)',want:'cliente'},{call:'categoria(500)',want:'servidor'},{call:'categoria(301)',want:'redireccion'},{call:'categoria(100)',want:'otro'}]},
+  {id:'v8-c-http-code1',type:'code',prompt:'Escribe esExito(status): true si el código está entre 200 y 299, y false en otro caso.',
+   starter:J('function esExito(status) {','  // tu código','}'),
+   solution:J('function esExito(status) {','  return status >= 200 && status < 300;','}'),
+   tests:[{call:'esExito(200)',want:true},{call:'esExito(404)',want:false},{call:'esExito(204)',want:true},{call:'esExito(299)',want:true,hidden:true},{call:'esExito(300)',want:false,hidden:true}],
+   hints:['Un éxito empieza en 200 y acaba antes de 300.','Necesitas dos comparaciones unidas con &&.','return status >= 200 && status < 300;']},
+  {id:'v8-c-http-code2',type:'code',prompt:'Escribe construirUrl(base, params): añade los parámetros como ?clave=valor&clave2=valor2 (con encodeURIComponent en los valores). Sin parámetros, devuelve la base.',
+   starter:J('function construirUrl(base, params) {','  // tu código','}'),
+   solution:J('function construirUrl(base, params) {','  const claves = Object.keys(params);','  if (claves.length === 0) return base;','  return base + "?" + claves.map(k => k + "=" + encodeURIComponent(params[k])).join("&");','}'),
+   tests:[{call:'construirUrl("/api/items", {page: 2})',want:'/api/items?page=2'},{call:'construirUrl("/api/items", {page: 2, q: "a"})',want:'/api/items?page=2&q=a'},{call:'construirUrl("/api/items", {})',want:'/api/items'},{call:'construirUrl("/buscar", {q: "a b"})',want:'/buscar?q=a%20b',hidden:true}],
+   hints:['Object.keys(params) te da las claves.','Une cada "clave=valor" con "&" y pon "?" delante.','return base + "?" + claves.map(k => k + "=" + encodeURIComponent(params[k])).join("&");']}
+ ]),
+ /* ===== API · JSON y fetch ===== */
+ DA(C.jfe,[
+  {id:'v8-c-jfe-p1',type:'predict',code:J('const texto = JSON.stringify({ok: true, n: [1, 2]});','console.log(texto);'),opts:['{"ok":true,"n":[1,2]}','{ok: true, n: [1, 2]}','[object Object]','{"ok":"true","n":"1,2"}'],correct:0,why:'stringify genera JSON compacto: claves con comillas dobles y sin espacios.'},
+  {id:'v8-c-jfe-p2',type:'predict',jsCode:false,code:J('fetch("/api/datos").then(r => r.json()).then(d => console.log(d.n));','console.log("fin");'),opts:['"fin" primero y el valor de n después, cuando llega la respuesta','El valor de n y después "fin"','Solo "fin"','Error: fetch no existe'],correct:0,why:'fetch es asíncrono: el programa sigue y escribe "fin"; el .then se ejecuta cuando llega la respuesta.'},
+  {id:'v8-c-jfe-bug',type:'bug',goal:'Debe mostrar el nombre del usuario',
+   lines:['const res = await fetch("/api/usuario");','const datos = res.json();','console.log(datos.nombre);'],bugLine:1,
+   fixes:['const datos = await res.json();','const datos = res.json;','const datos = await res.text.json();'],correctFix:0,
+   why:'res.json() devuelve una promesa. Sin await, datos es la promesa y datos.nombre es undefined.'},
+  {id:'v8-c-jfe-fill',type:'fill',goal:'Copia profunda de un objeto con JSON',
+   template:J('function copiar(obj) {','  const texto = JSON.___(obj);','  return JSON.___(texto);','}'),
+   blanks:[{accept:['stringify'],hint:'Objeto a texto.'},{accept:['parse'],hint:'Texto a objeto.'}],
+   tests:[{call:'copiar({a: [1, 2]})',want:{a:[1,2]}},{call:'copiar({x: "hola", y: null})',want:{x:'hola',y:null}},{call:'copiar([3, 4])',want:[3,4]}]},
+  {id:'v8-c-jfe-code1',type:'code',prompt:'Escribe nombres(respuesta): si respuesta.ok es true devuelve el array con el campo nombre de cada elemento de respuesta.datos; si no, devuelve [].',
+   starter:J('function nombres(respuesta) {','  // tu código','}'),
+   solution:J('function nombres(respuesta) {','  if (!respuesta.ok) return [];','  return respuesta.datos.map(d => d.nombre);','}'),
+   tests:[{call:'nombres({ok: true, datos: [{nombre: "Ana"}, {nombre: "Luis"}]})',want:['Ana','Luis']},{call:'nombres({ok: false, datos: []})',want:[]},{call:'nombres({ok: true, datos: []})',want:[]},{call:'nombres({ok: true, datos: [{nombre: "Zoe", edad: 3}]})',want:['Zoe'],hidden:true}],
+   hints:['Primero comprueba respuesta.ok.','map saca un campo de cada elemento.','return respuesta.datos.map(d => d.nombre);']},
+  {id:'v8-c-jfe-code2',type:'code',prompt:'Escribe procesar(texto): intenta convertir el texto JSON y devuelve {ok: true, datos}; si el JSON no es válido, devuelve {ok: false, error: "JSON inválido"}.',
+   starter:J('function procesar(texto) {','  // tu código','}'),
+   solution:J('function procesar(texto) {','  try {','    return {ok: true, datos: JSON.parse(texto)};','  } catch (e) {','    return {ok: false, error: "JSON inválido"};','  }','}'),
+   tests:[{call:'procesar(\'{"a":1}\')',want:{ok:true,datos:{a:1}}},{call:'procesar("no es json")',want:{ok:false,error:'JSON inválido'}},{call:'procesar("[1,2]")',want:{ok:true,datos:[1,2]}},{call:'procesar("{a:1}")',want:{ok:false,error:'JSON inválido'},hidden:true}],
+   hints:['JSON.parse lanza un error si el texto no es válido.','Rodea JSON.parse con try/catch.','try { return {ok: true, datos: JSON.parse(texto)}; } catch (e) { return {ok: false, error: "JSON inválido"}; }']}
+ ]),
+ /* ===== API · REST ===== */
+ DA(C.rst,[
+  {id:'v8-c-rst-ex',type:'example',title:'Rutas anidadas y códigos',
+   lines:['GET    /usuarios/4/pedidos   → 200','POST   /usuarios/4/pedidos   → 201','PATCH  /pedidos/9            → 200','DELETE /pedidos/9            → 204'],
+   notes:[{line:0,text:'Una ruta anidada expresa la relación: los pedidos del usuario 4.'},{line:1,text:'POST sobre la colección crea un pedido nuevo y responde 201.'},{line:2,text:'PATCH modifica solo algunos campos del recurso.'},{line:3,text:'DELETE borra y suele responder 204, sin cuerpo.'}],
+   check:{q:'¿Qué verbo modifica solo algunos campos de un recurso?',opts:['PATCH','GET','POST','DELETE'],correct:0}},
+  {id:'v8-c-rst-p1',type:'predict',jsCode:false,code:J('PUT /tareas/5   {"hecha": true}','→ 200 OK','/* ¿Qué hizo? */'),opts:['Actualizó la tarea 5 con los datos enviados','Creó una tarea nueva','Borró la tarea 5','Listó todas las tareas'],correct:0,why:'PUT sobre /tareas/5 reemplaza o actualiza ese recurso concreto.'},
+  {id:'v8-c-rst-p2',type:'predict',jsCode:false,code:J('POST /tareas/5','→ 405 Method Not Allowed','/* ¿Qué significa? */'),opts:['Esa ruta no admite el verbo POST','La tarea 5 no existe','Falta iniciar sesión','El servidor falló'],correct:0,why:'405: la ruta existe, pero no acepta ese verbo. Para crear se usa POST /tareas.'},
+  {id:'v8-c-rst-bug',type:'bug',goal:'Debe listar las tareas',
+   lines:['POST /tareas HTTP/1.1','Host: api.ejemplo.com'],bugLine:0,
+   fixes:['GET /tareas HTTP/1.1','GET /tareas/crear HTTP/1.1','DELETE /tareas HTTP/1.1'],correctFix:0,
+   why:'Para leer se usa GET. POST crearía una tarea nueva y DELETE borraría la colección.'},
+  {id:'v8-c-rst-fill',type:'fill',goal:'Verbos que llevan cuerpo',
+   template:J('function permiteCuerpo(verbo) {','  return verbo === "POST" || verbo === "___" || verbo === "PATCH";','}'),
+   blanks:[{accept:['PUT'],hint:'Reemplaza un recurso completo.'}],
+   tests:[{call:'permiteCuerpo("PUT")',want:true},{call:'permiteCuerpo("GET")',want:false},{call:'permiteCuerpo("POST")',want:true},{call:'permiteCuerpo("DELETE")',want:false}]},
+  {id:'v8-c-rst-code1',type:'code',prompt:'Escribe verboPara(accion): "listar" → "GET", "crear" → "POST", "actualizar" → "PUT", "borrar" → "DELETE". Cualquier otra acción → null.',
+   starter:J('function verboPara(accion) {','  // tu código','}'),
+   solution:J('function verboPara(accion) {','  const m = {listar: "GET", crear: "POST", actualizar: "PUT", borrar: "DELETE"};','  return m[accion] || null;','}'),
+   tests:[{call:'verboPara("listar")',want:'GET'},{call:'verboPara("crear")',want:'POST'},{call:'verboPara("borrar")',want:'DELETE'},{call:'verboPara("volar")',want:null},{call:'verboPara("actualizar")',want:'PUT',hidden:true}],
+   hints:['Un objeto sirve de tabla: acción → verbo.','Si la clave no existe, m[accion] es undefined.','return m[accion] || null;']},
+  {id:'v8-c-rst-code2',type:'code',prompt:'Escribe rutaRecurso(coleccion, id): devuelve "/coleccion" y, si hay id, "/coleccion/id".',
+   starter:J('function rutaRecurso(coleccion, id) {','  // tu código','}'),
+   solution:J('function rutaRecurso(coleccion, id) {','  return id === undefined ? "/" + coleccion : "/" + coleccion + "/" + id;','}'),
+   tests:[{call:'rutaRecurso("tareas")',want:'/tareas'},{call:'rutaRecurso("tareas", 5)',want:'/tareas/5'},{call:'rutaRecurso("usuarios", 12)',want:'/usuarios/12'},{call:'rutaRecurso("pedidos", 0)',want:'/pedidos/0',hidden:true}],
+   hints:['Empieza siempre con "/" + coleccion.','El id es opcional: comprueba si es undefined.','return id === undefined ? "/" + coleccion : "/" + coleccion + "/" + id;']}
+ ]),
+ /* ===== DBG · Leer errores ===== */
+ DA(C.ler,[
+  {id:'v8-c-ler-ex',type:'example',title:'Anatomía de un error',
+   lines:['Uncaught TypeError: Cannot read properties of undefined (reading "valor")','    at dividir (app.js:2:18)','    at app.js:4:1'],
+   notes:[{line:0,text:'Tipo de error (TypeError) y mensaje: se intentó leer "valor" de algo que es undefined.'},{line:1,text:'Primera línea de la pila: la función dividir, archivo app.js, línea 2, columna 18. Empieza aquí.'},{line:2,text:'Las siguientes líneas dicen quién llamó a esa función.'}],
+   check:{q:'¿Dónde miras primero para saber en qué línea falló?',opts:['En la primera línea de la pila (at ...)','En la última línea del archivo','En el nombre del navegador','En la versión de JavaScript'],correct:0}},
+  {id:'v8-c-ler-p1',type:'predict',code:J('try {','  null.x;','} catch (e) {','  console.log(e.name);','}'),opts:['TypeError','ReferenceError','SyntaxError','RangeError'],correct:0,why:'Leer una propiedad de null es un TypeError.'},
+  {id:'v8-c-ler-p2',type:'predict',code:J('try {','  noExiste;','} catch (e) {','  console.log(e.name);','}'),opts:['ReferenceError','TypeError','SyntaxError','RangeError'],correct:0,why:'Usar un nombre que no está declarado es un ReferenceError.'},
+  {id:'v8-c-ler-bug',type:'bug',goal:'Error: texto.map is not a function. Debe imprimir [1,2,3]',
+   lines:['const texto = "1,2,3";','const n = texto.map(Number);','console.log(n);'],bugLine:1,
+   fixes:['const n = texto.split(",").map(Number);','const n = Number(texto);','const n = texto.map(",", Number);'],correctFix:0,
+   why:'map es un método de los arrays y texto es un string. Con split(",") lo conviertes primero en array.'},
+  {id:'v8-c-ler-fill',type:'fill',goal:'Evita el TypeError con valores por defecto',
+   template:J('function nombreDe(u) {','  return u?.nombre ___ "anónimo";','}'),
+   blanks:[{accept:['??'],hint:'Operador de coalescencia nula: usa el valor de la derecha si lo de la izquierda es null o undefined.'}],
+   tests:[{call:'nombreDe({nombre: "Ana"})',want:'Ana'},{call:'nombreDe(undefined)',want:'anónimo'},{call:'nombreDe({})',want:'anónimo'}]},
+  {id:'v8-c-ler-code',type:'code',prompt:'Arregla edadDe(persona): debe devolver persona.edad, o null si persona no existe o no tiene edad. Ahora lanza un TypeError con null.',
+   starter:J('function edadDe(persona) {','  return persona.edad;','}'),
+   solution:J('function edadDe(persona) {','  if (!persona || persona.edad === undefined) return null;','  return persona.edad;','}'),
+   tests:[{call:'edadDe({edad: 30})',want:30},{call:'edadDe(null)',want:null},{call:'edadDe({})',want:null},{call:'edadDe({edad: 0})',want:0,hidden:true}],
+   hints:['Lee el error: persona es null y no se puede leer .edad.','Comprueba que persona existe antes de leerla.','if (!persona || persona.edad === undefined) return null;']},
+  {id:'v8-c-ler-code2',type:'code',prompt:'Arregla llamar(f): debe devolver f() si f es una función y null en cualquier otro caso. Ahora lanza "f is not a function".',
+   starter:J('function llamar(f) {','  return f();','}'),
+   solution:J('function llamar(f) {','  return typeof f === "function" ? f() : null;','}'),
+   tests:[{call:'llamar(() => 5)',want:5},{call:'llamar(undefined)',want:null},{call:'llamar(3)',want:null},{call:'llamar(() => "a")',want:'a',hidden:true}],
+   hints:['El error dice que f no es una función: puede ser undefined o un número.','Comprueba el tipo antes de llamarla.','return typeof f === "function" ? f() : null;']}
+ ]),
+ /* ===== DBG · console.log ===== */
+ DA(C.clg,[
+  {id:'v8-c-clg-ex',type:'example',title:'Rastrear con console.log',
+   lines:['function total(precios) {','  let t = 0;','  for (const p of precios) {','    console.log("p =", p, "t =", t);','    t += p;','  }','  return t;','}'],
+   notes:[{line:3,text:'Imprime con una etiqueta ("p =") para saber qué valor es cuál, y va ANTES de t += p: así ves cómo cambia t en cada vuelta.'},{line:6,text:'Si el resultado final es raro, mira el rastro de la consola y busca dónde se tuerce.'}],
+   check:{q:'¿Para qué sirve imprimir t en cada vuelta del bucle?',opts:['Para ver cómo cambia el valor y encontrar dónde se desvía','Para que el programa vaya más rápido','Para evitar errores de sintaxis','Para guardar t en un archivo'],correct:0}},
+  {id:'v8-c-clg-p1',type:'predict',code:J('let x = 5;','console.log("x:", x, "->", x * 2);'),opts:['x: 5 -> 10','x: 5 -> 5','x:5->10','x: x -> 10'],correct:0,why:'Los argumentos se separan por espacios: "x:", 5, "->" y 10.'},
+  {id:'v8-c-clg-p2',type:'predict',code:'console.log(typeof "5", typeof 5);',opts:['string number','number string','string string','number number'],correct:0,why:'typeof "5" es "string" y typeof 5 es "number". Imprimir el tipo ayuda a cazar errores de conversión.'},
+  {id:'v8-c-clg-tr',type:'trace',lines:['let a = 2;','let b = a * 3;','console.log(b);','b = b - a;','console.log(b);'],vars:['a','b'],
+   steps:[{__line:0,a:'2'},{__line:1,b:'6'},{__line:2},{__line:3,b:'4'},{__line:4}]},
+  {id:'v8-c-clg-pz',type:'parsons',goal:'Muestra un valor antes y después de cambiarlo',hint:'Declara, muestra, cambia y vuelve a mostrar.',
+   lines:[{t:'let n = 3;',indent:0},{t:'console.log("antes", n);',indent:0},{t:'n = n + 1;',indent:0},{t:'console.log("después", n);',indent:0}],
+   distractors:['console.log "antes" n;']},
+  {id:'v8-c-clg-bug',type:'bug',goal:'Debe imprimir  x = 8',
+   lines:['let x = 4;','x = x * 2;','console.log("x =" x);'],bugLine:2,
+   fixes:['console.log("x =", x);','console.log("x =" + , x);','console.log("x =", = x);'],correctFix:0,
+   why:'Los argumentos de console.log se separan con comas. Sin la coma es un SyntaxError.'},
+  {id:'v8-c-clg-fill',type:'fill',goal:'Una función que muestra y devuelve el valor (útil para espiar)',
+   template:J('function espiar(valor) {','  console.___("valor:", valor);','  return valor;','}'),
+   blanks:[{accept:['log'],hint:'El método que escribe en la consola.'}],
+   tests:[{call:'espiar(3)',want:3},{call:'espiar("a")',want:'a'},{call:'espiar([1, 2])',want:[1,2]}]},
+  {id:'v8-c-clg-code1',type:'code',prompt:'Escribe traza(arr): devuelve un array de textos "i:valor" con el índice y el valor de cada elemento (como lo mostrarías con console.log). traza([7, 8]) → ["0:7", "1:8"].',
+   starter:J('function traza(arr) {','  // tu código','}'),
+   solution:J('function traza(arr) {','  return arr.map((v, i) => i + ":" + v);','}'),
+   tests:[{call:'traza([7, 8])',want:['0:7','1:8']},{call:'traza([])',want:[]},{call:'traza(["a"])',want:['0:a']},{call:'traza([1, 2, 3])',want:['0:1','1:2','2:3'],hidden:true}],
+   hints:['map te da el valor y el índice.','Une índice, ":" y valor.','return arr.map((v, i) => i + ":" + v);']},
+  {id:'v8-c-clg-code2',type:'code',prompt:'Escribe sumaConLog(arr, log): suma los elementos y tras cada suma llama a log(acumulado). Devuelve el total.',
+   starter:J('function sumaConLog(arr, log) {','  // tu código','}'),
+   solution:J('function sumaConLog(arr, log) {','  let t = 0;','  for (const x of arr) {','    t += x;','    log(t);','  }','  return t;','}'),
+   tests:[{call:'(() => { const l = []; const t = sumaConLog([1, 2, 3], x => l.push(x)); return [t, l]; })()',want:[6,[1,3,6]]},{call:'(() => { const l = []; const t = sumaConLog([], x => l.push(x)); return [t, l]; })()',want:[0,[]]},{call:'(() => { const l = []; const t = sumaConLog([5], x => l.push(x)); return [t, l]; })()',want:[5,[5]]},{call:'(() => { const l = []; const t = sumaConLog([2, 2], x => l.push(x)); return [t, l]; })()',want:[4,[2,4]],hidden:true}],
+   hints:['Guarda el acumulado en una variable.','Tras sumar cada elemento llama a log(t).','for (const x of arr) { t += x; log(t); } return t;']}
+ ]),
+ /* ===== DBG · Depurador ===== */
+ DA(C.dep,[
+  {id:'v8-c-dep-ex',type:'example',title:'Pausar y avanzar',
+   lines:['function factorial(n) {','  let r = 1;','  for (let i = 2; i <= n; i++) {','    r *= i;   // ← punto de interrupción','  }','  return r;','}'],
+   notes:[{line:3,text:'Un breakpoint pausa el programa justo antes de esta línea y el panel de variables muestra i y r. "Paso a paso" (step over) ejecuta la línea y se detiene en la siguiente; "Reanudar" sigue hasta el siguiente breakpoint.'}],
+   check:{q:'¿Qué hace "paso a paso" (step over)?',opts:['Ejecuta la línea actual y se detiene en la siguiente','Termina el programa','Borra el breakpoint','Reinicia las variables'],correct:0}},
+  {id:'v8-c-dep-p1',type:'predict',code:J('let n = 3;','let r = 1;','while (n > 1) { r *= n; n--; }','console.log(r, n);'),opts:['6 1','6 0','3 1','6 3'],correct:0,why:'r = 1·3·2 = 6 y n baja de 3 a 1: al terminar el bucle n vale 1.'},
+  {id:'v8-c-dep-bug',type:'bug',goal:'Debe imprimir 3 (0 + 1 + 2). Con el depurador ves que s solo guarda el último valor de i',
+   lines:['let s = 0;','for (let i = 0; i < 3; i++) {','  s = i;','}','console.log(s);'],bugLine:2,
+   fixes:['  s += i;','  s + i;','  s == i;'],correctFix:0,
+   why:'s = i reemplaza el valor en cada vuelta (acaba en 2). Para acumular hay que usar +=.'},
+  {id:'v8-c-dep-fill',type:'fill',goal:'Busca el máximo de una lista',
+   template:J('function maximo(arr) {','  let m = arr[0];','  for (const x of arr) {','    if (x ___ m) m = x;','  }','  return m;','}'),
+   blanks:[{accept:['>'],hint:'Actualiza m cuando x sea mayor.'}],
+   tests:[{call:'maximo([3, 9, 2])',want:9},{call:'maximo([5])',want:5},{call:'maximo([-4, -2, -8])',want:-2}]},
+  {id:'v8-c-dep-code1',type:'code',prompt:'Arregla factorial(n): factorial(5) debe dar 120, pero ahora devuelve 0.',
+   starter:J('function factorial(n) {','  let r = 0;','  for (let i = 2; i <= n; i++) {','    r *= i;','  }','  return r;','}'),
+   solution:J('function factorial(n) {','  let r = 1;','  for (let i = 2; i <= n; i++) {','    r *= i;','  }','  return r;','}'),
+   tests:[{call:'factorial(5)',want:120},{call:'factorial(1)',want:1},{call:'factorial(0)',want:1},{call:'factorial(3)',want:6,hidden:true}],
+   hints:['Pon un breakpoint en r *= i y mira cuánto vale r.','r empieza en 0 y 0 por cualquier número es 0.','Empieza con let r = 1;']},
+  {id:'v8-c-dep-code2',type:'code',prompt:'Arregla ultimaPos(arr, x): debe devolver el índice de la ÚLTIMA aparición de x, o -1 si no está. Ahora devuelve la primera.',
+   starter:J('function ultimaPos(arr, x) {','  return arr.indexOf(x);','}'),
+   solution:J('function ultimaPos(arr, x) {','  return arr.lastIndexOf(x);','}'),
+   tests:[{call:'ultimaPos([1, 2, 1], 1)',want:2},{call:'ultimaPos([4, 5], 5)',want:1},{call:'ultimaPos([1, 2], 9)',want:-1},{call:'ultimaPos([7, 7, 7], 7)',want:2,hidden:true}],
+   hints:['Prueba con [1, 2, 1]: ¿qué índice devuelve ahora?','indexOf busca desde el principio.','Usa lastIndexOf (o recorre el array al revés).']}
+ ])
+));
+
+/* ---------- Niveles (al final de cada isla) ---------- */
+addLevels([
+ {id:'v8-c-html-semantica',track:'html',title:'HTML semántico en práctica',icon:'🏛️',
+  steps:S('v8-c-sem-ex','v8-c-q-sem1','v8-c-sem-p1','v8-c-q-sem2','v8-c-sem-pz','v8-c-sem-bug','v8-c-sem-fill','v8-c-sem-web1','v8-c-sem-web2','v8-c-sem-web3')},
+ {id:'v8-c-css-selectores',track:'css',title:'Selectores en práctica',icon:'🎯',
+  steps:S('v8-c-sel-ex','v8-c-q-sel1','v8-c-sel-p1','v8-c-sel-bug','v8-c-sel-fill','v8-c-sel-web1','v8-c-sel-web2','v8-c-sel-web3')},
+ {id:'v8-c-css-caja',track:'css',title:'Cajas en práctica',icon:'📦',
+  steps:S('v8-c-cja-ex','v8-c-q-cja1','v8-c-cja-p1','v8-c-cja-bug','v8-c-cja-web1','v8-c-cja-web2','v8-c-cja-web3')},
+ {id:'v8-c-css-color',track:'css',title:'Color y tipografía en práctica',icon:'🎨',
+  steps:S('v8-c-col-ex','v8-c-q-col1','v8-c-col-p1','v8-c-col-bug','v8-c-col-fill','v8-c-col-web1','v8-c-col-web2','v8-c-col-web3')},
+ {id:'v8-c-css-flex',track:'css',title:'Flexbox en práctica',icon:'🧲',
+  steps:S('v8-c-flx-ex','v8-c-q-flx1','v8-c-flx-p1','v8-c-flx-bug','v8-c-flx-fill','v8-c-flx-web1','v8-c-flx-web2','v8-c-flx-web3')},
+ {id:'v8-c-css-posicion',track:'css',title:'Posicionamiento en práctica',icon:'📌',
+  steps:S('v8-c-pos-ex','v8-c-q-pos1','v8-c-pos-p1','v8-c-pos-bug','v8-c-pos-web1','v8-c-pos-web2','v8-c-pos-web3')},
+ {id:'v8-c-css-especificidad',track:'css',title:'Especificidad en práctica',icon:'⚖️',
+  steps:S('v8-c-q-esp1','v8-c-esp-p1','v8-c-esp-p2','v8-c-esp-p3','v8-c-esp-bug','v8-c-esp-web1','v8-c-esp-web2','v8-c-esp-web3')},
+ {id:'v8-c-api-http',track:'api',title:'HTTP en práctica',icon:'📡',
+  steps:S('v8-c-http-ex','v8-c-q-http1','v8-c-http-p1','v8-c-http-p2','v8-c-http-bug','v8-c-http-fill','v8-c-http-code1','v8-c-http-code2')},
+ {id:'v8-c-api-json',track:'api',title:'JSON y fetch en práctica',icon:'🧾',
+  steps:S('v8-c-q-jfe1','v8-c-jfe-p1','v8-c-jfe-p2','v8-c-jfe-bug','v8-c-jfe-fill','v8-c-jfe-code1','v8-c-jfe-code2')},
+ {id:'v8-c-api-rest',track:'api',title:'REST en práctica',icon:'🔌',
+  steps:S('v8-c-rst-ex','v8-c-q-rst1','v8-c-rst-p1','v8-c-rst-p2','v8-c-rst-bug','v8-c-rst-fill','v8-c-rst-code1','v8-c-rst-code2')},
+ {id:'v8-c-dbg-errores',track:'dbg',title:'Leer errores en práctica',icon:'🚨',
+  steps:S('v8-c-ler-ex','v8-c-q-ler1','v8-c-ler-p1','v8-c-ler-p2','v8-c-q-ler2','v8-c-ler-bug','v8-c-ler-fill','v8-c-ler-code','v8-c-ler-code2')},
+ {id:'v8-c-dbg-consolelog',track:'dbg',title:'console.log en práctica',icon:'🖨️',
+  steps:S('v8-c-clg-ex','v8-c-q-clg1','v8-c-clg-p1','v8-c-clg-p2','v8-c-q-clg2','v8-c-clg-tr','v8-c-clg-pz','v8-c-clg-bug','v8-c-clg-fill','v8-c-clg-code1','v8-c-clg-code2')},
+ {id:'v8-c-dbg-depurador',track:'dbg',title:'El depurador en práctica',icon:'🐞',
+  steps:S('v8-c-dep-ex','v8-c-q-dep1','v8-c-dep-p1','v8-c-dep-bug','v8-c-dep-fill','v8-c-dep-code1','v8-c-dep-code2')}
+]);
+})();
 boot();
 </script>
 </body>
