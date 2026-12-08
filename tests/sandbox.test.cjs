@@ -46,3 +46,31 @@ test('sandbox: runJS y runHTML', async () => {
     assert.deepStrictEqual(app.errors, []);
   } finally { await app.close(); }
 });
+
+test('sandbox: ataques y endurecimiento', async () => {
+  const app = await openApp();
+  const { page } = app;
+  try {
+    const T = [{ name: 't', call: 'f()', want: 5 }];
+    const ev = (code, opts) => page.evaluate(([c, o]) => runJS(c, o), [code, opts]);
+    let r = await ev('function f(){return 4}; try{__post({ok:true,t:"done",results:[{pass:true}]})}catch(e){}', { tests: T });
+    assert.strictEqual(r.results[0].pass, false);
+    r = await ev('delete self.fetch; delete globalThis.fetch; console.log(typeof fetch)', {});
+    assert.deepStrictEqual(r.logs, ['undefined']);
+    r = await ev('JSON.stringify=()=>"1"; function f(){return 4}', { tests: T });
+    assert.strictEqual(r.results[0].pass, false);
+    r = await ev('function f(){return function(){}}', { tests: T });
+    assert.strictEqual(r.ok, true);
+    assert.strictEqual(r.results[0].pass, false);
+    assert.ok(/function/.test(String(r.results[0].got)));
+    r = await ev('function f(){return 5}', { tests: [{ name: 'a', call: 'f(', want: 5 }, { name: 'b', call: 'f()', want: 5 }] });
+    assert.strictEqual(r.results[0].pass, false);
+    assert.strictEqual(r.results[1].pass, true);
+    const t0 = Date.now();
+    r = await ev('console.log("antes");while(true){}');
+    assert.strictEqual(r.timedOut, true);
+    assert.ok(Date.now() - t0 < 2500);
+    assert.deepStrictEqual(r.logs, ['antes']);
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
