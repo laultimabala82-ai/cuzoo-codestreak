@@ -9,3 +9,8 @@
 .placement-shell .pl-note{margin:0 0 12px}
 .pl-result .pl-msg{font-size:var(--fs-lg,18px);font-weight:800;line-height:1.5;margin:8px 0}
 @media (max-width:480px){.placement-shell .pl-title{display:none}}
+
+/* Nodo dominado por la prueba de colocación: jugable, sin estrellas */
+.stars.mastered{height:auto;font-size:10px}
+.mastered-tag{font-weight:800;font-size:10px;line-height:13px;white-space:nowrap;color:var(--mint,#2ee6a8)}
+.map-node.mastered:not(.done){box-shadow:0 0 0 2px var(--mint,#2ee6a8) inset}

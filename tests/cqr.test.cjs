@@ -98,7 +98,7 @@ test('migracion desde un guardado sin concepts/cqr no lanza', T, () => withApp({
 }, async ({ page }) => {
   const r = await page.evaluate(() => ({ c: typeof state.concepts, p: state.cqr.peak, h: typeof state.cqr.hitos, cqr: computeCQR(), hud: document.querySelector('#hudCqr').textContent }));
   assert.strictEqual(r.c, 'object'); assert.strictEqual(r.p >= 0, true); assert.strictEqual(r.h, 'object');
-  assert.strictEqual(r.cqr, 1); assert.strictEqual(r.hud, '1');
+  assert.strictEqual(r.cqr, 1); assert.strictEqual(r.hud, '1.0');
 }));
 
 test('todo enunciado y actividad mapea a un concepto valido de su pista', T, () => withApp({}, async ({ page }) => {
@@ -131,8 +131,8 @@ test('jugar niveles reales sube CQR y actualiza el HUD', { timeout: 90000 }, () 
       await page.waitForTimeout(60);
     }
   }
-  const r = await page.evaluate(() => ({ cqr: computeCQR(), hud: +document.querySelector('#hudCqr').textContent, touched: Object.keys(state.concepts).length, pts: cqrPoints() }));
+  const r = await page.evaluate(() => ({ cqr: computeCQR(), hud: +document.querySelector('#hudCqr').textContent, precise: computeCQRPrecise(), touched: Object.keys(state.concepts).length, pts: cqrPoints() }));
   assert.ok(r.cqr > 1, JSON.stringify(r));
-  assert.strictEqual(r.hud, r.cqr);
+  assert.ok(Math.abs(r.hud - (r.cqr >= 20 ? r.cqr : r.precise)) < 0.06, JSON.stringify(r));
   assert.ok(r.touched >= 1);
 }));

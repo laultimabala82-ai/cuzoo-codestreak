@@ -8,3 +8,7 @@
 .mt-fun{font-size:24px}
 .mt-fun[aria-pressed="true"],.mt-chip[aria-pressed="true"]{background:var(--mint,#2ee6a8);color:#06231a;border-color:transparent}
 .mt-week{font-weight:800;overflow-wrap:anywhere}
+/* Tarjeta de variedad en flujo (dentro de la hoja del reto): no tapa ningún control */
+.mt-variety.mt-inline{position:static;transform:none;width:auto;max-width:none;margin:8px 12px;flex:0 0 auto;z-index:auto;box-shadow:none;gap:6px;padding:8px 12px}
+.mt-variety.mt-inline .tiny{display:none}
+.mt-variety[hidden]{display:none}

@@ -109,6 +109,28 @@ function boredomSignals(){
 let _sessCard = null, _varCard = null;
 function closeSessionCard(){ if(_sessCard){ _sessCard.remove(); _sessCard = null; } }
 function closeVarietyCard(){ if(_varCard){ _varCard.remove(); _varCard = null; } }
+/* La tarjeta de variedad nunca flota sobre los controles del reto: con el overlay abierto va EN FLUJO, como primer
+   elemento de la hoja (encima del reto, empujándolo); sin overlay, flotante arriba. Se oculta con un editor de código. */
+function placeVarietyCard(){
+  const d = _varCard; if(!d) return;
+  const ov = document.getElementById('overlay'), sheet = document.getElementById('sheet');
+  const open = !!(ov && sheet && ov.classList.contains('on'));
+  if(open){
+    d.classList.add('mt-inline');
+    if(sheet.firstChild!==d) sheet.insertBefore(d, sheet.firstChild);
+    d.hidden = !!sheet.querySelector('.ed');
+  } else {
+    d.classList.remove('mt-inline'); d.hidden = false;
+    if(d.parentNode!==document.body) document.body.appendChild(d);
+  }
+}
+(function watchVarietyCard(){
+  const sheet = document.getElementById('sheet'), ov = document.getElementById('overlay');
+  if(!sheet || !ov || typeof MutationObserver==='undefined') return;
+  const mo = new MutationObserver(()=>{ if(_varCard) placeVarietyCard(); });
+  mo.observe(sheet, {childList:true, subtree:true});
+  mo.observe(ov, {attributes:true, attributeFilter:['class']});
+})();
 function showSessionCard(idx){
   closeSessionCard();
   const d = document.createElement('div');
@@ -140,6 +162,8 @@ function showSessionCard(idx){
 function suggestVariety(){
   if(_msess.suggested || _varCard) return false;
   if(boredomSignals().level<1) return false;
+  { const sh = document.getElementById('sheet'), ov = document.getElementById('overlay');
+    if(ov && ov.classList.contains('on') && sh && sh.querySelector('.ed')) return false; }  // nunca durante un editor de código
   _msess.suggested = true;
   const m = metricsState(), day = todayStr();
   m.suggested[day] = (m.suggested[day]||0)+1; save();
@@ -153,6 +177,7 @@ function suggestVariety(){
       '<button type="button" class="btn btn-ghost btn-sm" id="mvWorld">🤖 El Mundo vivo</button>'+
       '<button type="button" class="btn btn-ghost btn-sm" id="mvReview">🔁 Un repaso rápido</button></div>';
   document.body.appendChild(d); _varCard = d;
+  placeVarietyCard();
   const leave = (fn)=>()=>{
     closeVarietyCard();
     if(typeof closeSheet==='function' && $('#overlay').classList.contains('on')){ _msess.ended = true; closeSheet(); }

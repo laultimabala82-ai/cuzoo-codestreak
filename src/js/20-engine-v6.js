@@ -3,9 +3,16 @@
    ============================================================ */
 function levelById(id){ return LEVELS.filter(l=>l.id===id)[0]; }
 function trackLevels(t){ return LEVELS.filter(l=>l.track===t); }
+/* «Dominado»: nodo normal (no jefe) cuyos conceptos están todos dominados (>=0.70, colocación o práctica real).
+   Cuenta como superado para desbloquear, pero no se marca hecho ni da estrellas/XP: sigue jugable. */
+function levelMasteredByPlacement(l){
+  if(!l || l.boss || typeof levelConcepts!=='function') return false;
+  if((state.progress[l.id]||{}).done) return false;
+  try{ return _levelMastered(levelConcepts(l)); }catch(e){ return false; }
+}
 function isUnlocked(level, prevLevel){
   if(!prevLevel) return true;
-  return !!(state.progress[prevLevel.id] && state.progress[prevLevel.id].done);
+  return !!(state.progress[prevLevel.id] && state.progress[prevLevel.id].done) || levelMasteredByPlacement(prevLevel);
 }
 /* Orden clásico: primer nodo sin completar en el orden de las islas. */
 function legacyNextLevel(){
@@ -108,14 +115,15 @@ function renderMap(){
         const step = document.createElement('div');
         step.className = 'map-step';
         step.style.setProperty('--col', [2,1,2,3][i%4]);
-        const stars = [0,1,2].map(k=>'<i class="'+(k<(p.stars||0)?'on':'')+'">★</i>').join('');
+        const mastered = !p.done && levelMasteredByPlacement(l);
+        const stars = mastered ? '<span class="mastered-tag">Dominado ✓</span>' : [0,1,2].map(k=>'<i class="'+(k<(p.stars||0)?'on':'')+'">★</i>').join('');
         step.innerHTML =
           '<div class="map-link '+(p.done?'done':'')+'"></div>'+
-          '<button class="map-node '+(p.done?'done':'')+(unlocked?'':' locked')+(isNext?' current':'')+(l.boss?' boss':'')+'" '+
+          '<button class="map-node '+(p.done?'done':'')+(unlocked?'':' locked')+(isNext?' current':'')+(l.boss?' boss':'')+(mastered?' mastered':'')+'" '+
             'data-level="'+l.id+'" aria-label="'+esc(l.title)+'" '+(unlocked?'':'aria-disabled="true"')+'>'+
             '<span class="idx">'+(i+1)+'</span><span class="em">'+(l.boss?'👑':l.icon)+'</span>'+
           '</button>'+
-          '<div class="stars">'+stars+'</div>';
+          '<div class="stars'+(mastered?' mastered':'')+'">'+stars+'</div>';
         track.appendChild(step);
       });
       sec.appendChild(track);
@@ -175,6 +183,7 @@ function runSession(beats, opts){
   runner.beats = beats; runner.i = 0; runner.results = []; runner.correct = 0; runner.perfect = 0;
   runner.title = (opts&&opts.title)||'Reto'; runner.onEnd = (opts&&opts.onEnd)||null; runner.nodeId = (opts&&opts.nodeId)||null;
   runner.wrongIds = []; runner.xpEarned = 0;
+  runner.cqr0 = (typeof computeCQRPrecise==='function') ? computeCQRPrecise() : 0;
   if(typeof metricsStart==='function') metricsStart();
   const ov = $('#overlay');
   ov.classList.add('on','runner');
@@ -488,6 +497,7 @@ function finishRunner(){
   if(typeof blockRunnerFinished==='function' && blockRunnerFinished()) return;
   const l = runner.nodeId?levelById(runner.nodeId):null;
   const next = nextLevel();
+  const cqrGain = (typeof computeCQRPrecise==='function' && runner.cqr0>0) ? Math.max(0, computeCQRPrecise()-runner.cqr0) : null;
   const html =
     '<div class="center">'+
       '<div class="fb-finish">'+mascotSVG(stars===3?'cheer':stars===2?'happy':'oops',104)+'</div>'+
@@ -495,7 +505,8 @@ function finishRunner(){
       (runner.nodeId?('<div style="font-size:26px;letter-spacing:4px;color:var(--amber)">'+'★'.repeat(stars)+'<span style="opacity:.22">'+'★'.repeat(3-stars)+'</span></div>'):'')+
       '<p class="tiny dim" style="margin-top:8px">'+good+' de '+total+' retos a la primera</p>'+
       '<p style="font-size:var(--fs-xl);font-weight:900;color:var(--t-amber);margin:14px 0">'+
-        (runner.nodeId? ('+'+base+' XP · +'+stars+' 💎') : ('+'+runner.xpEarned+' XP'))+'</p>'+
+        (runner.nodeId? ('+'+base+' XP · +'+stars+' 💎') : ('+'+runner.xpEarned+' XP'))+
+        (cqrGain!==null ? ' · <span id="fCqr" class="cqr-gain">+'+cqrGain.toFixed(1)+' CQR</span>' : '')+'</p>'+
       '<div class="row" style="justify-content:center">'+
         '<button class="btn btn-ghost" id="fMap">🗺️ Al mapa</button>'+
         (next? '<button class="btn btn-primary" id="fNext">Siguiente: '+esc(next.level.title)+' →</button>':'')+
@@ -1359,12 +1370,15 @@ function renderAll(){
 /* ============================================================
    ARRANQUE
    ============================================================ */
+/* Última visita ANTES de que rollover() actualice state.lastSeen (se captura en boot). */
+let prevSeen = 0;
+function prevSeenDays(){ return prevSeen ? Math.max(0, dayGap(dateStr(new Date(prevSeen)), todayStr())) : 0; }
 function greet(){
   const h=new Date().getHours();
   const n=nextLevel();
   let s = h<6?'Buenas noches,':h<12?'Buenos días,':h<20?'Buenas,':'Buenas noches,';
   $('#mapGreeting').textContent = s+' explorador.';
-  const lastSeen = state.lastSeen? dayGap(dateStr(new Date(state.lastSeen)), todayStr()) : 0;
+  const lastSeen = prevSeenDays();
   const sub=$('#mapSub');
   if(!state.levelsDone && !state.totalQuizzes){
     sub.textContent='Tu aventura empieza aquí: cada nodo es un reto corto, sin muros de texto y sin teclear sintaxis.';
@@ -1379,7 +1393,8 @@ function greet(){
 function boot(){
   load();
   window.__cqLoaded = true;
-  const awayDays = state.lastSeen? dayGap(dateStr(new Date(state.lastSeen)), todayStr()) : 0;
+  prevSeen = +state.lastSeen || 0;
+  const awayDays = prevSeenDays();
   rollover();
   if(typeof metricsSnapshot==='function') metricsSnapshot();
   initSM2();

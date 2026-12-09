@@ -128,6 +128,22 @@ function computeCQR(today){
   return clamp(Math.min(raw, cqrCap()), 1, 1000);
 }
 
+/* Valor fraccionario con el mismo techo de hitos; sirve para mostrar el avance temprano.
+   Escala continua 1..1000: 1 + 0,999·puntos (con 0 puntos = 1, con 1000 puntos = 1000), de modo que ya los primeros
+   puntos de práctica mueven el número en vez de quedarse en el suelo de 1. computeCQR() no cambia (entero). */
+function computeCQRPrecise(today){
+  return clamp(Math.min(1+0.999*cqrPoints(today), cqrCap()), 1, 1000);
+}
+/* Texto del HUD/Perfil: un decimal por debajo de 20 ("3.4"); entero a partir de ahí. */
+function cqrDisplay(){
+  const p=computeCQRPrecise();
+  return p<19.95 ? p.toFixed(1) : String(computeCQR());
+}
+function cqrPercentToNext(){
+  const m=nextMilestone(), p=computeCQRPrecise();
+  return {at:m.at, name:cqrBand(m.at).name, pct:clamp(Math.floor(p/m.at*100),0,99)};
+}
+
 function cqrBand(cqr){
   const n=clamp(Math.round(+cqr)||1,1,1000);
   for(let i=0;i<CQR_BANDS.length;i++) if(n>=CQR_BANDS[i].min && n<=CQR_BANDS[i].max) return Object.assign({}, CQR_BANDS[i]);
@@ -197,11 +213,14 @@ function cqrEtaText(){
 }
 function renderCqrHud(){
   const el=document.getElementById('hudCqr');
-  if(el) el.textContent=computeCQR();
+  if(el) el.textContent=cqrDisplay();
   const card=document.getElementById('cqrCard');
   if(card){
     const v=computeCQR(), b=cqrBand(v);
-    card.innerHTML='<div class="cqr-num">'+v+'</div><div class="cqr-info"><b>'+esc(b.name)+'</b><div class="tiny dim">'+esc(cqrEtaText())+'</div></div>';
+    const nx=cqrPercentToNext();
+    card.innerHTML='<div class="cqr-num">'+cqrDisplay()+'</div><div class="cqr-info"><b>'+esc(b.name)+'</b>'+
+      '<div class="tiny dim cqr-pct">'+nx.pct+' % hacia '+esc(nx.name)+'</div>'+
+      '<div class="tiny dim">'+esc(cqrEtaText())+'</div></div>';
   }
 }
 
