@@ -176,7 +176,7 @@ function checkHitos(){
     250:()=>bossDoneFor('data') && bossDoneFor('api'),
     450:()=>bossDoneFor('oop') && bossDoneFor('dbg') && projs>=6,
     700:()=>bossDoneFor('algo') && bossDoneFor('world') && bossDoneFor('js') && bossDoneFor('py'),
-    900:()=>TRACK_KEYS.every(t=>t==='lab'||bossDoneFor(t))
+    900:()=>TRACK_KEYS.every(t=>t==='lab'||t==='cero'||bossDoneFor(t))
   };
   HITO_KEYS.forEach(h=>{ if(!state.cqr.hitos[h]){ let ok=false; try{ ok=!!rules[h](); }catch(e){} if(ok) state.cqr.hitos[h]=true; } });
 }
@@ -263,9 +263,11 @@ function cqrDifficulty(beat, kind){
   return clamp(kind==='prod'?400+60*rung:200+50*rung,1,1000);
 }
 /* Punto de entrada común: beats de nivel, retos de jefe/proyecto y preguntas. */
+const CQR_WARMUP_TRACKS={cero:1};
 function cqrFromBeat(beat, ok, hinted){
   try{
     if(!beat || beat.type==='boss' || beat.type==='project') return;
+    if(CQR_WARMUP_TRACKS[beat.track||(beat.q&&beat.q.track)]) return;   // «Primeros pasos» es calentamiento: no suma al CQR
     const kind=cqrKind(beat);
     let d=cqrDifficulty(beat, kind);
     if(hinted) d=Math.round(d*0.6);

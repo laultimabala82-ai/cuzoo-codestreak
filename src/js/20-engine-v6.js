@@ -17,6 +17,7 @@ function isUnlocked(level, prevLevel){
 /* Orden clásico: primer nodo sin completar en el orden de las islas. */
 function legacyNextLevel(){
   for(const t of TRACK_KEYS){
+    if(t==='cero' && !ceroActive()) continue;
     const ls = trackLevels(t);
     for(let i=0;i<ls.length;i++){
       const p = state.progress[ls[i].id];
@@ -25,8 +26,23 @@ function legacyNextLevel(){
   }
   return null;
 }
+/* Isla «Primeros pasos» (cero): se recomienda primero a quien empieza de cero. Deja de empujarla quien ya
+   avanzó en otra isla o hizo la prueba de colocación (que puede saltarla). Sigue en el mapa para quien quiera. */
+function ceroActive(){
+  if(!TRACKS.cero) return false;
+  const ls = trackLevels('cero');
+  if(!ls.some(l=>!(state.progress[l.id]||{}).done)) return false;
+  if(state.placement && state.placement.done) return false;
+  return !LEVELS.some(l=>l.track!=='cero' && (state.progress[l.id]||{}).done);
+}
+function ceroNextLevel(){
+  const ls = trackLevels('cero');
+  for(let i=0;i<ls.length;i++) if(!(state.progress[ls[i].id]||{}).done) return {level:ls[i], track:'cero', index:i};
+  return null;
+}
 /* Ruta enfocada (64-placement.js) salvo que se desactive en Ajustes; sin ruta, orden clásico. */
 function nextLevel(){
+  if(ceroActive()) return ceroNextLevel();
   if(state.settings && state.settings.focus===false) return legacyNextLevel();
   let n=null;
   if(typeof focusedNextLevel==='function'){ try{ n=focusedNextLevel(); }catch(e){ console.warn('ruta enfocada', e); } }
@@ -40,6 +56,7 @@ function trackProgress(t){
 }
 /* Historias de isla (2 frases, Bit el robot). Se muestran una vez al abrir la isla. */
 const TRACK_STORY = {
+  cero:'¡Bienvenida, bienvenido! Bit te enseña desde cero: qué es un programa, qué es una variable y cómo se leen los errores. Sin prisas y con ejemplos de la vida diaria.',
   core:'Bit despierta en la Isla Fundamentos con un tornillo suelto y muchas ganas de aprender. Ayúdale a entender variables y lógica: ¡son los ladrillos de todo lo demás!',
   js:'En la Isla JavaScript todo se mueve: botones que saltan y páginas que reaccionan. Bit ha encontrado una chispa amarilla y no sabe qué hace, ¿le enseñas?',
   py:'La Isla Python es tranquila y está llena de serpientes amistosas que odian el desorden. Bit promete escribir código tan limpio que hasta ellas lo entenderán.',
@@ -123,7 +140,8 @@ function renderMap(){
             'data-level="'+l.id+'" aria-label="'+esc(l.title)+'" '+(unlocked?'':'aria-disabled="true"')+'>'+
             '<span class="idx">'+(i+1)+'</span><span class="em">'+(l.boss?'👑':l.icon)+'</span>'+
           '</button>'+
-          '<div class="stars'+(mastered?' mastered':'')+'">'+stars+'</div>';
+          '<div class="stars'+(mastered?' mastered':'')+'">'+stars+'</div>'+
+          (isNext?'<span class="next-tag" aria-hidden="true">'+(state.levelsDone>0?'Siguiente paso':'Empieza aquí')+'</span>':'');
         track.appendChild(step);
       });
       sec.appendChild(track);
@@ -137,7 +155,8 @@ function renderMap(){
     frag.appendChild(sec);
   });
   box.appendChild(frag);
-  $('#btnContinue').textContent = nxt ? ('▶ Continuar: '+nxt.level.title) : '🎉 ¡Aventura completada!';
+  $('#btnContinue').textContent = nxt ? ((state.levelsDone>0?'▶ Siguiente paso: ':'▶ Empieza aquí: ')+nxt.level.title) : '🎉 ¡Aventura completada!';
+  $('#btnContinue').classList.toggle('pulse-next', !!nxt);
   $('#btnContinue').disabled = !nxt;
   if(typeof renderBonusBanner==='function') renderBonusBanner();
   if(typeof renderFocusBanner==='function') renderFocusBanner();
@@ -167,7 +186,7 @@ $('#btnQuick').addEventListener('click', ()=>{
   const due = dueCards();
   if(due.length) runSession(due.slice(0,5).map(reviewBeat), {title:'Reto rápido', onEnd:()=>go('play')});
   else {
-    const t = TRACK_KEYS.find(k=>trackProgress(k).done<trackLevels(k).total) || 'core';
+    const t = TRACK_KEYS.find(k=>(k!=='cero'||ceroActive()) && trackProgress(k).done<trackLevels(k).total) || 'core';
     const ls = trackLevels(t).filter(l=>!(state.progress[l.id]||{}).done);
     const l = ls[0];
     if(l) startLevel(l.id); else mascotSay('sleep','Nada pendiente por ahora.');
@@ -210,6 +229,7 @@ function nextBeat(){
   const def = BEAT_TYPES[b.type];
   if(!def){ console.warn('beat desconocido: '+b.type); runner.i++; return nextBeat(); }
   def(b, makeBeatCtx(b));
+  if(typeof uxBeatShown==='function'){ try{ uxBeatShown(b); }catch(e){ console.warn('ux', e); } }
 }
 /* ctx de un beat registrado: body = #rBody del runner; done es idempotente por beat */
 function makeBeatCtx(beat){
@@ -572,13 +592,13 @@ function startLevel(id){
    ============================================================ */
 function renderPlay(){
   const missions=[
-    {ic:'⚡', t:'Calentamiento 10 min', d:'Juega 10 minutos seguidos', r:'+100 XP', done:state.presenceToday, act:()=>toast('Sigue jugando: el contador va solo ⏱','info')},
-    {ic:'🧩', t:'Repaso SM-2', d:dueCards().length+' tarjetas pendientes', r:'XP según dominio', done:dueCards().length===0, act:()=>runReview()},
-    {ic:'🗺️', t:'Aventura', d:'Continúa tu mapa', r:'⭐ y gemas', done:false, act:()=>go('map')},
-    {ic:'⌨️', t:'Modo escribidor', d:'3 retos de código', r:'+40-80 XP c/u', done:state.codeDate===todayStr()&&(state.codeCount||0)>=3, act:()=>runCodeChallenge()},
-    {ic:'🤖', t:'Mundo vivo', d:'Programa a Bit hasta la meta', r:'⭐ y gemas', done:trackLevels('world').length>0&&trackProgress('world').done>=trackLevels('world').length, act:()=>{ const l=trackLevels('world').filter(x=>!(state.progress[x.id]||{}).done)[0]; if(l){ markStorySeen('world'); startLevel(l.id); } else openIsland('world'); }},
-    {ic:'🧪', t:'Laboratorio', d:'Mini-proyectos que puedes enseñar', r:'Insignias', done:false, act:()=>openIsland('lab')},
-    {ic:'🛠️', t:'Desafío de práctica', d:'Problema real para resolver', r:'+60-100 XP', done:(state.drillsDate===todayStr()&&state.drillsToday>=1), act:()=>openDrill()},
+    {ic:'⚡', t:'Calentamiento 10 min', d:'Juega 10 minutos seguidos; el contador va solo', r:'+100 XP', done:state.presenceToday, act:()=>toast('Sigue jugando: el contador va solo ⏱','info')},
+    {ic:'🧩', t:'Repaso SM-2', d:dueCards().length+' tarjetas para no olvidar lo aprendido', r:'XP según dominio', done:dueCards().length===0, act:()=>runReview()},
+    {ic:'🗺️', t:'Aventura', d:'Vuelve al mapa y sigue con tu siguiente misión', r:'⭐ y gemas', done:false, act:()=>go('map')},
+    {ic:'⌨️', t:'Modo escribidor', d:'3 retos donde escribes código tú mismo', r:'+40-80 XP c/u', done:state.codeDate===todayStr()&&(state.codeCount||0)>=3, act:()=>runCodeChallenge()},
+    {ic:'🤖', t:'Mundo vivo', d:'Dale órdenes a Bit con código hasta que llegue a la meta', r:'⭐ y gemas', done:trackLevels('world').length>0&&trackProgress('world').done>=trackLevels('world').length, act:()=>{ const l=trackLevels('world').filter(x=>!(state.progress[x.id]||{}).done)[0]; if(l){ markStorySeen('world'); startLevel(l.id); } else openIsland('world'); }},
+    {ic:'🧪', t:'Laboratorio', d:'Construye mini-proyectos que puedes enseñar', r:'Insignias', done:false, act:()=>openIsland('lab')},
+    {ic:'🛠️', t:'Desafío de práctica', d:'Un problema real para resolver con tu código', r:'+60-100 XP', done:(state.drillsDate===todayStr()&&state.drillsToday>=1), act:()=>openDrill()},
   ];
   const ml=$('#missionList'); ml.innerHTML='';
   missions.forEach(m=>{
@@ -819,6 +839,7 @@ function buildQuestionsRaw(gameId){
 }
 function renderArena(){
   const root=$('#arenaRoot');
+  if(typeof uxArenaHelp==='function') uxArenaHelp();
   if(arena.mode===null){
     root.innerHTML =
       '<div class="card tight" style="margin-bottom:12px"><h4 style="font-size:var(--fs-md);margin-bottom:10px">🤖 Contra el bot</h4>'+
@@ -1406,7 +1427,7 @@ function greet(){
   const lastSeen = prevSeenDays();
   const sub=$('#mapSub');
   if(!state.levelsDone && !state.totalQuizzes){
-    sub.textContent='Tu aventura empieza aquí: cada nodo es un reto corto, sin muros de texto y sin teclear sintaxis.';
+    sub.textContent='Pulsa el botón verde «Empieza aquí». Cada misión es corta: lees, pruebas tú y te cuento si está bien.';
   } else if(lastSeen>=2){
     sub.textContent='Han pasado '+lastSeen+' días. No pasa nada: elige el reto más corto y vuelve a entrar sin culpa.';
   } else if(n){
@@ -1435,6 +1456,7 @@ function boot(){
   save();
   setInterval(()=>{ greet(); }, 60000);
   setInterval(()=>{ renderTimer(); }, 5000);
+  if(typeof tourMaybeStart==='function') tourMaybeStart();
   if(state.migratedFrom){
     toast('⬆ Progreso migrado desde CodeStreak v5','info',4000);
     state.migratedFrom=null; save();

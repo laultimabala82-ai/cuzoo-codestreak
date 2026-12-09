@@ -70,8 +70,8 @@ function freshState(){
     codeCount:0, codeDate:null, drillsToday:0, drillsDate:null,
     arenaDay:null, arenaCount:0, arenaWins:0,
     createdAt:Date.now(), lastSeen:Date.now(),
-    settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600, intensive:false, focus:true},
-    seenIntro:false,
+    settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600, intensive:false, focus:true, tourDone:false},
+    help:{seen:{}}, seenIntro:false,
     rung:{}, rungStreak:{}, bonus:{date:null,open:false,chests:0,xpEarned:0}, chestPity:0,
     sessionStart:0, lastBreakAt:0, blocks:{date:null,count:0,workSec:0}, projects:{}, worldProgress:{}, cqr:{peak:0, hitos:{}}, concepts:{}, placement:null, squad:{code:null,name:'',ghosts:[],friends:[],league:{},lastRun:null}, habit:{plan:null,pledge:null,remind:false,lastWelcome:null}, metrics:{sessions:{},signals:{},suggested:{},cqr:{}}, schema:7
   };
@@ -234,6 +234,10 @@ function load(){
   st.goalSeconds = state.goalSeconds||3600;
   st.intensive = st.intensive===true;
   st.focus = st.focus!==false;
+  st.tourDone = st.tourDone===true;
+  /* V9 UX: perfiles que ya tenían progreso antes de la bienvenida y los consejos no los reciben solos. */
+  if(saved && !('help' in saved) && (state.totalQuizzes>0 || state.xp>0 || state.levelsDone>0)){ st.tourDone = true; state.help = {seen:{}, skipAuto:true}; }
+  if(typeof helpMigrate==='function') helpMigrate(); else if(!state.help||typeof state.help!=='object') state.help={seen:{}};
   if(!state.placement || typeof state.placement!=='object' || Array.isArray(state.placement)) state.placement=null;
   if(!state.blocks || typeof state.blocks!=='object' || Array.isArray(state.blocks)) state.blocks = {date:null,count:0,workSec:0};
   state.blocks.count = Math.max(0,+state.blocks.count||0); state.blocks.workSec = Math.max(0,+state.blocks.workSec||0);

@@ -92,11 +92,12 @@ window.startMiniGame = function(id, opts){
   document.addEventListener('keydown', g.onKey, true);
   o.querySelector('#mgQuit').onclick = closeMini;
   g.body = o.querySelector('#mgBody'); g.stat = o.querySelector('#mgStat'); g.bar = o.querySelector('#mgBar');
-  ({bugblitz:runBugBlitz, syntaxsprint:runSprint, towers:runTowers})[id](g);
+  const launch = ()=>({bugblitz:runBugBlitz, syntaxsprint:runSprint, towers:runTowers})[id](g);
+  if(typeof uxMiniHelp==='function') uxMiniHelp(o, id, launch); else launch();
 };
 
 function setBar(g, frac){ g.bar.style.width = Math.max(0, Math.min(1, frac))*100+'%'; }
-function tickEvery(g, fn){ g.iv = setInterval(()=>{ if(!g.dead) fn(); }, 100); }
+function tickEvery(g, fn){ g.iv = setInterval(()=>{ if(!g.dead && !g.paused) fn(); }, 100); }
 
 /* ---- resultados ---- */
 function finish(g, o){

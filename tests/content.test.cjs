@@ -13,7 +13,7 @@ async function validateContent() {
   const inRange = (n, len) => Number.isInteger(n) && n >= 0 && n < len;
   // Solo js/core se ejecutan: las salidas de predict de py/data (Python y SQL) NO se ejecutan
   // aqui y se verificaron a mano con python3/sqlite3 (informe de la tarea 16).
-  const JS_TRACKS = { js: 1, core: 1, api: 1, oop: 1, dbg: 1, algo: 1 };  // oop/dbg/algo: JS real (predicts y fill ejecutados)  // api: predicts de JSON son JS real; HTTP y async (runJS no captura logs diferidos) llevan jsCode:false y se verificaron con node
+  const JS_TRACKS = { cero: 1, js: 1, core: 1, api: 1, oop: 1, dbg: 1, algo: 1 };  // oop/dbg/algo: JS real (predicts y fill ejecutados)  // api: predicts de JSON son JS real; HTTP y async (runJS no captura logs diferidos) llevan jsCode:false y se verificaron con node
   const acts = Object.keys(ACTIVITIES).map((k) => ACTIVITIES[k]);
 
   // (a) ids únicos
@@ -358,7 +358,7 @@ test('volumen y escalera del paquete D (oop, dbg y algo)', { timeout: 60000 }, a
   } finally { await app.close(); }
 });
 
-test('volumen del paquete E (world y lab) y 12 pistas', { timeout: 60000 }, async () => {
+test('volumen del paquete E (world y lab) y 13 pistas (12 + cero)', { timeout: 60000 }, async () => {
   const app = await openApp();
   try {
     const r = await app.page.evaluate(() => {
@@ -366,8 +366,10 @@ test('volumen del paquete E (world y lab) y 12 pistas', { timeout: 60000 }, asyn
       if (ALL_QUESTIONS.length < 341) out.push('ALL_QUESTIONS.length=' + ALL_QUESTIONS.length + ' < 341');
       const newQ = ALL_QUESTIONS.filter((q) => /^n7-(world|lab)-/.test(q.id));
       if (newQ.length < 40) out.push('preguntas nuevas world/lab: ' + newQ.length + ' < 40');
-      const keys = ['core', 'js', 'py', 'css', 'data', 'api', 'oop', 'html', 'dbg', 'algo', 'world', 'lab'];
-      if (TRACK_KEYS.length !== 12) out.push('TRACK_KEYS.length=' + TRACK_KEYS.length);
+      const keys = ['cero', 'core', 'js', 'py', 'css', 'data', 'api', 'oop', 'html', 'dbg', 'algo', 'world', 'lab'];
+      // V9: 12 pistas del currículo + la isla de calentamiento 'cero' (Primeros pasos), que va primero en el mapa y no suma al CQR.
+      if (TRACK_KEYS.length !== 13) out.push('TRACK_KEYS.length=' + TRACK_KEYS.length);
+      if (TRACK_KEYS[0] !== 'cero') out.push('cero debe ser la primera isla del mapa');
       keys.forEach((k) => { if (!TRACKS[k]) out.push('falta la pista ' + k); });
       const wl = LEVELS.filter((l) => l.track === 'world');
       if (wl.length < 14) out.push('niveles world: ' + wl.length + ' < 14');

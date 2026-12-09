@@ -412,6 +412,19 @@ personas reales.** Sirven para comparar versiones y ordenar palancas, no para pr
   actividades, y los hitos 250+ del CQR están aproximados.
 - La Prueba de colocación y la ruta enfocada son heurísticas no calibradas con datos reales.
 
+### 11.3b V9: instrucciones para principiantes absolutos
+- Feedback: «no todos saben siquiera algo». Respuesta: maestro paciente (palabras sencillas, una idea cada vez, ejemplos
+  antes que jerga, nunca culpar). Piezas: bienvenida guiada, «Cómo se juega» por tipo, isla `cero`, Diccionario,
+  instrucciones dentro de los retos y guía del siguiente paso.
+- **Isla `cero` («Primeros pasos») y el CQR**: se añade con `addTrack(..., {first:true})` (va primero en el mapa y se
+  recomienda a quien no ha avanzado en otra isla ni hecho la colocación; la colocación puede saltarla). Es un
+  *calentamiento*: `CQR_WARMUP_TRACKS` la excluye de `cqrFromBeat` y de `levelConcepts`, y el hito 900 no exige su
+  jefe. Así el diseño de 160 conceptos queda intacto (`CONCEPTS` sigue en 12 pistas; `TRACK_KEYS` pasa a 13).
+- Estado nuevo y tolerante: `state.settings.tourDone` y `state.help = {seen:{tipo:true}, skipAuto?}`. Los perfiles con
+  progreso anterior no reciben bienvenida ni tarjetas solas (`skipAuto`); siguen teniendo el botón ❓.
+- Las pruebas automáticas silencian la bienvenida y las tarjetas con `localStorage['codequest_ux_off']='1'`
+  (`tests/helpers.cjs`, `muteUx`); `tests/ux.test.cjs` las prueba con `openApp({ux:true})`.
+
 ### 11.4 Qué validar con jugadores reales
 1. ¿Cuántas personas cumplen realmente la hora diaria y qué la rompe? (la adherencia manda en el modelo).
 2. ¿Llegan a CQR 100 en 2-5 semanas? ¿Qué proporción abandona y por qué (aburrimiento vs vida)? El export de

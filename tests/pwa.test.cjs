@@ -29,6 +29,7 @@ test('PWA: con el service worker registrado la app recarga sin conexión y el ma
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext();
+    await require('./helpers.cjs').muteUx(context);
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
@@ -43,7 +44,7 @@ test('PWA: con el service worker registrado la app recarga sin conexión y el ma
     await page.reload();
     await page.waitForSelector('section.island', { timeout: 15000 });
     assert.ok(await page.locator('section.island').first().isVisible(), 'el mapa debe verse sin conexión');
-    assert.strictEqual(await page.locator('section.island').count(), 12);
+    assert.strictEqual(await page.locator('section.island').count(), 13);
     assert.deepStrictEqual(errors.filter((e) => !/Failed to load resource.*net::ERR_INTERNET_DISCONNECTED/.test(e)), []);
   } finally { await browser.close(); srv.close(); }
 });

@@ -104,8 +104,10 @@ test('migracion desde un guardado sin concepts/cqr no lanza', T, () => withApp({
 test('todo enunciado y actividad mapea a un concepto valido de su pista', T, () => withApp({}, async ({ page }) => {
   const r = await page.evaluate(() => {
     const ids = new Set(CONCEPTS.map(c => c.id)); let bad = [], n = 0; const per = {};
-    ALL_QUESTIONS.forEach(q => { n++; const c = conceptForBeat({ type: 'q', q, id: q.id, track: q.track }); if (!ids.has(c) || c.split('.')[0] !== q.track) bad.push(q.id); per[c] = 1; });
-    Object.values(ACTIVITIES).forEach(a => { n++; const c = conceptForBeat(a); if (!ids.has(c) || c.split('.')[0] !== a.track) bad.push(a.id); per[c] = 1; });
+    ALL_QUESTIONS.filter(q => !CQR_WARMUP_TRACKS[q.track]).forEach(q => { n++; const c = conceptForBeat({ type: 'q', q, id: q.id, track: q.track }); if (!ids.has(c) || c.split('.')[0] !== q.track) bad.push(q.id); per[c] = 1; });
+    Object.values(ACTIVITIES).filter(a => !CQR_WARMUP_TRACKS[a.track]).forEach(a => { n++; const c = conceptForBeat(a); if (!ids.has(c) || c.split('.')[0] !== a.track) bad.push(a.id); per[c] = 1; });
+    // V9: la isla 'cero' (Primeros pasos) es calentamiento: ningún nivel suyo toca conceptos del CQR
+    LEVELS.filter(l => l.track === 'cero').forEach(l => { if (levelConcepts(l).length) bad.push('cero:' + l.id); });
     const exp = conceptForBeat({ type: 'code', concept: 'js.closures', track: 'py' });
     return { bad: bad.slice(0, 5), n, used: Object.keys(per).length, stable: conceptForBeat(ALL_QUESTIONS[3]) === conceptForBeat(ALL_QUESTIONS[3]), exp };
   });

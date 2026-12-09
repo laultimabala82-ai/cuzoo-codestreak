@@ -33,7 +33,7 @@ function addLevels(list){
 function addTrack(key, meta){
   if(TRACKS[key]) return;
   TRACKS[key] = meta;
-  TRACK_KEYS.push(key);
+  if(meta && meta.first) TRACK_KEYS.unshift(key); else TRACK_KEYS.push(key);   // first: la isla va antes que las demás en el mapa
   if(typeof state!=='undefined' && state){
     if(state.skills && state.skills[key]==null) state.skills[key]=0;
     if(state.lastPractice && !(key in state.lastPractice)) state.lastPractice[key]=null;

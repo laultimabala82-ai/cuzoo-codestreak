@@ -1,4 +1,4 @@
-/* Flujo de UI: mapa de 12 islas, historias, mundo vivo, perfil, insignias nuevas. */
+/* Flujo de UI: mapa de 13 islas (12 + Primeros pasos), historias, mundo vivo, perfil, insignias nuevas. */
 const test = require('node:test');
 const assert = require('node:assert');
 const { openApp } = require('./helpers.cjs');
@@ -15,11 +15,11 @@ async function checkNoOverflow(page, label) {
 for (const vp of VIEWPORTS) {
   const tag = vp.width + 'x' + vp.height;
 
-  test('mapa con 12 islas, historias una sola vez, sin desbordes (' + tag + ')', { timeout: 60000 }, async () => {
+  test('mapa con 13 islas, historias una sola vez, sin desbordes (' + tag + ')', { timeout: 60000 }, async () => {
     const app = await openApp({ viewport: vp });
     const { page } = app;
     try {
-      assert.strictEqual(await page.locator('section.island').count(), 12);
+      assert.strictEqual(await page.locator('section.island').count(), 13);
       await checkNoOverflow(page, 'mapa');
       const t0 = await page.evaluate(() => { const t = performance.now(); renderMap(); return performance.now() - t; });
       assert.ok(t0 < 100, 'renderMap tardo ' + t0);

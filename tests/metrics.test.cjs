@@ -7,6 +7,7 @@ const T = { timeout: 60000 };
 async function withApp(fn, opts = {}) {
   const browser = await chromium.launch();
   const context = await browser.newContext(opts.viewport ? { viewport: opts.viewport } : {});
+  await require('./helpers.cjs').muteUx(context);
   if (opts.seed) await context.addInitScript((seed) => { if (!localStorage.getItem('__seeded')) for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); }, opts.seed);
   const page = await context.newPage();
   const errors = [];

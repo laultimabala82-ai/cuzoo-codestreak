@@ -18,6 +18,7 @@ test('I6: una pestaña inactiva no pisa el progreso guardado por otra', T, async
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext();
+    await require('./helpers.cjs').muteUx(ctx);
     const a = await ctx.newPage(); const b = await ctx.newPage();
     const errs = [];
     for (const p of [a, b]) p.on('pageerror', (e) => errs.push(String(e)));
@@ -129,7 +130,7 @@ test('I8: una navegación 404 o 5xx no envenena la caché offline', T, async () 
   const base = 'http://127.0.0.1:' + srv.address().port;
   const browser = await chromium.launch();
   try {
-    const ctx = await browser.newContext(); const page = await ctx.newPage();
+    const ctx = await browser.newContext(); await require('./helpers.cjs').muteUx(ctx); const page = await ctx.newPage();
     await page.goto(base + '/index.html');
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await page.waitForFunction(async () => { const ks = await caches.keys(); if (!ks.length) return false; const c = await caches.open(ks[0]); return (await c.keys()).length >= 4; }, null, { timeout: 15000 });
@@ -145,7 +146,7 @@ test('I8: una navegación 404 o 5xx no envenena la caché offline', T, async () 
     await ctx.setOffline(true);
     await page.goto(base + '/index.html').catch(() => {});
     await page.waitForSelector('section.island', { timeout: 15000 });
-    assert.strictEqual(await page.locator('section.island').count(), 12);
+    assert.strictEqual(await page.locator('section.island').count(), 13);
   } finally { await browser.close(); srv.close(); }
 });
 
@@ -281,7 +282,8 @@ test('M11: el mundo salta la animación con Reducir movimiento', T, () => withAp
 test('M14: #play y #map abren esa pestaña al arrancar', T, async () => {
   const browser = await chromium.launch();
   try {
-    const page = await (await browser.newContext()).newPage();
+    const ctx2 = await browser.newContext(); await require('./helpers.cjs').muteUx(ctx2);
+    const page = await ctx2.newPage();
     await page.goto(INDEX_URL + '#play');
     assert.strictEqual(await page.evaluate(() => currentView), 'play');
     await page.goto(INDEX_URL + '#map'); await page.reload();

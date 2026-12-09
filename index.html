@@ -946,6 +946,102 @@ html[data-motion="off"] .bt-bar i,html[data-motion="off"] .bb-bar i{transition:n
 .mt-variety[hidden]{display:none}
 /* la tarjeta "¿Cómo estuvo?" no se superpone a los controles de un minijuego abierto */
 body:has(#miniGame) #sessCard,body:has(#overlay.on) #sessCard{display:none}
+/* ============================================================
+   V9 UX para principiantes: bienvenida, "Cómo se juega", diccionario,
+   franja de ayuda de los retos y siguiente paso del mapa.
+   Solo tokens de color de 05-tokens.css (contraste verificado).
+   ============================================================ */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ---- Siguiente paso en el mapa ---- */
+.map-step .next-tag{grid-column:var(--col);grid-row:1;justify-self:center;align-self:center;z-index:2;
+  transform:translate(8px,-8px);padding:3px 10px;border-radius:var(--r-pill,999px);background:var(--amber);color:var(--on-amber);
+  border:2px solid var(--ink);font-size:11px;line-height:14px;font-weight:900;white-space:nowrap;box-shadow:var(--shadow-1)}
+#btnContinue.pulse-next{min-height:48px}
+@media (prefers-reduced-motion:no-preference){
+  [data-motion="on"] #btnContinue.pulse-next{animation:uxPulse 2.6s ease-in-out infinite}
+}
+@keyframes uxPulse{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+
+/* ---- Botón ❓ Cómo se juega ---- */
+.ux-help-btn{min-height:46px;min-width:46px;padding:6px 12px;white-space:nowrap;flex:0 0 auto}
+.play-head .ux-help-btn{margin-left:auto}
+@media (max-width:420px){
+  .play-head{gap:6px}
+  .play-head .ux-help-btn{padding:6px 10px}
+  .play-head .ux-help-txt{font-size:12px}
+}
+
+/* ---- Franja de ayuda sobre el reto (en línea, nunca flotante) ---- */
+.ux-slot{display:flex;flex-direction:column;gap:10px;margin:0 0 var(--sp-4)}
+.ux-slot[hidden]{display:none}
+.coach,.beat-intro,.todo-line,.example-result,.steps-help{
+  border:2px solid var(--ink);border-radius:var(--r,14px);background:var(--surface-2);color:var(--text);padding:10px 12px;box-shadow:var(--shadow-1);line-height:1.5;font-size:var(--fs-md,15px)}
+.coach{background:color-mix(in srgb,var(--cyan) 16%,var(--surface));border-color:var(--cyan)}
+.coach-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.coach-top h4{font-size:var(--fs-md,15px);font-weight:900;margin:0;line-height:1.3}
+.coach p{margin:0 0 6px}
+.coach-visual{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;font-size:var(--fs-sm,13px);font-weight:800}
+.coach-visual span{padding:4px 10px;border-radius:var(--r-pill,999px);background:var(--surface);border:2px solid var(--ink)}
+.coach-visual i{font-style:normal;opacity:.75}
+.coach-ok{min-height:44px;min-width:44px;margin-top:4px}
+.beat-intro{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--amber) 14%,var(--surface))}
+.beat-intro p{margin:0}
+.bi-bit{flex:0 0 auto}
+.todo-line{background:color-mix(in srgb,var(--mint) 14%,var(--surface))}
+.example-result{background:var(--surface)}
+.example-result code{font-weight:800}
+.steps-help summary{cursor:pointer;font-weight:900;min-height:32px;display:flex;align-items:center}
+.steps-help ol{margin:6px 0 2px 20px;padding:0}
+.steps-help li{margin:3px 0}
+.bit-line{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 12px;border-radius:var(--r,14px);background:var(--surface-2);border:2px dashed var(--line-2);color:var(--text-2);font-size:var(--fs-sm,13px);line-height:1.45}
+.bl-bit{flex:0 0 auto}
+
+/* ---- Chips del diccionario ---- */
+.gloss{display:inline;background:transparent;color:var(--t-cyan);font:inherit;font-weight:800;border:0;border-bottom:2px dotted var(--t-cyan);padding:0 1px;cursor:pointer;min-height:0}
+.gloss:hover,.gloss:focus-visible{background:color-mix(in srgb,var(--cyan) 20%,transparent)}
+.gloss::after{content:'?';display:inline-block;font-size:.75em;font-weight:900;margin-left:2px;vertical-align:super}
+@media (pointer:coarse){.gloss{padding:6px 2px;margin:-6px 0}}
+
+/* ---- Diccionario (hoja propia) ---- */
+.gloss-overlay{align-items:center}
+.gloss-sheet{max-width:560px;max-height:88dvh;overflow-y:auto}
+.gl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:var(--sp-3)}
+.gl-head h3{margin:0}
+.gl-head .btn{min-width:44px;min-height:44px}
+.gl-search{width:100%;min-height:48px;margin:6px 0;font-size:16px;padding:8px 12px;box-sizing:border-box;border-radius:var(--r,14px);border:2px solid var(--ink);background:var(--surface);color:var(--text)}
+.gl-search::placeholder{color:var(--muted)}
+.gl-list{display:flex;flex-direction:column;gap:10px}
+.gl-item{border:2px solid var(--ink);border-radius:var(--r,14px);background:var(--surface);padding:10px 12px}
+.gl-item h4{margin:0 0 4px;font-size:var(--fs-md,15px);font-weight:900}
+.gl-item p{margin:0 0 4px;line-height:1.5;overflow-wrap:anywhere}
+.gl-ex span{font-weight:800}
+.gl-ex code{overflow-wrap:anywhere;white-space:pre-wrap}
+#glAll{min-height:44px;margin-top:10px}
+
+/* ---- Bienvenida ---- */
+.tour-overlay{align-items:center}
+.tour-sheet{max-width:480px;text-align:center}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tour-top .btn{min-height:44px;min-width:44px}
+.tour-bit{display:flex;justify-content:center;margin:4px 0 8px}
+.tour-sheet h3{justify-content:center;text-align:center;margin-bottom:var(--sp-3);outline:none}
+.tour-text{text-align:left}
+.tour-text p{margin:0 0 10px;font-size:var(--fs-lg,17px);line-height:1.55}
+.tour-dots{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.tour-dots i{width:10px;height:10px;border-radius:50%;background:var(--surface-3);border:2px solid var(--ink)}
+.tour-dots i.on{background:var(--amber)}
+.tour-actions{display:flex;gap:10px;justify-content:space-between;margin-top:var(--sp-3)}
+.tour-actions .btn{min-height:48px;min-width:44px;flex:1 1 0}
+.tour-actions .btn[hidden]{display:none}
+/* data-motion="off" = movimiento reducido (Ajustes); también se respeta la preferencia del sistema */
+[data-motion="off"] .tour-sheet,[data-motion="off"] .gloss-sheet{animation:none}
+@media (prefers-reduced-motion:reduce){.tour-sheet,.gloss-sheet{animation:none}}
+
+/* ---- Arena y minijuegos: tarjeta de ayuda ---- */
+#arenaHelp:empty{display:none}
+#arenaHelp{margin-bottom:var(--sp-3)}
+.mg-sheet .ux-slot{margin:0}
 </style>
 </head>
 
@@ -1011,10 +1107,12 @@ body:has(#miniGame) #sessCard,body:has(#overlay.on) #sessCard{display:none}
       <div class="grid g2 sect">
         <div class="card">
           <div class="card-title">🎯 Misiones de hoy <span class="spacer"></span></div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-3)">Pequeñas tareas del día. Toca una para empezar: cada una te da puntos (XP).</p>
           <div id="missionList"></div>
         </div>
         <div class="card">
           <div class="card-title">🧠 Repaso espaciado (SM-2)</div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-2)">Son preguntas de cosas que ya viste. Repasarlas a tiempo evita que se te olviden.</p>
           <div id="dueSummary" class="tiny dim" style="margin-bottom:var(--sp-3)"></div>
           <div id="dueTracks" style="display:flex;flex-direction:column;gap:6px;margin-bottom:var(--sp-4)"></div>
           <button class="btn btn-cyan btn-block" id="btnReview">🔄 Repasar ahora</button>
@@ -1050,6 +1148,7 @@ body:has(#miniGame) #sessCard,body:has(#overlay.on) #sessCard{display:none}
         </div>
         <div class="card">
           <div class="card-title">📈 Tu dominio</div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-3)">Cada cuadro es una isla. El número crece cuanto más practicas ese tema.</p>
           <div class="mastery" id="masteryGrid"></div>
           <p class="tiny muted" style="margin-top:var(--sp-3)">Sube respondiendo bien en el repaso espaciado de cada tema.</p>
         </div>
@@ -1059,8 +1158,9 @@ body:has(#miniGame) #sessCard,body:has(#overlay.on) #sessCard{display:none}
     <!-- ═══════════ ARENA ═══════════ -->
     <section class="view" id="view-arena" role="tabpanel" aria-label="Arena">
       <div class="card">
-        <div class="card-title">⚔️ Arena de Código</div>
+        <div class="card-title">⚔️ Arena de Código <span class="spacer"></span><button type="button" class="btn btn-ghost btn-sm ux-help-btn" id="arenaHelpBtn" aria-expanded="false" aria-controls="arenaHelp"><span aria-hidden="true">❓</span> <span class="ux-help-txt">Cómo se juega</span></button></div>
         <p class="tiny dim" style="margin-bottom:var(--sp-4)">Compite contra el bot o contra otra pestaña del mismo navegador (código de sala de 5 caracteres).</p>
+        <div id="arenaHelp"></div>
         <div id="arenaRoot"></div>
       </div>
     </section>
@@ -1078,6 +1178,11 @@ body:has(#miniGame) #sessCard,body:has(#overlay.on) #sessCard{display:none}
           <div class="heat" id="heatmap"></div>
           <p class="tiny muted" style="margin-top:var(--sp-3)">Cada casilla es un día de práctica. El marco dorado es hoy.</p>
         </div>
+      </div>
+      <div class="card sect">
+        <div class="card-title">📖 Diccionario</div>
+        <p class="tiny dim" style="margin-bottom:var(--sp-3)">¿Una palabra rara? Aquí están más de 50 términos de programación explicados con calma y con un ejemplo. Funciona sin conexión.</p>
+        <button type="button" class="btn btn-cyan" id="btnGlossaryProfile" data-open-glossary>📖 Abrir el diccionario</button>
       </div>
       <div class="card sect">
         <div class="card-title">💪 Fortalezas por isla</div>
@@ -1159,6 +1264,21 @@ body:has(#miniGame) #sessCard,body:has(#overlay.on) #sessCard{display:none}
         </div>
       </div>
 
+      <div class="card sect">
+        <div class="card-title">🧭 Ayuda</div>
+        <div class="set-row">
+          <div class="lbl"><b>Ver la bienvenida otra vez</b><span>Un recorrido de 5 pasos con Bit para recordar cómo funciona todo.</span></div>
+          <button class="btn btn-ghost btn-sm" id="btnTour">Ver la bienvenida otra vez</button>
+        </div>
+        <div class="set-row">
+          <div class="lbl"><b>Diccionario</b><span>Palabras de programación explicadas con calma. Con buscador.</span></div>
+          <button class="btn btn-ghost btn-sm" id="btnGlossarySettings" data-open-glossary>📖 Abrir</button>
+        </div>
+        <div class="set-row">
+          <div class="lbl"><b>Consejos de cada actividad</b><span>Vuelve a ver la tarjeta «Cómo se juega» la próxima vez que salga cada tipo de reto. También tienes el botón ❓ en cada reto.</span></div>
+          <button class="btn btn-ghost btn-sm" id="btnHelpReset">Mostrar de nuevo</button>
+        </div>
+      </div>
       <div class="grid g2 sect">
         <div class="card">
           <div class="card-title">💾 Tus datos</div>
@@ -1263,8 +1383,8 @@ function freshState(){
     codeCount:0, codeDate:null, drillsToday:0, drillsDate:null,
     arenaDay:null, arenaCount:0, arenaWins:0,
     createdAt:Date.now(), lastSeen:Date.now(),
-    settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600, intensive:false, focus:true},
-    seenIntro:false,
+    settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600, intensive:false, focus:true, tourDone:false},
+    help:{seen:{}}, seenIntro:false,
     rung:{}, rungStreak:{}, bonus:{date:null,open:false,chests:0,xpEarned:0}, chestPity:0,
     sessionStart:0, lastBreakAt:0, blocks:{date:null,count:0,workSec:0}, projects:{}, worldProgress:{}, cqr:{peak:0, hitos:{}}, concepts:{}, placement:null, squad:{code:null,name:'',ghosts:[],friends:[],league:{},lastRun:null}, habit:{plan:null,pledge:null,remind:false,lastWelcome:null}, metrics:{sessions:{},signals:{},suggested:{},cqr:{}}, schema:7
   };
@@ -1427,6 +1547,10 @@ function load(){
   st.goalSeconds = state.goalSeconds||3600;
   st.intensive = st.intensive===true;
   st.focus = st.focus!==false;
+  st.tourDone = st.tourDone===true;
+  /* V9 UX: perfiles que ya tenían progreso antes de la bienvenida y los consejos no los reciben solos. */
+  if(saved && !('help' in saved) && (state.totalQuizzes>0 || state.xp>0 || state.levelsDone>0)){ st.tourDone = true; state.help = {seen:{}, skipAuto:true}; }
+  if(typeof helpMigrate==='function') helpMigrate(); else if(!state.help||typeof state.help!=='object') state.help={seen:{}};
   if(!state.placement || typeof state.placement!=='object' || Array.isArray(state.placement)) state.placement=null;
   if(!state.blocks || typeof state.blocks!=='object' || Array.isArray(state.blocks)) state.blocks = {date:null,count:0,workSec:0};
   state.blocks.count = Math.max(0,+state.blocks.count||0); state.blocks.workSec = Math.max(0,+state.blocks.workSec||0);
@@ -2286,6 +2410,7 @@ function isUnlocked(level, prevLevel){
 /* Orden clásico: primer nodo sin completar en el orden de las islas. */
 function legacyNextLevel(){
   for(const t of TRACK_KEYS){
+    if(t==='cero' && !ceroActive()) continue;
     const ls = trackLevels(t);
     for(let i=0;i<ls.length;i++){
       const p = state.progress[ls[i].id];
@@ -2294,8 +2419,23 @@ function legacyNextLevel(){
   }
   return null;
 }
+/* Isla «Primeros pasos» (cero): se recomienda primero a quien empieza de cero. Deja de empujarla quien ya
+   avanzó en otra isla o hizo la prueba de colocación (que puede saltarla). Sigue en el mapa para quien quiera. */
+function ceroActive(){
+  if(!TRACKS.cero) return false;
+  const ls = trackLevels('cero');
+  if(!ls.some(l=>!(state.progress[l.id]||{}).done)) return false;
+  if(state.placement && state.placement.done) return false;
+  return !LEVELS.some(l=>l.track!=='cero' && (state.progress[l.id]||{}).done);
+}
+function ceroNextLevel(){
+  const ls = trackLevels('cero');
+  for(let i=0;i<ls.length;i++) if(!(state.progress[ls[i].id]||{}).done) return {level:ls[i], track:'cero', index:i};
+  return null;
+}
 /* Ruta enfocada (64-placement.js) salvo que se desactive en Ajustes; sin ruta, orden clásico. */
 function nextLevel(){
+  if(ceroActive()) return ceroNextLevel();
   if(state.settings && state.settings.focus===false) return legacyNextLevel();
   let n=null;
   if(typeof focusedNextLevel==='function'){ try{ n=focusedNextLevel(); }catch(e){ console.warn('ruta enfocada', e); } }
@@ -2309,6 +2449,7 @@ function trackProgress(t){
 }
 /* Historias de isla (2 frases, Bit el robot). Se muestran una vez al abrir la isla. */
 const TRACK_STORY = {
+  cero:'¡Bienvenida, bienvenido! Bit te enseña desde cero: qué es un programa, qué es una variable y cómo se leen los errores. Sin prisas y con ejemplos de la vida diaria.',
   core:'Bit despierta en la Isla Fundamentos con un tornillo suelto y muchas ganas de aprender. Ayúdale a entender variables y lógica: ¡son los ladrillos de todo lo demás!',
   js:'En la Isla JavaScript todo se mueve: botones que saltan y páginas que reaccionan. Bit ha encontrado una chispa amarilla y no sabe qué hace, ¿le enseñas?',
   py:'La Isla Python es tranquila y está llena de serpientes amistosas que odian el desorden. Bit promete escribir código tan limpio que hasta ellas lo entenderán.',
@@ -2392,7 +2533,8 @@ function renderMap(){
             'data-level="'+l.id+'" aria-label="'+esc(l.title)+'" '+(unlocked?'':'aria-disabled="true"')+'>'+
             '<span class="idx">'+(i+1)+'</span><span class="em">'+(l.boss?'👑':l.icon)+'</span>'+
           '</button>'+
-          '<div class="stars'+(mastered?' mastered':'')+'">'+stars+'</div>';
+          '<div class="stars'+(mastered?' mastered':'')+'">'+stars+'</div>'+
+          (isNext?'<span class="next-tag" aria-hidden="true">'+(state.levelsDone>0?'Siguiente paso':'Empieza aquí')+'</span>':'');
         track.appendChild(step);
       });
       sec.appendChild(track);
@@ -2406,7 +2548,8 @@ function renderMap(){
     frag.appendChild(sec);
   });
   box.appendChild(frag);
-  $('#btnContinue').textContent = nxt ? ('▶ Continuar: '+nxt.level.title) : '🎉 ¡Aventura completada!';
+  $('#btnContinue').textContent = nxt ? ((state.levelsDone>0?'▶ Siguiente paso: ':'▶ Empieza aquí: ')+nxt.level.title) : '🎉 ¡Aventura completada!';
+  $('#btnContinue').classList.toggle('pulse-next', !!nxt);
   $('#btnContinue').disabled = !nxt;
   if(typeof renderBonusBanner==='function') renderBonusBanner();
   if(typeof renderFocusBanner==='function') renderFocusBanner();
@@ -2436,7 +2579,7 @@ $('#btnQuick').addEventListener('click', ()=>{
   const due = dueCards();
   if(due.length) runSession(due.slice(0,5).map(reviewBeat), {title:'Reto rápido', onEnd:()=>go('play')});
   else {
-    const t = TRACK_KEYS.find(k=>trackProgress(k).done<trackLevels(k).total) || 'core';
+    const t = TRACK_KEYS.find(k=>(k!=='cero'||ceroActive()) && trackProgress(k).done<trackLevels(k).total) || 'core';
     const ls = trackLevels(t).filter(l=>!(state.progress[l.id]||{}).done);
     const l = ls[0];
     if(l) startLevel(l.id); else mascotSay('sleep','Nada pendiente por ahora.');
@@ -2479,6 +2622,7 @@ function nextBeat(){
   const def = BEAT_TYPES[b.type];
   if(!def){ console.warn('beat desconocido: '+b.type); runner.i++; return nextBeat(); }
   def(b, makeBeatCtx(b));
+  if(typeof uxBeatShown==='function'){ try{ uxBeatShown(b); }catch(e){ console.warn('ux', e); } }
 }
 /* ctx de un beat registrado: body = #rBody del runner; done es idempotente por beat */
 function makeBeatCtx(beat){
@@ -2841,13 +2985,13 @@ function startLevel(id){
    ============================================================ */
 function renderPlay(){
   const missions=[
-    {ic:'⚡', t:'Calentamiento 10 min', d:'Juega 10 minutos seguidos', r:'+100 XP', done:state.presenceToday, act:()=>toast('Sigue jugando: el contador va solo ⏱','info')},
-    {ic:'🧩', t:'Repaso SM-2', d:dueCards().length+' tarjetas pendientes', r:'XP según dominio', done:dueCards().length===0, act:()=>runReview()},
-    {ic:'🗺️', t:'Aventura', d:'Continúa tu mapa', r:'⭐ y gemas', done:false, act:()=>go('map')},
-    {ic:'⌨️', t:'Modo escribidor', d:'3 retos de código', r:'+40-80 XP c/u', done:state.codeDate===todayStr()&&(state.codeCount||0)>=3, act:()=>runCodeChallenge()},
-    {ic:'🤖', t:'Mundo vivo', d:'Programa a Bit hasta la meta', r:'⭐ y gemas', done:trackLevels('world').length>0&&trackProgress('world').done>=trackLevels('world').length, act:()=>{ const l=trackLevels('world').filter(x=>!(state.progress[x.id]||{}).done)[0]; if(l){ markStorySeen('world'); startLevel(l.id); } else openIsland('world'); }},
-    {ic:'🧪', t:'Laboratorio', d:'Mini-proyectos que puedes enseñar', r:'Insignias', done:false, act:()=>openIsland('lab')},
-    {ic:'🛠️', t:'Desafío de práctica', d:'Problema real para resolver', r:'+60-100 XP', done:(state.drillsDate===todayStr()&&state.drillsToday>=1), act:()=>openDrill()},
+    {ic:'⚡', t:'Calentamiento 10 min', d:'Juega 10 minutos seguidos; el contador va solo', r:'+100 XP', done:state.presenceToday, act:()=>toast('Sigue jugando: el contador va solo ⏱','info')},
+    {ic:'🧩', t:'Repaso SM-2', d:dueCards().length+' tarjetas para no olvidar lo aprendido', r:'XP según dominio', done:dueCards().length===0, act:()=>runReview()},
+    {ic:'🗺️', t:'Aventura', d:'Vuelve al mapa y sigue con tu siguiente misión', r:'⭐ y gemas', done:false, act:()=>go('map')},
+    {ic:'⌨️', t:'Modo escribidor', d:'3 retos donde escribes código tú mismo', r:'+40-80 XP c/u', done:state.codeDate===todayStr()&&(state.codeCount||0)>=3, act:()=>runCodeChallenge()},
+    {ic:'🤖', t:'Mundo vivo', d:'Dale órdenes a Bit con código hasta que llegue a la meta', r:'⭐ y gemas', done:trackLevels('world').length>0&&trackProgress('world').done>=trackLevels('world').length, act:()=>{ const l=trackLevels('world').filter(x=>!(state.progress[x.id]||{}).done)[0]; if(l){ markStorySeen('world'); startLevel(l.id); } else openIsland('world'); }},
+    {ic:'🧪', t:'Laboratorio', d:'Construye mini-proyectos que puedes enseñar', r:'Insignias', done:false, act:()=>openIsland('lab')},
+    {ic:'🛠️', t:'Desafío de práctica', d:'Un problema real para resolver con tu código', r:'+60-100 XP', done:(state.drillsDate===todayStr()&&state.drillsToday>=1), act:()=>openDrill()},
   ];
   const ml=$('#missionList'); ml.innerHTML='';
   missions.forEach(m=>{
@@ -3088,6 +3232,7 @@ function buildQuestionsRaw(gameId){
 }
 function renderArena(){
   const root=$('#arenaRoot');
+  if(typeof uxArenaHelp==='function') uxArenaHelp();
   if(arena.mode===null){
     root.innerHTML =
       '<div class="card tight" style="margin-bottom:12px"><h4 style="font-size:var(--fs-md);margin-bottom:10px">🤖 Contra el bot</h4>'+
@@ -3675,7 +3820,7 @@ function greet(){
   const lastSeen = prevSeenDays();
   const sub=$('#mapSub');
   if(!state.levelsDone && !state.totalQuizzes){
-    sub.textContent='Tu aventura empieza aquí: cada nodo es un reto corto, sin muros de texto y sin teclear sintaxis.';
+    sub.textContent='Pulsa el botón verde «Empieza aquí». Cada misión es corta: lees, pruebas tú y te cuento si está bien.';
   } else if(lastSeen>=2){
     sub.textContent='Han pasado '+lastSeen+' días. No pasa nada: elige el reto más corto y vuelve a entrar sin culpa.';
   } else if(n){
@@ -3704,6 +3849,7 @@ function boot(){
   save();
   setInterval(()=>{ greet(); }, 60000);
   setInterval(()=>{ renderTimer(); }, 5000);
+  if(typeof tourMaybeStart==='function') tourMaybeStart();
   if(state.migratedFrom){
     toast('⬆ Progreso migrado desde CodeStreak v5','info',4000);
     state.migratedFrom=null; save();
@@ -4035,7 +4181,12 @@ function mountEditor(host, opts) {
     }
   }
   const onInput = () => { if (!busy) fire(); };
-  const onVV = () => { keepCaret(); if (bar.scrollIntoView) bar.scrollIntoView({ block: 'nearest' }); };
+  const onVV = () => {
+    keepCaret();
+    if (bar.scrollIntoView) bar.scrollIntoView({ block: 'nearest' });
+    // scrollIntoView puede dejar una fracción de píxel tapada por el teclado: se corrige con un scroll entero
+    try { const over = bar.getBoundingClientRect().bottom - (vv ? vv.height : window.innerHeight); if (over > 0 && over < 4) window.scrollBy(0, Math.ceil(over)); } catch (e) {}
+  };
   function vvAttach() { if (vv && !vvOn) { vv.addEventListener('resize', onVV); vv.addEventListener('scroll', onVV); vvOn = true; } }
   function vvDetach() { if (vv && vvOn) { vv.removeEventListener('resize', onVV); vv.removeEventListener('scroll', onVV); vvOn = false; } }
   const onFocus = () => { escaped = false; vvAttach(); if (root.scrollIntoView) root.scrollIntoView({ block: 'nearest' }); };
@@ -4119,7 +4270,7 @@ function addLevels(list){
 function addTrack(key, meta){
   if(TRACKS[key]) return;
   TRACKS[key] = meta;
-  TRACK_KEYS.push(key);
+  if(meta && meta.first) TRACK_KEYS.unshift(key); else TRACK_KEYS.push(key);   // first: la isla va antes que las demás en el mapa
   if(typeof state!=='undefined' && state){
     if(state.skills && state.skills[key]==null) state.skills[key]=0;
     if(state.lastPractice && !(key in state.lastPractice)) state.lastPractice[key]=null;
@@ -5160,6 +5311,578 @@ registerBeat('project', (beat, ctx) => {
   next();
 });
 })();
+/* ============================================================
+   DICCIONARIO (V9 UX): palabras clave explicadas con calma.
+   - GLOSSARY: término + definición en palabras sencillas + mini ejemplo.
+   - glossLink(term, label): devuelve el HTML de una "chip" ¿Qué significa?
+   - [[término]] o [[término|texto]] en una explicación (texto ya escapado) se
+     convierte en chip al mostrarse (glossify). Funciona sin conexión.
+   ============================================================ */
+const GLOSSARY = [
+ {id:'programa', term:'Programa', aka:['programas'], def:'Una lista de instrucciones que el ordenador sigue en orden, como una receta de cocina.', ex:'console.log("Hola");'},
+ {id:'codigo', term:'Código', aka:['código fuente'], def:'Las instrucciones de un programa escritas con letras y símbolos que el ordenador entiende.', ex:'let edad = 10;'},
+ {id:'lenguaje', term:'Lenguaje de programación', aka:['lenguaje','lenguajes'], def:'Un idioma especial para darle órdenes al ordenador. JavaScript, Python y SQL son lenguajes.', ex:'JavaScript'},
+ {id:'instruccion', term:'Instrucción', aka:['instrucciones','orden','órdenes'], def:'Una orden suelta que el ordenador hace. Un programa es una lista de instrucciones.', ex:'console.log("Hola");'},
+ {id:'algoritmo', term:'Algoritmo', aka:['algoritmos'], def:'Los pasos para resolver algo, pensados antes de escribir el código. Una receta es un algoritmo.', ex:'1) Abre la nevera 2) Saca un huevo 3) Cocínalo'},
+ {id:'ejecutar', term:'Ejecutar', aka:['correr','ejecución','ejecuta','ejecuto'], def:'Pedirle al ordenador que haga lo que dice el código. En CodeQuest se hace con el botón Probar o Ejecutar.', ex:'Pulsar «Probar»'},
+ {id:'consola', term:'Consola', aka:['salida','pantalla de salida'], def:'Una pantallita donde el programa escribe mensajes para ti.', ex:'console.log("Hola") escribe Hola en la consola'},
+ {id:'console.log', term:'console.log', aka:['log'], def:'La orden que muestra algo en la consola. Lo que pongas entre paréntesis es lo que aparece.', ex:'console.log("Hola");'},
+ {id:'editor', term:'Editor', aka:['editor de código'], def:'El cuadro donde escribes tu código. Tiene colores para que lo leas mejor y una barra de símbolos para el móvil.', ex:'El cuadro negro donde escribes'},
+ {id:'sintaxis', term:'Sintaxis', aka:['gramática'], def:'Las reglas de escritura de un lenguaje: dónde van las comillas, los paréntesis y el punto y coma.', ex:'console.log("Hola"); ← cada símbolo cuenta'},
+ {id:'comentario', term:'Comentario', aka:['comentarios'], def:'Una nota para personas dentro del código. El ordenador la ignora. En JavaScript empieza con //.', ex:'// Esto es una nota'},
+ {id:'variable', term:'Variable', aka:['variables'], def:'Una caja con nombre donde guardas un dato para usarlo después.', ex:'let edad = 10;'},
+ {id:'constante', term:'Constante', aka:['const','constantes'], def:'Una variable que no cambia después de crearla. Se crea con const.', ex:'const pi = 3.14;'},
+ {id:'let', term:'let', aka:[], def:'La palabra que crea una variable nueva. Significa «sea», como en «sea x igual a 5».', ex:'let puntos = 0;'},
+ {id:'asignacion', term:'Asignación', aka:['asignar','asigno'], def:'Guardar un valor dentro de una variable usando el signo =. No significa «igual» de mates: significa «guarda esto aquí».', ex:'puntos = 5;'},
+ {id:'valor', term:'Valor', aka:['valores','dato','datos'], def:'Lo que hay dentro de una variable: un número, un texto, un sí o un no…', ex:'En let edad = 10; el valor es 10'},
+ {id:'tipo', term:'Tipo de dato', aka:['tipo','tipos'], def:'La clase de cosa que es un valor: número, texto, sí/no… Cada tipo se comporta distinto.', ex:'5 es número, "5" es texto'},
+ {id:'numero', term:'Número', aka:['números','number'], def:'Un valor con el que puedes hacer cuentas. Se escribe sin comillas.', ex:'let vidas = 3;'},
+ {id:'cadena', term:'Texto (cadena)', aka:['texto','cadena','string','cadenas','textos'], def:'Letras y símbolos entre comillas. Aunque dentro haya un número, si tiene comillas es texto.', ex:'"Hola" o "7"'},
+ {id:'comillas', term:'Comillas', aka:[], def:'Los símbolos " " que rodean un texto. Avisan: «esto es texto, no una orden».', ex:'"Bit"'},
+ {id:'booleano', term:'Booleano (sí o no)', aka:['booleano','booleanos','boolean','true','false','verdadero','falso'], def:'Un valor con solo dos opciones: true (verdadero) o false (falso). Sirve para tomar decisiones.', ex:'let llueve = true;'},
+ {id:'operador', term:'Operador', aka:['operadores'], def:'Un símbolo que hace algo con valores: sumar, restar, comparar…', ex:'+  -  *  /  ===  >'},
+ {id:'concatenar', term:'Concatenar (pegar textos)', aka:['concatenación','concatena','pegar'], def:'Unir dos textos en uno. Se hace con el signo +.', ex:'"Ho" + "la" da "Hola"'},
+ {id:'comparacion', term:'Comparación', aka:['comparar','comparo'], def:'Preguntar si dos cosas son iguales, mayores o menores. El resultado es true o false.', ex:'5 > 3 es true'},
+ {id:'igualdad', term:'=== (igual de verdad)', aka:['===','igualdad estricta'], def:'Pregunta «¿son iguales?». No lo confundas con = que guarda un valor.', ex:'edad === 10'},
+ {id:'condicion', term:'Condición', aka:['condiciones','condicional'], def:'Una pregunta de sí o no que el programa se hace antes de decidir qué camino seguir.', ex:'edad >= 18'},
+ {id:'if', term:'if (si)', aka:['si','if/else'], def:'Significa «si». Haz esto solo si la condición es verdadera.', ex:'if (llueve) { … }'},
+ {id:'else', term:'else (si no)', aka:['si no','sino'], def:'El camino alternativo de un if: lo que se hace cuando la condición es falsa.', ex:'if (sol) { … } else { … }'},
+ {id:'bucle', term:'Bucle', aka:['bucles','ciclo','loop','repetir','repetición'], def:'Una forma de repetir instrucciones sin copiarlas muchas veces.', ex:'for (let i = 0; i < 3; i++) { … }'},
+ {id:'for', term:'for', aka:['bucle for'], def:'Un bucle que cuenta: tiene un inicio, una condición para seguir y un paso en cada vuelta.', ex:'for (let i = 1; i <= 3; i++)'},
+ {id:'while', term:'while (mientras)', aka:['bucle while'], def:'Un bucle que repite mientras una condición sea verdadera.', ex:'while (hambre) { comer(); }'},
+ {id:'iteracion', term:'Vuelta (iteración)', aka:['iteración','iteraciones','vuelta','vueltas'], def:'Cada vez que un bucle repite sus instrucciones.', ex:'Un bucle de 3 vueltas'},
+ {id:'bucleinfinito', term:'Bucle infinito', aka:['infinito'], def:'Un bucle que nunca termina porque su condición siempre es verdadera. Hay que evitarlo.', ex:'while (true) { }'},
+ {id:'funcion', term:'Función', aka:['funciones'], def:'Una receta con nombre: guardas unos pasos y los usas cuando quieras, las veces que quieras.', ex:'function saludar() { … }'},
+ {id:'llamar', term:'Llamar a una función', aka:['llamada','llamar','llamo','invocar'], def:'Usar una función ya creada, escribiendo su nombre con paréntesis.', ex:'saludar();'},
+ {id:'parametro', term:'Parámetro', aka:['parámetros','argumento','argumentos'], def:'Un dato que una función recibe para trabajar, como un ingrediente de la receta.', ex:'function doble(n) { … }'},
+ {id:'retorno', term:'Retorno (return)', aka:['return','devolver','devuelve','retornar'], def:'El resultado que una función entrega cuando termina.', ex:'return n * 2;'},
+ {id:'lista', term:'Lista (array)', aka:['array','arrays','listas','arreglo'], def:'Una fila de valores guardados juntos y en orden, entre corchetes.', ex:'["rojo", "azul", "verde"]'},
+ {id:'indice', term:'Índice', aka:['índice','posición','indices','índices'], def:'El número de posición de algo en una lista. Se empieza a contar desde 0.', ex:'colores[0] es "rojo"'},
+ {id:'objeto', term:'Objeto', aka:['objetos'], def:'Un grupo de datos con nombre, como una ficha: cada dato tiene una etiqueta.', ex:'{ nombre: "Ana", edad: 12 }'},
+ {id:'propiedad', term:'Propiedad', aka:['propiedades'], def:'Un dato dentro de un objeto, con su nombre.', ex:'ana.edad'},
+ {id:'metodo', term:'Método', aka:['métodos'], def:'Una función que pertenece a un objeto o a un valor. Se usa con un punto.', ex:'"hola".toUpperCase()'},
+ {id:'clase', term:'Clase', aka:['clases'], def:'El plano para fabricar objetos parecidos, como el molde de unas galletas.', ex:'class Perro { … }'},
+ {id:'error', term:'Error', aka:['errores','mensaje de error'], def:'Un aviso del ordenador de que algo no se pudo hacer. Es normal y te dice qué mirar.', ex:'nombre is not defined'},
+ {id:'bug', term:'Bug', aka:['bugs'], def:'Un fallo escondido en un programa que hace que no funcione como debería.', ex:'Un + que debía ser un -'},
+ {id:'depurar', term:'Depurar', aka:['depuración','depuro','debug'], def:'Buscar y arreglar los bugs de un programa, como un detective.', ex:'Leer línea a línea buscando el fallo'},
+ {id:'definir', term:'Definir', aka:['definida','definido','declarar','declaro'], def:'Crear algo (una variable o una función) para poder usarlo después.', ex:'let color = "rojo";'},
+ {id:'ambito', term:'Ámbito (scope)', aka:['scope','local','ámbito'], def:'La zona donde una variable existe. Una variable creada dentro de una función no se ve fuera.', ex:'Dentro de { } de una función'},
+ {id:'resto', term:'Resto (módulo %)', aka:['módulo','modulo','%'], def:'Lo que sobra al dividir. Sirve, por ejemplo, para saber si un número es par.', ex:'7 % 3 es 1'},
+ {id:'incremento', term:'Incremento (++)', aka:['++','incrementar','sumar uno'], def:'Sumarle 1 a una variable. Se escribe i++.', ex:'i++'},
+ {id:'null', term:'undefined / null', aka:['undefined','nulo','vacío'], def:'Significan «no hay valor todavía» o «está vacío». Ocurren, por ejemplo, si una función no devuelve nada.', ex:'let x;  // x es undefined'},
+ {id:'html', term:'HTML', aka:[], def:'El lenguaje que da estructura a las páginas web: títulos, párrafos, imágenes…', ex:'<h1>Hola</h1>'},
+ {id:'etiqueta', term:'Etiqueta (tag)', aka:['etiquetas','tag','tags'], def:'Una marca de HTML entre < >. Casi siempre se abre y se cierra.', ex:'<p>Texto</p>'},
+ {id:'atributo', term:'Atributo', aka:['atributos'], def:'Un dato extra dentro de una etiqueta HTML.', ex:'<img src="gato.png">'},
+ {id:'css', term:'CSS', aka:[], def:'El lenguaje que da estilo a una página: colores, tamaños y posiciones.', ex:'p { color: blue; }'},
+ {id:'selector', term:'Selector', aka:['selectores'], def:'En CSS, la parte que dice a qué elementos se aplica el estilo.', ex:'h1 { color: red; }  ← h1 es el selector'},
+ {id:'dom', term:'DOM', aka:[], def:'La página web convertida en un árbol de piezas que JavaScript puede leer y cambiar.', ex:'document.querySelector("h1")'},
+ {id:'navegador', term:'Navegador', aka:['browser'], def:'El programa con el que ves páginas web: Chrome, Firefox, Safari…', ex:'Chrome'},
+ {id:'evento', term:'Evento', aka:['eventos'], def:'Algo que pasa en una página: un clic, una tecla, un toque…', ex:'click'},
+ {id:'api', term:'API', aka:['apis'], def:'Una puerta para que un programa le pida datos o cosas a otro programa.', ex:'Pedir el tiempo de hoy a un servicio'},
+ {id:'json', term:'JSON', aka:[], def:'Una forma de escribir datos como texto para que los programas se los pasen. Se parece a un objeto.', ex:'{"nombre":"Ana"}'},
+ {id:'sql', term:'SQL', aka:[], def:'El lenguaje para hacerle preguntas a una base de datos.', ex:'SELECT nombre FROM alumnos;'},
+ {id:'basededatos', term:'Base de datos', aka:['bd','tabla'], def:'Un lugar organizado donde se guardan muchos datos, como una hoja de cálculo gigante.', ex:'Una tabla de alumnos'},
+ {id:'python', term:'Python', aka:[], def:'Un lenguaje de programación conocido por ser fácil de leer.', ex:'print("Hola")'},
+ {id:'javascript', term:'JavaScript', aka:['js'], def:'El lenguaje de las páginas web. Es el que usas en la mayoría de CodeQuest.', ex:'console.log("Hola");'},
+ {id:'test', term:'Prueba (test)', aka:['pruebas','tests'], def:'Una comprobación automática: el ordenador mira si tu código da el resultado esperado.', ex:'doble(2) debe dar 4'},
+ {id:'pista', term:'Pista', aka:['pistas'], def:'Una ayuda para cuando te atascas. Pedirla no es trampa: es aprender.', ex:'El botón 💡 Pista'},
+ {id:'parsons', term:'Ordenar líneas', aka:['parsons'], def:'Un reto donde el código viene desordenado y tú lo pones en el orden correcto.', ex:'Arrastrar líneas hasta que tengan sentido'},
+ {id:'xp', term:'XP (puntos de experiencia)', aka:['experiencia','puntos'], def:'Puntos que ganas por aprender. Solo sirven para celebrar tu avance: nunca se pierden.', ex:'+25 XP por acertar'},
+ {id:'racha', term:'Racha', aka:['rachas'], def:'Los días seguidos que has practicado. Si faltas un día, no pasa nada: se puede retomar.', ex:'🔥 3 días'},
+ {id:'cqr', term:'CQR', aka:[], def:'La medida de CodeQuest de cuánto sabes programar, de 1 a 1000. Sube con la práctica real.', ex:'CQR 120'}
+];
+
+const _glossNorm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const GLOSS_INDEX = (function(){
+  const m = {};
+  GLOSSARY.forEach(g=>{
+    [g.id, g.term].concat(g.aka||[]).forEach(k=>{ const n=_glossNorm(k); if(n && !m[n]) m[n]=g; });
+  });
+  return m;
+})();
+function glossFind(term){ return GLOSS_INDEX[_glossNorm(term)] || null; }
+/* Chip «¿Qué significa?» lista para insertar en HTML (el texto se escapa). */
+function glossLink(term, label){
+  const g = glossFind(term);
+  const txt = label!=null ? label : (g ? g.term : term);
+  if(!g) return esc(txt);
+  return '<button type="button" class="gloss" data-gloss="'+esc(g.id)+'" aria-label="'+esc(txt)+': ¿qué significa?">'+esc(txt)+'</button>';
+}
+/* Convierte marcadores [[término]] / [[término|texto]] dentro de los nodos de texto de root.
+   No toca código (pre, code, textarea, editor) ni las chips ya creadas. */
+const GLOSS_MARK = /\[\[[^\]|]+(?:\|[^\]]+)?\]\]/;
+function glossify(root){
+  if(!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode:n=>{
+    if(!GLOSS_MARK.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;   // solo marcadores válidos: nunca reescribe texto sin cambios (evitaría bucles del observador)
+    const p = n.parentElement;
+    if(!p || p.closest('pre,code,textarea,.ed,.gloss,script,style')) return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  const nodes = []; while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n=>{
+    const parts = n.nodeValue.split(/(\[\[[^\]]+\]\])/);
+    const frag = document.createDocumentFragment();
+    parts.forEach(p=>{
+      const m = /^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/.exec(p);
+      if(!m){ if(p) frag.appendChild(document.createTextNode(p)); return; }
+      const g = glossFind(m[1]);
+      const label = m[2] || m[1];
+      if(!g){ frag.appendChild(document.createTextNode(label)); return; }
+      const b = document.createElement('button');
+      b.type='button'; b.className='gloss'; b.dataset.gloss=g.id;
+      b.setAttribute('aria-label', label+': ¿qué significa?');
+      b.textContent = label;
+      frag.appendChild(b);
+    });
+    n.parentNode.replaceChild(frag, n);
+  });
+}
+/* Solo en textos explicativos (nunca en código: un [[0]] de un array no es un marcador). */
+const GLOSS_SAFE = '.beat-intro,.ex-note,.why,.fb,.q-detail,.code-hint,.todo-line,.q-text,.hint-line,.coach';
+function glossifyIn(root){
+  if(!root) return;
+  if(root.matches && root.matches(GLOSS_SAFE)) glossify(root);
+  root.querySelectorAll(GLOSS_SAFE).forEach(glossify);
+}
+/* Quita los marcadores de un texto (para usos sin HTML). */
+function glossStrip(s){ return String(s).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_,a,b)=>b||a); }
+
+/* ---------- Hoja del diccionario (su propio overlay: no pisa el reto en curso) ---------- */
+function glossEntryHTML(g, open){
+  return '<article class="gl-item" data-gl="'+esc(g.id)+'"'+(open?' data-open="1"':'')+'>'+
+    '<h4>'+esc(g.term)+'</h4><p>'+esc(g.def)+'</p>'+
+    '<p class="gl-ex"><span>Ejemplo:</span> <code>'+esc(g.ex)+'</code></p></article>';
+}
+function closeGloss(){
+  const d = document.getElementById('glossOverlay');
+  if(!d) return;
+  d.remove();
+  const f = window.__glossFocus; window.__glossFocus = null;
+  if(f && f.focus && document.contains(f)){ try{ f.focus(); }catch(e){} }
+}
+/* focusId: muestra primero ese término (desde una chip); sin él, el diccionario completo. */
+function openGlossary(focusId){
+  closeGloss();
+  window.__glossFocus = document.activeElement;
+  const d = document.createElement('div');
+  d.id = 'glossOverlay'; d.className = 'overlay on gloss-overlay'; d.style.zIndex = '220'; d.dataset.ay = 'gloss';
+  const one = focusId ? GLOSSARY.filter(g=>g.id===focusId)[0] : null;
+  d.innerHTML = '<div class="sheet gloss-sheet" role="dialog" aria-modal="true" aria-labelledby="glTitle">'+
+    '<div class="gl-head"><h3 id="glTitle">📖 '+(one?'¿Qué significa?':'Diccionario')+'</h3>'+
+    '<button type="button" class="btn btn-ghost btn-sm" id="glClose" aria-label="Cerrar el diccionario">✕</button></div>'+
+    (one ? '<div id="glOne">'+glossEntryHTML(one,true)+'<button type="button" class="btn btn-sm" id="glAll">📖 Ver todo el diccionario</button></div>' : '')+
+    '<div id="glFull"'+(one?' hidden':'')+'>'+
+      '<p class="tiny dim">Palabras de programación explicadas con calma. Escribe para buscar.</p>'+
+      '<label class="sr-only" for="glSearch">Buscar una palabra</label>'+
+      '<input type="text" id="glSearch" class="gl-search" role="searchbox" enterkeyhint="search" placeholder="Buscar: variable, bucle, error…" autocomplete="off" autocapitalize="off" spellcheck="false" data-autofocus>'+
+      '<p class="tiny dim" id="glCount" role="status" aria-live="polite"></p>'+
+      '<div id="glList" class="gl-list"></div>'+
+    '</div></div>';
+  document.body.appendChild(d);
+  const list = d.querySelector('#glList'), inp = d.querySelector('#glSearch'), cnt = d.querySelector('#glCount');
+  const paint = ()=>{
+    const q = _glossNorm(inp.value);
+    const hits = GLOSSARY.filter(g=>!q || _glossNorm(g.term).indexOf(q)>=0 || (g.aka||[]).some(a=>_glossNorm(a).indexOf(q)>=0) || _glossNorm(g.def).indexOf(q)>=0)
+      .sort((a,b)=>{
+        const ta = q && (_glossNorm(a.term).indexOf(q)>=0 || (a.aka||[]).some(x=>_glossNorm(x).indexOf(q)>=0)) ? 0 : 1;
+        const tb = q && (_glossNorm(b.term).indexOf(q)>=0 || (b.aka||[]).some(x=>_glossNorm(x).indexOf(q)>=0)) ? 0 : 1;
+        return ta-tb || _glossNorm(a.term).localeCompare(_glossNorm(b.term),'es');   // primero las palabras que coinciden por nombre
+      });
+    list.innerHTML = hits.length ? hits.map(g=>glossEntryHTML(g)).join('') : '<p class="dim">No encuentro esa palabra. Prueba con otra más corta.</p>';
+    cnt.textContent = hits.length===GLOSSARY.length ? GLOSSARY.length+' palabras' : hits.length+(hits.length===1?' palabra encontrada':' palabras encontradas');
+  };
+  inp.addEventListener('input', paint); paint();
+  d.querySelector('#glClose').onclick = closeGloss;
+  d.addEventListener('click', e=>{ if(e.target===d) closeGloss(); });
+  const all = d.querySelector('#glAll');
+  if(all) all.onclick = ()=>{ d.querySelector('#glOne').hidden = true; d.querySelector('#glFull').hidden = false; d.querySelector('#glTitle').textContent='📖 Diccionario'; inp.focus(); };
+  d.addEventListener('keydown', e=>{
+    if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeGloss(); return; }
+    if(e.key==='Tab'){
+      const f = Array.from(d.querySelectorAll('button,input')).filter(x=>x.offsetParent!==null && !x.disabled);
+      if(!f.length) return;
+      const first=f[0], last=f[f.length-1];
+      if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
+  });
+  setTimeout(()=>{ try{ (one ? d.querySelector('#glAll') : inp).focus(); }catch(e){} }, 30);
+}
+document.addEventListener('click', e=>{
+  const c = e.target.closest && e.target.closest('.gloss');
+  if(c){ e.preventDefault(); sfx('click'); openGlossary(c.dataset.gloss); }
+  const o = e.target.closest && e.target.closest('[data-open-glossary]');
+  if(o){ sfx('click'); openGlossary(); }
+});
+/* ============================================================
+   AYUDA PARA PRINCIPIANTES (V9 UX)
+   - HELP: "Cómo se juega" de cada tipo de actividad, minijuego y Arena.
+   - Tarjeta de ayuda en línea (no flotante) la primera vez que aparece cada tipo,
+     y botón fijo ❓ Cómo se juega en la cabecera de cada reto.
+   - state.help = {seen:{tipo:true}, auto:true}: lo ya visto no vuelve a salir solo.
+   - Explicación previa (beat.intro), línea «Qué tengo que hacer», «Ejemplo de
+     resultado» y «Paso a paso» para code / webcode / world.
+   - Bit dice una línea amable tras un error.
+   - Se desactiva el auto-mostrar con localStorage['codequest_ux_off']='1' (lo usan las
+     pruebas automáticas); el botón ❓ sigue disponible.
+   ============================================================ */
+const HELP = {
+  example:{icon:'📖', title:'Ejemplo guiado',
+    text:['Aquí solo miras y aprendes. Toca cada línea de código para leer qué hace.','Cuando leas todas las notas, contesta la pregunta de abajo.'],
+    visual:['👆 Toca una línea','💬 Lee la nota','✅ Responde']},
+  predict:{icon:'🔮', title:'Predecir',
+    text:['Lee el código con calma y adivina qué va a mostrar.','Elige una opción. Si fallas no pasa nada: te explico por qué.'],
+    visual:['👀 Lee','🤔 Piensa','👆 Elige']},
+  trace:{icon:'🔎', title:'Seguir el código',
+    text:['Recorre el código línea por línea, como un detective.','En la tabla, escribe cuánto vale cada variable después de esa línea y pulsa Enter.'],
+    visual:['➡️ Una línea','📦 Mira la caja','✍️ Escribe el valor']},
+  parsons:{icon:'🧩', title:'Ordenar líneas',
+    text:['El código viene desordenado. Toca una línea para pasarla a «Tu solución».','Ponlas en el orden correcto y pulsa Comprobar. Con ◀ ▶ mueves la sangría (el espacio a la izquierda).'],
+    visual:['👆 Toca líneas','↕️ Ordénalas','✅ Comprobar']},
+  bug:{icon:'🐞', title:'Cazar el bug',
+    text:['Hay un error escondido en el código.','Primero toca la línea que falla. Después elige cómo arreglarla.'],
+    visual:['🔍 Busca','👆 Toca la línea','🔧 Elige el arreglo']},
+  fill:{icon:'✏️', title:'Completar huecos',
+    text:['Al código le faltan palabras o símbolos (los cuadros vacíos).','Escribe lo que falta en cada hueco y pulsa Comprobar. Si dudas, usa 💡 Pista.'],
+    visual:['⬜ Un hueco','⌨️ Escribe','✅ Comprobar']},
+  code:{icon:'⌨️', title:'Escribir código',
+    text:['Escribes tu propio código en el cuadro. No hace falta que sea perfecto a la primera.','Pulsa Probar: el ordenador comprueba si funciona. Si te atascas, pide una pista: no te castiga.'],
+    visual:['⌨️ Escribe','▶️ Probar','✅ Lee el resultado'],
+    recipe:['Lee «Qué tengo que hacer».','Toca el cuadro negro y escribe tu código. La barra de símbolos te ayuda con ( ) { } ; y comillas.','Pulsa Probar.','Lee el resultado: ✓ verde está bien; ✗ rojo te dice qué falta.','¿Atascado? Pulsa Pista. Puedes pedir hasta tres.']},
+  webcode:{icon:'🌐', title:'Crear una página web',
+    text:['Escribes HTML (la estructura) y CSS (los colores y el estilo).','Abajo ves la vista previa: cambia sola mientras escribes. Pulsa Probar cuando creas que cumple.'],
+    visual:['🧱 HTML','🎨 CSS','👀 Vista previa'],
+    recipe:['Lee los requisitos de arriba.','En la pestaña HTML escribe las etiquetas.','En la pestaña CSS escribe colores y tamaños.','Mira la vista previa: así se ve tu página.','Pulsa Probar para ver qué requisitos cumples.']},
+  world:{icon:'🤖', title:'Mundo vivo',
+    text:['Programas a Bit, el robot, con código. Debe llegar a la meta 🏁.','Escribe las órdenes (una por línea) y pulsa Ejecutar. Mira cómo se mueve y ajusta.'],
+    visual:['🤖 Bit','⌨️ Órdenes','🏁 Meta'],
+    recipe:['Mira el tablero: Bit 🤖 tiene que llegar a la meta 🏁.','Escribe una orden por línea, por ejemplo avanzar();','Pulsa Ejecutar y mira cómo se mueve Bit.','Si no llega, cambia el código y vuelve a ejecutar.']},
+  project:{icon:'🧪', title:'Proyecto',
+    text:['Un proyecto se construye por partes pequeñas.','Terminas una parte, pasas a la siguiente y al final te llevas tu creación.'],
+    visual:['1️⃣ Parte','2️⃣ Parte','🏆 Tu proyecto']},
+  boss:{icon:'👹', title:'Jefe de isla',
+    text:['El jefe tiene barra de vida y te lanza varias pruebas.','Acertar le quita vida; fallar te quita un corazón. Si pierdes, puedes intentarlo otra vez.'],
+    visual:['⚔️ Acierta','💥 Quita vida','❤️ Cuida tus corazones']},
+  q:{icon:'❓', title:'Pregunta rápida',
+    text:['Lee la pregunta y toca la respuesta que creas correcta.','Después te explico la respuesta. Si no sabes, usa 💡 Pista.'],
+    visual:['📖 Lee','👆 Elige','💡 Aprende']},
+  block:{icon:'🧱', title:'Ordenar bloques',
+    text:['Ordena los bloques como piezas de Lego para formar el programa. No hay que teclear.','Toca un bloque y luego una ranura. Pulsa Comprobar orden al terminar.'],
+    visual:['🧱 Bloque','📥 Ranura','✅ Comprobar']},
+  bugblitz:{icon:'🐛', title:'Bug Blitz',
+    text:['Una carrera contra el reloj: encuentra el bug de cada código.','Cada acierto suma segundos. Tres seguidas dan puntos dobles.'],
+    visual:['⏱️ 60 s','🐛 Caza bugs','🔥 Combo']},
+  syntaxsprint:{icon:'⚡', title:'Syntax Sprint',
+    text:['Son 10 huecos seguidos: escribe lo que falta en cada uno.','La barra de tiempo se acorta con tu racha, así que ve con ritmo.'],
+    visual:['⬜ Hueco','⌨️ Escribe','⚡ Siguiente']},
+  towers:{icon:'🗼', title:'Towers',
+    text:['Cada oleada de enemigos es un hueco de código.','Si aciertas, la torre dispara. Si se cuelan 3 enemigos, termina la partida.'],
+    visual:['👾 Oleada','⌨️ Acierta','🗼 Dispara']},
+  arena:{icon:'⚔️', title:'Arena',
+    text:['Compites en rondas rápidas de preguntas contra el bot o contra otra pestaña.','Elige un nivel, elige un juego y responde lo más rápido que puedas. Perder no quita nada.'],
+    visual:['🤖 Elige rival','🎮 Elige juego','🏆 Responde']}
+};
+const HELP_TYPES = Object.keys(HELP);
+
+function helpState(){
+  if(!state.help || typeof state.help!=='object' || Array.isArray(state.help)) state.help = {seen:{}};
+  if(!state.help.seen || typeof state.help.seen!=='object' || Array.isArray(state.help.seen)) state.help.seen = {};
+  return state.help;
+}
+/* Migración tolerante: solo booleanos true; claves peligrosas fuera. */
+function helpMigrate(){
+  const h = helpState(), seen = {};
+  Object.keys(h.seen).forEach(k=>{ if(k!=='__proto__' && k!=='constructor' && k!=='prototype' && h.seen[k]===true) seen[k]=true; });
+  h.seen = seen;
+  if(h.skipAuto!==true) delete h.skipAuto;
+}
+function uxAutoOn(){
+  try{ return safeStorage.get('codequest_ux_off')!=='1'; }catch(e){ return true; }
+}
+function helpSeen(type){ const h=helpState(); return h.seen[type]===true || h.skipAuto===true; }
+function helpMarkSeen(type){ const h=helpState(); if(!h.seen[type]){ h.seen[type]=true; save(); } }
+function helpReset(){ state.help = {seen:{}}; save(); }
+/* ¿Debe salir sola la tarjeta de este tipo? */
+function helpShouldAuto(type){ return !!HELP[type] && uxAutoOn() && !helpSeen(type); }
+
+function coachCardHTML(type, id){
+  const h = HELP[type]; if(!h) return '';
+  return '<section class="coach" id="'+id+'" role="region" aria-label="Cómo se juega: '+esc(h.title)+'">'+
+    '<div class="coach-top"><span class="coach-bit">'+mascotSVG('happy',40,true)+'</span>'+
+    '<h4><span aria-hidden="true">'+h.icon+'</span> Cómo se juega: '+esc(h.title)+'</h4></div>'+
+    h.text.map(t=>'<p>'+esc(t)+'</p>').join('')+
+    '<div class="coach-visual" aria-hidden="true">'+h.visual.map(v=>'<span>'+esc(v)+'</span>').join('<i>→</i>')+'</div>'+
+    '<button type="button" class="btn btn-primary btn-sm coach-ok" data-coach-ok="'+esc(type)+'">Entendido</button>'+
+  '</section>';
+}
+
+/* ---------- Texto «Qué tengo que hacer», ejemplo de resultado y paso a paso ---------- */
+const TODO_VERB = /^(escribe|crea|completa|haz|programa|cambia|añade|anade|usa|arregla|pon|dibuja|mueve|llega|recoge|lleva|ordena|devuelve|calcula|diseña|construye|maqueta|ajusta|define|implementa|convierte|corrige|aplica|muestra|guarda|suma|repite|lleva|dale|da|busca|encuentra|prepara|inserta|agrega|genera|transforma|decide|cuenta|rellena|reemplaza|envuelve|extrae|filtra|lista|comprueba|salta|esquiva|gira|avanza|sigue|elige|toma|empieza)\b/i;
+function beatTodo(beat){
+  if(beat.todo) return String(beat.todo);
+  const first = String(beat.prompt||'').split('\n')[0].trim();
+  if(!first) return '';
+  const sent = first.replace(/\s+/g,' ');
+  return TODO_VERB.test(sent) ? sent : 'Haz que tu código cumpla esto: '+sent.charAt(0).toLowerCase()+sent.slice(1);
+}
+function _isIdent(s){ return /^[A-Za-z_$][\w$]*$/.test(String(s).trim()); }
+function beatExampleResult(beat){
+  try{
+    if(beat.type==='code'){
+      const t = (beat.tests||[]).filter(x=>!x.hidden)[0];
+      if(!t) return '';
+      const want = JSON.stringify(t.want);
+      return _isIdent(t.call)
+        ? 'Cuando el ordenador mire <code>'+esc(t.call)+'</code>, debe valer <code>'+esc(want)+'</code>.'
+        : 'Si el ordenador prueba <code>'+esc(t.call)+'</code>, debe dar <code>'+esc(want)+'</code>.';
+    }
+    if(beat.type==='webcode'){
+      const c = (beat.checks||[])[0];
+      return c ? 'Tu página estará bien cuando cumpla esto: <b>'+esc(c.desc)+'</b>'+((beat.checks||[]).length>1?' (y '+((beat.checks||[]).length-1)+' cosa'+((beat.checks||[]).length>2?'s':'')+' más).':'.') : '';
+    }
+    if(beat.type==='world'){
+      const d = beat.def||{}, g = (d.gems||[]).length;
+      return 'Bit debe llegar a la meta 🏁'+(g?' y recoger '+g+(g===1?' gema 💎':' gemas 💎'):'')+'.';
+    }
+  }catch(e){}
+  return '';
+}
+
+/* ---------- Franja de ayuda de cada reto ---------- */
+const UX_SLOT_ID = 'uxSlot';
+let uxCur = null;   // {type, beat, coachOpen}
+function _slotHTML(){
+  const c = uxCur; if(!c) return '';
+  const b = c.beat, type = c.type;
+  let h = '';
+  if(c.coachOpen) h += coachCardHTML(type, 'coachCard');
+  const intro = b.intro || (b.q && b.q.intro);
+  if(intro) h += '<div class="beat-intro" role="note"><span class="bi-bit">'+mascotSVG('think',34,true)+'</span><p><b>Antes de empezar:</b> '+esc(intro)+'</p></div>';
+  if(type==='code' || type==='webcode' || type==='world'){
+    const todo = beatTodo(b);
+    if(todo) h += '<div class="todo-line"><b>🎯 Qué tengo que hacer:</b> '+esc(todo)+'</div>';
+    const ex = beatExampleResult(b);
+    if(ex) h += '<div class="example-result"><b>👀 Ejemplo de resultado:</b> '+ex+'</div>';
+    const rec = (HELP[type]||{}).recipe;
+    if(rec) h += '<details class="steps-help"'+(c.firstTime&&!c.coachOpen?' open':'')+'><summary>📝 Paso a paso</summary><ol>'+rec.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></details>';
+  }
+  return h;
+}
+function uxRenderSlot(){
+  const slot = document.getElementById(UX_SLOT_ID); if(!slot) return;
+  slot.innerHTML = _slotHTML();
+  slot.hidden = !slot.innerHTML;
+  const btn = document.getElementById('rHelp');
+  if(btn) btn.setAttribute('aria-expanded', String(!!(uxCur && uxCur.coachOpen)));
+  glossifyIn(slot);
+}
+/* Se llama desde nextBeat() justo después de dibujar el reto. */
+function uxBeatShown(beat){
+  const shell = document.querySelector('#sheet .play-shell');
+  if(!shell || !beat) return;
+  const type = beat.type;
+  const head = shell.querySelector('.play-head');
+  const body = shell.querySelector('#rBody');
+  if(!head || !body) return;
+  uxCur = {type, beat, firstTime: helpShouldAuto(type), coachOpen: helpShouldAuto(type)};
+  if(HELP[type] && !head.querySelector('#rHelp')){
+    const b = document.createElement('button');
+    b.type='button'; b.id='rHelp'; b.className='btn btn-ghost btn-sm ux-help-btn';
+    b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls','coachCard');
+    b.innerHTML = '<span aria-hidden="true">❓</span> <span class="ux-help-txt">Cómo se juega</span>';
+    head.appendChild(b);
+  }
+  let slot = document.getElementById(UX_SLOT_ID);
+  if(!slot){ slot = document.createElement('div'); slot.id = UX_SLOT_ID; slot.className = 'ux-slot'; }
+  body.parentNode.insertBefore(slot, body);
+  uxRenderSlot();
+}
+document.addEventListener('click', e=>{
+  const ok = e.target.closest && e.target.closest('[data-coach-ok]');
+  if(ok){
+    const type = ok.dataset.coachOk;
+    helpMarkSeen(type); sfx('click');
+    if(uxCur && uxCur.type===type){ uxCur.coachOpen = false; uxRenderSlot(); }
+    const mini = ok.closest('[data-mini-help]'); if(mini) mini.dispatchEvent(new CustomEvent('coachclose',{bubbles:true}));
+    const ar = ok.closest('#arenaHelp'); if(ar){ ar.innerHTML=''; }
+    return;
+  }
+  const hb = e.target.closest && e.target.closest('#rHelp');
+  if(hb && uxCur){
+    sfx('click');
+    uxCur.coachOpen = !uxCur.coachOpen;
+    uxRenderSlot();
+    if(uxCur.coachOpen){ const c=document.getElementById('coachCard'); if(c){ c.setAttribute('tabindex','-1'); try{ c.focus({preventScroll:false}); }catch(_){} } }
+  }
+});
+
+/* ---------- Minijuegos: la ayuda sale antes de empezar (el reloj no corre) ---------- */
+function uxMiniHelp(overlay, id, startFn){
+  const sheet = overlay.querySelector('.mg-sheet'), head = overlay.querySelector('.mg-head');
+  const g = window.miniGame;
+  if(!HELP[id]){ startFn(); return; }
+  const btn = document.createElement('button');
+  btn.type='button'; btn.className='btn btn-ghost btn-sm ux-help-btn'; btn.id='mgHelp';
+  btn.setAttribute('aria-expanded','false');
+  btn.innerHTML = '<span aria-hidden="true">❓</span> <span class="ux-help-txt">Cómo se juega</span>';
+  head.insertBefore(btn, head.querySelector('#mgQuit'));
+  const host = document.createElement('div'); host.dataset.miniHelp = id; host.className='ux-slot';
+  sheet.insertBefore(host, overlay.querySelector('.mg-bar'));
+  let started = false;
+  const open = ()=>{ host.innerHTML = coachCardHTML(id,'coachCard'); host.hidden=false; btn.setAttribute('aria-expanded','true'); if(g) g.paused = true; };
+  const close = ()=>{ host.innerHTML=''; host.hidden=true; btn.setAttribute('aria-expanded','false'); if(g) g.paused = false; if(!started){ started=true; startFn(); } };
+  host.addEventListener('coachclose', close);
+  btn.onclick = ()=>{ if(host.innerHTML){ close(); } else open(); };
+  if(helpShouldAuto(id)) open(); else { host.hidden = true; started = true; startFn(); }
+}
+/* Arena: tarjeta de ayuda sobre la lista de rivales. */
+function uxArenaHelp(){
+  const root = document.getElementById('arenaHelp'); if(!root) return;
+  if(helpShouldAuto('arena') && !root.dataset.shown){ root.dataset.shown='1'; root.innerHTML = coachCardHTML('arena','coachCard'); }
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('#arenaHelpBtn');
+  if(!b) return;
+  const root = document.getElementById('arenaHelp'); if(!root) return;
+  sfx('click');
+  root.innerHTML = root.innerHTML ? '' : coachCardHTML('arena','coachCard');
+  b.setAttribute('aria-expanded', String(!!root.innerHTML));
+});
+
+/* ---------- Bit tras un error + chips del diccionario dentro de los retos ---------- */
+const BIT_TRY = [
+  'Un error no es un fracaso: es una pista. Lee el mensaje y prueba otra vez.',
+  'Casi. Mira qué te dice arriba, cambia una cosa pequeña y vuelve a probar.',
+  'Todo el mundo se equivoca al empezar. Respira y sigue: lo estás haciendo bien.',
+  '¿Atascado? Pulsa 💡 Pista. Pedir ayuda es parte de aprender.'
+];
+const BIT_PICK = [
+  'No pasa nada: ahora sabes algo nuevo. Lee la explicación y sigue.',
+  'Equivocarse también enseña. Mira por qué y sigues.',
+  'Casi. Lo importante es entender el porqué, y está justo arriba.',
+  'Todos fallamos aquí al principio. Respira: el siguiente sale mejor.'
+];
+let _bitN = 0, _lastErrKey = '';
+function uxBitLine(){
+  const ov = document.getElementById('overlay');
+  const sheet = document.getElementById('sheet');
+  if(!ov || !sheet || !ov.classList.contains('runner')) { _lastErrKey=''; return; }
+  const el = sheet.querySelector('.fb.show.bad, #worldStatus.bad, .wd-status.bad');
+  if(!el){ _lastErrKey=''; const old=document.getElementById('bitLine'); if(old) old.remove(); return; }
+  const key = (el.id||el.className)+'|'+(el.textContent||'').slice(0,60);
+  if(key===_lastErrKey) return;
+  _lastErrKey = key;
+  const old = document.getElementById('bitLine'); if(old) old.remove();
+  const type = uxCur ? uxCur.type : 'q';
+  const pool = (type==='q'||type==='predict'||type==='block'||type==='boss'||type==='example'||type==='trace') ? BIT_PICK : BIT_TRY;
+  const d = document.createElement('div');
+  d.id = 'bitLine'; d.className = 'bit-line'; d.setAttribute('role','status');
+  d.innerHTML = '<span class="bl-bit">'+mascotSVG('oops',30,true)+'</span><span>'+esc(pool[_bitN++ % pool.length])+'</span>';
+  el.parentNode.insertBefore(d, el.nextSibling);
+}
+(function(){
+  const sheet = document.getElementById('sheet');
+  if(!sheet || typeof MutationObserver==='undefined') return;
+  let busy = false;
+  new MutationObserver(()=>{
+    if(busy) return; busy = true;
+    Promise.resolve().then(()=>{
+      busy = false;
+      try{
+        if(GLOSS_MARK.test(sheet.textContent)) glossifyIn(sheet);
+        uxBitLine();
+      }catch(e){ console.warn('ux', e); }
+    });
+  }).observe(sheet, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
+})();
+/* ============================================================
+   BIENVENIDA (V9 UX): recorrido de 5 pasos con Bit para perfiles nuevos.
+   - Se muestra solo si el perfil es nuevo (sin progreso) y state.settings.tourDone es false.
+   - Saltable en cualquier momento (botón Saltar o Escape). Se puede repetir desde Ajustes.
+   - Teclado y lector de pantalla: diálogo modal con foco atrapado; al cambiar de paso el
+     foco va al título. Botones de al menos 44 px. Respeta movimiento reducido.
+   ============================================================ */
+const TOUR_STEPS = [
+  {mood:'cheer', icon:'👋', title:'¡Hola! Soy Bit',
+   text:['CodeQuest es un juego para aprender a programar desde cero.','No necesitas saber nada. Aquí aprendes poco a poco, con retos cortos y sin exámenes.']},
+  {mood:'think', icon:'🎯', title:'Cómo es una misión',
+   text:['Cada misión tiene tres pasos muy simples:','1. Lees una explicación corta. 2. Pruebas tú mismo. 3. Te digo si está bien y por qué.','Si te equivocas, no pasa nada: sirve para aprender.']},
+  {mood:'happy', icon:'🗺️', title:'El mapa y las islas',
+   text:['El mapa tiene islas. Cada isla enseña un tema.','Cada círculo es una misión corta.','Empieza por la isla 🌱 «Primeros pasos»: explica todo desde cero y con calma.']},
+  {mood:'cheer', icon:'⭐', title:'Puntos, racha y vidas',
+   text:['XP son los puntos que ganas al aprender. Nunca se pierden.','La racha 🔥 cuenta los días seguidos que practicas. Si faltas un día, puedes retomarla sin culpa.','Los errores nunca te quitan nada: solo te enseñan.']},
+  {mood:'happy', icon:'⏱️', title:'Tu meta: una hora al día',
+   text:['La meta es jugar una hora al día, pero puedes parar cuando quieras.','Todo se guarda solo en tu navegador.','Si algo no se entiende, toca el botón ❓ o abre el Diccionario en Perfil.']}
+];
+let _tour = null;
+function tourIsFresh(){
+  return !state.settings.tourDone && !(state.levelsDone>0) && !(state.totalQuizzes>0) && !(state.xp>0);
+}
+function tourMaybeStart(){
+  if(uxAutoOn() && tourIsFresh()) tourStart(false);
+}
+function tourFinish(){
+  const d = document.getElementById('tourOverlay');
+  if(d) d.remove();
+  const prev = _tour && _tour.prevFocus;
+  _tour = null;
+  if(!state.settings.tourDone){ state.settings.tourDone = true; save(); }
+  if(typeof renderAll==='function') renderAll();
+  if(prev && prev.focus && document.contains(prev)){ try{ prev.focus(); }catch(e){} }
+  else { const b = document.getElementById('btnContinue'); if(b) try{ b.focus(); }catch(e){} }
+}
+function tourPaint(){
+  const d = document.getElementById('tourOverlay'); if(!d || !_tour) return;
+  const s = TOUR_STEPS[_tour.i], last = _tour.i===TOUR_STEPS.length-1;
+  d.querySelector('.tour-bit').innerHTML = mascotSVG(s.mood, 84, true);
+  const t = d.querySelector('#tourTitle'); t.textContent = s.icon+' '+s.title;
+  d.querySelector('.tour-text').innerHTML = s.text.map(p=>'<p>'+esc(p)+'</p>').join('');
+  d.querySelector('.tour-step').textContent = 'Paso '+(_tour.i+1)+' de '+TOUR_STEPS.length;
+  d.querySelector('.tour-dots').innerHTML = TOUR_STEPS.map((_,k)=>'<i class="'+(k===_tour.i?'on':'')+'"></i>').join('');
+  d.querySelector('#tourBack').hidden = _tour.i===0;
+  d.querySelector('#tourNext').textContent = last ? '¡Empezar! 🚀' : 'Siguiente →';
+  d.querySelector('#tourSkip').hidden = last;
+  try{ t.focus(); }catch(e){}
+}
+function tourStart(replay){
+  const old = document.getElementById('tourOverlay'); if(old) old.remove();
+  _tour = {i:0, replay:!!replay, prevFocus:document.activeElement};
+  const d = document.createElement('div');
+  d.id = 'tourOverlay'; d.className = 'overlay on tour-overlay'; d.style.zIndex = '240';
+  d.innerHTML = '<div class="sheet tour-sheet" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourText">'+
+    '<div class="tour-top"><span class="tour-step tiny dim" aria-live="polite"></span>'+
+    '<button type="button" class="btn btn-ghost btn-sm" id="tourSkip">Saltar</button></div>'+
+    '<div class="tour-bit"></div>'+
+    '<h3 id="tourTitle" tabindex="-1"></h3>'+
+    '<div class="tour-text" id="tourText" aria-live="polite"></div>'+
+    '<div class="tour-dots" aria-hidden="true"></div>'+
+    '<div class="row tour-actions"><button type="button" class="btn btn-ghost" id="tourBack">← Atrás</button>'+
+    '<button type="button" class="btn btn-primary" id="tourNext">Siguiente →</button></div></div>';
+  document.body.appendChild(d);
+  d.querySelector('#tourNext').onclick = ()=>{ sfx('click'); if(_tour.i>=TOUR_STEPS.length-1) tourFinish(); else { _tour.i++; tourPaint(); } };
+  d.querySelector('#tourBack').onclick = ()=>{ sfx('click'); if(_tour.i>0){ _tour.i--; tourPaint(); } };
+  d.querySelector('#tourSkip').onclick = ()=>{ sfx('click'); tourFinish(); };
+  d.addEventListener('keydown', e=>{
+    if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); tourFinish(); return; }
+    if(e.key==='ArrowRight' && e.target.tagName!=='BUTTON'){ d.querySelector('#tourNext').click(); }
+    if(e.key==='Tab'){
+      const f = Array.from(d.querySelectorAll('button')).filter(x=>!x.hidden && !x.disabled);
+      if(!f.length) return;
+      const first=f[0], last=f[f.length-1];
+      if(e.shiftKey && (document.activeElement===first || document.activeElement===d.querySelector('#tourTitle'))){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+    }
+  });
+  tourPaint();
+}
+/* Ajustes: botones de ayuda. */
+document.addEventListener('click', e=>{
+  const r = e.target.closest && e.target.closest('#btnTour');
+  if(r){ sfx('click'); tourStart(true); return; }
+  const h = e.target.closest && e.target.closest('#btnHelpReset');
+  if(h){ sfx('click'); helpReset(); toast('Volverás a ver los consejos de cada actividad','info',2600); }
+});
 /* Minijuegos: bugblitz, syntaxsprint, towers. Overlay propio, independiente del runner/runSession. */
 (function(){
 const MINI_MIN = 8;
@@ -5254,11 +5977,12 @@ window.startMiniGame = function(id, opts){
   document.addEventListener('keydown', g.onKey, true);
   o.querySelector('#mgQuit').onclick = closeMini;
   g.body = o.querySelector('#mgBody'); g.stat = o.querySelector('#mgStat'); g.bar = o.querySelector('#mgBar');
-  ({bugblitz:runBugBlitz, syntaxsprint:runSprint, towers:runTowers})[id](g);
+  const launch = ()=>({bugblitz:runBugBlitz, syntaxsprint:runSprint, towers:runTowers})[id](g);
+  if(typeof uxMiniHelp==='function') uxMiniHelp(o, id, launch); else launch();
 };
 
 function setBar(g, frac){ g.bar.style.width = Math.max(0, Math.min(1, frac))*100+'%'; }
-function tickEvery(g, fn){ g.iv = setInterval(()=>{ if(!g.dead) fn(); }, 100); }
+function tickEvery(g, fn){ g.iv = setInterval(()=>{ if(!g.dead && !g.paused) fn(); }, 100); }
 
 /* ---- resultados ---- */
 function finish(g, o){
@@ -5889,7 +6613,7 @@ function checkHitos(){
     250:()=>bossDoneFor('data') && bossDoneFor('api'),
     450:()=>bossDoneFor('oop') && bossDoneFor('dbg') && projs>=6,
     700:()=>bossDoneFor('algo') && bossDoneFor('world') && bossDoneFor('js') && bossDoneFor('py'),
-    900:()=>TRACK_KEYS.every(t=>t==='lab'||bossDoneFor(t))
+    900:()=>TRACK_KEYS.every(t=>t==='lab'||t==='cero'||bossDoneFor(t))
   };
   HITO_KEYS.forEach(h=>{ if(!state.cqr.hitos[h]){ let ok=false; try{ ok=!!rules[h](); }catch(e){} if(ok) state.cqr.hitos[h]=true; } });
 }
@@ -5976,9 +6700,11 @@ function cqrDifficulty(beat, kind){
   return clamp(kind==='prod'?400+60*rung:200+50*rung,1,1000);
 }
 /* Punto de entrada común: beats de nivel, retos de jefe/proyecto y preguntas. */
+const CQR_WARMUP_TRACKS={cero:1};
 function cqrFromBeat(beat, ok, hinted){
   try{
     if(!beat || beat.type==='boss' || beat.type==='project') return;
+    if(CQR_WARMUP_TRACKS[beat.track||(beat.q&&beat.q.track)]) return;   // «Primeros pasos» es calentamiento: no suma al CQR
     const kind=cqrKind(beat);
     let d=cqrDifficulty(beat, kind);
     if(hinted) d=Math.round(d*0.6);
@@ -6230,6 +6956,7 @@ function levelRawBeats(l){
 }
 /* Conceptos que toca un nivel (jefes: los de sus rondas; proyectos: ninguno). */
 function levelConcepts(l){
+  if(l && typeof CQR_WARMUP_TRACKS!=='undefined' && CQR_WARMUP_TRACKS[l.track]) return [];   // calentamiento: fuera del CQR
   const set={};
   levelRawBeats(l).forEach(b=>{
     if(b.type==='boss'){
@@ -12500,6 +13227,354 @@ addActivities([].concat(webParts, gameParts, [
 addLevels([
  {id:'v8-e-hito-web',track:'lab',title:'Hito: página interactiva',icon:'🧩',steps:S('v8-e-hito-web-proj')},
  {id:'v8-e-hito-juego',track:'lab',title:'Hito: juego jugable',icon:'🎮',steps:S('v8-e-hito-juego-proj')}
+]);
+})();
+/* ============================================================
+   CONTENIDO V9 — Isla «Primeros pasos» (cero): nivel 0 para quien nunca ha programado.
+   Solo usa addTrack / addQuestions / addActivities / addLevels.
+   - 13 niveles cortos (5-7 retos), escalera más suave: ejemplo -> predecir/trazar -> ordenar -> huecos -> código mínimo.
+   - Cada reto lleva `intro`: una explicación en palabras sencillas que se muestra ANTES del reto.
+   - [[término]] en una explicación se convierte en una chip del Diccionario (ver 46-glossary.js).
+   - Es un calentamiento: no suma al CQR de 160 conceptos (ver CQR_WARMUP_TRACKS en 62-cqr.js).
+   ============================================================ */
+(function(){
+const J = (...l) => l.join('\n');
+const S = (...ids) => ids.map(id => /^cz-q\d+$/.test(id) ? {type:'q', id} : {ref:id});
+
+addTrack('cero', {name:'Primeros pasos', short:'CERO', icon:'🌱', color:'#7bd88f', desc:'Empieza aquí: programar desde cero, sin saber nada', first:true});
+
+/* ---------- Preguntas ---------- */
+addQuestions([
+ {id:'cz-q01',track:'cero',lang:'General',isText:true,code:'¿Qué es un programa?',intro:'Piensa en una receta de cocina: te dice qué hacer paso a paso. Un [[programa]] es lo mismo, pero para un ordenador.',opts:['Una lista de instrucciones que el ordenador sigue en orden','Un cable que conecta el ordenador','Un juego que solo existe en el móvil','Una pantalla muy grande'],ans:0,exp:'Un programa es una lista de pasos. El ordenador los hace de uno en uno, de arriba abajo, sin saltarse ninguno.'},
+ {id:'cz-q02',track:'cero',lang:'General',isText:true,code:'JavaScript es…',intro:'Los ordenadores no entienden español. Necesitan un idioma especial: un [[lenguaje de programación|lenguaje]]. En CodeQuest usaremos [[JavaScript]].',opts:['Un lenguaje de programación: un idioma para dar órdenes al ordenador','Una marca de ordenadores','Un tipo de café','Un programa para dibujar'],ans:0,exp:'JavaScript es uno de los lenguajes que entienden los ordenadores y los navegadores. Hay muchos más, como Python.'},
+ {id:'cz-q03',track:'cero',lang:'General',isText:true,code:'¿Para qué existen los lenguajes de programación?',intro:'Hablar con un ordenador es como hablar con alguien de otro país. Hace falta un idioma que los dos entiendan.',opts:['Para que personas y ordenadores se entiendan','Para decorar la pantalla','Para hacer el ordenador más rápido','Para que el ordenador hable con voz'],ans:0,exp:'Los lenguajes de programación son el puente entre lo que tú quieres y lo que el ordenador puede hacer.'},
+ {id:'cz-q04',track:'cero',lang:'General',isText:true,code:'En console.log("Hola"), ¿qué va entre los paréntesis?',intro:'Una línea de código se lee de izquierda a derecha. Primero está la orden y, entre paréntesis, lo que quieres mostrar.',opts:['Lo que quieres que se muestre','El nombre del ordenador','La hora actual','Nada: siempre va vacío'],ans:0,exp:'La orden es console.log. Lo que pones entre paréntesis es lo que aparece en la pantalla.'},
+ {id:'cz-q05',track:'cero',lang:'General',isText:true,code:'La consola es…',intro:'Cuando un programa quiere decirte algo, lo escribe en un sitio especial: la [[consola]]. Es como una pantallita de mensajes.',opts:['Una pantallita donde el programa escribe mensajes','Un mando de videojuegos','Un botón para apagar el ordenador','Un tipo de variable'],ans:0,exp:'Con console.log escribes un mensaje en la consola. Así ves qué está haciendo tu programa.'},
+ {id:'cz-q06',track:'cero',lang:'General',isText:true,code:'Una variable es…',intro:'Imagina una caja con una etiqueta. Dentro guardas algo, y la etiqueta te dice qué caja es. Una [[variable]] funciona igual.',opts:['Una caja con nombre donde guardas un dato','Un error del programa','Un botón de la pantalla','Un tipo de bucle'],ans:0,exp:'Le pones un nombre a la caja (por ejemplo edad) y guardas dentro un dato (por ejemplo 10). Después puedes usarlo cuando quieras.'},
+ {id:'cz-q07',track:'cero',lang:'General',isText:true,code:'¿Cuál de estos valores es un texto?',intro:'Hay datos de varios tipos. Un [[número]] sirve para hacer cuentas. Un [[texto (cadena)|texto]] son letras o símbolos entre [[comillas]].',opts:['"7" (con comillas)','7','7.5','-3'],ans:0,exp:'Lo que va entre comillas es texto, aunque dentro haya un número. Sin comillas, el 7 es un número.'},
+ {id:'cz-q08',track:'cero',lang:'General',isText:true,code:'¿Qué significa true?',intro:'Hay un tercer tipo de dato muy simple: un sí o un no. Se llama [[booleano (sí o no)|booleano]] y solo tiene dos valores: true y false.',opts:['Verdadero (sí)','Falso (no)','Un número muy grande','Un texto vacío'],ans:0,exp:'true significa verdadero y false significa falso. Sirven para que el programa decida qué hacer.'},
+ {id:'cz-q09',track:'cero',lang:'General',isText:true,code:'¿Qué significa else en un programa?',intro:'En la vida decimos «si llueve, llevo paraguas; si no, no». En código, «si» es [[if (si)|if]] y «si no» es [[else (si no)|else]].',opts:['«Si no»: lo que se hace cuando la condición es falsa','«Y además»: se hace siempre','«Repite»: vuelve a empezar','«Para»: detiene el programa'],ans:0,exp:'if prueba una condición. Si es verdadera hace una cosa. Si no (else), hace la otra.'},
+ {id:'cz-q10',track:'cero',lang:'General',isText:true,code:'Un bucle sirve para…',intro:'Si quieres escribir «hola» cien veces, no copias la línea cien veces. Usas un [[bucle]]: una orden que repite por ti.',opts:['Repetir instrucciones sin copiarlas muchas veces','Borrar el programa','Guardar un texto','Cambiar el color de la pantalla'],ans:0,exp:'Un bucle repite lo que tiene dentro. Cada repetición se llama vuelta.'},
+ {id:'cz-q11',track:'cero',lang:'General',isText:true,code:'Una función es…',intro:'Una receta tiene nombre («tortilla») y pasos. Cuando quieres tortilla, dices su nombre. Una [[función]] es una receta con nombre para el ordenador.',opts:['Unos pasos guardados con un nombre, para usarlos cuando quieras','Una pantalla nueva','Un mensaje de error','Un número secreto'],ans:0,exp:'Escribes los pasos una vez, les das un nombre y luego los usas las veces que quieras con solo decir ese nombre.'},
+ {id:'cz-q12',track:'cero',lang:'General',isText:true,code:'En function doble(n), ¿qué es la n entre paréntesis?',intro:'Una receta puede necesitar ingredientes. Una función puede necesitar datos. A esos datos se les llama [[parámetro|parámetros]].',opts:['El dato que la función recibe para trabajar','El nombre del programa','El resultado final','Un error'],ans:0,exp:'La n es un parámetro: el dato que le das a la función. Si llamas a doble(4), la n vale 4.'},
+ {id:'cz-q13',track:'cero',lang:'General',isText:true,code:'La barra de símbolos (debajo del editor) sirve para…',intro:'El [[editor]] es el cuadro donde escribes tu código. En el móvil cuesta encontrar símbolos como { } ( ) ; en el teclado, así que hay una barra con ellos.',opts:['Escribir de un toque símbolos como ( ) { } ; y comillas','Cambiar el color de la pantalla','Borrar todo tu código','Salir del reto'],ans:0,exp:'Tocas el símbolo y se escribe donde tenías el cursor. Te ahorra buscarlo en el teclado.'},
+ {id:'cz-q14',track:'cero',lang:'General',isText:true,code:'Pulsas Probar y el reto no sale bien. ¿Qué pasa?',intro:'Cuando pulsas Probar, el ordenador comprueba tu código y te dice cómo ha ido. Puedes probar tantas veces como quieras.',opts:['Nada grave: te dice qué falla y puedes probar otra vez','Pierdes todo tu progreso','Se apaga la aplicación','Te quedas sin racha'],ans:0,exp:'Equivocarse aquí es gratis. El mensaje te dice qué mirar, cambias algo y vuelves a probar.'},
+ {id:'cz-q15',track:'cero',lang:'General',isText:true,code:'¿Los programadores con experiencia ven errores?',intro:'Un [[error]] es un aviso del ordenador: «aquí no he podido hacer lo que me pides». Es un mensaje, no un castigo.',opts:['Sí, todos los días: son normales y ayudan a mejorar','Nunca: solo los principiantes','Solo si el ordenador es viejo','Solo en los fines de semana'],ans:0,exp:'Todo el mundo ve errores todos los días. Saber leerlos es parte del oficio, y lo vas a practicar aquí.'},
+ {id:'cz-q16',track:'cero',lang:'General',isText:true,code:'Has fallado varias veces un reto de código. ¿Qué te ofrece la aplicación?',intro:'A veces uno se atasca. Está bien. La aplicación está pensada para ayudarte sin hacerte sentir mal.',opts:['Ver la solución para aprender de ella','Nada: tienes que repetirlo','Borrar el nivel','Ir a otra pantalla sin explicar'],ans:0,exp:'Tras varios intentos aparece el botón Ver solución. Léela, entiéndela y sigue adelante.'},
+ {id:'cz-q17',track:'cero',lang:'General',isText:true,code:'No recuerdas cómo funciona un tipo de reto. ¿Dónde lo reabres?',intro:'Cada tipo de reto tiene una explicación corta. No hace falta recordarlo todo de memoria.',opts:['Con el botón ❓ Cómo se juega, arriba del reto','No se puede','Borrando el progreso','Reiniciando el ordenador'],ans:0,exp:'El botón ❓ Cómo se juega está en la cabecera de cada reto y te repite la explicación cuando quieras.'},
+ {id:'cz-q18',track:'cero',lang:'General',isText:true,code:'Hay una palabra que no conoces. ¿Qué haces?',intro:'Las palabras con una línea de puntos y un ? son chips: se pueden tocar para ver qué significan.',opts:['La tocas, o abres el Diccionario en Perfil o Ajustes','La ignoras para siempre','Cierras la aplicación','Adivinas sin mirar'],ans:0,exp:'El Diccionario tiene más de 50 palabras con una explicación sencilla y un ejemplo. Además tiene buscador.'}
+]);
+
+/* ---------- Actividades ---------- */
+addActivities([
+ /* ===== 1. ¿Qué es un programa? ===== */
+ {id:'cz-prog-ex',type:'example',track:'cero',title:'Un programa es una receta',
+  intro:'Aquí solo tienes que mirar. Cada línea es un paso, y el ordenador los hace en orden, de arriba abajo. Toca cada línea con nota para ver qué hace.',
+  lines:['console.log("Paso 1: abre la nevera");','console.log("Paso 2: saca un huevo");','console.log("Paso 3: cocínalo");'],
+  notes:[{line:0,text:'Primera instrucción: el ordenador la hace antes que las demás.'},{line:1,text:'Segunda instrucción. Siempre va después de la primera.'},{line:2,text:'Tercera instrucción. Así, una por una, funciona todo programa.'}],
+  check:{q:'¿En qué orden hace las cosas el ordenador?',opts:['De arriba abajo, una por una','Al azar','De abajo hacia arriba','Todas a la vez, sin orden'],correct:0}},
+ {id:'cz-prog-p1',type:'predict',track:'cero',
+  intro:'Ahora adivina tú. Lee las dos líneas y piensa: ¿qué escribirá el ordenador primero?',
+  code:J('console.log("Primero");','console.log("Después");'),opts:['Primero\nDespués','Después\nPrimero','Primero','Error'],correct:0,why:'El ordenador lee de arriba abajo. Lo que está primero se muestra primero.'},
+ {id:'cz-prog-pz',type:'parsons',track:'cero',goal:'Ordena los pasos para hacer una tostada',
+  intro:'Si cambias el orden de una receta, sale otra cosa. Pon los pasos en el orden que tiene sentido.',
+  hint:'Primero va lo que hay que hacer antes de comer.',
+  lines:[{t:'console.log("Pon el pan en la tostadora");',indent:0},{t:'console.log("Espera a que salte");',indent:0},{t:'console.log("Unta la mantequilla");',indent:0}],
+  distractors:['console.log("Come la tostada sin pan");']},
+ {id:'cz-prog-fill',type:'fill',track:'cero',goal:'Haz que el ordenador diga hola',
+  intro:'Esta es la orden más famosa. Falta lo que quieres decir. Recuerda: un texto va entre [[comillas]].',
+  template:'console.log(___);',blanks:[{accept:['"Hola"',"'Hola'",'`Hola`'],hint:'Escribe Hola entre comillas dobles: "Hola".'}]},
+
+ /* ===== 2. ¿Qué es el código? ===== */
+ {id:'cz-code-ex',type:'example',track:'cero',title:'Esto es código',
+  intro:'El [[código]] son las instrucciones escritas en un lenguaje. Mira un ejemplo pequeño. Las líneas que empiezan por // son notas para personas.',
+  lines:['console.log("Hola, mundo");','// Esto es una nota: el ordenador la ignora','console.log("Adiós");'],
+  notes:[{line:0,text:'Una instrucción: muestra el texto Hola, mundo.'},{line:1,text:'Un [[comentario]]: sirve para explicar. El ordenador no lo hace.'},{line:2,text:'Otra instrucción: muestra Adiós.'}],
+  check:{q:'¿Qué hace el ordenador con la línea que empieza por //?',opts:['La ignora: es una nota para personas','La hace igual que las demás','Da un error','La borra'],correct:0}},
+ {id:'cz-code-p1',type:'predict',track:'cero',
+  intro:'Un comentario no se ejecuta. Fíjate en cuál de las dos líneas es solo una nota.',
+  code:J('// console.log("secreto");','console.log("visible");'),opts:['visible','secreto','secreto\nvisible','Error'],correct:0,why:'La primera línea empieza por //, así que es un comentario y se ignora. Solo se muestra la segunda.'},
+ {id:'cz-code-fill',type:'fill',track:'cero',goal:'Escribe una nota que el ordenador ignore',
+  intro:'Para escribir un comentario en JavaScript se usan dos barras seguidas. Todo lo que va después, en esa línea, es una nota.',
+  template:J('___ Esto es solo una nota','console.log("Hola");'),blanks:[{accept:['//'],hint:'Son dos barras seguidas.'}]},
+
+ /* ===== 3. Leer una línea de código ===== */
+ {id:'cz-read-ex',type:'example',track:'cero',title:'Cómo se lee una línea',
+  intro:'Una línea de código se lee de izquierda a derecha. Primero la orden, luego entre paréntesis lo que quieres mostrar y al final un punto y coma.',
+  lines:['console.log("Hola");','console.log(5);','console.log("5");'],
+  notes:[{line:0,text:'console.log es la orden. Entre paréntesis va lo que se muestra. El ; cierra la línea.'},{line:1,text:'Aquí hay un [[número]]: sin comillas. Con él se pueden hacer cuentas.'},{line:2,text:'Con comillas, el 5 es un [[texto (cadena)|texto]]. Parece igual, pero se comporta distinto.'}],
+  check:{q:'¿Qué diferencia hay entre 5 y "5"?',opts:['"5" es texto y 5 es un número','Ninguna','5 es texto y "5" es número','"5" es más grande'],correct:0}},
+ {id:'cz-read-p1',type:'predict',track:'cero',
+  intro:'Las comillas no se ven al mostrar un texto: solo sirven para avisar de que es un texto.',
+  code:'console.log("Buenos días");',opts:['Buenos días','"Buenos días"','console.log','Error'],correct:0,why:'Las comillas rodean el texto en el código, pero no forman parte de lo que se muestra.'},
+ {id:'cz-read-pz',type:'parsons',track:'cero',goal:'Saluda, pregunta y despídete',
+  intro:'Una conversación tiene un orden natural: primero se saluda y al final se dice adiós.',
+  hint:'Empieza por el saludo y termina con la despedida.',
+  lines:[{t:'console.log("Hola");',indent:0},{t:'console.log("¿Cómo estás?");',indent:0},{t:'console.log("Adiós");',indent:0}]},
+ {id:'cz-read-fill',type:'fill',track:'cero',goal:'Completa el nombre de la orden',
+  intro:'La orden que escribe mensajes se llama console.log. Falta una de sus partes.',
+  template:'console.___("Hola");',blanks:[{accept:['log'],hint:'Son tres letras y significa «registrar» o «anotar».'}]},
+ {id:'cz-read-bug',type:'bug',track:'cero',goal:'Debe mostrar Hola, pero algo falta',
+  intro:'Un [[bug]] es un fallo escondido. Aquí busca la línea donde falta algo: cada comilla que se abre debe cerrarse.',
+  lines:['console.log("Hola);','console.log("Adiós");'],bugLine:0,
+  fixes:['console.log("Hola");','console.log(Hola);','console.log("Hola"'],correctFix:0,
+  why:'Faltaba la comilla de cierre. Un texto siempre empieza y acaba con comillas.'},
+
+ /* ===== 4. Qué muestra la pantalla ===== */
+ {id:'cz-screen-ex',type:'example',track:'cero',title:'La consola muestra mensajes',
+  intro:'Todo lo que tu programa quiere contarte aparece en la [[consola]]. Cada console.log escribe una línea nueva.',
+  lines:['console.log("Primera línea");','console.log("Segunda línea");','console.log(1 + 1);'],
+  notes:[{line:0,text:'Escribe «Primera línea» en la consola.'},{line:1,text:'Escribe «Segunda línea» debajo de la anterior.'},{line:2,text:'El ordenador calcula 1 + 1 y muestra el resultado: 2.'}],
+  check:{q:'¿Cuántas líneas aparecen en la consola?',opts:['3','1','2','0'],correct:0}},
+ {id:'cz-screen-p1',type:'predict',track:'cero',
+  intro:'Cada console.log es un mensaje nuevo, aunque sea el mismo texto repetido.',
+  code:J('console.log("Hola");','console.log("Hola");'),opts:['Hola\nHola','Hola','HolaHola','Error'],correct:0,why:'Hay dos órdenes, así que salen dos líneas.'},
+ {id:'cz-screen-p2',type:'predict',track:'cero',
+  intro:'Con una coma puedes mostrar varias cosas en la misma línea. El ordenador las separa con un espacio.',
+  code:'console.log("Me llamo", "Bit");',opts:['Me llamo Bit','Me llamoBit','"Me llamo" "Bit"','Error'],correct:0,why:'La coma separa los dos valores y la consola pone un espacio entre ellos.'},
+ {id:'cz-screen-pz',type:'parsons',track:'cero',goal:'Haz que salgan 1, 2 y 3 en la consola',
+  intro:'Para contar, el orden importa: de menor a mayor.',
+  hint:'Primero el 1, luego el 2 y por último el 3.',
+  lines:[{t:'console.log(1);',indent:0},{t:'console.log(2);',indent:0},{t:'console.log(3);',indent:0}],
+  distractors:['console.log("tres");']},
+ {id:'cz-screen-fill',type:'fill',track:'cero',goal:'Haz que la consola muestre el número 7',
+  intro:'Un número se escribe sin comillas. Rellena el hueco con el número siete.',
+  template:'console.log(___);',blanks:[{accept:['7'],hint:'Es el número que va después del 6.'}]},
+
+ /* ===== 5. Variables ===== */
+ {id:'cz-var-ex',type:'example',track:'cero',title:'Variables: cajas con nombre',
+  intro:'Una [[variable]] es una caja con una etiqueta. Con la palabra [[let]] creas la caja y con el signo = guardas algo dentro.',
+  lines:['let edad = 10;','let nombre = "Luz";','console.log(nombre);','console.log(edad);'],
+  notes:[{line:0,text:'let crea una caja llamada edad y guarda dentro el número 10.'},{line:1,text:'Otra caja llamada nombre, con el texto Luz.'},{line:2,text:'Escribe en la consola lo que hay dentro de la caja nombre.'}],
+  check:{q:'¿Qué se muestra primero en la consola?',opts:['Luz','nombre','edad','10'],correct:0}},
+ {id:'cz-var-p1',type:'predict',track:'cero',
+  intro:'Al mostrar una variable, sin comillas, el ordenador abre la caja y enseña lo que hay dentro.',
+  code:J('let color = "azul";','console.log(color);'),opts:['azul','color','"azul"','Error'],correct:0,why:'color es el nombre de la caja. Lo que se muestra es su contenido: azul.'},
+ {id:'cz-var-tr',type:'trace',track:'cero',
+  intro:'Las cajas pueden cambiar de contenido. Vamos línea por línea, como un detective: ¿cuánto vale puntos después de cada línea?',
+  lines:['let puntos = 5;','puntos = 8;','puntos = puntos + 1;'],vars:['puntos'],steps:[{puntos:'5'},{puntos:'8'},{puntos:'9'}]},
+ {id:'cz-var-pz',type:'parsons',track:'cero',goal:'Guarda un nombre en una variable y muéstralo',
+  intro:'Primero hay que crear la caja y después se puede usar. Si la usas antes, el ordenador no sabe qué es.',
+  hint:'La caja se crea antes de mostrarla.',
+  lines:[{t:'let nombre = "Ana";',indent:0},{t:'console.log(nombre);',indent:0}],
+  distractors:['console.log("nombre");']},
+ {id:'cz-var-fill',type:'fill',track:'cero',goal:'Guarda el número 12 en la caja edad',
+  intro:'Rellena el hueco con el valor que quieres guardar. Un número va sin comillas.',
+  template:'let edad = ___;',blanks:[{accept:['12'],hint:'Escribe el número doce, sin comillas.'}],tests:[{call:'edad',want:12}]},
+ {id:'cz-var-code',type:'code',track:'cero',prompt:'Escribe una variable llamada color que guarde el texto "rojo".',
+  intro:'Es tu primer código de verdad. Recuerda: let, el nombre, el signo =, el valor y un punto y coma.',
+  starter:'// escribe tu variable aquí',solution:'let color = "rojo";',
+  tests:[{call:'color',want:'rojo'}],
+  hints:['Empieza con la palabra let.','Después va el nombre (color), un signo = y el texto entre comillas.','let color = "rojo";']},
+
+ /* ===== 6. Números y texto ===== */
+ {id:'cz-types-ex',type:'example',track:'cero',title:'Número o texto',
+  intro:'Un [[número]] y un [[texto (cadena)|texto]] se parecen, pero no son iguales. Con números el signo + suma. Con textos el signo + los pega.',
+  lines:['let edad = 10;','let curso = "10";','console.log(edad + 5);','console.log(curso + 5);'],
+  notes:[{line:0,text:'Sin comillas: es un número.'},{line:1,text:'Con comillas: es un texto, aunque parezca un número.'},{line:2,text:'Con números, + suma: 10 + 5 es 15.'},{line:3,text:'Con texto, + [[concatenar (pegar textos)|pega]]: "10" y 5 se unen en 105.'}],
+  check:{q:'¿Qué sale en la última línea?',opts:['105','15','Error','curso5'],correct:0}},
+ {id:'cz-types-p1',type:'predict',track:'cero',
+  intro:'Con comillas, los números dejan de sumar y se pegan como si fueran letras.',
+  code:'console.log("2" + "3");',opts:['23','5','Error','"23"'],correct:0,why:'Son dos textos, así que + los junta: "2" y "3" forman 23.'},
+ {id:'cz-types-p2',type:'predict',track:'cero',
+  intro:'Sin comillas son números de verdad. Aquí el + suma.',
+  code:'console.log(2 + 3);',opts:['5','23','2 + 3','Error'],correct:0,why:'Son números: el ordenador los suma y muestra 5.'},
+ {id:'cz-types-bug',type:'bug',track:'cero',goal:'Debe mostrar 25, pero muestra otra cosa',
+  intro:'Un número entre comillas se convierte en texto. Busca la línea donde pasa eso.',
+  lines:['let precio = "20";','let total = precio + 5;','console.log(total);'],bugLine:0,
+  fixes:['let precio = 20;','let precio = "25";','let precio = 20 + "";'],correctFix:0,
+  why:'Con comillas, "20" es texto y + lo pega con el 5 (205). Sin comillas es un número y suma 25.'},
+ {id:'cz-types-code',type:'code',track:'cero',prompt:'Escribe dos variables: animal con el texto "gato" y patas con el número 4.',
+  intro:'Practica los dos tipos: un texto entre comillas y un número sin comillas.',
+  starter:'// tus dos variables',solution:J('let animal = "gato";','let patas = 4;'),
+  tests:[{call:'animal',want:'gato'},{call:'patas',want:4},{call:'typeof patas',want:'number',hidden:true}],
+  hints:['Necesitas dos líneas, una para cada variable.','El texto lleva comillas; el número, no.','let animal = "gato";\nlet patas = 4;']},
+
+ /* ===== 7. Hacer cuentas ===== */
+ {id:'cz-math-ex',type:'example',track:'cero',title:'El ordenador hace cuentas',
+  intro:'Los ordenadores son muy buenos con las cuentas. Usan símbolos: + para sumar, - para restar, * para multiplicar y / para dividir.',
+  lines:['console.log(2 + 3);','console.log(10 - 4);','console.log(3 * 4);','console.log(8 / 2);'],
+  notes:[{line:0,text:'Suma: 2 + 3 da 5.'},{line:1,text:'Resta: 10 - 4 da 6.'},{line:2,text:'Multiplicación: se escribe con un asterisco *. 3 * 4 da 12.'},{line:3,text:'División: se escribe con una barra /. 8 / 2 da 4.'}],
+  check:{q:'¿Qué símbolo se usa para multiplicar?',opts:['*','x','×','%'],correct:0}},
+ {id:'cz-math-p1',type:'predict',track:'cero',
+  intro:'Recuerda: el asterisco * multiplica.',
+  code:'console.log(3 * 4);',opts:['12','7','34','Error'],correct:0,why:'3 * 4 es 3 multiplicado por 4: doce.'},
+ {id:'cz-math-p2',type:'predict',track:'cero',
+  intro:'Una variable puede usarse en una cuenta, y el resultado se guarda otra vez en la misma caja.',
+  code:J('let manzanas = 5;','manzanas = manzanas + 2;','console.log(manzanas);'),opts:['7','5','2','manzanas + 2'],correct:0,why:'Primero manzanas vale 5. Luego se calcula 5 + 2 y el 7 se guarda en la misma caja.'},
+ {id:'cz-math-tr',type:'trace',track:'cero',
+  intro:'Sigue el dinero de la hucha. Después de cada línea, ¿cuánto vale saldo?',
+  lines:['let saldo = 10;','saldo = saldo + 5;','saldo = saldo * 2;'],vars:['saldo'],steps:[{saldo:'10'},{saldo:'15'},{saldo:'30'}]},
+ {id:'cz-math-pz',type:'parsons',track:'cero',goal:'Calcula cuántas patas tienen 3 gatos',
+  intro:'Primero hay que saber cuántos gatos hay, luego se calcula y al final se muestra.',
+  hint:'Cada línea usa lo que guardó la anterior.',
+  lines:[{t:'let gatos = 3;',indent:0},{t:'let patas = gatos * 4;',indent:0},{t:'console.log(patas);',indent:0}],
+  distractors:['let patas = gatos + 4;']},
+ {id:'cz-math-fill',type:'fill',track:'cero',goal:'Calcula 6 por 7',
+  intro:'Falta el símbolo de la cuenta. Para multiplicar se usa el asterisco.',
+  template:'let total = 6 ___ 7;',blanks:[{accept:['*'],hint:'Es el símbolo de multiplicar.'}],tests:[{call:'total',want:42}]},
+ {id:'cz-math-code',type:'code',track:'cero',prompt:'Escribe una variable llamada entradas que valga 4 multiplicado por 3.',
+  intro:'Haz tú la cuenta: guarda el resultado de multiplicar en una variable.',
+  starter:'// tu variable',solution:'let entradas = 4 * 3;',
+  tests:[{call:'entradas',want:12},{call:'entradas / 4',want:3,hidden:true}],
+  hints:['Necesitas let, el nombre y el signo =.','Multiplicar se escribe con *.','let entradas = 4 * 3;']},
+
+ /* ===== 8. Tomar decisiones ===== */
+ {id:'cz-if-ex',type:'example',track:'cero',title:'Si llueve, paraguas',
+  intro:'En la vida decimos: «si llueve, llevo paraguas; si no, gafas de sol». En código se usa [[if (si)|if]] para «si» y [[else (si no)|else]] para «si no».',
+  lines:['let llueve = true;','if (llueve) {','  console.log("Lleva paraguas");','} else {','  console.log("Ponte gafas de sol");','}'],
+  notes:[{line:0,text:'llueve vale true: es decir, sí llueve.'},{line:1,text:'if significa «si». Se mira si llueve es verdadero.'},{line:2,text:'Como sí llueve, se hace esto.'},{line:4,text:'Esto solo se haría si NO lloviera (else = «si no»).'}],
+  check:{q:'¿Qué muestra el programa?',opts:['Lleva paraguas','Ponte gafas de sol','Las dos cosas','Nada'],correct:0}},
+ {id:'cz-if-p1',type:'predict',track:'cero',
+  intro:'Ahora llueve = false: no llueve. ¿Qué camino sigue el programa?',
+  code:J('let haceSol = false;','if (haceSol) {','  console.log("Playa");','} else {','  console.log("Cine");','}'),opts:['Cine','Playa','Playa\nCine','Nada'],correct:0,why:'haceSol es false, así que la condición no se cumple y se hace lo del else: Cine.'},
+ {id:'cz-if-p2',type:'predict',track:'cero',
+  intro:'El símbolo >= significa «mayor o igual que». Es una [[comparación]]: el resultado es siempre sí o no.',
+  code:J('let edad = 15;','if (edad >= 18) {','  console.log("Puedes votar");','} else {','  console.log("Aún no");','}'),opts:['Aún no','Puedes votar','Puedes votar\nAún no','Error'],correct:0,why:'15 no es mayor o igual que 18, así que se hace lo del else.'},
+ {id:'cz-if-pz',type:'parsons',track:'cero',goal:'Si hay tarea, estudia; si no, juega',
+  intro:'Un if lleva sus pasos dentro de llaves. Las líneas de dentro van un poco más a la derecha (sangría).',
+  hint:'El else va justo después de cerrar el primer bloque.',
+  lines:[{t:'let hayTarea = true;',indent:0},{t:'if (hayTarea) {',indent:0},{t:'console.log("A estudiar");',indent:1},{t:'} else {',indent:0},{t:'console.log("A jugar");',indent:1},{t:'}',indent:0}]},
+ {id:'cz-if-bug',type:'bug',track:'cero',goal:'Debe mostrar Aprobado o Suspenso según la nota',
+  intro:'La palabra mágica para «si no» está mal escrita en una línea. Búscala.',
+  lines:['let nota = 8;','if (nota >= 5) {','  console.log("Aprobado");','} otro {','  console.log("Suspenso");','}'],bugLine:3,
+  fixes:['} else {','} elseif {','} if not {'],correctFix:0,
+  why:'La palabra correcta es else (en inglés, «si no»).'},
+ {id:'cz-if-code',type:'code',track:'cero',prompt:'Completa el if/else: si temperatura es mayor que 25, mensaje debe ser "calor"; si no, "fresco".',
+  intro:'Escribe tú la decisión. La variable mensaje debe quedar con el texto correcto.',
+  starter:J('let temperatura = 30;','let mensaje = "";','// tu if / else aquí'),
+  solution:J('let temperatura = 30;','let mensaje = "";','if (temperatura > 25) {','  mensaje = "calor";','} else {','  mensaje = "fresco";','}'),
+  tests:[{call:'mensaje',want:'calor'}],
+  hints:['Usa if (condición) { … } else { … }.','La condición es temperatura > 25. Dentro guardas el texto en mensaje.','if (temperatura > 25) { mensaje = "calor"; } else { mensaje = "fresco"; }']},
+
+ /* ===== 9. Repetir cosas ===== */
+ {id:'cz-loop-ex',type:'example',track:'cero',title:'Repetir con for',
+  intro:'Un [[bucle]] repite instrucciones. El más común es [[for]]: cuenta vueltas. Cada repetición se llama [[vuelta (iteración)|vuelta]].',
+  lines:['for (let i = 1; i <= 3; i++) {','  console.log("Hola");','}'],
+  notes:[{line:0,text:'Significa: empieza i en 1, repite mientras i sea 3 o menos y sube i de uno en uno.'},{line:1,text:'Esta línea se hace una vez por cada vuelta.'}],
+  check:{q:'¿Cuántas veces sale Hola?',opts:['3','1','0','2'],correct:0}},
+ {id:'cz-loop-p1',type:'predict',track:'cero',
+  intro:'La i es un contador. Cambia en cada vuelta: mira qué valores toma.',
+  code:J('for (let i = 1; i <= 3; i++) {','  console.log(i);','}'),opts:['1\n2\n3','0\n1\n2','1\n2\n3\n4','3'],correct:0,why:'i empieza en 1 y llega hasta 3: se muestra 1, 2 y 3.'},
+ {id:'cz-loop-tr',type:'trace',track:'cero',
+  intro:'Vamos vuelta por vuelta. ¿Cuánto vale total al final de cada paso?',
+  lines:['let total = 0;','for (let i = 1; i <= 3; i++) {','  total = total + i;','}'],vars:['total'],
+  steps:[{__line:0,total:'0'},{__line:2,total:'1'},{__line:2,total:'3'},{__line:2,total:'6'}]},
+ {id:'cz-loop-pz',type:'parsons',track:'cero',goal:'Cuenta de 1 a 3 con un bucle',
+  intro:'Un bucle tiene una cabecera, un cuerpo (lo que se repite) y un cierre.',
+  hint:'El for va primero y su llave de cierre al final.',
+  lines:[{t:'for (let i = 1; i <= 3; i++) {',indent:0},{t:'console.log(i);',indent:1},{t:'}',indent:0}],
+  distractors:['for (let i = 1; i >= 3; i++) {']},
+ {id:'cz-loop-fill',type:'fill',track:'cero',goal:'Cuenta las vueltas del bucle',
+  intro:'En cada vuelta hay que sumar 1 a la variable veces. Rellena el símbolo que falta.',
+  template:J('let veces = 0;','for (let i = 0; i < 4; i++) {','  veces = veces ___ 1;','}'),blanks:[{accept:['+'],hint:'Para sumar se usa el signo más.'}],tests:[{call:'veces',want:4}]},
+ {id:'cz-loop-code',type:'code',track:'cero',prompt:'Usa un bucle para que la variable estrellas valga 5, sumando 1 en cada vuelta.',
+  intro:'Combina lo que sabes: una variable y un bucle que se repite 5 veces.',
+  starter:J('let estrellas = 0;','// tu bucle aquí'),
+  solution:J('let estrellas = 0;','for (let i = 0; i < 5; i++) {','  estrellas = estrellas + 1;','}'),
+  tests:[{call:'estrellas',want:5}],
+  hints:['Usa for (let i = 0; i < 5; i++) { … }.','Dentro, suma 1: estrellas = estrellas + 1;','for (let i = 0; i < 5; i++) { estrellas = estrellas + 1; }']},
+
+ /* ===== 10. Funciones ===== */
+ {id:'cz-fn-ex',type:'example',track:'cero',title:'Una función es una receta con nombre',
+  intro:'Una [[función]] guarda unos pasos con un nombre. Primero la defines (escribes la receta). Luego la llamas (la usas) cuando quieras.',
+  lines:['function saludar() {','  console.log("¡Hola!");','}','saludar();','saludar();'],
+  notes:[{line:0,text:'Aquí se crea la receta y se le da un nombre: saludar.'},{line:1,text:'Estos son los pasos de la receta.'},{line:3,text:'Aquí se usa (se llama). Ahora el ordenador hace lo que dice la receta.'}],
+  check:{q:'¿Cuántas veces sale ¡Hola!?',opts:['2','1','3','0'],correct:0}},
+ {id:'cz-fn-p1',type:'predict',track:'cero',
+  intro:'Una función puede recibir un dato y devolver un resultado con return.',
+  code:J('function doble(n) {','  return n * 2;','}','console.log(doble(4));'),opts:['8','4','2','doble'],correct:0,why:'doble(4) recibe 4, lo multiplica por 2 y devuelve 8.'},
+ {id:'cz-fn-pz',type:'parsons',track:'cero',goal:'Crea la función cuadrado y úsala',
+  intro:'Primero se define la receta y después se usa. Lo de dentro de la función va con sangría.',
+  hint:'La llamada va después de cerrar la función.',
+  lines:[{t:'function cuadrado(n) {',indent:0},{t:'return n * n;',indent:1},{t:'}',indent:0},{t:'console.log(cuadrado(3));',indent:0}],
+  distractors:['return n + n;']},
+ {id:'cz-fn-fill',type:'fill',track:'cero',goal:'Haz que la función entregue la suma',
+  intro:'Para que una función entregue un resultado se usa la palabra return, que significa «devuelve».',
+  template:J('function sumar(a, b) {','  ___ a + b;','}'),blanks:[{accept:['return'],hint:'Es la palabra que significa «devuelve».'}],tests:[{call:'sumar(2, 3)',want:5},{call:'sumar(10, 5)',want:15}]},
+ {id:'cz-fn-code',type:'code',track:'cero',prompt:'Escribe la función triple(n) que devuelva n multiplicado por 3.',
+  intro:'Es tu primera función. Dale un nombre, un dato (n) y haz que devuelva el resultado.',
+  starter:J('function triple(n) {','  // tu código','}'),solution:J('function triple(n) {','  return n * 3;','}'),
+  tests:[{call:'triple(2)',want:6},{call:'triple(5)',want:15},{call:'triple(0)',want:0,hidden:true}],
+  hints:['Dentro de la función necesitas return.','Devuelve n multiplicado por 3.','return n * 3;']},
+
+ /* ===== 11. El editor ===== */
+ {id:'cz-ed-ex',type:'example',track:'cero',title:'Cómo se usa el editor',
+  intro:'El [[editor]] es el cuadro donde escribes. Los retos de código siguen tres pasos: escribir, pulsar Probar y leer el resultado.',
+  lines:['// 1. Toca el cuadro y escribe tu código','let mascota = "Bit";','// 2. Pulsa el botón Probar','// 3. Lee el resultado: verde = bien, rojo = una pista'],
+  notes:[{line:0,text:'Toca dentro del cuadro negro para escribir. Aparecerá el teclado.'},{line:1,text:'Aquí escribes tu código. La barra de símbolos te ayuda con los símbolos difíciles.'},{line:2,text:'Probar comprueba tu código. Puedes pulsarlo todas las veces que quieras.'},{line:3,text:'Si sale rojo, no pasa nada: te dice qué falta.'}],
+  check:{q:'¿Qué botón comprueba tu código?',opts:['Probar','Pista','El aspa ✕','Siguiente'],correct:0}},
+ {id:'cz-ed-fill',type:'fill',track:'cero',goal:'Termina la línea con el símbolo que la cierra',
+  intro:'Cada instrucción termina con un punto y coma ;. Es como el punto al final de una frase.',
+  template:'let animal = "perro"___',blanks:[{accept:[';'],hint:'Es el símbolo del punto y coma.'}],tests:[{call:'animal',want:'perro'}]},
+ {id:'cz-ed-code1',type:'code',track:'cero',prompt:'Escribe una variable llamada ciudad que guarde el texto "Madrid" y pulsa Probar.',
+  intro:'Practica con el editor: toca el cuadro, escribe y pulsa Probar. Usa la barra de símbolos para las comillas y el punto y coma.',
+  starter:'',solution:'let ciudad = "Madrid";',
+  tests:[{call:'ciudad',want:'Madrid'}],
+  hints:['Empieza con let y el nombre de la variable.','El texto va entre comillas y la línea termina con ;','let ciudad = "Madrid";']},
+ {id:'cz-ed-code2',type:'code',track:'cero',prompt:'Escribe una variable llamada vidas que valga 3.',
+  intro:'Otra más, para soltar la mano. Ya sabes cómo se hace.',
+  starter:'',solution:'let vidas = 3;',
+  tests:[{call:'vidas',want:3}],
+  hints:['Una variable se crea con let.','El número 3 va sin comillas.','let vidas = 3;']},
+
+ /* ===== 12. Los errores son normales ===== */
+ {id:'cz-err-ex',type:'example',track:'cero',title:'Un error no es un castigo',
+  intro:'Cuando el ordenador no puede hacer algo, escribe un [[error]]. Es un mensaje que te ayuda. Mira un ejemplo muy típico.',
+  lines:['let animal = "gato";','console.log(animals);'],
+  notes:[{line:1,text:'Aquí se escribió animals, pero la caja se llama animal. El ordenador dice: «animals is not defined» (no existe).'}],
+  check:{q:'¿Qué conviene hacer al ver un mensaje de error?',opts:['Leerlo: dice qué falla y dónde','Cerrarlo sin mirar','Pensar que no sirves para programar','Borrar todo el programa'],correct:0}},
+ {id:'cz-err-p1',type:'predict',track:'cero',
+  intro:'Cuando hay un error, el programa se para ahí. Fíjate en qué pasa con lo que viene después.',
+  code:J('console.log("Uno");','console.log(oops);','console.log("Dos");'),opts:['Error: oops no está definido','Uno\nDos','Solo Dos','Uno\noops\nDos'],correct:0,why:'oops no existe, así que el ordenador se detiene con un error en esa línea y no sigue.'},
+ {id:'cz-err-bug1',type:'bug',track:'cero',goal:'Debe mostrar gato, pero da un error',
+  intro:'Este es el error del ejemplo. Los nombres deben escribirse exactamente igual.',
+  lines:['let animal = "gato";','console.log(animals);'],bugLine:1,
+  fixes:['console.log(animal);','console.log("animals");','let animals;'],correctFix:0,
+  why:'La variable se llama animal, no animals. Un nombre distinto es una caja distinta.'},
+ {id:'cz-err-bug2',type:'bug',track:'cero',goal:'Debe mostrar el número 4',
+  intro:'Otro error típico: se abre un paréntesis y no se cierra. Cada ( necesita su ).',
+  lines:['let x = 4;','console.log(x;'],bugLine:1,
+  fixes:['console.log(x);','console.log(x));','console.log x;'],correctFix:0,
+  why:'Cada paréntesis que se abre tiene que cerrarse.'},
+ {id:'cz-err-code',type:'code',track:'cero',prompt:'Arregla el error: copia debe guardar el valor de fruta.',
+  intro:'Este código tiene un error. Léelo despacio y busca qué nombre no coincide.',
+  starter:J('let fruta = "pera";','let copia = frutas;'),solution:J('let fruta = "pera";','let copia = fruta;'),
+  tests:[{call:'copia',want:'pera'}],
+  hints:['El error dice que algo no existe. Compara los nombres.','La variable se llama fruta, no frutas.','let copia = fruta;']},
+
+ /* ===== 13. Pedir ayuda ===== */
+ {id:'cz-help-ex',type:'example',track:'cero',title:'Las pistas están para usarse',
+  intro:'Si te atascas, no estás fallando: estás aprendiendo. Esta es la escalera de ayuda de los retos de código.',
+  lines:['Pista 1: te da una idea general','Pista 2: te acerca más al camino','Pista 3: casi te da la respuesta','Ver solución: aparece tras varios intentos'],
+  notes:[{line:0,text:'Empieza por aquí. Muchas veces basta.'},{line:1,text:'Si sigues atascado, pide otra.'},{line:2,text:'La última pista casi te cuenta cómo se hace.'},{line:3,text:'Si lo has intentado varias veces, puedes ver la solución y aprender de ella.'}],
+  check:{q:'¿Pedir una pista es hacer trampa?',opts:['No: es parte de aprender','Sí, siempre','Solo la tercera','Te quita la racha'],correct:0}},
+ {id:'cz-help-pz',type:'parsons',track:'cero',goal:'Ordena los pasos para resolver un reto',
+  intro:'Resolver un reto también es una pequeña receta. Ordénala.',
+  hint:'Primero se lee y al final se prueba otra vez.',
+  lines:[{t:'console.log("Leo qué piden");',indent:0},{t:'console.log("Lo intento");',indent:0},{t:'console.log("Si me atasco, pido una pista");',indent:0},{t:'console.log("Pruebo otra vez");',indent:0}]},
+ {id:'cz-help-code',type:'code',track:'cero',prompt:'Escribe una variable llamada listo con el valor true para terminar «Primeros pasos».',
+  intro:'Último reto. true significa «sí» y se escribe sin comillas. ¡Lo has hecho muy bien hasta aquí!',
+  starter:'',solution:'let listo = true;',
+  tests:[{call:'listo',want:true}],
+  hints:['Una variable se crea con let.','true va sin comillas.','let listo = true;']}
+]);
+
+/* ---------- Niveles ---------- */
+addLevels([
+ {id:'cz-prog',track:'cero',title:'¿Qué es un programa?',icon:'🍳',steps:S('cz-prog-ex','cz-q01','cz-prog-p1','cz-prog-pz','cz-prog-fill')},
+ {id:'cz-code',track:'cero',title:'¿Qué es el código?',icon:'🗣️',steps:S('cz-code-ex','cz-q02','cz-code-p1','cz-q03','cz-code-fill')},
+ {id:'cz-read',track:'cero',title:'Leer una línea de código',icon:'👓',steps:S('cz-read-ex','cz-q04','cz-read-p1','cz-read-pz','cz-read-fill','cz-read-bug')},
+ {id:'cz-screen',track:'cero',title:'Qué muestra la pantalla',icon:'🖥️',steps:S('cz-screen-ex','cz-q05','cz-screen-p1','cz-screen-p2','cz-screen-pz','cz-screen-fill')},
+ {id:'cz-var',track:'cero',title:'Variables: cajas con nombre',icon:'📦',steps:S('cz-var-ex','cz-q06','cz-var-p1','cz-var-tr','cz-var-pz','cz-var-fill','cz-var-code')},
+ {id:'cz-types',track:'cero',title:'Números y texto',icon:'🔢',steps:S('cz-types-ex','cz-q07','cz-types-p1','cz-types-p2','cz-q08','cz-types-bug','cz-types-code')},
+ {id:'cz-math',track:'cero',title:'Hacer cuentas',icon:'➕',steps:S('cz-math-ex','cz-math-p1','cz-math-p2','cz-math-tr','cz-math-pz','cz-math-fill','cz-math-code')},
+ {id:'cz-if',track:'cero',title:'Tomar decisiones',icon:'🔀',steps:S('cz-if-ex','cz-q09','cz-if-p1','cz-if-p2','cz-if-pz','cz-if-bug','cz-if-code')},
+ {id:'cz-loop',track:'cero',title:'Repetir cosas',icon:'🔁',steps:S('cz-loop-ex','cz-q10','cz-loop-p1','cz-loop-tr','cz-loop-pz','cz-loop-fill','cz-loop-code')},
+ {id:'cz-fn',track:'cero',title:'Funciones: recetas con nombre',icon:'🧩',steps:S('cz-fn-ex','cz-q11','cz-fn-p1','cz-q12','cz-fn-pz','cz-fn-fill','cz-fn-code')},
+ {id:'cz-ed',track:'cero',title:'Tu editor de código',icon:'⌨️',steps:S('cz-ed-ex','cz-q13','cz-q14','cz-ed-fill','cz-ed-code1','cz-ed-code2')},
+ {id:'cz-err',track:'cero',title:'Los errores son normales',icon:'🐞',steps:S('cz-err-ex','cz-q15','cz-err-p1','cz-err-bug1','cz-err-bug2','cz-err-code')},
+ {id:'cz-help',track:'cero',title:'Pedir ayuda y pistas',icon:'🆘',steps:S('cz-help-ex','cz-q16','cz-q17','cz-q18','cz-help-pz','cz-help-code')}
 ]);
 })();
 boot();

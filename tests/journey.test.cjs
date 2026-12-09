@@ -64,6 +64,7 @@ for (const vp of VIEWPORTS) {
     const browser = await chromium.launch();
     try {
       const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 2, acceptDownloads: true });
+      await require('./helpers.cjs').muteUx(context);
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
@@ -77,7 +78,7 @@ for (const vp of VIEWPORTS) {
 
       // 1. mapa
       await page.waitForSelector('section.island');
-      assert.strictEqual(await page.locator('section.island').count(), 12);
+      assert.strictEqual(await page.locator('section.island').count(), 13);
       await noOverflow('mapa'); await shot('map');
 
       // 2. misión de código real (n7-var-code) resuelta con su solución

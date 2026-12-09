@@ -129,6 +129,8 @@ test('placement: nextLevel devuelve un nodo de la ruta y nunca uno bloqueado', T
         if ((state.progress[n.level.id] || {}).done) bad.push('done:' + n.level.id);
         return n;
       };
+      // V9: 'Primeros pasos' (cero) se recomienda antes que la ruta enfocada; este test trata de la ruta, así que la damos por hecha.
+      trackLevels('cero').forEach(l => { state.progress[l.id] = { done: true, stars: 3 }; });
       const first = check();
       const path0 = focusedPath('cqr100');
       // domina las 4 primeras unidades de core con la colocación: el primer nodo libre sigue desbloqueado
@@ -155,7 +157,7 @@ test('placement: con focus=false nextLevel vuelve al comportamiento anterior', T
       state.settings.focus = false;
       const n = nextLevel();
       let legacy = null;
-      for (const t of TRACK_KEYS) { const ls = trackLevels(t); const l = ls.find(x => !(state.progress[x.id] || {}).done); if (l) { legacy = l.id; break; } }
+      for (const t of TRACK_KEYS) { if (t === 'cero') continue; /* V9: cero solo se recomienda a quien empieza sin colocación */ const ls = trackLevels(t); const l = ls.find(x => !(state.progress[x.id] || {}).done); if (l) { legacy = l.id; break; } }
       state.settings.focus = true;
       const f = nextLevel();
       return { n: n.level.id, legacy, f: f.level.id };

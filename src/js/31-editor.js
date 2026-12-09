@@ -162,7 +162,12 @@ function mountEditor(host, opts) {
     }
   }
   const onInput = () => { if (!busy) fire(); };
-  const onVV = () => { keepCaret(); if (bar.scrollIntoView) bar.scrollIntoView({ block: 'nearest' }); };
+  const onVV = () => {
+    keepCaret();
+    if (bar.scrollIntoView) bar.scrollIntoView({ block: 'nearest' });
+    // scrollIntoView puede dejar una fracción de píxel tapada por el teclado: se corrige con un scroll entero
+    try { const over = bar.getBoundingClientRect().bottom - (vv ? vv.height : window.innerHeight); if (over > 0 && over < 4) window.scrollBy(0, Math.ceil(over)); } catch (e) {}
+  };
   function vvAttach() { if (vv && !vvOn) { vv.addEventListener('resize', onVV); vv.addEventListener('scroll', onVV); vvOn = true; } }
   function vvDetach() { if (vv && vvOn) { vv.removeEventListener('resize', onVV); vv.removeEventListener('scroll', onVV); vvOn = false; } }
   const onFocus = () => { escaped = false; vvAttach(); if (root.scrollIntoView) root.scrollIntoView({ block: 'nearest' }); };

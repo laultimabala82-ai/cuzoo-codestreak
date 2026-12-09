@@ -42,6 +42,7 @@ function levelRawBeats(l){
 }
 /* Conceptos que toca un nivel (jefes: los de sus rondas; proyectos: ninguno). */
 function levelConcepts(l){
+  if(l && typeof CQR_WARMUP_TRACKS!=='undefined' && CQR_WARMUP_TRACKS[l.track]) return [];   // calentamiento: fuera del CQR
   const set={};
   levelRawBeats(l).forEach(b=>{
     if(b.type==='boss'){

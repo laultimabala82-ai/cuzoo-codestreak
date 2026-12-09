@@ -8,6 +8,7 @@ const T = { timeout: 60000 };
 async function open(perm, opts = {}) {
   const browser = await chromium.launch();
   const context = await browser.newContext(opts.viewport ? { viewport: opts.viewport } : {});
+  await require('./helpers.cjs').muteUx(context);
   await context.addInitScript(({ p, seed }) => {
     window.__notes = [];
     if (p !== 'none') {

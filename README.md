@@ -17,9 +17,14 @@ guarda todo en tu navegador.
   → ordenar bloques (Parsons) → cazar el bug → completar huecos → escribir código. Un nodo es una
   sesión corta de pasos variados.
 - **Actividades** — 11 tipos (ejemplo, predict, trace, parsons, bug, fill, code, webcode, world,
-  project, boss) sobre ≈ 450 preguntas y ≈ 1070 actividades en 12 islas (Fundamentos, JavaScript,
+  project, boss) sobre ≈ 450 preguntas y ≈ 1070 actividades en 13 islas (Primeros pasos, Fundamentos, JavaScript,
   Python, CSS, Datos/SQL, APIs, POO, HTML y DOM, Depuración, Lógica y algoritmos, Mundo vivo,
   Laboratorio).
+- **Para quien empieza de cero (V9)** — isla 🌱 **Primeros pasos** (13 niveles cortos: qué es un programa, variables,
+  decisiones, bucles, funciones, errores…), **bienvenida** de 5 pasos con Bit (repetible desde Ajustes),
+  tarjeta **❓ Cómo se juega** para cada tipo de reto (primera vez + botón fijo), **Diccionario** con 71 palabras
+  y buscador (chips «¿?» dentro de las explicaciones), explicación previa en cada reto, «Qué tengo que hacer» /
+  «Ejemplo de resultado» / «Paso a paso» en los retos de código y un único botón «Empieza aquí / Siguiente paso».
 - **Misiones de código** — escribes JavaScript (y HTML/CSS en `webcode`) en un editor propio y se
   comprueba en un sandbox con tests visibles y ocultos.
 - **Minijuegos** — Bug Blitz, Syntax Sprint y Towers, con contenido del propio currículo.

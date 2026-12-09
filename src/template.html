@@ -79,10 +79,12 @@
       <div class="grid g2 sect">
         <div class="card">
           <div class="card-title">🎯 Misiones de hoy <span class="spacer"></span></div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-3)">Pequeñas tareas del día. Toca una para empezar: cada una te da puntos (XP).</p>
           <div id="missionList"></div>
         </div>
         <div class="card">
           <div class="card-title">🧠 Repaso espaciado (SM-2)</div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-2)">Son preguntas de cosas que ya viste. Repasarlas a tiempo evita que se te olviden.</p>
           <div id="dueSummary" class="tiny dim" style="margin-bottom:var(--sp-3)"></div>
           <div id="dueTracks" style="display:flex;flex-direction:column;gap:6px;margin-bottom:var(--sp-4)"></div>
           <button class="btn btn-cyan btn-block" id="btnReview">🔄 Repasar ahora</button>
@@ -118,6 +120,7 @@
         </div>
         <div class="card">
           <div class="card-title">📈 Tu dominio</div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-3)">Cada cuadro es una isla. El número crece cuanto más practicas ese tema.</p>
           <div class="mastery" id="masteryGrid"></div>
           <p class="tiny muted" style="margin-top:var(--sp-3)">Sube respondiendo bien en el repaso espaciado de cada tema.</p>
         </div>
@@ -127,8 +130,9 @@
     <!-- ═══════════ ARENA ═══════════ -->
     <section class="view" id="view-arena" role="tabpanel" aria-label="Arena">
       <div class="card">
-        <div class="card-title">⚔️ Arena de Código</div>
+        <div class="card-title">⚔️ Arena de Código <span class="spacer"></span><button type="button" class="btn btn-ghost btn-sm ux-help-btn" id="arenaHelpBtn" aria-expanded="false" aria-controls="arenaHelp"><span aria-hidden="true">❓</span> <span class="ux-help-txt">Cómo se juega</span></button></div>
         <p class="tiny dim" style="margin-bottom:var(--sp-4)">Compite contra el bot o contra otra pestaña del mismo navegador (código de sala de 5 caracteres).</p>
+        <div id="arenaHelp"></div>
         <div id="arenaRoot"></div>
       </div>
     </section>
@@ -146,6 +150,11 @@
           <div class="heat" id="heatmap"></div>
           <p class="tiny muted" style="margin-top:var(--sp-3)">Cada casilla es un día de práctica. El marco dorado es hoy.</p>
         </div>
+      </div>
+      <div class="card sect">
+        <div class="card-title">📖 Diccionario</div>
+        <p class="tiny dim" style="margin-bottom:var(--sp-3)">¿Una palabra rara? Aquí están más de 50 términos de programación explicados con calma y con un ejemplo. Funciona sin conexión.</p>
+        <button type="button" class="btn btn-cyan" id="btnGlossaryProfile" data-open-glossary>📖 Abrir el diccionario</button>
       </div>
       <div class="card sect">
         <div class="card-title">💪 Fortalezas por isla</div>
@@ -227,6 +236,21 @@
         </div>
       </div>
 
+      <div class="card sect">
+        <div class="card-title">🧭 Ayuda</div>
+        <div class="set-row">
+          <div class="lbl"><b>Ver la bienvenida otra vez</b><span>Un recorrido de 5 pasos con Bit para recordar cómo funciona todo.</span></div>
+          <button class="btn btn-ghost btn-sm" id="btnTour">Ver la bienvenida otra vez</button>
+        </div>
+        <div class="set-row">
+          <div class="lbl"><b>Diccionario</b><span>Palabras de programación explicadas con calma. Con buscador.</span></div>
+          <button class="btn btn-ghost btn-sm" id="btnGlossarySettings" data-open-glossary>📖 Abrir</button>
+        </div>
+        <div class="set-row">
+          <div class="lbl"><b>Consejos de cada actividad</b><span>Vuelve a ver la tarjeta «Cómo se juega» la próxima vez que salga cada tipo de reto. También tienes el botón ❓ en cada reto.</span></div>
+          <button class="btn btn-ghost btn-sm" id="btnHelpReset">Mostrar de nuevo</button>
+        </div>
+      </div>
       <div class="grid g2 sect">
         <div class="card">
           <div class="card-title">💾 Tus datos</div>

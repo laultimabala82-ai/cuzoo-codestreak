@@ -1,0 +1,96 @@
+/* ============================================================
+   V9 UX para principiantes: bienvenida, "Cómo se juega", diccionario,
+   franja de ayuda de los retos y siguiente paso del mapa.
+   Solo tokens de color de 05-tokens.css (contraste verificado).
+   ============================================================ */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ---- Siguiente paso en el mapa ---- */
+.map-step .next-tag{grid-column:var(--col);grid-row:1;justify-self:center;align-self:center;z-index:2;
+  transform:translate(8px,-8px);padding:3px 10px;border-radius:var(--r-pill,999px);background:var(--amber);color:var(--on-amber);
+  border:2px solid var(--ink);font-size:11px;line-height:14px;font-weight:900;white-space:nowrap;box-shadow:var(--shadow-1)}
+#btnContinue.pulse-next{min-height:48px}
+@media (prefers-reduced-motion:no-preference){
+  [data-motion="on"] #btnContinue.pulse-next{animation:uxPulse 2.6s ease-in-out infinite}
+}
+@keyframes uxPulse{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+
+/* ---- Botón ❓ Cómo se juega ---- */
+.ux-help-btn{min-height:46px;min-width:46px;padding:6px 12px;white-space:nowrap;flex:0 0 auto}
+.play-head .ux-help-btn{margin-left:auto}
+@media (max-width:420px){
+  .play-head{gap:6px}
+  .play-head .ux-help-btn{padding:6px 10px}
+  .play-head .ux-help-txt{font-size:12px}
+}
+
+/* ---- Franja de ayuda sobre el reto (en línea, nunca flotante) ---- */
+.ux-slot{display:flex;flex-direction:column;gap:10px;margin:0 0 var(--sp-4)}
+.ux-slot[hidden]{display:none}
+.coach,.beat-intro,.todo-line,.example-result,.steps-help{
+  border:2px solid var(--ink);border-radius:var(--r,14px);background:var(--surface-2);color:var(--text);padding:10px 12px;box-shadow:var(--shadow-1);line-height:1.5;font-size:var(--fs-md,15px)}
+.coach{background:color-mix(in srgb,var(--cyan) 16%,var(--surface));border-color:var(--cyan)}
+.coach-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.coach-top h4{font-size:var(--fs-md,15px);font-weight:900;margin:0;line-height:1.3}
+.coach p{margin:0 0 6px}
+.coach-visual{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;font-size:var(--fs-sm,13px);font-weight:800}
+.coach-visual span{padding:4px 10px;border-radius:var(--r-pill,999px);background:var(--surface);border:2px solid var(--ink)}
+.coach-visual i{font-style:normal;opacity:.75}
+.coach-ok{min-height:44px;min-width:44px;margin-top:4px}
+.beat-intro{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--amber) 14%,var(--surface))}
+.beat-intro p{margin:0}
+.bi-bit{flex:0 0 auto}
+.todo-line{background:color-mix(in srgb,var(--mint) 14%,var(--surface))}
+.example-result{background:var(--surface)}
+.example-result code{font-weight:800}
+.steps-help summary{cursor:pointer;font-weight:900;min-height:32px;display:flex;align-items:center}
+.steps-help ol{margin:6px 0 2px 20px;padding:0}
+.steps-help li{margin:3px 0}
+.bit-line{display:flex;align-items:center;gap:8px;margin:8px 0;padding:8px 12px;border-radius:var(--r,14px);background:var(--surface-2);border:2px dashed var(--line-2);color:var(--text-2);font-size:var(--fs-sm,13px);line-height:1.45}
+.bl-bit{flex:0 0 auto}
+
+/* ---- Chips del diccionario ---- */
+.gloss{display:inline;background:transparent;color:var(--t-cyan);font:inherit;font-weight:800;border:0;border-bottom:2px dotted var(--t-cyan);padding:0 1px;cursor:pointer;min-height:0}
+.gloss:hover,.gloss:focus-visible{background:color-mix(in srgb,var(--cyan) 20%,transparent)}
+.gloss::after{content:'?';display:inline-block;font-size:.75em;font-weight:900;margin-left:2px;vertical-align:super}
+@media (pointer:coarse){.gloss{padding:6px 2px;margin:-6px 0}}
+
+/* ---- Diccionario (hoja propia) ---- */
+.gloss-overlay{align-items:center}
+.gloss-sheet{max-width:560px;max-height:88dvh;overflow-y:auto}
+.gl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:var(--sp-3)}
+.gl-head h3{margin:0}
+.gl-head .btn{min-width:44px;min-height:44px}
+.gl-search{width:100%;min-height:48px;margin:6px 0;font-size:16px;padding:8px 12px;box-sizing:border-box;border-radius:var(--r,14px);border:2px solid var(--ink);background:var(--surface);color:var(--text)}
+.gl-search::placeholder{color:var(--muted)}
+.gl-list{display:flex;flex-direction:column;gap:10px}
+.gl-item{border:2px solid var(--ink);border-radius:var(--r,14px);background:var(--surface);padding:10px 12px}
+.gl-item h4{margin:0 0 4px;font-size:var(--fs-md,15px);font-weight:900}
+.gl-item p{margin:0 0 4px;line-height:1.5;overflow-wrap:anywhere}
+.gl-ex span{font-weight:800}
+.gl-ex code{overflow-wrap:anywhere;white-space:pre-wrap}
+#glAll{min-height:44px;margin-top:10px}
+
+/* ---- Bienvenida ---- */
+.tour-overlay{align-items:center}
+.tour-sheet{max-width:480px;text-align:center}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tour-top .btn{min-height:44px;min-width:44px}
+.tour-bit{display:flex;justify-content:center;margin:4px 0 8px}
+.tour-sheet h3{justify-content:center;text-align:center;margin-bottom:var(--sp-3);outline:none}
+.tour-text{text-align:left}
+.tour-text p{margin:0 0 10px;font-size:var(--fs-lg,17px);line-height:1.55}
+.tour-dots{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.tour-dots i{width:10px;height:10px;border-radius:50%;background:var(--surface-3);border:2px solid var(--ink)}
+.tour-dots i.on{background:var(--amber)}
+.tour-actions{display:flex;gap:10px;justify-content:space-between;margin-top:var(--sp-3)}
+.tour-actions .btn{min-height:48px;min-width:44px;flex:1 1 0}
+.tour-actions .btn[hidden]{display:none}
+/* data-motion="off" = movimiento reducido (Ajustes); también se respeta la preferencia del sistema */
+[data-motion="off"] .tour-sheet,[data-motion="off"] .gloss-sheet{animation:none}
+@media (prefers-reduced-motion:reduce){.tour-sheet,.gloss-sheet{animation:none}}
+
+/* ---- Arena y minijuegos: tarjeta de ayuda ---- */
+#arenaHelp:empty{display:none}
+#arenaHelp{margin-bottom:var(--sp-3)}
+.mg-sheet .ux-slot{margin:0}

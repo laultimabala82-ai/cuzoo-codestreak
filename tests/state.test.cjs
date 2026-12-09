@@ -51,6 +51,7 @@ test('localStorage que lanza al escribir no rompe la carga', async () => {
   const browser = await chromium.launch();
   try {
     const ctx = await browser.newContext();
+    await require('./helpers.cjs').muteUx(ctx);
     await ctx.addInitScript(() => { Storage.prototype.setItem = function () { throw new Error('quota'); }; });
     const page = await ctx.newPage();
     const errors = [];
