@@ -36,7 +36,7 @@ const CONCEPTS_BY_TRACK = {};
 CONCEPTS.forEach(c=>{ (CONCEPTS_BY_TRACK[c.track]=CONCEPTS_BY_TRACK[c.track]||[]).push(c); });
 
 const HITOS = {
-  100:'Constructor: proyecto web interactivo + un juego jugable (Tarjeta de presentación y Adivina el número)',
+  100:'Constructor: proyecto web interactivo + un juego jugable (Mi página interactiva y Piedra, papel o tijera)',
   250:'Desarrollador: derrota a los jefes de Datos y APIs',
   450:'Desarrollador sólido: jefes de POO y Depuración y todos los proyectos del laboratorio',
   700:'Senior: jefes de Algoritmos y Mundo vivo, además de JavaScript y Python',
@@ -149,7 +149,7 @@ function checkHitos(){
   cqrState();
   const projs=Object.keys(state.projects||{}).filter(k=>projectClean(k)).length;
   const rules={
-    100:()=>projectClean('n7-lab-tarjeta-proj') && projectClean('n7-lab-adiv-proj'),
+    100:()=>projectClean('v8-e-hito-web-proj') && projectClean('v8-e-hito-juego-proj'),
     250:()=>bossDoneFor('data') && bossDoneFor('api'),
     450:()=>bossDoneFor('oop') && bossDoneFor('dbg') && projs>=6,
     700:()=>bossDoneFor('algo') && bossDoneFor('world') && bossDoneFor('js') && bossDoneFor('py'),

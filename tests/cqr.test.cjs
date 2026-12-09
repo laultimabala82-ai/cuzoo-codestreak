@@ -75,8 +75,8 @@ test('hitos: techo mientras falta, verifyHito y checkHitos con proyectos', T, ()
     CONCEPTS.forEach(c => { state.concepts[c.id] = { rec: 1, prod: 1, stab: 50, last: todayStr() }; });
     out.cap = computeCQR();
     checkHitos(); out.noProj = !!state.cqr.hitos[100];
-    state.projects['n7-lab-tarjeta-proj'] = { done: true, clean: true };
-    state.projects['n7-lab-adiv-proj'] = { done: true, clean: true };
+    state.projects['v8-e-hito-web-proj'] = { done: true, clean: true };
+    state.projects['v8-e-hito-juego-proj'] = { done: true, clean: true };
     checkHitos(); out.proj = !!state.cqr.hitos[100];
     out.next = nextMilestone();
     verifyHito(250); out.v = state.cqr.hitos[250];

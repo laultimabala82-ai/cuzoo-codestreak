@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { openApp } = require('./helpers.cjs');
 
-const ENFORCED = [[0, 70]];
+const ENFORCED = [[0, 100]];
 
 /* Dentro de la pagina: cuenta items por concepto con el MISMO clasificador de 62-cqr.js. */
 function countConcepts() {
@@ -367,6 +367,119 @@ test('jugada completa por la UI de un nivel v8-d de JavaScript', { timeout: 6000
       await page.waitForFunction((n) => runner.i > n, i, { timeout: 8000 });
     }
     await page.waitForFunction((id) => state.progress[id] && state.progress[id].done === true, id);
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('total de items >= 1200', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const n = await app.page.evaluate(() => ALL_QUESTIONS.length + Object.keys(ACTIVITIES).length);
+    assert.ok(n >= 1200, 'total ' + n);
+  } finally { await app.close(); }
+});
+
+test('niveles v8-e: escalera, tamano 6-12 beats, >=2 de produccion y orden dentro de la isla', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const r = await app.page.evaluate(() => {
+      const out = [], order = ['example', 'predict', 'trace', 'parsons', 'bug', 'fill', 'code', 'webcode'];
+      const lv = LEVELS.filter((l) => /^v8-e-/.test(l.id) && !/^v8-e-hito/.test(l.id));
+      if (lv.length !== 14) out.push('niveles v8-e: ' + lv.length);
+      lv.forEach((l) => {
+        if (l.steps.length < 6 || l.steps.length > 12) out.push(l.id + ': ' + l.steps.length + ' beats');
+        let last = -1;
+        l.steps.filter((s) => s.ref).forEach((s) => { const i = order.indexOf(ACTIVITIES[s.ref].type); if (i < last) out.push(l.id + ': rompe la escalera en ' + s.ref); last = Math.max(last, i); });
+        // py/data: la produccion son fill con kind 'prod' (no se ejecuta Python ni SQL)
+        if (l.steps.filter((s) => s.ref && cqrKind(ACTIVITIES[s.ref]) === 'prod').length < 1) out.push(l.id + ': sin produccion (el minimo de 2 es por concepto)');
+        l.steps.filter((s) => s.ref && ACTIVITIES[s.ref].type === 'fill' && (l.track === 'py' || l.track === 'data')).forEach((s) => {
+          const a = ACTIVITIES[s.ref]; if (a.tests || a.kind !== 'prod') out.push(a.id + ': fill py/data debe ser kind prod sin tests');
+        });
+        l.steps.filter((s) => s.ref && ACTIVITIES[s.ref].type === 'code').forEach((s) => {
+          const a = ACTIVITIES[s.ref];
+          if (a.tests.length < 3 || !a.tests.some((t) => t.hidden) || a.hints.length !== 3 || !a.solution) out.push(a.id + ': code incompleto');
+        });
+      });
+      ['api', 'dbg', 'py', 'data'].forEach((t) => {
+        let seen = false;
+        LEVELS.filter((l) => l.track === t).forEach((l) => { if (/^v8-e-/.test(l.id)) seen = true; else if (seen && !/^v8-/.test(l.id)) out.push(l.id + ': aparece despues de un nivel v8-e'); });
+      });
+      return out;
+    });
+    assert.deepStrictEqual(r, []);
+  } finally { await app.close(); }
+});
+
+test('jugada completa por la UI de un nivel v8-e (dbg)', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const { page } = app;
+    const id = 'v8-e-dbg-tests-tdd';
+    await page.evaluate((id) => startLevel(id), id);
+    const total = await page.evaluate(() => runner.beats.length);
+    for (let i = 0; i < total; i++) {
+      const b = await page.evaluate(() => JSON.parse(JSON.stringify(runner.beats[runner.i])));
+      await page.evaluate(() => { if (typeof closeVarietyCard === 'function') closeVarietyCard(); });
+      await playBeat(page, b);
+      await page.waitForFunction((n) => runner.i > n, i, { timeout: 8000 });
+    }
+    await page.waitForFunction((id) => state.progress[id] && state.progress[id].done === true, id);
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('proyectos del hito: partes validas, flujo del proyecto web y hito 100 con ambos', { timeout: 60000 }, async () => {
+  const app = await openApp();
+  try {
+    const { page } = app;
+    const r = await page.evaluate(() => {
+      const out = [];
+      ['v8-e-hito-web-proj', 'v8-e-hito-juego-proj'].forEach((id) => {
+        const p = ACTIVITIES[id];
+        if (!p || p.type !== 'project' || p.parts.length < 4 || p.parts.length > 5 || !p.badge || p.kind !== 'webjs' || !p.glue) out.push(id + ': proyecto incompleto');
+        if (!LEVELS.some((l) => l.track === 'lab' && l.steps.length === 1 && l.steps[0].ref === id)) out.push(id + ': sin nivel');
+      });
+      const htmlOf = (id, sol) => buildProjectHTML(ACTIVITIES[id], sol);
+      const h = htmlOf('v8-e-hito-web-proj', { html: ACTIVITIES['v8-e-hito-web-1'].solution.html, css: ACTIVITIES['v8-e-hito-web-2'].solution.css, js: ACTIVITIES['v8-e-hito-web-5'].solution });
+      if (h.indexOf('renderLista') < 0 || h.indexOf('<main class="app">') < 0) out.push('html descargable sin js/html');
+      return out;
+    });
+    assert.deepStrictEqual(r, []);
+    // la pagina descargada funciona de verdad
+    const html = await page.evaluate(() => buildProjectHTML(ACTIVITIES['v8-e-hito-web-proj'], { html: ACTIVITIES['v8-e-hito-web-1'].solution.html, css: ACTIVITIES['v8-e-hito-web-2'].solution.css, js: ACTIVITIES['v8-e-hito-web-5'].solution }));
+    const pg = await page.context().newPage();
+    const errs = []; pg.on('pageerror', (e) => errs.push(String(e)));
+    await pg.setContent(html);
+    await pg.click('#mas'); await pg.click('#mas'); await pg.click('#menos');
+    await pg.fill('#nuevo', 'pan'); await pg.click('#agregar');
+    assert.strictEqual(await pg.textContent('#cuenta'), '1');
+    assert.strictEqual(await pg.locator('#lista li').count(), 1);
+    await pg.click('#lista button'); assert.strictEqual(await pg.locator('#lista li').count(), 0);
+    const gh = await page.evaluate(() => buildProjectHTML(ACTIVITIES['v8-e-hito-juego-proj'], { html: ACTIVITIES['v8-e-hito-juego-5'].solution.html, css: ACTIVITIES['v8-e-hito-juego-5'].solution.css, js: ACTIVITIES['v8-e-hito-juego-4'].solution }));
+    await pg.setContent(gh);
+    await pg.click('button[data-jugada="piedra"]');
+    assert.ok((await pg.textContent('#mensaje')).indexOf('Máquina') >= 0);
+    assert.deepStrictEqual(errs, []);
+    await pg.close();
+    // flujo del beat: primera parte (webcode) y avance a la segunda
+    await page.evaluate(() => startLevel('v8-e-hito-web'));
+    await page.waitForSelector('#projCount');
+    assert.match(await page.textContent('#projCount'), /Parte 1\/5/);
+    await page.evaluate((sol) => {
+      const set = (sel, v) => { const t = document.querySelector(sel + ' textarea'); t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); };
+      set('#edHtml', sol.html); set('#edCss', sol.css);
+    }, await page.evaluate(() => ACTIVITIES['v8-e-hito-web-1'].solution));
+    await page.click('#codeRun');
+    await page.click('#actContinue', { timeout: 8000 });
+    await page.waitForFunction(() => /Parte 2\/5/.test(document.querySelector('#projCount').textContent));
+    // hito 100 solo con los dos proyectos limpios
+    const h = await page.evaluate(() => {
+      state.cqr.hitos = {}; state.projects = {};
+      state.projects['v8-e-hito-web-proj'] = { done: true, clean: true }; checkHitos(); const a = !!state.cqr.hitos[100];
+      state.projects['n7-lab-tarjeta-proj'] = { done: true, clean: true }; state.projects['n7-lab-adiv-proj'] = { done: true, clean: true }; checkHitos(); const b = !!state.cqr.hitos[100];
+      state.projects['v8-e-hito-juego-proj'] = { done: true, clean: true }; checkHitos(); return [a, b, !!state.cqr.hitos[100]];
+    });
+    assert.deepStrictEqual(h, [false, false, true]);
     assert.deepStrictEqual(app.errors, []);
   } finally { await app.close(); }
 });

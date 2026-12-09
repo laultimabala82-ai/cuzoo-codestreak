@@ -21,7 +21,7 @@ Medida única de "cuánto sabes programar". Se muestra en todo el juego (cabecer
 
 ## Hitos verificados (no se saltan con puntos)
 Cada hito exige un proyecto o examen en vivo (código del jugador ejecutado en el sandbox con tests ocultos):
-- **100 Constructor:** proyecto web interactivo + un juego jugable (por ejemplo, tarjeta de presentación con botón y "Adivina el número"/plataformas simples).
+- **100 Constructor:** proyecto web interactivo + un juego jugable : los proyectos "Mi página interactiva" (contador y lista, `v8-e-hito-web-proj`) y "Piedra, papel o tijera" (`v8-e-hito-juego-proj`), ambos terminados sin ayuda (clean). Sustituyen a Tarjeta de presentación y Adivina el número, que siguen siendo proyectos normales del laboratorio.
 - 250: API sencilla + base de datos; 450: app con tests; 700: sistema con colas/concurrencia simulada; 900: diseño de sistema defendido ante un jefe de isla.
 Hasta pasar el hito, el CQR queda en el techo del tramo (99, 249, 449, 699, 899) y muestra "Te falta el proyecto".
 

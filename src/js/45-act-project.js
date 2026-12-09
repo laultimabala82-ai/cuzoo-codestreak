@@ -8,6 +8,12 @@ const reScript = new RegExp('<\\/(' + 'script)', 'gi'), reStyle = new RegExp('<\
 /* HTML descargable. kind 'web': {html, css}; kind 'js': {code}, con un área de salida y una demo opcional. */
 function buildProjectHTML(beat, code){
   const title = esc(beat.title || 'Mi proyecto');
+  if(beat.kind === 'webjs'){
+    const glue = String(beat.glue || '');
+    return '<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + title + '</title>\n<style>\n' +
+      String(code.css || '').replace(reStyle, '<\\/$1') + '\n</style>\n</head>\n<body>\n' + String(code.html || '') + '\n' + OPEN + '\n' +
+      String(code.js || '').replace(reScript, '<\\/$1') + '\n' + glue.replace(reScript, '<\\/$1') + '\n' + CLOSE + '\n</body>\n</html>\n';
+  }
   if(beat.kind === 'web'){
     return '<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + title + '</title>\n<style>\n' +
       String(code.css || '').replace(reStyle, '<\\/$1') + '\n</style>\n</head>\n<body>\n' + String(code.html || '') + '\n</body>\n</html>\n';
@@ -38,6 +44,7 @@ registerBeat('project', (beat, ctx) => {
     return true;
   });
   let pi = 0, allOk = true, allFirst = true, last = null, finished = false;
+  const acc = {html:'', css:'', js:''};   // kind 'webjs': HTML/CSS de las partes webcode y JS de las partes code
   root.innerHTML =
     '<div class="proj">' +
       '<div class="proj-title">🧪 ' + esc(beat.title || 'Proyecto') + '</div>' +
@@ -78,6 +85,7 @@ registerBeat('project', (beat, ctx) => {
       if(!ok) allOk = false;
       if(!(r && r.firstTry)) allFirst = false;
       last = readCode(a, body, ok);
+      if(a.type === 'webcode'){ acc.html = last.html; acc.css = last.css; } else acc.js = last.code;
       pi++; next();
     }};
     try { BEAT_TYPES[a.type](Object.assign({}, a), child); }
@@ -88,7 +96,7 @@ registerBeat('project', (beat, ctx) => {
     const prev = state.projects && state.projects[beat.id];
     if(!state.projects || typeof state.projects !== 'object') state.projects = {};
     state.projects[beat.id] = {done:true, at:(prev && prev.at) || new Date().toISOString(), clean:allOk, title:String(beat.title || ''), html:''};
-    try { const h = buildProjectHTML(beat, last || {}); if(h.length <= 61440) state.projects[beat.id].html = h; } catch(e){}
+    try { const h = buildProjectHTML(beat, beat.kind === 'webjs' ? acc : (last || {})); if(h.length <= 61440) state.projects[beat.id].html = h; } catch(e){}
     updateCqr(); save();
     arena.innerHTML =
       '<div class="proj-end" id="projEnd" tabindex="-1">' +
@@ -102,7 +110,7 @@ registerBeat('project', (beat, ctx) => {
       '</div>';
     const box = $q('#projEnd'); if(box) box.focus();
     $q('#projDl').onclick = () => {
-      try { downloadHTML(slug(beat.id) + '.html', buildProjectHTML(beat, last || {})); }
+      try { downloadHTML(slug(beat.id) + '.html', buildProjectHTML(beat, beat.kind === 'webjs' ? acc : (last || {}))); }
       catch(e){ console.warn('project: descarga', e); toast('No se pudo descargar', 'warn'); }
     };
     $q('#projContinue').onclick = () => {
