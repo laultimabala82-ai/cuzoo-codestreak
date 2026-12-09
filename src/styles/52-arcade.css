@@ -1,0 +1,122 @@
+/* Arcade: Comando Rush, Batalla de bots, Bit Runner */
+.arc-overlay{background:var(--bg)}
+.arc-sheet{gap:10px;padding-bottom:calc(var(--sp-4,16px) + env(safe-area-inset-bottom,0px));min-width:0}
+.arc-body{min-width:0}
+.arc-pausebtn{min-width:44px;min-height:44px;font-size:1.1rem}
+.arc-stage{position:relative;min-width:0}
+.arc-lane{position:relative;overflow:hidden;border-radius:var(--r-md,14px);background:linear-gradient(180deg,color-mix(in srgb,var(--cyan) 14%,var(--surface-2)),var(--surface-2));border:2px solid var(--line)}
+.arc-rush{height:208px}
+.arc-base{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:50px;height:50px;z-index:1;background:color-mix(in srgb,var(--mint) 22%,transparent);border-radius:14px;border:2px dashed var(--mint);display:flex;align-items:center;justify-content:center}
+.arc-en{position:absolute;left:0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 64px);will-change:transform}
+.arc-row0{top:6px}.arc-row1{top:72px}.arc-row2{top:138px}
+.arc-spr{flex:0 0 auto;display:block;line-height:0}
+.arc-bub{display:flex;flex-direction:column;gap:1px;min-width:0;padding:4px 8px;border-radius:10px;background:var(--surface);border:2px solid var(--line-2,var(--line));box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.arc-lang{font:800 10px var(--mono,monospace);letter-spacing:.06em;color:var(--dim,#9aa);text-transform:uppercase}
+.arc-code{font:600 12.5px/1.25 var(--mono,monospace);color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.arc-ok{color:var(--ok);font-weight:900}
+.arc-lock .arc-bub{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 35%,transparent)}
+.arc-gold .arc-bub{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,var(--surface))}
+.arc-boss .arc-bub{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 12%,var(--surface))}
+.arc-boom .arc-bub{background:var(--amber);border-color:var(--amber);text-align:center}
+.arc-boom .arc-code{font-size:1.4rem;text-align:center}
+.arc-banner{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:900;font-size:1.05rem;pointer-events:none;text-shadow:0 2px 0 var(--bg),0 0 8px var(--bg);z-index:2}
+.arc-banner:empty{display:none}
+.arc-why{min-height:2.7em;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--mint) 12%,var(--surface));font-size:.9rem;line-height:1.35}
+.arc-why:empty{background:none;padding:0;min-height:0}
+.arc-why code{font-family:var(--mono,monospace);font-weight:700}
+.arc-msg{min-height:1.3em;font-size:.9rem;font-weight:700;color:var(--bad)}
+.arc-typer{display:flex;flex-direction:column;gap:8px;min-width:0}
+.arc-form{display:flex;gap:8px;min-width:0}
+.arc-in{flex:1;min-width:0;min-height:48px;padding:6px 12px;font:600 16px var(--mono,monospace);border-radius:12px;border:3px solid var(--cyan);background:var(--surface);color:var(--text)}
+.arc-in:disabled{opacity:.5}
+.arc-go{min-height:48px;white-space:nowrap}
+.arc-sym{display:flex;flex-wrap:wrap;gap:6px}
+.arc-sym button{min-width:44px;height:44px;padding:0 10px;font:700 18px var(--mono,monospace);color:var(--text);background:var(--surface-2);border:2px solid var(--line-2,var(--line));border-radius:10px;cursor:pointer;touch-action:manipulation}
+.arc-sym button:active{background:var(--surface-3)}
+.arc-pause,.arc-quit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.arc-pause{position:absolute;inset:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:var(--r-md,14px);padding:12px}
+.arc-quit{padding:14px;border-radius:14px;border:2px solid var(--amber);background:var(--surface)}
+.arc-quit p{margin:0}
+.arc-quit .mg-actions{justify-content:center}
+.arc-results{min-width:0}
+.arc-rbit{line-height:0}
+.arc-learned{text-align:left;width:100%;background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.arc-learned h4{margin:0 0 6px}
+.arc-learned ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.arc-learned code{font-family:var(--mono,monospace);font-weight:700;overflow-wrap:anywhere}
+.arc-whytag{display:inline-block;margin:0 6px;padding:0 6px;border-radius:6px;background:var(--cyan);color:#06222b;font-size:.7rem;font-weight:900;line-height:1.5;vertical-align:1px}
+.arc-actions{width:100%}
+.arc-actions .btn{min-height:52px;flex:1 1 140px;font-size:1.05rem}
+.arc-card .m-reward{white-space:nowrap}
+/* Bit Runner */
+.arc-run{height:176px}
+.arc-ground{position:absolute;left:0;right:0;bottom:30px;height:6px;background:repeating-linear-gradient(90deg,var(--line-2,#556) 0 18px,transparent 18px 32px);opacity:.7}
+.arc-bit{position:absolute;left:8px;bottom:34px;width:54px;height:54px;line-height:0;transform-origin:50% 100%}
+.arc-ob{position:absolute;left:0;bottom:36px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;will-change:transform}
+.arc-obcode{font:700 13px var(--mono,monospace);padding:3px 8px;border-radius:8px;background:var(--surface);border:2px solid var(--line-2,var(--line));white-space:nowrap;max-width:100%}
+.arc-target .arc-obcode{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 35%,transparent)}
+.arc-ico{font-size:34px;line-height:1.1}
+.arc-gone{opacity:.0}
+/* Batalla */
+.arc-bats{display:flex;flex-direction:column;gap:8px}
+.arc-lead{margin:0}
+.arc-bscreen{display:flex;flex-direction:column;gap:10px;min-width:0}
+.arc-btop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.arc-btitle{flex:1;min-width:0}
+.arc-story{margin:0;font-weight:700}
+.arc-mode{margin:0}
+.arc-arena{position:relative;height:128px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--violet) 14%,var(--surface-2)),var(--surface-2));border:2px solid var(--line);overflow:hidden}
+.arc-cells{position:absolute;inset:auto 0 0 0;height:30px;display:grid}
+.arc-cell{border-right:1px dashed var(--line);border-top:3px solid var(--line-2,var(--line))}
+.arc-unit{position:absolute;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.arc-hpbar{width:80%;height:7px;border-radius:4px;background:var(--surface-3);overflow:hidden}
+.arc-hpbar i{display:block;height:100%;background:var(--ok)}
+.arc-foe .arc-hpbar i{background:var(--bad)}
+.arc-hpnum{font:800 10px var(--mono,monospace)}
+.arc-unit svg{max-width:100%;height:auto}
+.arc-uname{font-size:9px;font-weight:800;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.arc-pots{position:absolute;right:6px;top:4px;font:800 12px var(--mono,monospace)}
+.arc-log{min-height:2.6em;font-size:.9rem;font-weight:700;padding:6px 10px;border-radius:10px;background:var(--surface-2)}
+.arc-api summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:center}
+.arc-api code{font-family:var(--mono,monospace);display:inline-block;margin:2px 2px;padding:1px 6px;background:var(--surface-3);border-radius:6px}
+.arc-ed{min-width:0}
+.arc-err{padding:8px 12px;border-radius:10px;border:2px solid var(--bad);color:var(--bad);font-weight:700;overflow-wrap:anywhere}
+.arc-bactions .btn{min-height:48px;flex:1 1 130px}
+.arc-hint{margin:4px 0;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--amber) 14%,var(--surface));overflow-wrap:anywhere}
+/* Animaciones: solo si el usuario no pide movimiento reducido */
+@media (prefers-reduced-motion:no-preference){
+  [data-motion="on"] .arc-en .arc-spr{animation:arcBob .6s ease-in-out infinite alternate}
+  [data-motion="on"] .arc-boom{animation:arcPop .3s ease-out forwards}
+  [data-motion="on"] .arc-shake{animation:arcShake .35s linear}
+  [data-motion="on"] .arc-ground{animation:arcGround .5s linear infinite}
+  [data-motion="on"] .arc-bit.act-jump{animation:arcJump .45s ease-out}
+  [data-motion="on"] .arc-bit.act-duck{animation:arcDuck .45s ease-out}
+  [data-motion="on"] .arc-bit.act-swim{animation:arcSwim .45s ease-in-out}
+  [data-motion="on"] .arc-bit.act-climb{animation:arcClimb .45s ease-out}
+  [data-motion="on"] .arc-bit.act-dash{animation:arcDash .45s ease-out}
+  [data-motion="on"] .arc-bit.act-oops{animation:arcShake .5s linear}
+  [data-motion="on"] .arc-hurt .arc-spr{animation:arcShake .35s linear}
+  [data-motion="on"] .arc-gone{transition:opacity .25s,transform .25s}
+}
+@keyframes arcBob{from{margin-top:0}to{margin-top:-4px}}
+@keyframes arcPop{from{transform:scale(1)}50%{transform:scale(1.25)}to{opacity:0}}
+@keyframes arcShake{0%,100%{translate:0}20%{translate:-5px}40%{translate:5px}60%{translate:-4px}80%{translate:4px}}
+@keyframes arcGround{to{background-position:-32px 0}}
+@keyframes arcJump{0%{transform:translateY(0)}50%{transform:translateY(-62px) rotate(-8deg)}100%{transform:translateY(0)}}
+@keyframes arcDuck{0%,100%{transform:scaleY(1)}40%,70%{transform:scaleY(.55)}}
+@keyframes arcSwim{0%,100%{transform:rotate(0)}50%{transform:translateY(8px) rotate(12deg)}}
+@keyframes arcClimb{0%{transform:translateY(0)}50%{transform:translateY(-40px)}100%{transform:translateY(0)}}
+@keyframes arcDash{0%{transform:translateX(0)}50%{transform:translateX(14px)}100%{transform:translateX(0)}}
+@media (max-width:420px){
+  .arc-code{font-size:12px}
+  .arc-go{padding:0 12px}
+  .arc-rush{height:208px}
+  .arc-title,.mg-title{font-size:1rem}
+}
+/* Cabecera compacta: título, pausa y salir arriba; ayuda y estado debajo */
+.arc-sheet .mg-head{gap:8px}
+.arc-sheet .mg-title{order:1;flex:1 1 auto;min-width:0}
+.arc-sheet .arc-pausebtn{order:2}
+.arc-sheet .mg-quit{order:3}
+.arc-sheet .ux-help-btn{order:4;flex:0 0 auto}
+.arc-sheet .mg-stat{order:5;flex:1 1 140px;text-align:right;font-size:.95rem}

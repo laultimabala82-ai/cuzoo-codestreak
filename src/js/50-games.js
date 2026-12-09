@@ -61,6 +61,7 @@ function closeMini(){
   const o = document.getElementById('miniGame'); if(o) o.remove();
   if(typeof currentView!=='undefined' && currentView==='play' && typeof renderPlay==='function') renderPlay();
 }
+window.closeMiniGame = closeMini;
 function fillHTML(a){
   const parts = a.template.split('___');
   let h = '';

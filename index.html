@@ -824,6 +824,128 @@ button.chip{min-width:44px;min-height:44px;justify-content:center}
 [data-motion="on"] .boss-hpbar.boss-hit{animation:bossHit .4s ease-out}
 [data-motion="on"] .boss-hearts.boss-hurt{animation:bossHurt .3s ease-out}
 @media (prefers-reduced-motion:reduce){.boss-hpbar.boss-hit,.boss-hearts.boss-hurt{animation:none!important}}
+/* Arcade: Comando Rush, Batalla de bots, Bit Runner */
+.arc-overlay{background:var(--bg)}
+.arc-sheet{gap:10px;padding-bottom:calc(var(--sp-4,16px) + env(safe-area-inset-bottom,0px));min-width:0}
+.arc-body{min-width:0}
+.arc-pausebtn{min-width:44px;min-height:44px;font-size:1.1rem}
+.arc-stage{position:relative;min-width:0}
+.arc-lane{position:relative;overflow:hidden;border-radius:var(--r-md,14px);background:linear-gradient(180deg,color-mix(in srgb,var(--cyan) 14%,var(--surface-2)),var(--surface-2));border:2px solid var(--line)}
+.arc-rush{height:208px}
+.arc-base{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:50px;height:50px;z-index:1;background:color-mix(in srgb,var(--mint) 22%,transparent);border-radius:14px;border:2px dashed var(--mint);display:flex;align-items:center;justify-content:center}
+.arc-en{position:absolute;left:0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 64px);will-change:transform}
+.arc-row0{top:6px}.arc-row1{top:72px}.arc-row2{top:138px}
+.arc-spr{flex:0 0 auto;display:block;line-height:0}
+.arc-bub{display:flex;flex-direction:column;gap:1px;min-width:0;padding:4px 8px;border-radius:10px;background:var(--surface);border:2px solid var(--line-2,var(--line));box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.arc-lang{font:800 10px var(--mono,monospace);letter-spacing:.06em;color:var(--dim,#9aa);text-transform:uppercase}
+.arc-code{font:600 12.5px/1.25 var(--mono,monospace);color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.arc-ok{color:var(--ok);font-weight:900}
+.arc-lock .arc-bub{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 35%,transparent)}
+.arc-gold .arc-bub{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 16%,var(--surface))}
+.arc-boss .arc-bub{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 12%,var(--surface))}
+.arc-boom .arc-bub{background:var(--amber);border-color:var(--amber);text-align:center}
+.arc-boom .arc-code{font-size:1.4rem;text-align:center}
+.arc-banner{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:900;font-size:1.05rem;pointer-events:none;text-shadow:0 2px 0 var(--bg),0 0 8px var(--bg);z-index:2}
+.arc-banner:empty{display:none}
+.arc-why{min-height:2.7em;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--mint) 12%,var(--surface));font-size:.9rem;line-height:1.35}
+.arc-why:empty{background:none;padding:0;min-height:0}
+.arc-why code{font-family:var(--mono,monospace);font-weight:700}
+.arc-msg{min-height:1.3em;font-size:.9rem;font-weight:700;color:var(--bad)}
+.arc-typer{display:flex;flex-direction:column;gap:8px;min-width:0}
+.arc-form{display:flex;gap:8px;min-width:0}
+.arc-in{flex:1;min-width:0;min-height:48px;padding:6px 12px;font:600 16px var(--mono,monospace);border-radius:12px;border:3px solid var(--cyan);background:var(--surface);color:var(--text)}
+.arc-in:disabled{opacity:.5}
+.arc-go{min-height:48px;white-space:nowrap}
+.arc-sym{display:flex;flex-wrap:wrap;gap:6px}
+.arc-sym button{min-width:44px;height:44px;padding:0 10px;font:700 18px var(--mono,monospace);color:var(--text);background:var(--surface-2);border:2px solid var(--line-2,var(--line));border-radius:10px;cursor:pointer;touch-action:manipulation}
+.arc-sym button:active{background:var(--surface-3)}
+.arc-pause,.arc-quit{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.arc-pause{position:absolute;inset:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:var(--r-md,14px);padding:12px}
+.arc-quit{padding:14px;border-radius:14px;border:2px solid var(--amber);background:var(--surface)}
+.arc-quit p{margin:0}
+.arc-quit .mg-actions{justify-content:center}
+.arc-results{min-width:0}
+.arc-rbit{line-height:0}
+.arc-learned{text-align:left;width:100%;background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.arc-learned h4{margin:0 0 6px}
+.arc-learned ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.arc-learned code{font-family:var(--mono,monospace);font-weight:700;overflow-wrap:anywhere}
+.arc-whytag{display:inline-block;margin:0 6px;padding:0 6px;border-radius:6px;background:var(--cyan);color:#06222b;font-size:.7rem;font-weight:900;line-height:1.5;vertical-align:1px}
+.arc-actions{width:100%}
+.arc-actions .btn{min-height:52px;flex:1 1 140px;font-size:1.05rem}
+.arc-card .m-reward{white-space:nowrap}
+/* Bit Runner */
+.arc-run{height:176px}
+.arc-ground{position:absolute;left:0;right:0;bottom:30px;height:6px;background:repeating-linear-gradient(90deg,var(--line-2,#556) 0 18px,transparent 18px 32px);opacity:.7}
+.arc-bit{position:absolute;left:8px;bottom:34px;width:54px;height:54px;line-height:0;transform-origin:50% 100%}
+.arc-ob{position:absolute;left:0;bottom:36px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;will-change:transform}
+.arc-obcode{font:700 13px var(--mono,monospace);padding:3px 8px;border-radius:8px;background:var(--surface);border:2px solid var(--line-2,var(--line));white-space:nowrap;max-width:100%}
+.arc-target .arc-obcode{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 35%,transparent)}
+.arc-ico{font-size:34px;line-height:1.1}
+.arc-gone{opacity:.0}
+/* Batalla */
+.arc-bats{display:flex;flex-direction:column;gap:8px}
+.arc-lead{margin:0}
+.arc-bscreen{display:flex;flex-direction:column;gap:10px;min-width:0}
+.arc-btop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.arc-btitle{flex:1;min-width:0}
+.arc-story{margin:0;font-weight:700}
+.arc-mode{margin:0}
+.arc-arena{position:relative;height:128px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--violet) 14%,var(--surface-2)),var(--surface-2));border:2px solid var(--line);overflow:hidden}
+.arc-cells{position:absolute;inset:auto 0 0 0;height:30px;display:grid}
+.arc-cell{border-right:1px dashed var(--line);border-top:3px solid var(--line-2,var(--line))}
+.arc-unit{position:absolute;bottom:24px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.arc-hpbar{width:80%;height:7px;border-radius:4px;background:var(--surface-3);overflow:hidden}
+.arc-hpbar i{display:block;height:100%;background:var(--ok)}
+.arc-foe .arc-hpbar i{background:var(--bad)}
+.arc-hpnum{font:800 10px var(--mono,monospace)}
+.arc-unit svg{max-width:100%;height:auto}
+.arc-uname{font-size:9px;font-weight:800;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.arc-pots{position:absolute;right:6px;top:4px;font:800 12px var(--mono,monospace)}
+.arc-log{min-height:2.6em;font-size:.9rem;font-weight:700;padding:6px 10px;border-radius:10px;background:var(--surface-2)}
+.arc-api summary{cursor:pointer;font-weight:800;min-height:32px;display:flex;align-items:center}
+.arc-api code{font-family:var(--mono,monospace);display:inline-block;margin:2px 2px;padding:1px 6px;background:var(--surface-3);border-radius:6px}
+.arc-ed{min-width:0}
+.arc-err{padding:8px 12px;border-radius:10px;border:2px solid var(--bad);color:var(--bad);font-weight:700;overflow-wrap:anywhere}
+.arc-bactions .btn{min-height:48px;flex:1 1 130px}
+.arc-hint{margin:4px 0;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--amber) 14%,var(--surface));overflow-wrap:anywhere}
+/* Animaciones: solo si el usuario no pide movimiento reducido */
+@media (prefers-reduced-motion:no-preference){
+  [data-motion="on"] .arc-en .arc-spr{animation:arcBob .6s ease-in-out infinite alternate}
+  [data-motion="on"] .arc-boom{animation:arcPop .3s ease-out forwards}
+  [data-motion="on"] .arc-shake{animation:arcShake .35s linear}
+  [data-motion="on"] .arc-ground{animation:arcGround .5s linear infinite}
+  [data-motion="on"] .arc-bit.act-jump{animation:arcJump .45s ease-out}
+  [data-motion="on"] .arc-bit.act-duck{animation:arcDuck .45s ease-out}
+  [data-motion="on"] .arc-bit.act-swim{animation:arcSwim .45s ease-in-out}
+  [data-motion="on"] .arc-bit.act-climb{animation:arcClimb .45s ease-out}
+  [data-motion="on"] .arc-bit.act-dash{animation:arcDash .45s ease-out}
+  [data-motion="on"] .arc-bit.act-oops{animation:arcShake .5s linear}
+  [data-motion="on"] .arc-hurt .arc-spr{animation:arcShake .35s linear}
+  [data-motion="on"] .arc-gone{transition:opacity .25s,transform .25s}
+}
+@keyframes arcBob{from{margin-top:0}to{margin-top:-4px}}
+@keyframes arcPop{from{transform:scale(1)}50%{transform:scale(1.25)}to{opacity:0}}
+@keyframes arcShake{0%,100%{translate:0}20%{translate:-5px}40%{translate:5px}60%{translate:-4px}80%{translate:4px}}
+@keyframes arcGround{to{background-position:-32px 0}}
+@keyframes arcJump{0%{transform:translateY(0)}50%{transform:translateY(-62px) rotate(-8deg)}100%{transform:translateY(0)}}
+@keyframes arcDuck{0%,100%{transform:scaleY(1)}40%,70%{transform:scaleY(.55)}}
+@keyframes arcSwim{0%,100%{transform:rotate(0)}50%{transform:translateY(8px) rotate(12deg)}}
+@keyframes arcClimb{0%{transform:translateY(0)}50%{transform:translateY(-40px)}100%{transform:translateY(0)}}
+@keyframes arcDash{0%{transform:translateX(0)}50%{transform:translateX(14px)}100%{transform:translateX(0)}}
+@media (max-width:420px){
+  .arc-code{font-size:12px}
+  .arc-go{padding:0 12px}
+  .arc-rush{height:208px}
+  .arc-title,.mg-title{font-size:1rem}
+}
+/* Cabecera compacta: título, pausa y salir arriba; ayuda y estado debajo */
+.arc-sheet .mg-head{gap:8px}
+.arc-sheet .mg-title{order:1;flex:1 1 auto;min-width:0}
+.arc-sheet .arc-pausebtn{order:2}
+.arc-sheet .mg-quit{order:3}
+.arc-sheet .ux-help-btn{order:4;flex:0 0 auto}
+.arc-sheet .mg-stat{order:5;flex:1 1 140px;text-align:right;font-size:.95rem}
 .bonus-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 var(--sp-4,16px);padding:12px 14px;border-radius:14px;background:var(--surface-2,#222);border:1px solid var(--amber,#ffc857)}
 .bonus-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .bonus-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -1154,6 +1276,14 @@ body:has(#miniGame) #sessCard,body:has(#overlay.on) #sessCard{display:none}
           <div class="card-title">⌨️ Modo escribidor <span class="pill">opcional</span></div>
           <p class="tiny dim" style="margin-bottom:var(--sp-3)">Si ya quieres teclear código de verdad, aquí está. Con chips de ayuda y sin castigos.</p>
           <div id="codeList"></div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <div class="card">
+          <div class="card-title">🕹️ Arcade <span class="pill">teclea código</span></div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-3)">Partidas de 1–2 minutos donde escribes comandos y código a mano. Combos, récords y cero puzles.</p>
+          <div id="arcadeList"></div>
         </div>
       </div>
 
@@ -5642,6 +5772,15 @@ const HELP = {
   towers:{icon:'🗼', title:'Towers',
     text:['Cada oleada de enemigos es un hueco de código.','Si aciertas, la torre dispara. Si se cuelan 3 enemigos, termina la partida.'],
     visual:['👾 Oleada','⌨️ Acierta','🗼 Dispara']},
+  comandorush:{icon:'⌨️', title:'Comando Rush',
+    text:['Los bichos llevan un comando. Escríbelo exactamente igual y pulsa Enter para destruirlos.','Cada acierto seguido sube tu combo. Si un bicho llega a la base pierdes un corazón; equivocarte solo rompe el combo.'],
+    visual:['👾 Lee el comando','⌨️ Escríbelo','⏎ Enter']},
+  batalla:{icon:'🤖', title:'Batalla de bots',
+    text:['Programas a tu robot con JavaScript para que gane el combate. Escribes el código y pulsas Luchar.','Verás la pelea repetida paso a paso. Si pierdes, usa 💡 Pista y vuelve a probar.'],
+    visual:['⌨️ Escribe tu código','⚔️ Luchar','⭐ Estrellas']},
+  bitrunner:{icon:'🏃', title:'Bit Runner',
+    text:['Bit corre solo. Cada obstáculo muestra el comando que lo supera: escríbelo y pulsa Enter antes de que llegue.','Tienes 3 vidas. Cada 100 metros hay un checkpoint que te devuelve una.'],
+    visual:['🪨 Obstáculo','⌨️ Escribe el comando','🏃 Sigue corriendo']},
   arena:{icon:'⚔️', title:'Arena',
     text:['Compites en rondas rápidas de preguntas contra el bot o contra otra pestaña.','Elige un nivel, elige un juego y responde lo más rápido que puedas. Perder no quita nada.'],
     visual:['🤖 Elige rival','🎮 Elige juego','🏆 Responde']}
@@ -6009,6 +6148,7 @@ function closeMini(){
   const o = document.getElementById('miniGame'); if(o) o.remove();
   if(typeof currentView!=='undefined' && currentView==='play' && typeof renderPlay==='function') renderPlay();
 }
+window.closeMiniGame = closeMini;
 function fillHTML(a){
   const parts = a.template.split('___');
   let h = '';
@@ -6307,6 +6447,1267 @@ registerBeat('boss', (beat, ctx) => {
   paint();
   nextRound();
 });
+})();
+/* Arcade (datos + lógica pura): reservorio de comandos para Comando Rush, batallas de bots y obstáculos de Bit Runner.
+   Todo lo que decide un resultado (stepBattle, normalizadores) es puro y sin DOM: así lo prueba el validador en Node
+   y así lo reproduce el hilo principal sin fiarse del worker. */
+
+/* ---------- Comando Rush: [lenguaje, concepto CQR, dificultad 1-3, código, qué hace, sufijo para validar JS] ---------- */
+const ARC_RAW = [
+ /* JavaScript · 1 */
+ ['js','core.variables',1,'let edad = 12;','Crea una caja llamada edad y guarda dentro el número 12.'],
+ ['js','core.variables',1,'const PI = 3.14;','const crea una caja que no se puede cambiar después.'],
+ ['js','core.strings',1,'let nombre = "Ana";','Guarda un texto (entre comillas) en la variable nombre.'],
+ ['js','core.entrada-salida',1,'console.log("hola")','Muestra la palabra hola en la consola.'],
+ ['js','core.entrada-salida',1,'console.log(edad);','Muestra en la consola lo que vale edad.'],
+ ['js','core.operadores',1,'let suma = 2 + 3;','Calcula 2 + 3 y guarda el 5 en suma.'],
+ ['js','core.booleanos',1,'let activo = true;','Un booleano solo puede ser true (verdadero) o false (falso).'],
+ ['js','core.tipos',1,'let vacio = null;','null significa "aquí no hay nada, a propósito".'],
+ ['js','core.entrada-salida',1,'alert("Hola");','Abre una ventanita con el mensaje Hola.'],
+ ['js','core.operadores',1,'let x = 5 * 4;','El asterisco multiplica: x vale 20.'],
+ ['js','core.operadores',1,'x = x + 1;','Suma 1 al valor de x y lo guarda otra vez en x.'],
+ ['js','core.operadores',1,'x++;','Sube x en 1. Es la forma corta de x = x + 1.'],
+ ['js','core.arrays',1,'let letras = ["a", "b"];','Los corchetes crean una lista con dos textos.'],
+ ['js','core.tipos',1,'let n = Number("7");','Convierte el texto "7" en el número 7.'],
+ ['js','core.tipos',1,'typeof nombre','Dice de qué tipo es el valor (string, number...).'],
+ ['js','core.operadores',1,'Math.max(3, 9)','Devuelve el mayor de los números: 9.'],
+ ['js','core.operadores',1,'Math.random()','Devuelve un número al azar entre 0 y 1.'],
+ ['js','core.strings',1,'"hola".toUpperCase()','Pasa el texto a MAYÚSCULAS: HOLA.'],
+ ['js','core.strings',1,'let t = "Hi".length;','length cuenta cuántas letras tiene el texto.'],
+ ['js','core.variables',1,'let puntos = 0;','Empieza la variable puntos en cero.'],
+ ['js','core.variables',1,'var vidas = 3;','var es la forma antigua de crear una variable.'],
+ ['js','core.operadores',1,'let resto = 7 % 2;','El % da el resto de dividir: 7 entre 2 sobra 1.'],
+ ['js','core.booleanos',1,'let es = !activo;','El ! da la vuelta a un booleano: true pasa a false.'],
+ /* JavaScript · 2 */
+ ['js','core.bucles',2,'for (let i=0;i<3;i++)','Un bucle for repite 3 veces: i vale 0, 1 y 2.','{}'],
+ ['js','core.condicionales',2,'if (edad >= 18)','El código de debajo solo se ejecuta si edad es 18 o más.','{}'],
+ ['js','core.bucles',2,'while (vidas > 0)','Repite mientras te queden vidas.','{}'],
+ ['js','core.funciones',2,'function saludar() {','Empieza la función saludar; el cuerpo va hasta la llave }.','}'],
+ ['js','js.arrow',2,'const doble = n => n * 2;','Una función flecha: recibe n y devuelve su doble.'],
+ ['js','js.metodos-array',2,'let dobles = lista.map(n => n * 2);','map crea una lista nueva aplicando la función a cada elemento.'],
+ ['js','core.arrays',2,'lista.push(4);','push añade el 4 al final de la lista.'],
+ ['js','core.arrays',2,'lista.length','Cuántos elementos tiene la lista.'],
+ ['js','js.dom-seleccion',2,'document.querySelector("h1")','Busca en la página el primer elemento h1.'],
+ ['js','core.operadores',2,'let ok = a === b;','=== compara valor y tipo; ok será true o false.'],
+ ['js','core.booleanos',2,'if (x > 5 && y < 3)','&& significa "y a la vez": se deben cumplir las dos cosas.','{}'],
+ ['js','core.objetos',2,'const caja = { ancho: 10 };','Un objeto guarda datos con nombre: ancho vale 10.'],
+ ['js','core.objetos',2,'caja.ancho = 20;','Cambia la propiedad ancho del objeto caja a 20.'],
+ ['js','core.strings',2,'console.log(`Hola ${nombre}`)','Con las comillas invertidas puedes meter variables dentro del texto.'],
+ ['js','js.metodos-array',2,'let pares = nums.filter(n => n % 2 === 0);','filter se queda solo con los elementos que cumplen la condición.'],
+ ['js','core.funciones',2,'return a + b;','return devuelve el resultado de la función a quien la llamó.'],
+ ['js','core.arrays',2,'lista[0]','El primer elemento de la lista: se empieza a contar en 0.'],
+ ['js','core.operadores',2,'Math.round(2.5)','Redondea al entero más cercano: 3.'],
+ ['js','core.tipos',2,'parseInt("42")','Convierte el texto "42" en el número entero 42.'],
+ ['js','js.destructuring',2,'const [a, b] = par;','Saca los dos primeros elementos de par en dos variables.'],
+ ['js','js.timers',2,'setTimeout(hola, 1000);','Ejecuta hola una sola vez, dentro de 1000 ms (1 segundo).'],
+ ['js','js.eventos',2,'btn.addEventListener("click", saludar);','Cuando hagan clic en btn, se ejecuta saludar.'],
+ ['js','js.dom-modificar',2,'elemento.textContent = "Hola";','Cambia el texto que se ve dentro del elemento.'],
+ ['js','js.dom-modificar',2,'elemento.classList.add("activo");','Añade la clase activo al elemento (y su estilo CSS).'],
+ ['js','js.json',2,'JSON.stringify(obj)','Convierte el objeto en un texto JSON.'],
+ ['js','core.bucles',2,'for (const x of lista)','Recorre la lista: x es cada elemento, uno por uno.','{}'],
+ ['js','js.spread',2,'let copia = [...lista];','Los tres puntos copian los elementos de lista en una lista nueva.'],
+ ['js','core.operadores',2,'let cuadrado = x ** 2;','** es potencia: x elevado a 2.'],
+ ['js','core.condicionales',2,'if (nombre === "Ana")','Solo entra si nombre es exactamente "Ana".','{}'],
+ ['js','core.bucles',2,'for (let i=0;i<5;i++) {','Empieza un bucle que repite 5 veces lo que haya dentro.','}'],
+ /* JavaScript · 3 */
+ ['js','js.destructuring',3,'const {nombre, edad} = persona;','Saca las propiedades nombre y edad del objeto persona.'],
+ ['js','js.async-await',3,'async function cargar() {','async permite usar await dentro de la función.','}'],
+ ['js','js.promesas',3,'fetch(url).then(r => r.json())','Pide datos a una URL y, cuando llegan, los convierte desde JSON.'],
+ ['js','js.errores',3,'try {','try prueba código que podría fallar; luego va catch.','} catch(e){}'],
+ ['js','js.promesas',3,'promesa.then(r => console.log(r));','then dice qué hacer cuando la promesa se cumple.'],
+ ['js','js.metodos-array',3,'lista.reduce((a, b) => a + b, 0)','reduce junta todos los elementos en uno solo (aquí, la suma).'],
+ ['js','js.sintaxis',3,'class Perro {','Empieza una clase: una plantilla para crear objetos.','}'],
+ ['js','core.objetos',3,'Object.keys(datos)','Devuelve la lista con los nombres de las propiedades.'],
+ ['js','js.map-set',3,'new Map()','Crea un Map: un diccionario que acepta cualquier clave.'],
+ ['js','js.this',3,'this.nombre = nombre;','Guarda el parámetro en la propiedad nombre del objeto actual.'],
+ ['js','js.timers',3,'setInterval(tick, 500);','Ejecuta tick una y otra vez, cada 500 ms.'],
+ ['js','js.json',3,'JSON.parse(texto)','Convierte un texto JSON en un objeto de verdad.'],
+ ['js','js.sintaxis',3,'let r = a ?? "vacío";','?? usa "vacío" solo si a es null o undefined.'],
+ ['js','js.sintaxis',3,'usuario?.nombre','?. evita el error si usuario no existe: devuelve undefined.'],
+ ['js','js.metodos-array',3,'arr.sort((a, b) => a - b);','Ordena los números de menor a mayor.'],
+ ['js','js.errores',3,'throw new Error("fallo");','Lanza un error a propósito con un mensaje.'],
+ ['js','js.sintaxis',3,'localStorage.setItem("clave", "valor");','Guarda un dato en el navegador, aunque cierres la página.'],
+ ['js','js.dom-modificar',3,'document.getElementById("app").innerHTML = "";','Busca el elemento con id app y vacía su contenido.'],
+ ['js','js.promesas',3,'new Promise(res => setTimeout(res, 100))','Una promesa que se cumple pasados 100 ms.'],
+ ['js','js.metodos-array',3,'str.split(",").map(Number)','Corta el texto por comas y convierte cada trozo en número.'],
+ ['js','js.closures',3,'const contar = () => ++total;','Una flecha que suma 1 a total (recuerda total: es un closure).'],
+ ['js','js.inmutabilidad',3,'const nuevo = {...viejo, edad: 13};','Copia el objeto y cambia solo edad: el original no se toca.'],
+ /* HTML */
+ ['html','html.etiquetas',1,'<h1>Hola</h1>','h1 es el título más grande de la página.'],
+ ['html','html.texto-enlaces',1,'<p>Texto</p>','p es un párrafo de texto.'],
+ ['html','html.etiquetas',1,'<br>','Un salto de línea (no necesita etiqueta de cierre).'],
+ ['html','html.etiquetas',1,'<hr>','Dibuja una línea horizontal para separar.'],
+ ['html','html.imagenes-listas',1,'<img src="gato.png">','Muestra la imagen gato.png.'],
+ ['html','html.texto-enlaces',1,'<a href="https://a.es">Ir</a>','Un enlace: al pulsar "Ir" te lleva a esa dirección.'],
+ ['html','html.imagenes-listas',1,'<ul>','Empieza una lista con viñetas.'],
+ ['html','html.imagenes-listas',1,'<li>Uno</li>','Un elemento de la lista.'],
+ ['html','html.formularios',1,'<button>Pulsa</button>','Un botón con el texto Pulsa.'],
+ ['html','html.formularios',1,'<input type="text">','Una caja donde escribir texto.'],
+ ['html','html.etiquetas',1,'<div class="caja">','div agrupa cosas; class le pone un nombre para dar estilo.'],
+ ['html','html.etiquetas',1,'<h2>Título</h2>','Un subtítulo: h2 es más pequeño que h1.'],
+ ['html','html.meta-seo',1,'<title>Mi web</title>','El texto que sale en la pestaña del navegador.'],
+ ['html','html.texto-enlaces',1,'<strong>Ojo</strong>','Pone el texto en negrita y con más importancia.'],
+ ['html','html.imagenes-listas',2,'<img src="a.png" alt="Gato">','alt describe la imagen para quien no puede verla.'],
+ ['html','html.formularios',2,'<label for="n">Nombre</label>','Etiqueta de un campo; for la une con el campo de id n.'],
+ ['html','html.formularios',2,'<input type="checkbox">','Una casilla que se marca y desmarca.'],
+ ['html','html.imagenes-listas',2,'<ol>','Empieza una lista numerada.'],
+ ['html','html.tablas',2,'<table>','Empieza una tabla.'],
+ ['html','html.tablas',2,'<tr>','Una fila de la tabla.'],
+ ['html','html.tablas',2,'<td>1</td>','Una celda de la tabla con el valor 1.'],
+ ['html','html.tablas',2,'<th>Nombre</th>','Una celda de cabecera (el título de la columna).'],
+ ['html','html.formularios',2,'<form action="/enviar">','Un formulario: al enviarlo, manda los datos a /enviar.'],
+ ['html','html.meta-seo',2,'<meta charset="utf-8">','Así se ven bien las tildes y la ñ.'],
+ ['html','html.meta-seo',2,'<link rel="stylesheet" href="s.css">','Conecta la página con su hoja de estilos s.css.'],
+ ['html','html.etiquetas',2,'<script src="app.js"><\/script>','Carga el código JavaScript de app.js.'],
+ ['html','html.semantica',2,'<nav>','La zona de menús y enlaces de navegación.'],
+ ['html','html.semantica',2,'<header>','La cabecera de la página o de una sección.'],
+ ['html','html.semantica',2,'<footer>','El pie de página.'],
+ ['html','html.semantica',2,'<main>','El contenido principal (solo uno por página).'],
+ ['html','html.formularios',2,'<textarea></textarea>','Una caja grande para escribir varias líneas.'],
+ ['html','html.formularios',2,'<option value="1">Uno</option>','Una opción dentro de un desplegable select.'],
+ ['html','html.formularios',3,'<input type="email" required>','Un campo de correo que no se puede dejar vacío.'],
+ ['html','html.meta-seo',3,'<meta name="viewport" content="width=device-width">','Hace que la página se ajuste bien al móvil.'],
+ ['html','html.formularios',3,'<button type="submit">Enviar</button>','Botón que envía el formulario.'],
+ ['html','html.accesibilidad',3,'<a href="#top" aria-label="Subir">','aria-label da un nombre al enlace para lectores de pantalla.'],
+ ['html','html.imagenes-listas',3,'<img src="a.jpg" alt="" loading="lazy">','loading lazy carga la imagen solo cuando se acerca.'],
+ ['html','html.semantica',3,'<article class="post">','Un bloque con sentido propio, como una entrada de blog.'],
+ ['html','html.formularios',3,'<input placeholder="Tu nombre">','Muestra un texto de ayuda gris dentro del campo.'],
+ ['html','html.canvas',3,'<canvas id="lienzo"></canvas>','Un lienzo para dibujar con JavaScript.'],
+ ['html','html.etiquetas',3,'<html lang="es">','Dice que la página está en español.'],
+ /* CSS */
+ ['css','css.color-tipografia',1,'color: red;','Pone el color del texto en rojo.'],
+ ['css','css.color-tipografia',1,'background: blue;','Pone el fondo de color azul.'],
+ ['css','css.color-tipografia',1,'font-size: 16px;','El tamaño de la letra: 16 píxeles.'],
+ ['css','css.caja',1,'margin: 0;','Quita el espacio exterior alrededor de la caja.'],
+ ['css','css.caja',1,'padding: 8px;','Deja 8 píxeles de espacio dentro de la caja.'],
+ ['css','css.color-tipografia',1,'text-align: center;','Centra el texto.'],
+ ['css','css.caja',1,'width: 100%;','La caja ocupa todo el ancho disponible.'],
+ ['css','css.caja',1,'display: none;','Esconde el elemento por completo.'],
+ ['css','css.caja',1,'border: 1px solid black;','Un borde negro, fino y continuo.'],
+ ['css','css.color-tipografia',1,'font-weight: bold;','Pone la letra en negrita.'],
+ ['css','css.flexbox',2,'display: flex;','Activa Flexbox: los hijos se colocan en fila.'],
+ ['css','css.flexbox',2,'justify-content: center;','Centra los hijos en el eje principal.'],
+ ['css','css.flexbox',2,'align-items: center;','Centra los hijos en el eje cruzado (el vertical).'],
+ ['css','css.caja',2,'border-radius: 8px;','Redondea las esquinas.'],
+ ['css','css.caja',2,'box-shadow: 0 2px 4px gray;','Dibuja una sombra suave bajo la caja.'],
+ ['css','css.selectores',2,'.caja { color: red; }','Todo lo que tenga class="caja" se pone con texto rojo.'],
+ ['css','css.selectores',2,'#titulo { margin: 0; }','El elemento con id titulo no tendrá margen.'],
+ ['css','css.pseudoclases',2,'a:hover { color: blue; }','Los enlaces se ponen azules al pasar el ratón por encima.'],
+ ['css','css.color-tipografia',2,'p { line-height: 1.5; }','Separa las líneas de los párrafos para leer mejor.'],
+ ['css','css.flexbox',2,'gap: 12px;','Deja 12 píxeles de hueco entre los hijos.'],
+ ['css','css.posicion',2,'position: absolute;','Coloca el elemento libremente respecto a su contenedor.'],
+ ['css','css.flexbox',2,'flex-direction: column;','Los hijos se colocan en columna en vez de en fila.'],
+ ['css','css.transiciones',2,'opacity: 0.5;','Pone el elemento semitransparente.'],
+ ['css','css.caja',2,'overflow: hidden;','Corta lo que se salga de la caja.'],
+ ['css','css.pseudoclases',2,'cursor: pointer;','Muestra la manita del ratón sobre el elemento.'],
+ ['css','css.grid',3,'display: grid;','Activa CSS Grid: filas y columnas.'],
+ ['css','css.grid',3,'grid-template-columns: 1fr 1fr;','Crea dos columnas del mismo ancho.'],
+ ['css','css.responsive',3,'@media (max-width: 600px) { }','Reglas que solo valen en pantallas de hasta 600 px.'],
+ ['css','css.transiciones',3,'transition: all 0.3s ease;','Los cambios de estilo tardan 0,3 s en suavizarse.'],
+ ['css','css.variables-css',3,'--color: #09f;','Define una variable CSS llamada --color.'],
+ ['css','css.variables-css',3,'color: var(--color);','Usa el valor de la variable --color.'],
+ ['css','css.animaciones',3,'transform: rotate(45deg);','Gira el elemento 45 grados.'],
+ ['css','css.posicion',3,'position: sticky; top: 0;','Se queda pegado arriba al hacer scroll.'],
+ ['css','css.caja',3,'box-sizing: border-box;','El ancho incluye el padding y el borde.'],
+ ['css','css.selectores',3,'.a > .b { margin: 0; }','Selecciona los .b que son hijos directos de .a.'],
+ ['css','css.flexbox',3,'flex: 1 1 auto;','El elemento puede crecer y encogerse según el espacio.'],
+ ['css','css.animaciones',3,'animation: giro 2s infinite;','Repite la animación giro cada 2 segundos, sin parar.'],
+ ['css','css.posicion',3,'z-index: 10;','Pone el elemento por encima de los que tienen número menor.'],
+ ['css','css.caja',3,'min-height: 100vh;','Alto mínimo: toda la altura de la pantalla.'],
+ /* Python */
+ ['py','py.variables',1,'print("hola")','Muestra hola en pantalla.'],
+ ['py','py.variables',1,'nombre = "Ana"','Guarda el texto Ana en la variable nombre.'],
+ ['py','py.variables',1,'edad = 12','Guarda el número 12. En Python no hace falta let ni punto y coma.'],
+ ['py','py.tipos',1,'x = 3 + 4','Suma 3 + 4 y guarda 7 en x.'],
+ ['py','py.variables',1,'print(x)','Muestra lo que vale x.'],
+ ['py','py.strings',1,'len("hola")','Cuenta las letras: 4.'],
+ ['py','py.tipos',1,'type(5)','Dice de qué tipo es el valor: int.'],
+ ['py','py.tipos',1,'numero = int("7")','Convierte el texto "7" en el número entero 7.'],
+ ['py','py.strings',1,'nombre.upper()','Pasa el texto a mayúsculas.'],
+ ['py','py.listas',1,'lista = [1, 2, 3]','Crea una lista con tres números.'],
+ ['py','py.bucles',2,'for i in range(3):','Repite 3 veces; i vale 0, 1 y 2. Los dos puntos son obligatorios.'],
+ ['py','py.condicionales',2,'if edad >= 18:','Si edad es 18 o más, se ejecuta lo que va sangrado debajo.'],
+ ['py','py.bucles',2,'while vidas > 0:','Repite mientras queden vidas.'],
+ ['py','py.funciones',2,'def saludar():','Define la función saludar.'],
+ ['py','py.listas',2,'lista.append(4)','Añade el 4 al final de la lista.'],
+ ['py','py.strings',2,'print(f"Hola {nombre}")','La f delante deja meter variables dentro del texto con llaves.'],
+ ['py','py.funciones',2,'return a + b','Devuelve el resultado de la función.'],
+ ['py','py.dicts',2,'d = {"a": 1}','Un diccionario: la clave "a" guarda el valor 1.'],
+ ['py','py.dicts',2,'d["a"]','Lee el valor guardado en la clave "a".'],
+ ['py','py.variables',2,'nombre = input("Nombre: ")','Pregunta al usuario y guarda lo que escriba.'],
+ ['py','py.listas',2,'nums[0]','El primer elemento de la lista.'],
+ ['py','py.listas',2,'"a" in lista','Dice si "a" está en la lista: True o False.'],
+ ['py','py.modulos',2,'import math','Trae el módulo math con funciones matemáticas.'],
+ ['py','py.condicionales',2,'elif x < 0:','Otra condición que se mira si la anterior no se cumplió.'],
+ ['py','py.condicionales',2,'else:','Lo que pasa si ninguna condición anterior se cumple.'],
+ ['py','py.comprensiones',3,'[n * 2 for n in nums]','Una lista nueva con el doble de cada número.'],
+ ['py','py.comprensiones',3,'{k: v for k, v in d.items()}','Un diccionario nuevo a partir de las parejas de d.'],
+ ['py','py.clases',3,'class Perro:','Empieza la clase Perro, una plantilla de objetos.'],
+ ['py','py.clases',3,'def __init__(self, nombre):','El constructor: se ejecuta al crear un Perro.'],
+ ['py','py.clases',3,'self.nombre = nombre','Guarda el nombre dentro del objeto.'],
+ ['py','py.archivos',3,'with open("a.txt") as f:','Abre un archivo y lo cierra solo al terminar.'],
+ ['py','py.excepciones',3,'try:','Prueba código que podría fallar.'],
+ ['py','py.excepciones',3,'except ValueError:','Qué hacer si ocurre un ValueError.'],
+ ['py','py.dicts',3,'for k, v in d.items():','Recorre las parejas clave-valor del diccionario.'],
+ ['py','py.listas',3,'sorted(nums, reverse=True)','Devuelve los números ordenados de mayor a menor.'],
+ ['py','py.excepciones',3,'raise ValueError("mal")','Lanza un error a propósito con un mensaje.'],
+ ['py','py.funciones',3,'def f(a, b=2):','b=2 es un valor por defecto: se puede no pasar.'],
+ ['py','py.listas',3,'nums = list(map(int, datos))','Convierte cada dato en un número entero.'],
+ /* SQL */
+ ['sql','data.select',1,'SELECT * FROM usuarios;','Pide todas las columnas de todos los usuarios.'],
+ ['sql','data.select',1,'SELECT nombre FROM gatos;','Pide solo la columna nombre de la tabla gatos.'],
+ ['sql','data.agregaciones',1,'SELECT COUNT(*) FROM pedidos;','Cuenta cuántas filas hay.'],
+ ['sql','data.select',1,'SELECT DISTINCT ciudad FROM u;','Muestra cada ciudad una sola vez, sin repetir.'],
+ ['sql','data.where',2,'SELECT * FROM u WHERE edad > 18;','Solo las filas cuya edad sea mayor que 18.'],
+ ['sql','data.order-by',2,'SELECT * FROM u ORDER BY nombre;','Ordena el resultado por nombre.'],
+ ['sql','data.order-by',2,'SELECT * FROM u LIMIT 5;','Solo las 5 primeras filas.'],
+ ['sql','data.insert-update',2,"INSERT INTO u (nombre) VALUES ('Ana');",'Añade una fila nueva con el nombre Ana.'],
+ ['sql','data.insert-update',2,'UPDATE u SET edad = 13 WHERE id = 1;','Cambia la edad a 13 solo en la fila con id 1.'],
+ ['sql','data.delete',2,'DELETE FROM u WHERE id = 2;','Borra solo la fila con id 2. Sin WHERE se borraría todo.'],
+ ['sql','data.ddl',2,'CREATE TABLE u (id INT);','Crea una tabla u con una columna id.'],
+ ['sql','data.agregaciones',2,'SELECT AVG(precio) FROM p;','Calcula el precio medio.'],
+ ['sql','data.group-by',3,'SELECT ciudad, COUNT(*) FROM u GROUP BY ciudad;','Cuenta cuántos usuarios hay en cada ciudad.'],
+ ['sql','data.joins',3,'SELECT * FROM a JOIN b ON a.id = b.a_id;','Une dos tablas emparejando sus filas por id.'],
+ ['sql','data.where',3,"SELECT * FROM u WHERE nombre LIKE 'A%';",'Nombres que empiezan por A (% es "lo que sea").'],
+ ['sql','data.ddl',3,'CREATE TABLE u (id INT PRIMARY KEY);','id será la clave primaria: única en cada fila.'],
+ ['sql','data.order-by',3,'SELECT * FROM u ORDER BY edad DESC LIMIT 3;','Las 3 personas de más edad (DESC = de mayor a menor).'],
+ ['sql','data.group-by',3,'SELECT ciudad FROM u GROUP BY ciudad HAVING COUNT(*) > 1;','Ciudades con más de un usuario (HAVING filtra grupos).']
+];
+const ARC_SNIPPETS = ARC_RAW.map((r, i) => ({id:'s' + i, lang:r[0], concept:r[1], d:r[2], code:r[3], why:r[4], x:r[5] || ''}));
+const ARC_LANG = {js:'JS', html:'HTML', css:'CSS', py:'PY', sql:'SQL'};
+
+/* Texto que se compara al teclear: sin espacios a los lados, rachas de espacios = un espacio; mayúsculas importan. */
+function arcNormTyped(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+function arcSame(typed, code){ return arcNormTyped(typed) === arcNormTyped(code); }
+
+/* ---------- Bit Runner: obstáculos con el comando que hay que teclear ---------- */
+/* [tramo 1-4, icono, texto, aceptados extra, qué hace]. Se compara sin espacios ni «;». */
+const ARC_OBST_RAW = [
+ [1,'🪨','saltar()',[],'Salta por encima del obstáculo.'],
+ [1,'🦅','agacharse()',[],'Te agachas para que el pájaro pase por encima.'],
+ [1,'🌊','nadar()',[],'Cruzas el agua nadando.'],
+ [1,'🧱','trepar()',[],'Trepas por el muro.'],
+ [1,'🚧','esquivar()',[],'Te apartas del obstáculo.'],
+ [1,'🌵','correr()',[],'Aceleras para pasar de largo.'],
+ [1,'🕳️','saltar()',[],'Un agujero: se salta.'],
+ [1,'🦘','rebotar()',[],'Rebotas como un muelle.'],
+ [2,'🪨','y = y + 1',['y += 1','y++'],'Subes 1 en la altura y: ¡Bit salta un escalón!'],
+ [2,'🐢','velocidad = 2',[],'Guardas el valor 2 en velocidad.'],
+ [2,'🏔️','altura = 2 * 3',[],'Calculas 2 por 3 y lo guardas en altura.'],
+ [2,'🧗','x = x + 2',['x += 2'],'Avanzas 2 casillas en x.'],
+ [2,'⭐','puntos = puntos + 10',['puntos += 10'],'Sumas 10 a tus puntos.'],
+ [2,'🔋','energia = 5',[],'Cargas la variable energia con 5.'],
+ [2,'🎈','salto = 3',[],'Guardas el 3 en salto: más alto.'],
+ [2,'🌀','bonus = bonus * 2',['bonus *= 2'],'Duplicas el valor de bonus.'],
+ [3,'🌋','if(lava) saltar()',[],'Si hay lava, salta.'],
+ [3,'🦅','if(techo) agacharse()',[],'Si hay techo bajo, agáchate.'],
+ [3,'🪨','if(roca) saltar()',[],'Si hay una roca, salta.'],
+ [3,'🧱','if(muro) trepar()',[],'Si hay un muro, trepa.'],
+ [3,'🌊','if(agua) nadar()',[],'Si hay agua, nada.'],
+ [3,'💔','if(vida < 3) curar()',[],'Si te queda poca vida, cúrate.'],
+ [3,'🕳️','if(hoyo) saltar()',[],'Si hay un hoyo, salta.'],
+ [3,'🔥','if(fuego) esquivar()',[],'Si hay fuego, esquívalo.'],
+ [4,'🪨','repetir 3 saltar()',[],'Saltas tres veces seguidas.'],
+ [4,'🦅','repetir 2 agacharse()',[],'Te agachas dos veces.'],
+ [4,'🌵','repetir 4 correr()',[],'Corres cuatro pasos.'],
+ [4,'🌋','while(lava) saltar()',[],'Mientras haya lava, sigues saltando.'],
+ [4,'🌊','repetir 3 nadar()',[],'Nadas tres brazadas.'],
+ [4,'🧱','repetir 2 trepar()',[],'Trepas dos veces.'],
+ [4,'🪨','for(i=0;i<2;i++) saltar()',[],'Un bucle for: saltas dos veces.'],
+ [4,'⭐','repetir 5 rebotar()',[],'Rebotas cinco veces.']
+];
+function arcRunnerNorm(s){ return String(s == null ? '' : s).replace(/[\s;]+/g, ''); }
+/* Variantes aceptadas: las del dato, con/sin llaves en if/while/for y «repetir N cmd» como for. */
+function arcRunnerAccept(o){
+  const set = {};
+  const add = s => { set[arcRunnerNorm(s)] = 1; };
+  add(o.show); (o.accept || []).forEach(add);
+  let m = /^if\((.+)\)(\w+\(\))$/.exec(arcRunnerNorm(o.show));
+  if(m) add('if(' + m[1] + '){' + m[2] + '}');
+  m = /^while\((.+)\)(\w+\(\))$/.exec(arcRunnerNorm(o.show));
+  if(m) add('while(' + m[1] + '){' + m[2] + '}');
+  m = /^repetir(\d)(\w+\(\))$/.exec(arcRunnerNorm(o.show));
+  if(m){ ['for(i=0;i<' + m[1] + ';i++)', 'for(leti=0;i<' + m[1] + ';i++)'].forEach(f => { add(f + m[2]); add(f + '{' + m[2] + '}'); }); }
+  return Object.keys(set);
+}
+const ARC_OBSTACLES = ARC_OBST_RAW.map((r, i) => {
+  const o = {id:'o' + i, tier:r[0], icon:r[1], show:r[2], accept:r[3], why:r[4]};
+  o.ok = arcRunnerAccept(o);
+  return o;
+});
+function arcRunnerSame(typed, o){ return o.ok.indexOf(arcRunnerNorm(typed)) >= 0; }
+
+/* ---------- Batalla de bots: simulación pura ---------- */
+/* Autocontenida (sin referencias externas): se serializa dentro del Worker y la reproduce el hilo principal.
+   Acciones: atacar, atacar_N, avanzar, huir, esperar, curar. Primero actúas tú y luego los enemigos. */
+function stepBattle(def, st, action){
+  const me = {x:st.me.x, hp:st.me.hp, pot:st.me.pot};
+  const es = st.es.map(e => ({x:e.x, hp:e.hp, awake:e.awake, cd:e.cd}));
+  const ev = [];
+  const out = over => ({st:{t:st.t, me:me, es:es, over:over}, ev:ev});
+  if(st.over) return out(st.over);
+  const L = def.len, R = def.range || 1, atk = def.me.atk, hpMax = def.me.hp;
+  const dist = e => Math.abs(e.x - me.x);
+  const nearest = () => { let b = -1, bd = 1e9; for(let i = 0; i < es.length; i++) if(es[i].hp > 0){ const d = dist(es[i]); if(d < bd){ bd = d; b = i; } } return b; };
+  const free = (x, self) => { if(x < 0 || x >= L || x === me.x) return false; for(let i = 0; i < es.length; i++) if(es[i] !== self && es[i].hp > 0 && es[i].x === x) return false; return true; };
+  const hit = i => { if(i >= 0 && i < es.length && es[i].hp > 0 && dist(es[i]) <= R){ es[i].hp = Math.max(0, es[i].hp - atk); ev.push({k:'hit', who:'e' + i, n:atk}); } else ev.push({k:'miss'}); };
+  const a = String(action);
+  const ni = nearest();
+  if(a === 'atacar') hit(ni);
+  else if(/^atacar_[0-9]$/.test(a)) hit(+a.slice(7));
+  else if(a === 'avanzar'){
+    if(ni >= 0){ const nx = me.x + (es[ni].x > me.x ? 1 : -1); let blocked = nx < 0 || nx >= L; for(let i = 0; i < es.length; i++) if(es[i].hp > 0 && es[i].x === nx) blocked = true; if(!blocked){ me.x = nx; ev.push({k:'move'}); } }
+  } else if(a === 'huir'){
+    if(ni >= 0){ const nx = me.x + (es[ni].x > me.x ? -1 : 1); let blocked = nx < 0 || nx >= L; for(let i = 0; i < es.length; i++) if(es[i].hp > 0 && es[i].x === nx) blocked = true; if(!blocked){ me.x = nx; ev.push({k:'move'}); } }
+  } else if(a === 'curar'){
+    if(me.pot > 0 && me.hp < hpMax){ me.pot--; const h = Math.min(hpMax, me.hp + 4) - me.hp; me.hp += h; ev.push({k:'heal', n:h}); } else ev.push({k:'miss'});
+  }
+  let over = null;
+  let left = 0; for(let i = 0; i < es.length; i++) if(es[i].hp > 0) left++;
+  if(left === 0) over = 'win';
+  else {
+    for(let i = 0; i < es.length; i++){
+      const e = es[i], cfg = def.enemies[i];
+      if(e.hp <= 0) continue;
+      const d = dist(e), kind = cfg.kind;
+      if(!e.awake){ if(d <= 2 || e.hp < cfg.hp) e.awake = true; else continue; }
+      const strike = () => { me.hp = Math.max(0, me.hp - cfg.atk); ev.push({k:'hurt', who:'e' + i, n:cfg.atk}); };
+      const chase = () => { const nx = e.x + (me.x > e.x ? 1 : -1); if(free(nx, e)){ e.x = nx; ev.push({k:'emove', who:'e' + i}); } };
+      if(kind === 'guard'){ if(d <= 1) strike(); }
+      else if(kind === 'archer'){ if(d <= 3) strike(); }
+      else if(kind === 'slow'){ if(d > 1) chase(); else if(e.cd <= 0){ strike(); e.cd = 1; } else e.cd--; }
+      else { if(d > 1) chase(); else strike(); }   // chaser, sleeper (despierto)
+    }
+    if(me.hp <= 0) over = 'lose';
+  }
+  const t = st.t + 1;
+  if(!over && t >= def.maxTicks) over = 'time';
+  return {st:{t:t, me:me, es:es, over:over}, ev:ev};
+}
+function battleStart(def){
+  return {t:0, me:{x:def.me.x, hp:def.me.hp, pot:def.potions | 0}, es:def.enemies.map(e => ({x:e.x, hp:e.hp, awake:e.kind !== 'sleeper', cd:0})), over:null};
+}
+const BATTLE_ACTION_RE = /^(atacar|atacar_[0-9]|avanzar|huir|esperar|curar)$/;
+/* Reproduce una lista de acciones con stepBattle (la única fuente de verdad del resultado). */
+function battleReplay(def, acts){
+  let st = battleStart(def);
+  const states = [st], evs = [[]], used = [];
+  const lim = Math.min(acts.length, def.maxTicks);
+  for(let i = 0; i < lim && !st.over; i++){
+    const a = BATTLE_ACTION_RE.test(String(acts[i])) ? String(acts[i]) : 'esperar';
+    const r = stepBattle(def, st, a); st = r.st; states.push(st); evs.push(r.ev); used.push(a);
+  }
+  while(!st.over){ const r = stepBattle(def, st, 'esperar'); st = r.st; states.push(st); evs.push(r.ev); used.push('esperar'); }
+  return {states:states, evs:evs, acts:used, over:st.over, win:st.over === 'win', ticks:st.t, hpLeft:st.me.hp};
+}
+function battleStars(def, rp){
+  if(!rp.win) return 0;
+  let s = 1;
+  if(rp.hpLeft * 2 >= def.me.hp) s = 2;
+  if(s === 2 && rp.ticks <= def.par) s = 3;
+  return s;
+}
+/* Prelude de confianza del Worker: acciones en una clausura, un único canal de salida (getter de nombre aleatorio). */
+function battlePrelude(def, getter, brain){
+  return '(function(){' +
+    'var stepBattle=' + stepBattle.toString() + ';' +
+    'var startBattle=' + battleStart.toString() + ';' +
+    'var def=' + JSON.stringify(def) + ';var FIN={};' +
+    'var st=startBattle(def),acts=[],tickDone=false,script=def.mode==="script",err=null;' +
+    'function doAct(a){var r=stepBattle(def,st,a);st=r.st;acts[acts.length]=a;}' +
+    'function act(a){if(script){if(st.over)throw FIN;doAct(a);}else{if(tickDone)return;tickDone=true;doAct(a);}}' +
+    'function near(){var b=-1,bd=1e9;for(var i=0;i<st.es.length;i++)if(st.es[i].hp>0){var d=Math.abs(st.es[i].x-st.me.x);if(d<bd){bd=d;b=i;}}return b;}' +
+    'function dist(){var i=near();return i<0?99:Math.abs(st.es[i].x-st.me.x);}' +
+    'var fns={atacar:function(i){act(typeof i==="number"&&i>=0&&i<=9&&i%1===0?"atacar_"+i:"atacar")},moverHacia:function(){act("avanzar")},huir:function(){act("huir")},esperar:function(){act("esperar")},curar:function(){act("curar")},' +
+      'enemigoCerca:function(){return dist()<=(def.range||1)},distancia:function(){return dist()},vida:function(){return st.me.hp},' +
+      'vidaEnemigo:function(){var i=near();return i<0?0:st.es[i].hp},pociones:function(){return st.me.pot},' +
+      'quedanEnemigos:function(){return near()>=0},' +
+      'enemigos:function(){var r=[];for(var i=0;i<st.es.length;i++)r[i]={dist:Math.abs(st.es[i].x-st.me.x),vida:st.es[i].hp,tipo:def.enemies[i].kind};return r}};' +
+    'var defProp=Object.defineProperty;' +
+    'Object.keys(fns).forEach(function(k){defProp(self,k,{value:fns[k],writable:false,configurable:false,enumerable:false})});' +
+    'function run(){acts.length=0;st=startBattle(def);err=null;' +
+      'if(script){try{self[' + JSON.stringify(brain) + ']()}catch(e){if(e!==FIN)err=String((e&&e.message)||e).slice(0,200)}}' +
+      'else{for(var k=0;k<def.maxTicks&&!st.over;k++){tickDone=false;try{self[' + JSON.stringify(brain) + ']()}catch(e){if(e!==FIN){err=String((e&&e.message)||e).slice(0,200);break}}if(!tickDone)doAct("esperar");}}' +
+      'var r=[];for(var i=0;i<acts.length&&i<def.maxTicks;i++)r[i]=acts[i];return {acts:r,err:err};}' +
+    'defProp(self,' + JSON.stringify(getter) + ',{value:run,writable:false,configurable:false,enumerable:false});' +
+  '})();';
+}
+/* El código del jugador va dentro de una función (un cuerpo de función válido no puede cerrarla antes de tiempo). */
+function battleWrap(code, brain){ return 'var ' + brain + '=function(){\n' + String(code) + '\n};'; }
+const ARC_API = ['atacar(i)', 'moverHacia()', 'huir()', 'esperar()', 'curar()', 'enemigoCerca()', 'distancia()', 'vida()', 'vidaEnemigo()', 'pociones()', 'quedanEnemigos()', 'enemigos()'];
+
+const BAT = (o) => Object.assign({len:10, range:1, potions:0, maxTicks:40, me:{x:0, hp:10, atk:2}}, o);
+const ARC_BATTLES = [
+ BAT({id:'b01', title:'Primer duelo', mode:'tick', skill:'Llamar a una orden', par:3,
+  story:'Un guardia vigila delante de ti. Tu código se ejecuta en cada turno: una orden por turno.',
+  enemies:[{x:1, hp:6, atk:1, kind:'guard', name:'Guardia'}],
+  hints:['La orden para golpear es atacar();','Escribe atacar(); y pulsa Luchar. Se repite solo en cada turno.','Solución: atacar();'],
+  starter:'// Se ejecuta en cada turno\n', solutionCode:'atacar();',
+  learn:'Una orden es una llamada: el nombre y los paréntesis, atacar().'}),
+ BAT({id:'b02', title:'Se acerca el enemigo', mode:'tick', skill:'if / else', par:6,
+  story:'Un perseguidor viene hacia ti desde lejos. Solo puedes golpear si está pegado a ti.',
+  enemies:[{x:6, hp:6, atk:1, kind:'chaser', name:'Perseguidor'}],
+  hints:['enemigoCerca() dice si el enemigo está a tu alcance (true o false).','if (enemigoCerca()) { atacar(); } else { moverHacia(); }','Si está cerca atacas; si no, te acercas con moverHacia().'],
+  starter:'// Se ejecuta en cada turno\nif (/* ¿está cerca? */) {\n  \n} else {\n  \n}\n',
+  solutionCode:'if (enemigoCerca()) { atacar(); } else { moverHacia(); }',
+  learn:'if/else decide qué hacer según lo que ves: si se cumple, una cosa; si no, otra.'}),
+ BAT({id:'b03', title:'Cura a tiempo', mode:'tick', skill:'else if', par:10, potions:2,
+  story:'Este perseguidor pega fuerte. Tienes 2 pociones: si tu vida baja mucho, cúrate.',
+  me:{x:0, hp:8, atk:2},
+  enemies:[{x:5, hp:10, atk:2, kind:'chaser', name:'Bruto'}],
+  hints:['vida() te dice cuánta vida tienes y pociones() cuántas te quedan.','Primero mira si vida() < 5 y hay pociones: curar(). Si no, ataca o acércate.','if (vida() < 5 && pociones() > 0) { curar(); } else if (enemigoCerca()) { atacar(); } else { moverHacia(); }'],
+  starter:'// Se ejecuta en cada turno\nif (vida() < 5 && pociones() > 0) {\n  curar();\n} else if (/* ¿cerca? */) {\n  \n} else {\n  \n}\n',
+  solutionCode:'if (vida() < 5 && pociones() > 0) { curar(); } else if (enemigoCerca()) { atacar(); } else { moverHacia(); }',
+  learn:'else if encadena varias condiciones: se prueban en orden y se hace la primera que se cumple.'}),
+ BAT({id:'b04', title:'El arquero', mode:'tick', skill:'Comparar números', par:10,
+  story:'Un arquero dispara si estás a 3 casillas o menos. Acércate rápido y golpéale.',
+  enemies:[{x:6, hp:6, atk:1, kind:'archer', name:'Arquero'}],
+  hints:['distancia() devuelve cuántas casillas hay hasta el enemigo.','Si distancia() > 1 todavía no llegas: moverHacia(). Si no, atacar().','if (distancia() > 1) { moverHacia(); } else { atacar(); }'],
+  starter:'// Se ejecuta en cada turno\nif (distancia() > 1) {\n  \n} else {\n  \n}\n',
+  solutionCode:'if (distancia() > 1) { moverHacia(); } else { atacar(); }',
+  learn:'Los operadores > < >= <= === comparan números y dan true o false.'}),
+ BAT({id:'b05', title:'Ahora con bucle', mode:'script', skill:'while', par:9,
+  story:'Desde ahora tu código corre UNA sola vez, así que necesitas un bucle: cada orden es un turno.',
+  enemies:[{x:6, hp:8, atk:1, kind:'chaser', name:'Perseguidor'}],
+  hints:['while (condición) { ... } repite mientras la condición sea true.','quedanEnemigos() es true mientras quede algún enemigo vivo.','while (quedanEnemigos()) { if (enemigoCerca()) { atacar(); } else { moverHacia(); } }'],
+  starter:'// Corre una sola vez: usa un bucle\nwhile (/* quedan enemigos */) {\n  \n}\n',
+  solutionCode:'while (quedanEnemigos()) { if (enemigoCerca()) { atacar(); } else { moverHacia(); } }',
+  learn:'while repite el bloque mientras su condición siga siendo true.'}),
+ BAT({id:'b06', title:'Bucle con pociones', mode:'script', skill:'while + if', par:13, potions:2,
+  story:'Un duro enemigo, un bucle y dos pociones. Que tu vida no llegue a cero.',
+  me:{x:0, hp:10, atk:2},
+  enemies:[{x:5, hp:14, atk:2, kind:'chaser', name:'Gorila'}],
+  hints:['Dentro del while, lo primero es cuidar la vida.','Si vida() < 5 y pociones() > 0, curar(). Si no, ataca o acércate.','while (quedanEnemigos()) { if (vida() < 5 && pociones() > 0) curar(); else if (enemigoCerca()) atacar(); else moverHacia(); }'],
+  starter:'while (quedanEnemigos()) {\n  if (vida() < 5 && pociones() > 0) {\n    curar();\n  } else if (/* cerca */) {\n    \n  } else {\n    \n  }\n}\n',
+  solutionCode:'while (quedanEnemigos()) { if (vida() < 5 && pociones() > 0) curar(); else if (enemigoCerca()) atacar(); else moverHacia(); }',
+  learn:'Dentro de un bucle puedes poner if/else: el bucle repite y el if decide.'}),
+ BAT({id:'b07', title:'Tu propia función', mode:'script', skill:'Funciones', par:12, potions:2,
+  story:'Crea una función cuidarme() que se cure cuando haga falta, y úsala en tu bucle.',
+  me:{x:0, hp:10, atk:2},
+  enemies:[{x:4, hp:12, atk:2, kind:'chaser', name:'Oso'}],
+  hints:['function cuidarme() { ... } agrupa órdenes con un nombre.','cuidarme() devuelve true si se curó. Luego: if (!cuidarme()) { ... }','function cuidarme() { if (vida() < 5 && pociones() > 0) { curar(); return true; } return false; }'],
+  starter:'function cuidarme() {\n  // devuelve true si se curó\n  \n  return false;\n}\n\nwhile (quedanEnemigos()) {\n  if (!cuidarme()) {\n    \n  }\n}\n',
+  solutionCode:'function cuidarme() { if (vida() < 5 && pociones() > 0) { curar(); return true; } return false; }\nwhile (quedanEnemigos()) { if (!cuidarme()) { if (enemigoCerca()) atacar(); else moverHacia(); } }',
+  learn:'Una función con nombre guarda un trozo de código para usarlo cuando quieras.'}),
+ BAT({id:'b08', title:'Combo de golpes', mode:'script', skill:'Función con parámetro', par:9,
+  story:'Escribe golpear(n): da n golpes seguidos. El guardia está a 3 casillas: acércate primero.',
+  enemies:[{x:3, hp:10, atk:1, kind:'guard', name:'Guardia grande'}],
+  hints:['Un parámetro es un dato que recibe la función: function golpear(n) { ... }','Dentro usa for (let i = 0; i < n; i++) { atacar(); }','function golpear(n) { for (let i = 0; i < n; i++) { atacar(); } } moverHacia(); moverHacia(); golpear(5);'],
+  starter:'function golpear(n) {\n  // repite atacar() n veces\n  \n}\n\nmoverHacia();\nmoverHacia();\ngolpear(5);\n',
+  solutionCode:'function golpear(n) { for (let i = 0; i < n; i++) { atacar(); } }\nmoverHacia();\nmoverHacia();\ngolpear(5);',
+  learn:'Los parámetros hacen la función flexible: golpear(5) y golpear(2) usan el mismo código.'}),
+ BAT({id:'b09', title:'Dos objetivos', mode:'script', skill:'Arrays y objetivos', par:7, range:2,
+  story:'Tu lanza alcanza 2 casillas. Un escudero (aguanta) y un mago frágil que pega muy fuerte. enemigos() es una lista: [0] escudero, [1] mago.',
+  me:{x:0, hp:10, atk:2},
+  enemies:[{x:1, hp:8, atk:1, kind:'guard', name:'Escudero'},{x:2, hp:2, atk:4, kind:'archer', name:'Mago'}],
+  hints:['atacar(1) golpea al enemigo número 1 de la lista (se cuenta desde 0).','Primero el que más daño hace: el mago (posición 1). Después el escudero (posición 0).','atacar(1); while (quedanEnemigos()) { atacar(0); }'],
+  starter:'// enemigos()[0] = escudero, enemigos()[1] = mago\natacar(/* ¿a quién primero? */);\nwhile (quedanEnemigos()) {\n  atacar(0);\n}\n',
+  solutionCode:'atacar(1);\nwhile (quedanEnemigos()) { atacar(0); }',
+  learn:'Un array es una lista con posiciones que empiezan en 0: enemigos()[1] es el segundo.'}),
+ BAT({id:'b10', title:'El más débil primero', mode:'script', skill:'Recorrer un array', par:8, range:2,
+  story:'Tres enemigos a tiro. Recorre la lista enemigos() y ataca siempre al que tenga menos vida.',
+  me:{x:0, hp:12, atk:2},
+  enemies:[{x:1, hp:6, atk:1, kind:'guard', name:'Soldado'},{x:2, hp:2, atk:3, kind:'archer', name:'Mago'},{x:2, hp:4, atk:2, kind:'archer', name:'Ballestero'}],
+  hints:['let lista = enemigos(); lista[i].vida es la vida del enemigo i.','Recorre con for (let i = 0; i < lista.length; i++) y guarda el índice del de menos vida (que siga vivo: vida > 0).','while (quedanEnemigos()) { let lista = enemigos(); let mejor = -1; for (let i = 0; i < lista.length; i++) { if (lista[i].vida > 0 && (mejor < 0 || lista[i].vida < lista[mejor].vida)) mejor = i; } atacar(mejor); }'],
+  starter:'while (quedanEnemigos()) {\n  let lista = enemigos();\n  let mejor = -1;\n  for (let i = 0; i < lista.length; i++) {\n    // ¿está vivo y tiene menos vida que el mejor?\n    \n  }\n  atacar(mejor);\n}\n',
+  solutionCode:'while (quedanEnemigos()) {\n  let lista = enemigos();\n  let mejor = -1;\n  for (let i = 0; i < lista.length; i++) {\n    if (lista[i].vida > 0 && (mejor < 0 || lista[i].vida < lista[mejor].vida)) mejor = i;\n  }\n  atacar(mejor);\n}',
+  learn:'Para elegir un objetivo se recorre el array comparando y guardando el mejor índice.'}),
+ BAT({id:'b11', title:'Escuadrón', mode:'script', skill:'Función + array', par:10, range:2, potions:2,
+  story:'Un soldado, un mago y un gorila que se acerca. Mezcla todo: función, array, bucle y pociones.',
+  me:{x:0, hp:10, atk:2},
+  enemies:[{x:1, hp:4, atk:1, kind:'guard', name:'Soldado'},{x:2, hp:2, atk:3, kind:'archer', name:'Mago'},{x:5, hp:8, atk:2, kind:'chaser', name:'Gorila'}],
+  hints:['Haz una función masDebil() que devuelva el índice del enemigo vivo con menos vida a tu alcance (dist <= 2).','Si no hay nadie a tiro (-1), acércate con moverHacia(). Si vida() < 5 y hay pociones: curar().','Estructura: function masDebil() {...}  while (quedanEnemigos()) { if (vida()<5 && pociones()>0) curar(); else { let k = masDebil(); if (k >= 0) atacar(k); else moverHacia(); } }'],
+  starter:'function masDebil() {\n  let lista = enemigos();\n  let mejor = -1;\n  for (let i = 0; i < lista.length; i++) {\n    // vivo, a tiro (dist <= 2) y con menos vida\n    \n  }\n  return mejor;\n}\n\nwhile (quedanEnemigos()) {\n  \n}\n',
+  solutionCode:'function masDebil() {\n  let lista = enemigos();\n  let mejor = -1;\n  for (let i = 0; i < lista.length; i++) {\n    if (lista[i].vida > 0 && lista[i].dist <= 2 && (mejor < 0 || lista[i].vida < lista[mejor].vida)) mejor = i;\n  }\n  return mejor;\n}\nwhile (quedanEnemigos()) {\n  if (vida() < 5 && pociones() > 0) curar();\n  else { let k = masDebil(); if (k >= 0) atacar(k); else moverHacia(); }\n}',
+  learn:'Una función que devuelve un índice te deja reutilizar la elección del objetivo.'}),
+ BAT({id:'b12', title:'Jefe final: Gran Glitch', mode:'script', skill:'Todo junto', par:14, range:2, potions:3,
+  story:'El Gran Glitch y sus dos ayudantes. Usa todo lo aprendido: bucle, condiciones, funciones y listas.',
+  me:{x:0, hp:12, atk:2},
+  enemies:[{x:1, hp:4, atk:1, kind:'guard', name:'Ayudante'},{x:2, hp:2, atk:3, kind:'archer', name:'Ayudante'},{x:4, hp:12, atk:2, kind:'chaser', name:'Gran Glitch'}],
+  hints:['Cura cuando vida() < 5 y queden pociones; si no, elige al más débil a tu alcance.','Si nadie está a tu alcance (dist <= 2), moverHacia().','Es el mismo plan que el Escuadrón: función masDebil() + bucle while + curar().'],
+  starter:'// Tienes 3 pociones. ¡Tú puedes!\nwhile (quedanEnemigos()) {\n  \n}\n',
+  solutionCode:'function masDebil() {\n  let lista = enemigos();\n  let mejor = -1;\n  for (let i = 0; i < lista.length; i++) {\n    if (lista[i].vida > 0 && lista[i].dist <= 2 && (mejor < 0 || lista[i].vida < lista[mejor].vida)) mejor = i;\n  }\n  return mejor;\n}\nwhile (quedanEnemigos()) {\n  if (vida() < 5 && pociones() > 0) curar();\n  else { let k = masDebil(); if (k >= 0) atacar(k); else moverHacia(); }\n}',
+  learn:'Programar es combinar piezas pequeñas: condiciones, bucles, funciones y listas.'})
+];
+/* Arcade: Comando Rush, Batalla de bots y Bit Runner. Teclear a mano, partidas de 1-2 minutos.
+   Reutiliza el overlay de minijuegos (50-games.js): window.miniGame, closeMiniGame, tarjeta «Cómo se juega» (47-help.js).
+   Reglas de oro: los temporizadores son setInterval (los controla page.clock), todo se limpia al salir (closeMini),
+   los resultados se deciden en el hilo principal (nunca se fía del Worker) y el XP/CQR tienen tope diario. */
+(function(){
+const ARC = {
+  comandorush:{icon:'⌨️', name:'Comando Rush', desc:'Escribe el comando de cada bicho antes de que llegue a la base. Combos y jefe final.', ready:()=>ARC_SNIPPETS.length>=30},
+  batalla:    {icon:'🤖', name:'Batalla de bots', desc:'Programa a tu robot en JavaScript y mira cómo gana la pelea. 12 combates.', ready:()=>ARC_BATTLES.length>=6},
+  bitrunner:  {icon:'🏃', name:'Bit Runner', desc:'Bit corre sin parar: teclea el comando de cada obstáculo para saltarlo.', ready:()=>ARC_OBSTACLES.length>=12}
+};
+const ARC_EV_CAP = 12, ARC_XP_CAP = 240, TICK = 50;
+const reduced = () => { try { if(state.settings && state.settings.motion) return true; return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
+const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const rnd = n => Math.floor(Math.random()*n);
+const pick = a => a[rnd(a.length)];
+const isReady = id => !!ARC[id] && ARC[id].ready();
+
+/* ---------- Topes diarios (CQR y XP): grindear no infla nada ---------- */
+function arcState(){
+  if(!state.arcade || typeof state.arcade!=='object' || Array.isArray(state.arcade)) state.arcade = {};
+  const a = state.arcade, t = todayStr();
+  if(a.day !== t){ a.day = t; a.ev = 0; a.xp = 0; }
+  a.ev = Math.max(0, Math.floor(+a.ev||0)); a.xp = Math.max(0, Math.floor(+a.xp||0));
+  return a;
+}
+window.arcadeToday = () => { const a = arcState(); return {ev:a.ev, xp:a.xp, evCap:ARC_EV_CAP, xpCap:ARC_XP_CAP}; };
+/* Evidencia 'prod' (escribió algo bien), dificultad moderada, como mucho ARC_EV_CAP al día y una vez por concepto y partida. */
+function arcEvidence(g, concept, d){
+  try{
+    const a = arcState();
+    if(a.ev >= ARC_EV_CAP || !concept) return;
+    g.evSeen = g.evSeen || {};
+    if(g.evSeen[concept]) return;
+    g.evSeen[concept] = 1;
+    a.ev++;
+    recordEvidence(concept, 'prod', true, clampN(250 + 70*(d||1), 250, 460));
+  }catch(e){ console.warn('arcade cqr', e); }
+}
+function arcGrantXP(xp){
+  const a = arcState();
+  const ok = clampN(Math.floor(xp||0), 0, Math.max(0, ARC_XP_CAP - a.xp));
+  a.xp += ok;
+  if(ok > 0) addXP(ok);
+  return ok;
+}
+
+/* ---------- Nivel del aprendiz (rung + CQR) ---------- */
+function arcLevel(){
+  let cqr = 1, rg = 3;
+  try{ cqr = computeCQR(); }catch(e){}
+  try{ const r = state.rung||{}, ks = Object.keys(r); if(ks.length) rg = ks.reduce((s,k)=>s+(+r[k]||3),0)/ks.length; }catch(e){}
+  if(cqr >= 200 || rg >= 6) return 3;
+  if(cqr >= 60 || rg >= 4.5) return 2;
+  return 1;
+}
+
+/* ---------- Tarjetas de la pestaña Jugar ---------- */
+function renderArcadeCards(){
+  const box = document.getElementById('arcadeList'); if(!box) return;
+  box.innerHTML = '';
+  Object.keys(ARC).forEach(id=>{
+    const d = ARC[id], ok = isReady(id);
+    const rec = state.log && state.log.mini && state.log.mini[id];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mission mg-card arc-card'+(ok?'':' mg-locked'); b.dataset.game = id; b.disabled = !ok;
+    const best = rec && rec.best ? (id==='batalla' ? '⭐ '+rec.best : '🏆 '+rec.best) : '';
+    b.innerHTML = '<span class="m-ic">'+d.icon+'</span><span class="m-body"><span class="m-title">'+esc(d.name)+'</span>'+
+      '<span class="m-desc">'+esc(ok ? d.desc : 'Aún no hay suficiente contenido')+'</span></span>'+
+      '<span class="m-reward">'+esc(best)+'</span><span class="m-go">'+(ok?'→':'🔒')+'</span>';
+    b.onclick = ()=>{ sfx('click'); startMiniGame(id); };
+    box.appendChild(b);
+  });
+}
+window.renderArcadeCards = renderArcadeCards;
+(function(){
+  const prev = window.renderMiniCards;
+  window.renderMiniCards = function(){ if(prev) prev.apply(this, arguments); renderArcadeCards(); };
+})();
+
+/* ---------- Ciclo de vida: mismo overlay que los minijuegos ---------- */
+(function(){
+  const prev = window.startMiniGame;
+  window.startMiniGame = function(id, opts){
+    if(!ARC[id]) return prev.apply(this, arguments);
+    startArc(id, opts||{});
+  };
+})();
+const paused = g => g.paused || g.userPause || g.quitAsk;
+function startArc(id, opts){
+  const def = ARC[id];
+  if(!isReady(id)){ toast('Aún no hay suficiente contenido','info'); return; }
+  if(window.miniGame) window.closeMiniGame();
+  const o = document.createElement('div');
+  o.id = 'miniGame'; o.className = 'mg-overlay arc-overlay'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label', def.name);
+  o.innerHTML = '<div class="mg-sheet arc-sheet"><div class="mg-head"><b class="mg-title">'+def.icon+' '+esc(def.name)+'</b>'+
+    '<span class="mg-stat" id="mgStat" aria-live="off"></span>'+
+    '<button type="button" class="btn btn-ghost btn-sm arc-pausebtn" id="mgPause" aria-pressed="false" aria-label="Pausa">⏸</button>'+
+    '<button type="button" class="btn btn-ghost mg-quit" id="mgQuit" aria-label="Salir del minijuego">✕</button></div>'+
+    '<div class="mg-bar" aria-hidden="true"><i id="mgBar"></i></div><div id="mgBody" class="mg-body arc-body"></div></div>';
+  document.body.appendChild(o);
+  const g = window.miniGame = {id, opts, def, timeouts:new Set(), iv:0, dead:false, o, prevFocus:document.activeElement, arc:true,
+    paused:false, userPause:false, quitAsk:false, started:false, over:false, missed:[]};
+  g.body = o.querySelector('#mgBody'); g.stat = o.querySelector('#mgStat'); g.bar = o.querySelector('#mgBar');
+  g.onKey = e=>{
+    if(e.key !== 'Escape'){ g.edEsc = false; return; }
+    if(e.target && e.target.classList && e.target.classList.contains('ed-ta') && !g.edEsc){ g.edEsc = true; return; }   // el editor usa Esc+Tab para salir
+    g.edEsc = false;
+    e.preventDefault(); e.stopPropagation();
+    askQuit(g);
+  };
+  document.addEventListener('keydown', g.onKey, true);
+  o.querySelector('#mgQuit').onclick = ()=>askQuit(g);
+  o.querySelector('#mgPause').onclick = ()=>setPause(g, !g.userPause);
+  const launch = ()=>{ g.started = true; ({comandorush:runRush, batalla:runBatalla, bitrunner:runRunner})[id](g); };
+  g.launch = launch;
+  if(typeof uxMiniHelp==='function') uxMiniHelp(o, id, launch); else launch();
+}
+function setBar(g, f){ if(g.bar) g.bar.style.width = clampN(f, 0, 1)*100+'%'; }
+function setStat(g, t){ if(g.stat) g.stat.textContent = t; }
+function tickLoop(g, fn){
+  if(g.iv) clearInterval(g.iv);
+  g.iv = setInterval(()=>{ if(g.dead || g.over || paused(g)) return; fn(TICK); }, TICK);
+}
+function stopLoop(g){ if(g.iv){ clearInterval(g.iv); g.iv = 0; } }
+function setPause(g, on){
+  if(g.dead || g.over) return;
+  g.userPause = !!on;
+  const b = g.o.querySelector('#mgPause'); if(b){ b.setAttribute('aria-pressed', String(!!on)); b.textContent = on ? '▶' : '⏸'; b.setAttribute('aria-label', on ? 'Seguir jugando' : 'Pausa'); }
+  syncPauseUI(g);
+}
+function syncPauseUI(g){
+  const st = g.o.querySelector('.arc-stage');
+  let pn = g.o.querySelector('#arcPause');
+  const stopped = g.userPause;
+  if(stopped && st && !pn){
+    pn = document.createElement('div'); pn.id = 'arcPause'; pn.className = 'arc-pause'; pn.setAttribute('role','status');
+    pn.innerHTML = '<b>⏸ En pausa</b><span class="dim">Nada se mueve. Respira y sigue cuando quieras.</span><button type="button" class="btn btn-primary" id="arcResume">▶ Seguir</button>';
+    st.appendChild(pn);
+    pn.querySelector('#arcResume').onclick = ()=>setPause(g, false);
+  } else if(!stopped && pn) pn.remove();
+  const inp = g.o.querySelector('.arc-in'); if(inp){ inp.disabled = !!stopped; if(!stopped && g.started && !g.over){ try{ inp.focus(); }catch(e){} } }
+}
+function askQuit(g){
+  if(g.dead) return;
+  if(!g.started || g.over){ window.closeMiniGame(); return; }
+  if(g.quitAsk){ resumeFromQuit(g); return; }
+  g.quitAsk = true;
+  const box = document.createElement('div'); box.id = 'arcQuit'; box.className = 'arc-quit'; box.setAttribute('role','alertdialog'); box.setAttribute('aria-label','¿Salir de la partida?');
+  box.innerHTML = '<p><b>¿Salir de la partida?</b><br><span class="dim">No pasa nada, puedes volver cuando quieras.</span></p>'+
+    '<div class="row mg-actions"><button type="button" class="btn btn-primary" id="arcQuitNo">Seguir jugando</button><button type="button" class="btn" id="arcQuitYes">Salir</button></div>';
+  g.o.querySelector('.mg-sheet').appendChild(box);
+  box.querySelector('#arcQuitNo').onclick = ()=>resumeFromQuit(g);
+  box.querySelector('#arcQuitYes').onclick = ()=>window.closeMiniGame();
+  const inp = g.o.querySelector('.arc-in'); if(inp) inp.disabled = true;
+  box.querySelector('#arcQuitNo').focus();
+}
+function resumeFromQuit(g){
+  g.quitAsk = false;
+  const b = g.o.querySelector('#arcQuit'); if(b) b.remove();
+  const inp = g.o.querySelector('.arc-in'); if(inp && !g.userPause){ inp.disabled = false; try{ inp.focus(); }catch(e){} }
+}
+
+/* ---------- Campo de texto con barra de símbolos (sin pegar ni autocompletar) ---------- */
+const SYM_ORDER = '(){}[];:"\'`=<>/.,_!+-*%#&|$@\\?';
+function symbolsOn(){ try{ return matchMedia('(pointer: coarse)').matches || window.innerWidth < 700; }catch(e){ return true; } }
+function mountTyper(g, host, opts){
+  const wrap = document.createElement('div'); wrap.className = 'arc-typer';
+  wrap.innerHTML = '<form class="arc-form" autocomplete="off"><input class="arc-in" id="arcIn" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="90" aria-label="'+esc(opts.label||'Escribe el comando')+'" placeholder="'+esc(opts.placeholder||'Escribe y pulsa Enter')+'">'+
+    '<button type="submit" class="btn btn-primary arc-go" id="arcGo">Enter ⏎</button></form>'+
+    (symbolsOn() ? '<div class="arc-sym" id="arcSym" role="group" aria-label="Símbolos"></div>' : '');
+  host.appendChild(wrap);
+  const inp = wrap.querySelector('.arc-in'), form = wrap.querySelector('form'), sym = wrap.querySelector('#arcSym');
+  form.addEventListener('submit', e=>{ e.preventDefault(); if(!paused(g) && !g.over) opts.onSubmit(inp.value); });
+  inp.addEventListener('input', ()=>{ if(opts.onInput) opts.onInput(inp.value); });
+  inp.addEventListener('paste', e=>{ e.preventDefault(); toast('Aquí se teclea a mano: ¡así se aprende!','info'); });
+  inp.addEventListener('drop', e=>e.preventDefault());
+  let symKey = '';
+  const api = {
+    inp,
+    value: () => inp.value,
+    clear(){ inp.value = ''; if(opts.onInput) opts.onInput(''); },
+    focus(){ try{ inp.focus(); }catch(e){} },
+    symbols(texts){
+      if(!sym) return;
+      const set = {};
+      texts.forEach(t=>String(t).split('').forEach(c=>{ if(/[^\w\s]/.test(c) && SYM_ORDER.indexOf(c) >= 0) set[c] = 1; }));
+      let list = Object.keys(set).sort((a,b)=>SYM_ORDER.indexOf(a)-SYM_ORDER.indexOf(b)).slice(0, 14);
+      if(!list.length) list = ['(', ')', ';', '"'];
+      const key = list.join('');
+      if(key === symKey) return;
+      symKey = key;
+      sym.innerHTML = '';
+      list.forEach(c=>{ const b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.dataset.sym = c; b.setAttribute('aria-label', 'Símbolo '+c); sym.appendChild(b); });
+    }
+  };
+  if(sym){
+    const keep = e=>{ if(e.target.closest('button')) e.preventDefault(); };
+    sym.addEventListener('mousedown', keep); sym.addEventListener('pointerdown', keep);
+    sym.addEventListener('click', e=>{
+      const b = e.target.closest('button'); if(!b || inp.disabled) return;
+      const s = inp.selectionStart == null ? inp.value.length : inp.selectionStart, en = inp.selectionEnd == null ? s : inp.selectionEnd;
+      inp.value = inp.value.slice(0, s) + b.dataset.sym + inp.value.slice(en);
+      const c = s + b.dataset.sym.length;
+      try{ inp.setSelectionRange(c, c); inp.focus(); }catch(err){}
+      if(opts.onInput) opts.onInput(inp.value);
+    });
+  }
+  return api;
+}
+function commonPrefix(a, b){ let i = 0; while(i < a.length && i < b.length && a[i] === b[i]) i++; return i; }
+function prefixHTML(code, k){ return k > 0 ? '<b class="arc-ok">'+esc(code.slice(0,k))+'</b>'+esc(code.slice(k)) : esc(code); }
+function diffMsg(typed, code){
+  const t = arcNormTyped(typed), c = arcNormTyped(code), k = commonPrefix(t, c);
+  if(k >= t.length) return 'Vas bien, pero te falta: «'+c.slice(k)+'»';
+  return 'Casi: en el carácter '+(k+1)+' iba «'+c.charAt(k)+'»';
+}
+
+/* ---------- Pantalla de resultados compartida ---------- */
+function learnedHTML(list, okText){
+  if(!list || !list.length) return '<div class="mg-learned arc-learned" id="mgLearned"><h4>📚 Lo que practicaste</h4><p class="dim">'+esc(okText||'¡Todo tecleado sin fallos!')+'</p></div>';
+  const seen = {}, rows = [];
+  list.forEach(m=>{ const k = m.code; if(seen[k] || rows.length >= 6) return; seen[k] = 1; rows.push(m); });
+  return '<div class="mg-learned arc-learned" id="mgLearned"><h4>📚 Lo que practicaste</h4><ul>'+rows.map(m=>
+    '<li><code>'+esc(m.code)+'</code>'+(m.typed ? ' <span class="dim">(escribiste <code>'+esc(m.typed)+'</code>)</span>' : '')+
+    '<span class="arc-whytag">Por qué</span> '+esc(m.why||'')+'</li>').join('')+'</ul></div>';
+}
+function arcadeResults(g, o){
+  if(g.dead || g.over) return;
+  g.over = true; stopLoop(g);
+  if(g.editor){ try{ g.editor.destroy(); }catch(e){} g.editor = null; }
+  g.timeouts.forEach(t=>clearTimeout(t)); g.timeouts.clear();
+  const score = Math.max(0, Math.floor(o.score||0));
+  if(!state.log || typeof state.log!=='object') state.log = {};
+  if(!state.log.mini || typeof state.log.mini!=='object') state.log.mini = {};
+  const rec = state.log.mini[g.id] = Object.assign({best:0, plays:0}, state.log.mini[g.id]);
+  const value = o.best != null ? Math.max(0, Math.floor(o.best)) : score;
+  const isRecord = value > rec.best;
+  if(isRecord) rec.best = value;
+  rec.plays++;
+  if(o.rec) Object.keys(o.rec).forEach(k=>{ const v = o.rec[k]; if(typeof v === 'function') rec[k] = v(rec[k]); else rec[k] = v; });
+  const xp = arcGrantXP(o.xp), gems = Math.max(0, Math.floor(o.gems||0));
+  if(gems > 0 && typeof addGems === 'function') addGems(gems);
+  if(typeof checkBadges === 'function') checkBadges();
+  save();
+  if(isRecord) sfx('level'); else if(o.win) sfx('win');
+  setBar(g, 0); setStat(g, '');
+  const title = String(o.title||'Fin de la partida').replace('%XP%', xp);
+  g.body.innerHTML = '<div id="mgResults" class="mg-results arc-results" tabindex="-1"><span class="arc-rbit">'+mascotSVG(o.win||isRecord?'cheer':'happy', 64, true)+'</span>'+
+    '<h3>'+esc(title)+'</h3><p class="mg-big">'+esc(o.big != null ? o.big : score+' puntos')+'</p>'+
+    (isRecord ? '<p class="pill ok">🏆 ¡Nuevo récord!</p>' : '<p class="dim">Récord: '+rec.best+'</p>')+
+    '<p>'+esc(o.detail||'')+'</p><p><b>+'+xp+' XP</b>'+(gems?' · +'+gems+' 💎':'')+(xp < Math.floor(o.xp||0) ? ' <span class="dim">(tope diario del arcade)</span>' : '')+'</p>'+
+    learnedHTML(o.learned, o.okText)+
+    '<div class="row mg-actions arc-actions"><button type="button" class="btn btn-primary" id="mgAgain">'+esc(o.againLabel||'Jugar otra vez')+'</button>'+
+    (o.extra ? '<button type="button" class="btn" id="mgExtra">'+esc(o.extra.label)+'</button>' : '')+
+    '<button type="button" class="btn" id="mgBack">Volver</button></div></div>';
+  g.body.querySelector('#mgAgain').onclick = ()=>{ if(o.again) o.again(); else { const id = g.id, op = g.opts; window.closeMiniGame(); startMiniGame(id, op); } };
+  const ex = g.body.querySelector('#mgExtra'); if(ex) ex.onclick = o.extra.fn;
+  g.body.querySelector('#mgBack').onclick = ()=>window.closeMiniGame();
+  g.body.querySelector('#mgAgain').focus();
+  return {xp, isRecord};
+}
+window.arcadeResults = arcadeResults;
+
+/* ---------- Sprites cartoon (SVG, estilo Bit) ---------- */
+const LANG_COLOR = {js:'#ffd04d', html:'#ff9f43', css:'#38e0ff', py:'#2ee6a8', sql:'#b985ff'};
+function arcMonster(kind, lang, px, gold){
+  const ink = '#1a1b3d', c = gold ? '#ffe14d' : (LANG_COLOR[lang] || '#ffd04d');
+  const eyes = '<circle cx="38" cy="50" r="7" fill="#fff" stroke="'+ink+'" stroke-width="2"/><circle cx="62" cy="50" r="7" fill="#fff" stroke="'+ink+'" stroke-width="2"/>'+
+    '<circle cx="40" cy="52" r="3.2" fill="'+ink+'"/><circle cx="60" cy="52" r="3.2" fill="'+ink+'"/><path d="M29 38 L45 44 M71 38 L55 44" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/>';
+  const mouth = '<path d="M38 68 Q50 76 62 68" fill="none" stroke="'+ink+'" stroke-width="3.5" stroke-linecap="round"/>';
+  let body;
+  const k = kind % 4;
+  if(k === 0) body = '<path d="M34 20 L26 8 M66 20 L74 8" stroke="'+ink+'" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="7" r="4" fill="'+ink+'"/><circle cx="74" cy="7" r="4" fill="'+ink+'"/>'+
+    '<path d="M18 74 L8 86 M82 74 L92 86 M30 84 L26 94 M70 84 L74 94" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="54" rx="34" ry="32" fill="'+c+'" stroke="'+ink+'" stroke-width="3.5"/>';
+  else if(k === 1) body = '<path d="M16 88 V50 Q16 14 50 14 Q84 14 84 50 V88 L72 80 L61 90 L50 80 L39 90 L28 80 Z" fill="'+c+'" stroke="'+ink+'" stroke-width="3.5" stroke-linejoin="round"/>';
+  else if(k === 2) body = '<path d="M12 84 Q8 58 26 40 Q38 14 56 20 Q82 24 88 54 Q96 82 84 88 Z" fill="'+c+'" stroke="'+ink+'" stroke-width="3.5" stroke-linejoin="round"/><circle cx="74" cy="34" r="5" fill="#fff" opacity=".7"/>';
+  else body = '<path d="M50 6 V16 M50 94 V84" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/><rect x="16" y="20" width="68" height="64" rx="16" fill="'+c+'" stroke="'+ink+'" stroke-width="3.5"/><circle cx="24" cy="28" r="2.6" fill="'+ink+'"/><circle cx="76" cy="28" r="2.6" fill="'+ink+'"/><circle cx="24" cy="76" r="2.6" fill="'+ink+'"/><circle cx="76" cy="76" r="2.6" fill="'+ink+'"/>';
+  return '<svg class="arc-mon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="'+px+'" height="'+px+'" aria-hidden="true" focusable="false">'+body+eyes+mouth+(gold?'<path d="M82 14 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#fff"/>':'')+'</svg>';
+}
+function arcBoss(px){
+  const ink = '#1a1b3d';
+  return '<svg class="arc-mon arc-bossmon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="'+px+'" height="'+px+'" aria-hidden="true" focusable="false">'+
+    '<path d="M24 26 L32 8 L42 22 L50 6 L58 22 L68 8 L76 26 Z" fill="#ffd04d" stroke="'+ink+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+    '<ellipse cx="50" cy="58" rx="40" ry="34" fill="#ff6f8f" stroke="'+ink+'" stroke-width="3.5"/>'+
+    '<circle cx="36" cy="52" r="9" fill="#fff" stroke="'+ink+'" stroke-width="2.5"/><circle cx="64" cy="52" r="9" fill="#fff" stroke="'+ink+'" stroke-width="2.5"/>'+
+    '<circle cx="38" cy="54" r="4" fill="'+ink+'"/><circle cx="62" cy="54" r="4" fill="'+ink+'"/><path d="M24 38 L44 46 M76 38 L56 46" stroke="'+ink+'" stroke-width="5" stroke-linecap="round"/>'+
+    '<path d="M30 74 L38 82 L46 74 L54 82 L62 74 L70 82" fill="#fff" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round"/></svg>';
+}
+function arcLoopHint(){ return reduced(); }
+
+/* =====================================================================
+   1. COMANDO RUSH
+   ===================================================================== */
+const RUSH_WAVES = 5, RUSH_COUNTS = [3, 4, 5, 5, 2];
+function runRush(g){
+  const lvl = arcLevel();
+  const R = g.r = {wave:0, lives:3, enemies:[], queue:[], spawnCd:0, wdelay:900, combo:0, maxCombo:0, kills:0, score:0, slow:0, nid:0,
+    bannerMs:0, whyMs:0, shake:0, baseMs:0, errs:0, bossWin:false, used:{}, golds:0, rf:0, lvl:lvl};
+  const pool0 = ARC_SNIPPETS.filter(s=>!g.opts.lang || s.lang === g.opts.lang);
+  g.body.innerHTML = '<div class="arc-stage"><div class="arc-lane arc-rush" id="arcLane" role="img" aria-label="Zona de juego: los bichos llegan por la derecha con un comando">'+
+    '<div class="arc-base" id="arcBase"></div></div><div class="arc-banner" id="arcBanner" role="status" aria-live="polite"></div></div>'+
+    '<div class="arc-why" id="arcWhy" role="status" aria-live="polite"></div><div class="arc-msg" id="arcMsg" role="status" aria-live="polite"></div>';
+  const lane = g.body.querySelector('#arcLane'), baseEl = g.body.querySelector('#arcBase'), banner = g.body.querySelector('#arcBanner');
+  const whyEl = g.body.querySelector('#arcWhy'), msg = g.body.querySelector('#arcMsg');
+  const typer = mountTyper(g, g.body, {label:'Escribe el comando del bicho', onSubmit:submit, onInput:onInput});
+  let laneW = lane.clientWidth || 320;
+  const setBase = mood => { baseEl.innerHTML = mascotSVG(mood, 46, true); };
+  setBase('happy');
+  const say = (t, ms) => { R.banner = t; R.bannerMs = ms || 1600; banner.textContent = t; };
+  const alive = () => R.enemies.filter(e=>!e.dead);
+  const status = () => {
+    setStat(g, 'Oleada '+Math.min(Math.max(R.wave,1), RUSH_WAVES)+'/'+RUSH_WAVES+' · '+'❤️'.repeat(R.lives)+'🖤'.repeat(3-R.lives)+' · '+R.score+' pts'+(R.combo>=2?' · combo ×'+R.combo:'')+(R.slow>0?' · 🐢':''));
+    setBar(g, (R.wave-1 + (R.queue.length ? 0 : 0.5)) / RUSH_WAVES);
+  };
+  const pickSnippet = (maxD, minD) => {
+    let c = pool0.filter(s=>s.d <= maxD && s.d >= minD && !R.used[s.id]);
+    if(!c.length) c = pool0.filter(s=>s.d <= maxD && !R.used[s.id]);
+    if(!c.length){ R.used = {}; c = pool0.filter(s=>s.d <= maxD); }
+    if(!c.length) c = pool0;
+    const s = pick(c); R.used[s.id] = 1; return s;
+  };
+  function startWave(){
+    R.wave++;
+    if(R.wave > RUSH_WAVES){ finishRush(true); return; }
+    const maxD = Math.min(3, R.lvl + (R.wave >= 4 ? 1 : 0)), minD = Math.max(1, maxD - 1);
+    R.queue = [];
+    for(let i = 0; i < RUSH_COUNTS[R.wave-1]; i++) R.queue.push({snip:pickSnippet(maxD, minD), gold: R.wave > 1 && Math.random() < 0.12});
+    if(R.wave === RUSH_WAVES){ R.queue.unshift({boss:true, snips:[pickSnippet(maxD, maxD), pickSnippet(maxD, maxD), pickSnippet(maxD, maxD)]}); }
+    R.spawnCd = 500;
+    say(R.wave === RUSH_WAVES ? '👹 ¡OLEADA FINAL: el jefe!' : 'Oleada '+R.wave, 1800);
+    status();
+  }
+  const travel = boss => boss ? 36000 : Math.max(9500, 21000 - 2400*(R.wave-1));
+  const gap = () => Math.max(2300, 3900 - 320*R.wave);
+  function spawn(q){
+    const row = q.boss ? 1 : (function(){ const rows = [0,1,2].filter(r=>!alive().some(e=>e.row===r && e.t > 0.55)); return rows.length ? pick(rows) : -1; })();
+    if(row < 0) return false;
+    const e = {id:++R.nid, row, t:1, dur:travel(q.boss), boss:!!q.boss, gold:!!q.gold, dead:false, deadMs:0, k:0};
+    if(q.boss){ e.snips = q.snips.slice(); e.hp = 3; e.snip = e.snips[0]; } else e.snip = q.snip;
+    const el = document.createElement('div');
+    el.className = 'arc-en'+(e.boss?' arc-boss':'')+(e.gold?' arc-gold':'')+' arc-row'+row;
+    el.dataset.id = e.id;
+    el.innerHTML = '<span class="arc-spr">'+(e.boss ? arcBoss(54) : arcMonster(R.nid + rnd(4), e.snip.lang, 40, e.gold))+'</span>'+
+      '<span class="arc-bub"><span class="arc-lang">'+esc(ARC_LANG[e.snip.lang]||'')+(e.boss?' · 3 golpes':'')+'</span><code class="arc-code">'+esc(e.snip.code)+'</code></span>';
+    lane.appendChild(el);
+    e.el = el; e.codeEl = el.querySelector('.arc-code'); e.w = el.offsetWidth || 140;
+    R.enemies.push(e);
+    place(e);
+    return true;
+  }
+  function place(e){
+    const bw = 58, x = bw + Math.max(0, laneW - bw - e.w) * e.t;
+    e.el.style.transform = 'translateX('+Math.round(x)+'px)';
+  }
+  function onInput(v){
+    const typed = String(v).replace(/^\s+/, '');
+    let best = null;
+    alive().forEach(e=>{
+      const k = typed ? commonPrefix(typed, e.snip.code) : 0;
+      const kk = (typed && k === typed.length) ? k : 0;
+      if(kk !== e.k){ e.k = kk; e.codeEl.innerHTML = prefixHTML(e.snip.code, kk); }
+      if(kk > 0 && (!best || e.t < best.t)) best = e;
+      e.el.classList.remove('arc-lock');
+    });
+    if(best) best.el.classList.add('arc-lock');
+    msg.textContent = '';
+    typer.symbols(alive().map(e=>e.snip.code));
+  }
+  function noteMiss(sn, typed){ if(!R.missed) R.missed = []; if(!R.missed.some(m=>m.code === sn.code)) R.missed.push({code:sn.code, why:sn.why, typed:typed||''}); }
+  function showWhy(sn){ whyEl.innerHTML = '<b>Qué hace</b> <code>'+esc(sn.code)+'</code> → '+esc(sn.why); R.whyMs = 7000; }
+  function submit(v){
+    const typed = arcNormTyped(v);
+    if(!typed) return;
+    const hits = alive().filter(e=>arcSame(typed, e.snip.code)).sort((a,b)=>a.t - b.t);
+    if(hits.length){ kill(hits[0]); typer.clear(); typer.focus(); return; }
+    // fallo: sin castigo duro (rompe el combo y muestra la diferencia)
+    R.combo = 0; R.errs++; sfx('bad');
+    let near = null, nk = -1;
+    alive().forEach(e=>{ const k = commonPrefix(typed, arcNormTyped(e.snip.code)); if(k > nk || (k === nk && near && e.t < near.t)){ nk = k; near = e; } });
+    if(near){ msg.textContent = '✗ '+diffMsg(typed, near.snip.code); noteMiss(near.snip, typed); }
+    else msg.textContent = '✗ No hay ningún bicho con ese comando.';
+    if(!reduced()){ lane.classList.remove('arc-shake'); void lane.offsetWidth; lane.classList.add('arc-shake'); R.shake = 350; }
+    status();
+  }
+  function kill(e){
+    const sn = e.snip;
+    const mult = 1 + Math.floor(R.combo/5)*0.5;
+    let pts = Math.round((10 + sn.code.length) * mult * (e.gold ? 3 : 1));
+    R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo);
+    R.kills++; if(e.gold){ R.golds++; }
+    arcEvidence(g, sn.concept, sn.d);
+    showWhy(sn);
+    sfx('ok');
+    if(e.boss && e.hp > 1){
+      e.hp--; e.snips.shift(); e.snip = e.snips[0]; e.k = 0; e.t = Math.min(1, e.t + 0.12);
+      e.codeEl.innerHTML = esc(e.snip.code);
+      e.el.querySelector('.arc-lang').textContent = ARC_LANG[e.snip.lang]+' · '+e.hp+(e.hp===1?' golpe':' golpes');
+      R.score += pts; e.w = e.el.offsetWidth;
+      say('💥 ¡Golpe al jefe!', 900);
+    } else {
+      if(e.boss){ pts += 60; R.bossWin = true; say('👹 ¡Jefe derrotado! +60', 1800); }
+      R.score += pts;
+      e.dead = true; e.deadMs = reduced() ? 120 : 320;
+      e.el.classList.add('arc-boom'); e.codeEl.textContent = '💥';
+    }
+    if(R.combo > 0 && R.combo % 5 === 0){ R.slow = 6000; say('🐢 ¡Tiempo lento! (combo ×'+R.combo+')', 1800); sfx('big'); }
+    setBase('cheer'); R.baseMs = 700;
+    onInput('');
+    status();
+  }
+  function arrive(e){
+    e.dead = true; e.deadMs = 1; R.lives--; R.combo = 0;
+    noteMiss(e.snip, ''); sfx('bad');
+    setBase('oops'); R.baseMs = 900;
+    if(!reduced()){ lane.classList.remove('arc-shake'); void lane.offsetWidth; lane.classList.add('arc-shake'); R.shake = 350; }
+    say(e.boss ? '👹 El jefe llegó a la base' : '💔 Un bicho llegó: −1 corazón', 1500);
+    status();
+    if(R.boss || R.lives <= 0 || e.boss) finishRush(false);
+  }
+  function finishRush(win){
+    if(g.over) return;
+    const c = R.kills;
+    const xp = Math.min(60, c*2 + (win ? 15 : 0) + (R.bossWin ? 10 : 0) + Math.floor(R.maxCombo/5)*2);
+    arcadeResults(g, {win, score:R.score, xp, gems:Math.floor(c/10) + R.golds,
+      title: win ? '¡Base a salvo! +%XP% XP' : '¡Casi! +%XP% XP',
+      detail: c+' bichos destruidos · mejor combo ×'+R.maxCombo+(R.bossWin?' · jefe derrotado':''),
+      learned:R.missed || [], okText:'¡Todo tecleado sin fallos!',
+      rec:{kills:v=>(v||0)+c, maxCombo:v=>Math.max(v||0, R.maxCombo), bossWins:v=>(v||0)+(R.bossWin?1:0)}});
+  }
+  const renderEvery = reduced() ? 5 : 1;
+  tickLoop(g, dt=>{
+    if(R.slow > 0) R.slow = Math.max(0, R.slow - dt);
+    const sc = R.slow > 0 ? 0.4 : 1;
+    if(R.bannerMs > 0){ R.bannerMs -= dt; if(R.bannerMs <= 0){ banner.textContent = ''; } }
+    if(R.whyMs > 0){ R.whyMs -= dt; if(R.whyMs <= 0) whyEl.innerHTML = ''; }
+    if(R.shake > 0){ R.shake -= dt; if(R.shake <= 0) lane.classList.remove('arc-shake'); }
+    if(R.baseMs > 0){ R.baseMs -= dt; if(R.baseMs <= 0) setBase('happy'); }
+    R.enemies.forEach(e=>{ if(e.dead && e.deadMs > 0){ e.deadMs -= dt; if(e.deadMs <= 0){ e.el.remove(); } } });
+    R.enemies = R.enemies.filter(e=>!(e.dead && e.deadMs <= 0));
+    if(R.wdelay > 0){ R.wdelay -= dt; if(R.wdelay <= 0) startWave(); }
+    else {
+      if(R.queue.length){ R.spawnCd -= dt; if(R.spawnCd <= 0 && spawn(R.queue[0])){ R.queue.shift(); R.spawnCd = gap(); } }
+      alive().forEach(e=>{ e.t -= dt*sc/e.dur; if(e.t <= 0 && !g.over) arrive(e); });
+      if(!g.over && !R.queue.length && !alive().length && R.wave > 0){
+        if(R.wave >= RUSH_WAVES) finishRush(true);
+        else { const b = R.wave*5; R.score += b; say('✅ Oleada '+R.wave+' superada +'+b, 1600); R.wdelay = 1700; status(); }
+      }
+    }
+    if(!g.over && (++R.rf % renderEvery === 0)){ laneW = lane.clientWidth || laneW; alive().forEach(place); typer.symbols(alive().map(e=>e.snip.code)); }
+  });
+  status(); typer.symbols([]); typer.focus();
+  g.rush = R;
+}
+
+/* =====================================================================
+   2. BATALLA DE BOTS
+   ===================================================================== */
+const BATTLE_CONCEPT = ['core.funciones','core.condicionales','core.condicionales','core.condicionales','core.bucles','core.bucles','core.funciones','core.funciones','core.arrays','core.arrays','core.arrays','core.algoritmos-simples'];
+function randName(p){ return p + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
+/* El worker solo devuelve la lista de acciones; el resultado lo decide battleReplay (hilo principal). */
+async function simulateBattle(defIn, code){
+  const def = JSON.parse(JSON.stringify(defIn));
+  const out = {ok:false, error:null, runtimeError:null, rp:null};
+  code = String(code == null ? '' : code);
+  if(code.length > 8000){ out.error = 'Tu programa es demasiado largo.'; return out; }
+  try{ new Function(code); }catch(e){ out.error = 'Error de sintaxis: '+String((e && e.message) || e); return out; }
+  const getter = randName('__b'), brain = randName('__c');
+  let r;
+  try{ r = await runJS(battleWrap(code, brain), {tests:[{name:'b', call:getter+'()', want:null}], timeoutMs:1500, prelude:battlePrelude(def, getter, brain)}); }
+  catch(e){ out.error = String((e && e.message) || e); return out; }
+  if(r.timedOut){ out.error = 'Tu código tardó demasiado (¿un bucle que no termina?). Revisa la condición del while.'; return out; }
+  if(!r.ok){ out.error = 'Error: '+String(r.error||'desconocido'); return out; }
+  const res = r.results && r.results[0], raw = res && res.got;
+  if(!raw || !Array.isArray(raw.acts)){ out.error = 'No se obtuvo ninguna acción.'; return out; }
+  out.runtimeError = typeof raw.err === 'string' && raw.err ? raw.err : null;
+  out.rp = battleReplay(def, raw.acts.slice(0, def.maxTicks));
+  out.ok = true;
+  return out;
+}
+window.simulateBattle = simulateBattle;
+const lastCode = {};
+function batRec(){ const r = state.log.mini.batalla = Object.assign({best:0, plays:0}, state.log.mini.batalla); if(!r.stars || typeof r.stars!=='object' || Array.isArray(r.stars)) r.stars = {}; if(!r.tries || typeof r.tries!=='object' || Array.isArray(r.tries)) r.tries = {}; return r; }
+function batStars(){ const r = batRec(); return ARC_BATTLES.reduce((s,b)=>s+(+r.stars[b.id]||0), 0); }
+function batUnlocked(i){ return i === 0 || (+batRec().stars[ARC_BATTLES[i-1].id]||0) >= 1; }
+const starsTxt = n => '★'.repeat(n)+'☆'.repeat(3-n);
+
+function runBatalla(g){
+  if(g.opts.battle){ const i = ARC_BATTLES.findIndex(b=>b.id === g.opts.battle); if(i >= 0){ batScreen(g, i); return; } }
+  batList(g);
+}
+function batReset(g){
+  g.stopReplay && g.stopReplay();
+  if(g.editor){ try{ g.editor.destroy(); }catch(e){} g.editor = null; }
+  g.over = false;
+}
+function batList(g){
+  batReset(g);
+  const rec = batRec();
+  setStat(g, '⭐ '+batStars(g)+'/'+ARC_BATTLES.length*3); setBar(g, batStars(g)/(ARC_BATTLES.length*3));
+  g.body.innerHTML = '<div class="arc-bats" id="batList"><p class="dim arc-lead">Elige un combate. Ganar uno abre el siguiente. ⭐⭐⭐ = ganar con buena vida y en pocos turnos.</p>'+
+    ARC_BATTLES.map((b,i)=>{
+      const ok = batUnlocked(i), s = +rec.stars[b.id]||0;
+      return '<button type="button" class="mission mg-card arc-bat'+(ok?'':' mg-locked')+'" data-i="'+i+'" data-bat="'+b.id+'"'+(ok?'':' disabled')+'><span class="m-ic">'+(i+1)+'</span><span class="m-body"><span class="m-title">'+esc(b.title)+'</span><span class="m-desc">'+esc(b.skill)+'</span></span><span class="m-reward" aria-label="'+s+' estrellas">'+starsTxt(s)+'</span><span class="m-go">'+(ok?'→':'🔒')+'</span></button>';
+    }).join('')+'</div>';
+  g.body.querySelector('#batList').onclick = e=>{ const b = e.target.closest('.arc-bat'); if(!b || b.disabled) return; sfx('click'); batScreen(g, +b.dataset.i); };
+}
+function robotSVG(px, kind, color){
+  const ink = '#1a1b3d';
+  return '<svg class="arc-mon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="'+px+'" height="'+px+'" aria-hidden="true" focusable="false">'+
+    '<path d="M50 8 V20" stroke="'+ink+'" stroke-width="4"/><circle cx="50" cy="7" r="5" fill="#ff6f8f" stroke="'+ink+'" stroke-width="2.5"/>'+
+    '<rect x="18" y="20" width="64" height="58" rx="14" fill="'+color+'" stroke="'+ink+'" stroke-width="3.5"/>'+
+    '<circle cx="38" cy="44" r="8" fill="#fff" stroke="'+ink+'" stroke-width="2"/><circle cx="62" cy="44" r="8" fill="#fff" stroke="'+ink+'" stroke-width="2"/>'+
+    '<circle cx="40" cy="46" r="3.5" fill="'+ink+'"/><circle cx="60" cy="46" r="3.5" fill="'+ink+'"/>'+
+    '<path d="M28 31 L44 37 M72 31 L56 37" stroke="'+ink+'" stroke-width="4.5" stroke-linecap="round"/>'+
+    (kind === 'archer' ? '<path d="M82 40 Q96 56 82 72" fill="none" stroke="'+ink+'" stroke-width="4" stroke-linecap="round"/>' : kind === 'guard' ? '<rect x="4" y="44" width="16" height="26" rx="6" fill="#d8dcff" stroke="'+ink+'" stroke-width="3"/>' : '<path d="M30 64 L38 70 L46 64 L54 70 L62 64 L70 70" fill="none" stroke="'+ink+'" stroke-width="3.5" stroke-linejoin="round"/>')+
+    '<rect x="30" y="82" width="14" height="10" rx="4" fill="'+ink+'"/><rect x="56" y="82" width="14" height="10" rx="4" fill="'+ink+'"/></svg>';
+}
+const KIND_COLOR = {guard:'#ff9f43', archer:'#b985ff', chaser:'#ff6f8f', slow:'#ffd04d', sleeper:'#38e0ff'};
+function batScreen(g, idx){
+  batReset(g);
+  const def = ARC_BATTLES[idx], rec = batRec();
+  const concept = BATTLE_CONCEPT[idx] || 'core.funciones';
+  let hintN = 0, replaying = false, editor = null;
+  setStat(g, 'Combate '+(idx+1)+'/'+ARC_BATTLES.length); setBar(g, 0);
+  g.body.innerHTML = '<div class="arc-bscreen"><div class="arc-btop"><button type="button" class="btn btn-ghost btn-sm" id="batBack">← Combates</button><b class="arc-btitle">'+(idx+1)+'. '+esc(def.title)+'</b><span class="pill">'+esc(def.skill)+'</span></div>'+
+    '<p class="arc-story">'+esc(def.story)+'</p>'+
+    '<p class="arc-mode tiny">'+(def.mode === 'tick' ? '🔁 Tu código se ejecuta <b>en cada turno</b> (cuenta la primera orden).' : '▶️ Tu código se ejecuta <b>una vez</b>: cada orden es un turno. Usa bucles.')+'</p>'+
+    '<div class="arc-stage"><div class="arc-arena" id="batArena" role="img" aria-label="Arena de combate"></div></div>'+
+    '<div class="arc-log" id="batLog" role="status" aria-live="polite">Pulsa Luchar para ver el combate.</div>'+
+    '<div class="row mg-actions arc-bactions"><button type="button" class="btn btn-primary" id="batRun">⚔️ Luchar</button><button type="button" class="btn" id="batHint">💡 Pista (0/3)</button><button type="button" class="btn btn-ghost" id="batSkip" hidden>⏭ Saltar animación</button></div>'+
+    '<div id="batEd" class="arc-ed"></div>'+
+    '<div id="batErr" class="arc-err" role="alert" hidden></div>'+
+    '<div id="batHints" class="arc-hints" aria-live="polite"></div>'+
+    '<details class="arc-api"'+(idx < 1 ? ' open' : '')+'><summary>📖 Órdenes de tu robot</summary><p class="tiny">'+ARC_API.map(a=>'<code>'+esc(a)+'</code>').join(' ')+'</p>'+
+    '<p class="tiny dim">atacar() golpea al más cercano; atacar(2) golpea al enemigo número 2 (se cuenta desde 0). Alcance: '+(def.range||1)+(def.range>1?' casillas.':' casilla.')+'</p></details>'+
+    '</div>';
+  const arena = g.body.querySelector('#batArena'), logEl = g.body.querySelector('#batLog'), errEl = g.body.querySelector('#batErr');
+  const runBtn = g.body.querySelector('#batRun'), skipBtn = g.body.querySelector('#batSkip');
+  editor = mountEditor(g.body.querySelector('#batEd'), {lang:'js', minLines:7});
+  editor.setValue(lastCode[def.id] != null ? lastCode[def.id] : def.starter);
+  g.editor = editor;
+  g.body.querySelector('#batBack').onclick = ()=>{ lastCode[def.id] = editor.getValue(); batList(g); };
+  /* arena */
+  const drawArena = (st, evs) => {
+    let h = '<div class="arc-cells" style="grid-template-columns:repeat('+def.len+',minmax(0,1fr))">';
+    for(let x = 0; x < def.len; x++) h += '<i class="arc-cell"></i>';
+    h += '</div>';
+    const unit = (x, inner, hp, max, cls, name) => '<div class="arc-unit '+cls+'" style="left:'+(x*100/def.len)+'%;width:'+(100/def.len)+'%"><div class="arc-hpbar" aria-hidden="true"><i style="width:'+(max>0?Math.max(0,hp)/max*100:0)+'%"></i></div><span class="arc-hpnum">'+hp+'</span>'+inner+'<span class="arc-uname">'+esc(name)+'</span></div>';
+    h += unit(st.me.x, '<span class="arc-spr">'+mascotSVG(st.me.hp <= 0 ? 'oops' : st.over === 'win' ? 'cheer' : 'happy', 40, true)+'</span>', st.me.hp, def.me.hp, 'arc-me'+(evs && evs.some(e=>e.k==='hurt') ? ' arc-hurt' : ''), 'Tú');
+    def.enemies.forEach((c, i)=>{ const e = st.es[i]; if(e.hp <= 0) return; h += unit(e.x, '<span class="arc-spr">'+robotSVG(38, c.kind, KIND_COLOR[c.kind]||'#ff6f8f')+'</span>', e.hp, c.hp, 'arc-foe'+(evs && evs.some(v=>v.k==='hit' && v.who==='e'+i) ? ' arc-hurt' : ''), c.name); });
+    if(st.me.pot > 0 || def.potions) h += '<div class="arc-pots" aria-hidden="true">🧪×'+st.me.pot+'</div>';
+    arena.innerHTML = h;
+  };
+  const evLine = (evs, act, t) => {
+    const parts = [];
+    evs.forEach(e=>{
+      if(e.k === 'hit') parts.push('Atacas: −'+e.n+' al enemigo '+(+e.who.slice(1)+1));
+      else if(e.k === 'hurt') parts.push('Te golpean: −'+e.n);
+      else if(e.k === 'heal') parts.push('Te curas +'+e.n);
+      else if(e.k === 'miss') parts.push(act+' sin efecto');
+      else if(e.k === 'move') parts.push(act === 'huir' ? 'Retrocedes' : 'Avanzas');
+    });
+    return 'Turno '+t+' · '+(parts.join(' · ') || (act === 'esperar' ? 'Esperas' : act));
+  };
+  drawArena(battleStart(def));
+  /* pistas */
+  g.body.querySelector('#batHint').onclick = e=>{
+    if(hintN >= 3){ return; }
+    sfx('click'); hintN++;
+    g.body.querySelector('#batHints').innerHTML = def.hints.slice(0, hintN).map((h,i)=>'<p class="arc-hint"><b>Pista '+(i+1)+':</b> '+esc(h)+'</p>').join('');
+    e.currentTarget.textContent = '💡 Pista ('+hintN+'/3)';
+    if(hintN >= 3) e.currentTarget.disabled = true;
+  };
+  /* ejecución */
+  let replayIv = 0;
+  g.stopReplay = () => { if(replayIv){ clearInterval(replayIv); if(g.iv === replayIv) g.iv = 0; replayIv = 0; } replaying = false; };
+  const finishBattle = (sim) => {
+    g.stopReplay();
+    const rp = sim.rp, win = rp.win, stars = battleStars(def, rp);
+    const r = batRec();
+    const prev = +r.stars[def.id] || 0;
+    r.tries[def.id] = (+r.tries[def.id]||0) + 1;
+    let xp = 0, gems = 0;
+    if(win && stars > prev){
+      xp = (prev === 0 ? 30 : 0) + 10*(stars - prev);
+      if(stars === 3 && prev < 3) gems = 2;
+      r.stars[def.id] = stars;
+      arcEvidence(g, concept, 2 + (idx > 7 ? 1 : 0));
+    } else if(!win && r.tries[def.id] <= 3 && !sim.error) xp = 2;
+    lastCode[def.id] = editor.getValue();
+    const total = ARC_BATTLES.reduce((s,b)=>s+(+r.stars[b.id]||0), 0);
+    const why = rp.over === 'time' ? 'Se acabó el tiempo: tu robot no terminó la pelea en '+def.maxTicks+' turnos.' : rp.over === 'lose' ? 'Tu robot se quedó sin vida en el turno '+rp.ticks+'.' : '';
+    const hasNext = idx + 1 < ARC_BATTLES.length;
+    arcadeResults(g, {win, score:win ? stars*100 + rp.hpLeft*5 : 0, big:win ? starsTxt(stars)+' '+stars+(stars===1?' estrella':' estrellas') : 'Aún no…', best:total,
+      title: win ? (stars >= 3 ? '¡Victoria perfecta! +%XP% XP' : '¡Victoria! +%XP% XP') : '¡Casi! +%XP% XP',
+      detail: win ? 'Ganaste en '+rp.ticks+' turnos con '+rp.hpLeft+' de vida'+(stars<3 ? ' (par: '+def.par+' turnos y media vida para ⭐⭐⭐)' : '')+(prev>=stars ? ' · ya tenías '+prev+' ⭐: sin XP extra' : '')+'.' : why+' Usa 💡 Pista y prueba otra vez.',
+      xp, gems, learned:[{code:def.skill, why:def.learn}], okText:'',
+      againLabel: win ? 'Mejorar mis estrellas' : 'Reintentar',
+      again:()=>{ const o = g; batScreen(o, idx); },
+      extra: win && hasNext ? {label:'Siguiente combate →', fn:()=>batScreen(g, idx+1)} : {label:'Todos los combates', fn:()=>batList(g)}});
+  };
+  const startReplay = (sim) => {
+    const rp = sim.rp;
+    let i = 0;
+    replaying = true; skipBtn.hidden = false; runBtn.disabled = true;
+    const showErr = () => {
+      if(sim.runtimeError){ errEl.hidden = false; errEl.textContent = 'Tu código dio un error: '+sim.runtimeError; }
+    };
+    showErr();
+    const step = () => {
+      if(g.dead) return;
+      if(i >= rp.acts.length || i + 1 >= rp.states.length){ finishBattle(sim); return; }
+      i++;
+      const st = rp.states[i], evs = rp.evs[i], act = rp.acts[i-1];
+      drawArena(st, evs); logEl.textContent = evLine(evs, act, i);
+      setBar(g, i/Math.max(1, rp.acts.length));
+      if(act === 'atacar' || /^atacar_/.test(act)) sfx('click');
+    };
+    const fast = reduced();
+    replayIv = g.iv = setInterval(()=>{ if(g.dead || paused(g)) return; step(); if(fast) { /* con movimiento reducido: mismos pasos, sin transición */ } }, fast ? 250 : 420);
+    g.skipReplay = ()=>{ while(g.iv && !g.over && i < rp.acts.length && i + 1 < rp.states.length) step(); if(!g.over) finishBattle(sim); };
+    skipBtn.onclick = g.skipReplay;
+  };
+  runBtn.onclick = async () => {
+    if(replaying || g.over) return;
+    sfx('click');
+    errEl.hidden = true; errEl.textContent = '';
+    runBtn.disabled = true; logEl.textContent = 'Preparando el combate…';
+    const sim = await simulateBattle(def, editor.getValue());
+    if(g.dead || g.over) return;
+    if(!sim.ok){ errEl.hidden = false; errEl.textContent = sim.error; runBtn.disabled = false; logEl.textContent = 'Corrige el código y vuelve a pulsar Luchar.'; sfx('bad'); return; }
+    startReplay(sim);
+  };
+  g.curBattle = def;
+}
+
+/* =====================================================================
+   3. BIT RUNNER
+   ===================================================================== */
+const RUN_GOAL = 500;
+function runRunner(g){
+  const R = g.r = {m:0, hearts:3, streak:0, bestStreak:0, obst:[], cleared:0, score:0, slow:0, nid:0, cp:0, free:2, bannerMs:0, actMs:0,
+    whyMs:0, rf:0, missed:[], last:null, tiers:{}};
+  g.body.innerHTML = '<div class="arc-stage"><div class="arc-lane arc-run" id="arcLane" role="img" aria-label="Pista: los obstáculos llegan por la derecha con el comando que los supera">'+
+    '<div class="arc-ground" aria-hidden="true"></div><div class="arc-bit" id="arcBit"></div></div><div class="arc-banner" id="arcBanner" role="status" aria-live="polite"></div></div>'+
+    '<div class="arc-why" id="arcWhy" role="status" aria-live="polite"></div><div class="arc-msg" id="arcMsg" role="status" aria-live="polite"></div>';
+  const lane = g.body.querySelector('#arcLane'), bit = g.body.querySelector('#arcBit'), banner = g.body.querySelector('#arcBanner');
+  const whyEl = g.body.querySelector('#arcWhy'), msg = g.body.querySelector('#arcMsg');
+  const typer = mountTyper(g, g.body, {label:'Escribe el comando del obstáculo', onSubmit:submit, onInput:onInput});
+  let laneW = lane.clientWidth || 320;
+  const BITX = 70;
+  const setBit = mood => { bit.innerHTML = mascotSVG(mood, 50, true); };
+  setBit('happy');
+  const say = (t, ms) => { banner.textContent = t; R.bannerMs = ms || 1500; };
+  const tierOf = m => m < 100 ? 1 : m < 200 ? 2 : m < 300 ? 3 : 4;
+  const speed = () => 5 + Math.min(7, R.streak*0.5);
+  const status = () => setStat(g, Math.floor(R.m)+' m · '+'❤️'.repeat(R.hearts)+'🖤'.repeat(3-R.hearts)+(R.streak>=2?' · ×'+R.streak:'')+(R.slow>0?' · 🐢':''));
+  const place = o => {
+    const f = clampN(o.left/o.total, 0, 1);
+    const x = BITX + 18 + Math.max(0, laneW - BITX - 18 - o.w) * f;
+    o.el.style.transform = 'translateX('+Math.round(x)+'px)';
+  };
+  function spawn(){
+    const t = tierOf(R.m);
+    let c = ARC_OBSTACLES.filter(o=>o.tier === t || (t > 1 && o.tier === t-1 && Math.random() < 0.2));
+    if(R.last) c = c.filter(o=>o.id !== R.last);
+    const def = pick(c.length ? c : ARC_OBSTACLES);
+    R.last = def.id;
+    const prev = R.obst[R.obst.length-1];
+    let ttl = clampN(8200 - 150*R.streak, 4300, 8200) + 130*Math.max(0, def.show.length - 8);
+    if(prev) ttl = Math.max(ttl, prev.left + 1900);
+    const el = document.createElement('div');
+    el.className = 'arc-ob arc-tier'+def.tier;
+    el.innerHTML = '<code class="arc-obcode">'+esc(def.show)+'</code><span class="arc-ico" aria-hidden="true">'+def.icon+'</span>';
+    lane.appendChild(el);
+    const o = {id:++R.nid, def, left:ttl, total:ttl, el, codeEl:el.querySelector('.arc-obcode'), w:el.offsetWidth || 110, free:2, k:0};
+    R.obst.push(o); place(o);
+  }
+  function onInput(v){
+    const typed = String(v).replace(/^\s+/, '');
+    R.obst.forEach((o, i)=>{
+      const k = (i === 0 && typed) ? commonPrefix(typed, o.def.show) : 0;
+      const kk = (typed && k === typed.length) ? k : 0;
+      if(kk !== o.k){ o.k = kk; o.codeEl.innerHTML = prefixHTML(o.def.show, kk); }
+      o.el.classList.toggle('arc-target', i === 0);
+    });
+    msg.textContent = '';
+    typer.symbols(R.obst.slice(0,2).map(o=>o.def.show));
+  }
+  const anim = def => {
+    if(reduced()) return;
+    const s = def.show;
+    const cls = /agach/.test(s) ? 'act-duck' : /nadar/.test(s) ? 'act-swim' : /trepar/.test(s) ? 'act-climb' : /correr|esquivar/.test(s) ? 'act-dash' : 'act-jump';
+    bit.className = 'arc-bit '+cls; R.actMs = 450;
+  };
+  const noteMiss = (def, typed) => { if(!R.missed.some(m=>m.code === def.show)) R.missed.push({code:def.show, why:def.why, typed:typed||''}); };
+  function submit(v){
+    const typed = arcNormTyped(v);
+    const o = R.obst[0];
+    if(!typed || !o) return;
+    if(arcRunnerSame(typed, o.def)){
+      clear(o); typer.clear(); typer.focus(); return;
+    }
+    const near = commonPrefix(arcRunnerNorm(typed), arcRunnerNorm(o.def.show)) >= Math.max(2, arcRunnerNorm(o.def.show).length - 2);
+    if(near && o.free > 0){ o.free--; msg.textContent = '✗ '+diffMsg(typed, o.def.show)+' (reintento gratis)'; sfx('bad'); return; }
+    stumble(o, typed, false);
+    typer.clear();
+  }
+  function clear(o){
+    R.obst.shift(); o.el.classList.add('arc-gone'); const el = o.el; if(reduced()) el.remove(); else { o.gone = 260; R.gone = (R.gone||[]).concat([o]); }
+    R.streak++; R.bestStreak = Math.max(R.bestStreak, R.streak); R.cleared++;
+    R.score += 10 + R.streak; sfx('ok'); anim(o.def);
+    arcEvidence(g, ['','core.funciones','core.operadores','core.condicionales','core.bucles'][o.def.tier], o.def.tier);
+    whyEl.innerHTML = '<b>Qué hace</b> <code>'+esc(o.def.show)+'</code> → '+esc(o.def.why); R.whyMs = 6000;
+    if(R.streak > 0 && R.streak % 6 === 0){ R.slow = 5000; say('🐢 ¡Tiempo lento! (racha ×'+R.streak+')', 1800); sfx('big'); }
+    setBit('cheer'); R.mood = 600;
+    onInput(''); status();
+  }
+  function stumble(o, typed, timeout){
+    R.hearts--; R.streak = 0; sfx('bad');
+    noteMiss(o.def, typed);
+    R.obst.shift(); o.el.remove();
+    if(!reduced()){ bit.className = 'arc-bit act-oops'; R.actMs = 500; }
+    setBit('oops'); R.mood = 900;
+    say(timeout ? '💥 ¡Tropezaste! Te quedan '+R.hearts : '✗ Ese no era: '+ o.def.show, 1600);
+    status(); onInput('');
+    if(R.hearts <= 0) finishRun(false);
+  }
+  function finishRun(win){
+    if(g.over) return;
+    const m = Math.floor(R.m), score = m + R.cleared*5;
+    const xp = Math.min(50, Math.floor(m/12) + Math.floor(R.cleared/2) + (win ? 15 : 0));
+    arcadeResults(g, {win, score, xp, gems:Math.floor(m/200),
+      title: win ? '¡Maratón completada! +%XP% XP' : '¡Casi! +%XP% XP',
+      detail:'Llegaste a '+m+' m · '+R.cleared+' obstáculos superados · mejor racha ×'+R.bestStreak,
+      learned:R.missed, okText:'¡Todos los comandos bien tecleados!',
+      rec:{bestM:v=>Math.max(v||0, m), cleared:v=>(v||0)+R.cleared}});
+  }
+  const renderEvery = reduced() ? 5 : 1;
+  tickLoop(g, dt=>{
+    const sc = R.slow > 0 ? 0.5 : 1;
+    if(R.slow > 0) R.slow = Math.max(0, R.slow - dt);
+    if(R.bannerMs > 0){ R.bannerMs -= dt; if(R.bannerMs <= 0) banner.textContent = ''; }
+    if(R.whyMs > 0){ R.whyMs -= dt; if(R.whyMs <= 0) whyEl.innerHTML = ''; }
+    if(R.actMs > 0){ R.actMs -= dt; if(R.actMs <= 0) bit.className = 'arc-bit'; }
+    if(R.mood > 0){ R.mood -= dt; if(R.mood <= 0) setBit('happy'); }
+    if(R.gone){ R.gone.forEach(o=>{ o.gone -= dt; if(o.gone <= 0) o.el.remove(); }); R.gone = R.gone.filter(o=>o.gone > 0); }
+    const dts = dt*sc;
+    const prevM = R.m;
+    R.m += speed()*dts/1000;
+    if(Math.floor(R.m/100) > Math.floor(prevM/100) && R.m < RUN_GOAL){
+      R.cp++; R.hearts = Math.min(3, R.hearts + 1); R.score += 25;
+      say('🏁 Checkpoint '+Math.floor(R.m/100)*100+' m'+' · ❤️ recuperada', 2000); sfx('big');
+    }
+    if(R.m >= RUN_GOAL){ finishRun(true); return; }
+    R.obst.forEach(o=>{ o.left -= dts; });
+    if(R.obst.length < 3){ const last = R.obst[R.obst.length-1]; if(!last || last.left/last.total <= 0.5) spawn(); }
+    const first = R.obst[0];
+    if(first && first.left <= 0) stumble(first, '', true);
+    if(!g.over && (++R.rf % renderEvery === 0)){ laneW = lane.clientWidth || laneW; R.obst.forEach(place); status(); setBar(g, R.m/RUN_GOAL); typer.symbols(R.obst.slice(0,2).map(o=>o.def.show)); R.obst.forEach((o,i)=>o.el.classList.toggle('arc-target', i===0)); }
+  });
+  status(); spawn(); onInput(''); typer.focus();
+  g.run = R;
+}
+
+/* ---------- Insignias del arcade ---------- */
+(function(){
+  const rec = (s, k) => (s.log && s.log.mini && s.log.mini[k]) || {};
+  const nb = s => { const st = rec(s,'batalla').stars || {}; return Object.keys(st).filter(k=>st[k] >= 1).length; };
+  [
+   ['rush25','⌨️','Mecanógrafo','Destruye 25 bichos en Comando Rush.',s=>(rec(s,'comandorush').kills||0)>=25],
+   ['rushboss','👹','Cazajefes de comandos','Derrota al jefe de Comando Rush.',s=>(rec(s,'comandorush').bossWins||0)>=1],
+   ['combo15','🔥','Combo ×15','Encadena 15 comandos seguidos sin fallar.',s=>(rec(s,'comandorush').maxCombo||0)>=15],
+   ['bots3','🤖','Programador de robots','Gana 3 batallas de bots.',s=>nb(s)>=3],
+   ['bots12','🏆','Campeón de bots','Gana las 12 batallas de bots.',s=>nb(s)>=12],
+   ['run300','🏃','Corredor de código','Llega a 300 m en Bit Runner.',s=>(rec(s,'bitrunner').bestM||0)>=300],
+   ['arcade3','🕹️','Arcade completo','Juega una partida de cada juego del Arcade.',s=>['comandorush','batalla','bitrunner'].every(k=>(rec(s,k).plays||0)>=1)]
+  ].forEach(a=>BADGES.push({id:a[0],emoji:a[1],icon:a[1],name:a[2],desc:a[3],check:a[4]}));
+})();
 })();
 /* ============================================================
    MOTIVACION SANA: dificultad adaptativa, Hora extra, cofres, descanso.
