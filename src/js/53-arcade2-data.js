@@ -144,3 +144,192 @@ function cafeBuild(order, code, recipes, names){
     return {prelude, code:'var ' + B + '=function(){return (\n' + code + '\n)};', tests:order.scen.map((s, i) => ({name:'e' + i, call:'(function(){' + s.pre + ' return ' + B + '()})()', want:s.want}))};
   return {prelude, code:'var ' + B + '=function(){\n' + code + '\n};', tests:order.scen.map((s, i) => ({name:'a' + i, call:'(function(){' + A + '.length=0;' + s.pre + ' ' + B + '();return ' + A + '.slice()})()', want:s.want}))};
 }
+
+/* =====================================================================
+   2. FÁBRICA DE BITS (economía determinista)
+   ===================================================================== */
+/* stepFactory/fabCost/fabRate son autocontenidas: se serializan dentro del Worker y las reproduce el hilo principal.
+   Acciones: ['p'] producir (0.5 s), ['b', id] comprar (0.05 s), ['w', s] esperar s segundos (1-60). */
+const FAB_ITEMS = {
+  robot:  {name:'Robot',         emoji:'🤖', rate:1,   cost:15,   grow:1.15},
+  granja: {name:'Granja de bits',emoji:'🌾', rate:6,   cost:100,  grow:1.15},
+  mina:   {name:'Mina de datos', emoji:'⛏️', rate:30,  cost:600,  grow:1.15},
+  fabrica:{name:'Mega fábrica',  emoji:'🏭', rate:160, cost:3500, grow:1.15}
+};
+const FAB_IDS = ['robot', 'granja', 'mina', 'fabrica'];
+const FAB_MAXACTS = 1500;
+function fabCost(id, n){ var it = FAB_ITEMS[id]; return Math.ceil(it.cost * Math.pow(it.grow, n)); }
+function fabRate(s){ var r = 0; for(var k in FAB_ITEMS) r += FAB_ITEMS[k].rate * (s.o[k] || 0); return r; }
+function fabNew(start){
+  var s = {bits:0, total:0, t:0, o:{}}; start = start || {};
+  for(var k in FAB_ITEMS) s.o[k] = Math.max(0, Math.min(999, Math.floor(+(start.o && start.o[k]) || 0)));
+  s.bits = Math.max(0, +start.bits || 0);
+  return s;
+}
+function stepFactory(s, a){
+  var n = {bits:s.bits, total:s.total, t:s.t, o:{}}, k;
+  for(k in FAB_ITEMS) n.o[k] = s.o[k] || 0;
+  var r = fabRate(n), dt = 0, gain = 0, ok = true;
+  if(!a || !a.length) return {s:n, ok:false};
+  if(a[0] === 'p'){ dt = 0.5; gain = 1; }
+  else if(a[0] === 'b'){
+    dt = 0.05;
+    var id = a[1];
+    if(typeof id === 'string' && Object.prototype.hasOwnProperty.call(FAB_ITEMS, id)){
+      var c = fabCost(id, n.o[id]);
+      if(n.bits >= c){ n.bits -= c; n.o[id]++; } else ok = false;
+    } else ok = false;
+  }
+  else if(a[0] === 'w'){ dt = Math.max(0, Math.min(60, +a[1] || 0)); }
+  else return {s:n, ok:false};
+  var prod = gain + r * dt;
+  n.bits += prod; n.total += prod; n.t += dt;
+  return {s:n, ok:ok};
+}
+/* Código de acciones compacto: p, b0..b3, w12; repeticiones como p:10. */
+function fabEncode(acts){
+  var out = [], i = 0, tok = function(a){ return a[0] === 'p' ? 'p' : a[0] === 'b' ? 'b' + FAB_IDS.indexOf(a[1]) : 'w' + a[1]; };
+  while(i < acts.length){
+    var t = tok(acts[i]), j = i + 1;
+    while(j < acts.length && tok(acts[j]) === t) j++;
+    out.push(j - i > 1 ? t + ':' + (j - i) : t); i = j;
+  }
+  return out.join(',');
+}
+function fabDecode(str){
+  if(typeof str !== 'string' || str.length > 12000) return null;
+  if(str === '') return [];
+  var acts = [], parts = str.split(',');
+  for(var i = 0; i < parts.length; i++){
+    var m = /^(p|b[0-3]|w([1-9]|[1-5][0-9]|60))(?::([0-9]{1,4}))?$/.exec(parts[i]);
+    if(!m) return null;
+    var cnt = m[3] ? parseInt(m[3], 10) : 1, a = m[1][0] === 'p' ? ['p'] : m[1][0] === 'b' ? ['b', FAB_IDS[+m[1][1]]] : ['w', parseInt(m[1].slice(1), 10)];
+    if(cnt < 1 || acts.length + cnt > FAB_MAXACTS) return null;
+    for(var c = 0; c < cnt; c++) acts.push(a);
+  }
+  return acts;
+}
+/* Reproduce la lista de acciones desde el estado inicial. Devuelve el historial (para animar) y cuándo se llegó a la meta. */
+function fabReplay(start, acts, H, target){
+  var s = fabNew(start), hist = [], reached = null, fails = 0, used = 0, a, r, i;
+  var snap = function(){ var o = {}; for(var k in FAB_ITEMS) o[k] = s.o[k]; hist.push({t:s.t, bits:s.bits, total:s.total, o:o}); };
+  snap();
+  for(i = 0; i < acts.length && i < FAB_MAXACTS; i++){
+    if(s.t >= H) break;
+    a = acts[i];
+    if(a[0] === 'w') a = ['w', Math.min(a[1], H - s.t)];
+    var before = s;
+    r = stepFactory(s, a); s = r.s; used++;
+    if(!r.ok) fails++;
+    snap();
+    if(reached == null && target != null && s.total >= target) reached = s.total > before.total ? before.t + (target - before.total) / (s.total - before.total) * (s.t - before.t) : s.t;
+  }
+  var tail = 0;
+  while(s.t < H - 1e-9){
+    var rate = fabRate(s), step = Math.min(1, H - s.t);
+    if(reached == null && target != null && rate > 0 && s.total + rate * step >= target) reached = s.t + (target - s.total) / rate;
+    s = stepFactory(s, ['w', step]).s; tail++;
+    if(tail % 5 === 0 || s.t >= H - 1e-9) snap();
+  }
+  return {final:s, hist:hist, reached:reached, fails:fails, used:used};
+}
+function fabLines(code){ return String(code).split('\n').filter(function(l){ return l.trim() !== '' && !/^\s*\/\//.test(l); }).length; }
+function fabPrelude(start, getter, brain, H){
+  return '(function(){' +
+    'var FAB_ITEMS=' + JSON.stringify(FAB_ITEMS) + ';var fabCost=' + fabCost.toString() + ';var fabRate=' + fabRate.toString() + ';' +
+    'var fabNew=' + fabNew.toString() + ';var stepFactory=' + stepFactory.toString() + ';var fabEncode=' + fabEncode.toString() + ';' +
+    'var FAB_IDS=' + JSON.stringify(FAB_IDS) + ';var H=' + (+H || 60) + ',MAXA=' + FAB_MAXACTS + ',FIN={};' +
+    'var s=fabNew(' + JSON.stringify(start || {}) + '),acts=[],err=null;' +
+    'function act(a){if(s.t>=H||acts.length>=MAXA)throw FIN;var r=stepFactory(s,a);s=r.s;acts[acts.length]=a;return r.ok;}' +
+    'function chk(id){if(typeof id!=="string"||!Object.prototype.hasOwnProperty.call(FAB_ITEMS,id))throw new Error("No existe la máquina "+JSON.stringify(String(id))+". Usa robot, granja, mina o fabrica.");return id;}' +
+    'var fns={producir:function(){act(["p"])},comprar:function(id){return act(["b",chk(id)])},esperar:function(n){n=Math.round(+n);if(!(n>=1))n=1;if(n>60)n=60;act(["w",n])},' +
+      'costo:function(id){return fabCost(chk(id),s.o[id])},tengo:function(id){return s.o[chk(id)]},' +
+      'estado:function(){var o={bits:Math.floor(s.bits),total:Math.floor(s.total),tiempo:Math.floor(s.t)};for(var k in FAB_ITEMS)o[k]=s.o[k];return o;}};' +
+    'var dp=Object.defineProperty;' +
+    'Object.keys(fns).forEach(function(k){dp(self,k,{value:fns[k],writable:false,configurable:false,enumerable:false})});' +
+    'var gets={bits:function(){return Math.floor(s.bits)},total:function(){return Math.floor(s.total)},tiempo:function(){return Math.floor(s.t)},robots:function(){return s.o.robot},granjas:function(){return s.o.granja},minas:function(){return s.o.mina},fabricas:function(){return s.o.fabrica}};' +
+    'Object.keys(gets).forEach(function(k){dp(self,k,{get:gets[k],configurable:false,enumerable:false})});' +
+    'dp(self,"MAQUINAS",{value:["robot","granja","mina","fabrica"],writable:false,configurable:false,enumerable:false});' +
+    'function run(){acts.length=0;s=fabNew(' + JSON.stringify(start || {}) + ');err=null;' +
+      'try{self[' + JSON.stringify(brain) + ']()}catch(e){if(e!==FIN)err=String((e&&e.message)||e).slice(0,200)}' +
+      'return {acts:fabEncode(acts),err:err};}' +
+    'dp(self,' + JSON.stringify(getter) + ',{value:run,writable:false,configurable:false,enumerable:false});' +
+  '})();';
+}
+function fabWrap(code, brain){ return 'var ' + brain + '=function(){\n' + String(code) + '\n};'; }
+function fabStars(goal, rp, lines){
+  var s = 1;
+  if(goal.parLines == null || lines <= goal.parLines) s = 2;
+  if(s === 2 && rp.reached <= goal.parT) s = 3;
+  return s;
+}
+/* Evalúa un intento: la meta se cumple si se alcanza a tiempo, con pocas líneas y usando lo que pide el reto. */
+function fabJudge(goal, code, rp){
+  var lines = fabLines(code), why = [];
+  if(rp.reached == null) why.push('Aún no llegas a ' + goal.target + ' bits en ' + goal.H + ' s de fábrica.');
+  if(goal.maxLines != null && lines > goal.maxLines) why.push('Usa como mucho ' + goal.maxLines + (goal.maxLines === 1 ? ' línea' : ' líneas') + ' (tienes ' + lines + ').');
+  (goal.needs || []).forEach(function(n){ if(!new RegExp(n.re).test(code)) why.push(n.msg); });
+  return {win:why.length === 0, lines:lines, why:why, stars:why.length === 0 ? fabStars(goal, rp, lines) : 0};
+}
+const FAB_API = [
+ ['producir()', 'Produce 1 bit (tarda 0,5 s).'],
+ ['comprar("robot")', 'Compra una máquina si te alcanzan los bits. Da true o false.'],
+ ['costo("robot")', 'Cuánto cuesta la siguiente máquina de ese tipo.'],
+ ['tengo("robot")', 'Cuántas máquinas de ese tipo tienes.'],
+ ['esperar(s)', 'Deja pasar s segundos mientras las máquinas trabajan.'],
+ ['bits', 'Cuántos bits tienes ahora (se actualiza solo).'],
+ ['estado()', 'Un objeto con bits, robot, granja, mina, fabrica y tiempo.'],
+ ['MAQUINAS', 'Lista con los nombres: robot, granja, mina, fabrica.']
+];
+const FG = (o) => Object.assign({start:{}, maxLines:null, needs:[], parLines:null, parT:0}, o);
+const NEED_LOOP = {re:'\\b(for|while)\\b', msg:'Este reto pide un bucle (for o while).'};
+const FAB_GOALS = [
+ FG({id:'f01', title:'Tu primer clic', concept:'core.entrada-salida', H:30, target:5, manual:true, parT:3,
+  story:'Bit enciende la fábrica. Escribe producir() para fabricar tus primeros bits.',
+  hints:['La orden es producir();. Cada una fabrica 1 bit.', 'Escribe producir(); cinco veces (una por línea o seguidas).', 'Solución: producir(); producir(); producir(); producir(); producir();'],
+  solutionCode:'producir(); producir(); producir(); producir(); producir();', learn:'Llamar a una función es escribir su nombre con paréntesis: producir().'}),
+ FG({id:'f02', title:'Un bucle trabaja por ti', concept:'core.bucles', H:60, target:30, maxLines:2, needs:[NEED_LOOP], parLines:1, parT:15,
+  story:'Escribir 30 veces producir() cansa. Un bucle for lo repite solo.',
+  hints:['for (let i=0; i<30; i++) repite lo que va después 30 veces.', 'Pon producir(); como cuerpo del bucle.', 'Solución: for(let i=0;i<30;i++) producir();'],
+  solutionCode:'for(let i=0;i<30;i++) producir();', learn:'Un bucle for repite una orden las veces que le digas.'}),
+ FG({id:'f03', title:'Mientras haga falta', concept:'core.bucles', H:60, target:50, maxLines:3, needs:[{re:'\\bwhile\\b', msg:'Este reto pide un while.'}], parLines:1, parT:25,
+  story:'Con while repites hasta que algo se cumpla. La variable bits siempre dice cuántos tienes.',
+  hints:['while (condición) repite mientras la condición sea verdadera.', 'La condición puede ser bits < 50.', 'Solución: while(bits<50) producir();'],
+  solutionCode:'while(bits<50) producir();', learn:'while repite mientras su condición sea verdadera; bits cambia cada vez que produces.'}),
+ FG({id:'f04', title:'Tu primer robot', concept:'core.funciones', H:60, target:50, maxLines:4, parLines:3, parT:43,
+  story:'Un robot produce 1 bit por segundo sin que hagas nada. Cuesta 15 bits: ahórralos y cómpralo.',
+  hints:['Produce hasta tener 15 bits y entonces comprar("robot");', 'while(bits<15) producir(); y luego comprar("robot");', 'Después usa esperar(60); para que el robot trabaje. Solución: while(bits<15) producir(); comprar("robot"); esperar(60);'],
+  solutionCode:'while(bits<15) producir();\ncomprar("robot");\nesperar(60);', learn:'Las funciones comprar() y esperar() también reciben datos entre paréntesis.'}),
+ FG({id:'f05', title:'Compra con if', concept:'core.condicionales', H:90, target:300, maxLines:5, needs:[{re:'\\bif\\b', msg:'Este reto pide un if.'}], parLines:5, parT:67,
+  story:'Mejor compra robots cada vez que puedas. Un if decide cuándo.',
+  hints:['if (bits >= costo("robot")) comprar("robot"); compra solo si alcanza.', 'Ponlo dentro de un bucle junto a producir().', 'Solución: for(let i=0;i<60;i++){ producir(); if(bits>=costo("robot")) comprar("robot"); } esperar(60);'],
+  solutionCode:'for(let i=0;i<60;i++){\n  producir();\n  if(bits>=costo("robot")) comprar("robot");\n}\nesperar(60);', learn:'if ejecuta una orden solo cuando su condición es verdadera.'}),
+ FG({id:'f06', title:'Tu propia función', concept:'core.funciones', H:90, target:300, maxLines:7, needs:[{re:'\\bfunction\\b|=>', msg:'Este reto pide definir una función.'}], parLines:6, parT:67,
+  story:'Agrupa lo que repites en una función con nombre y llámala cuando quieras.',
+  hints:['function ronda(){ ... } guarda varias órdenes bajo un nombre.', 'Dentro: producir() y la compra con if.', 'Luego for(let i=0;i<40;i++) ronda(); esperar(60);'],
+  solutionCode:'function ronda(){\n  producir();\n  if(bits>=costo("robot")) comprar("robot");\n}\nfor(let i=0;i<60;i++) ronda();\nesperar(60);', learn:'Una función guarda órdenes bajo un nombre para reutilizarlas.'}),
+ FG({id:'f07', title:'Para siempre', concept:'core.bucles', H:90, target:500, maxLines:4, needs:[{re:'\\bwhile\\b', msg:'Este reto pide while.'}], parLines:4, parT:66,
+  story:'while(true) no termina nunca: tu programa trabaja hasta que se acaba el tiempo de la fábrica.',
+  hints:['while(true){ ... } repite sin parar (la fábrica lo corta sola).', 'Dentro: si hay bits para un robot, cómpralo; si no, produce.', 'Solución: while(true){ if(bits>=costo("robot")) comprar("robot"); else producir(); }'],
+  solutionCode:'while(true){\n  if(bits>=costo("robot")) comprar("robot");\n  else producir();\n}', learn:'while(true) repite sin fin; aquí la fábrica detiene el programa al acabar el tiempo.'}),
+ FG({id:'f08', title:'Granjas de bits', concept:'core.condicionales', H:90, target:1500, start:{bits:300}, maxLines:6, needs:[NEED_LOOP], parLines:5, parT:50,
+  story:'Las granjas producen 6 bits por segundo. Cuestan más, pero merecen la pena.',
+  hints:['Compra granjas si alcanzan; si no, robots; si no, produce.', 'else if encadena otra condición.', 'Solución: while(true){ if(bits>=costo("granja")) comprar("granja"); else if(bits>=costo("robot")) comprar("robot"); else producir(); }'],
+  solutionCode:'while(true){\n  if(bits>=costo("granja")) comprar("granja");\n  else if(bits>=costo("robot")) comprar("robot");\n  else producir();\n}', learn:'else if encadena varias condiciones: se usa la primera que se cumple.'}),
+ FG({id:'f09', title:'Una lista de máquinas', concept:'core.arrays', H:90, target:3000, start:{bits:500}, maxLines:6, needs:[{re:'\\[', msg:'Este reto pide una lista [ ... ].'}, NEED_LOOP], parLines:5, parT:67,
+  story:'Guarda los nombres de las máquinas en una lista y recórrela con for...of.',
+  hints:['const orden = ["granja","robot"]; es una lista.', 'for (const m of orden) recorre cada nombre.', 'Dentro: if(bits>=costo(m)) comprar(m); y fuera produce().'],
+  solutionCode:'const orden=["granja","robot"];\nwhile(true){\n  for(const m of orden){ if(bits>=costo(m)) comprar(m); }\n  producir();\n}', learn:'Una lista guarda varios valores y for...of los recorre uno a uno.'}),
+ FG({id:'f10', title:'Mil bits en cinco líneas', concept:'core.bucles', H:120, target:800, maxLines:5, needs:[NEED_LOOP], parLines:5, parT:84,
+  story:'Reto: llega a 1000 bits con 5 líneas como mucho. Piensa qué máquina compensa más.',
+  hints:['Cuantas más máquinas, más bits por segundo.', 'Un while(true) con if / else if cabe en pocas líneas.', 'Compra granja si alcanza, si no robot, si no produce.'],
+  solutionCode:'while(true){\n  if(bits>=costo("granja")) comprar("granja");\n  else if(bits>=costo("robot")) comprar("robot");\n  else producir();\n}', learn:'Un programa corto y bien pensado puede automatizar toda la fábrica.'}),
+ FG({id:'f11', title:'Minas de datos', concept:'core.arrays', H:100, target:8000, start:{bits:1500}, maxLines:7, needs:[{re:'\\[', msg:'Este reto pide una lista [ ... ].'}, NEED_LOOP], parLines:7, parT:63,
+  story:'Las minas dan 30 bits por segundo. Pon primero la máquina más potente en tu lista.',
+  hints:['El orden de la lista es el orden de prioridad.', 'Empieza por "mina", luego "granja" y "robot".', 'Recorre la lista con for...of y compra lo que puedas.'],
+  solutionCode:'const orden=["mina","granja","robot"];\nwhile(true){\n  for(const m of orden){\n    if(bits>=costo(m)) comprar(m);\n  }\n  producir();\n}', learn:'El orden en una lista importa: aquí decide qué se compra primero.'}),
+ FG({id:'f12', title:'Metas con un objeto', concept:'core.objetos', H:120, target:12000, start:{bits:800}, maxLines:8, needs:[{re:'\\{[^}]*:', msg:'Este reto pide un objeto { nombre: número }.'}, NEED_LOOP], parLines:7, parT:84,
+  story:'Un objeto guarda pares nombre: valor. Úsalo para decir cuántas máquinas quieres de cada tipo.',
+  hints:['const meta = { robot: 5, granja: 4, mina: 3 }; es un objeto.', 'for (const m in meta) recorre los nombres; meta[m] da el número.', 'Compra m si tengo(m) < meta[m] y alcanzan los bits.'],
+  solutionCode:'const meta={mina:6,granja:4,robot:4};\nwhile(true){\n  for(const m in meta){\n    if(tengo(m)<meta[m]&&bits>=costo(m)) comprar(m);\n  }\n  producir();\n}', learn:'Un objeto guarda datos con nombre; meta[m] busca el valor de la clave m.'})
+];

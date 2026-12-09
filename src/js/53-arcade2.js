@@ -209,13 +209,254 @@ function cafeShop(g){
 K.register('cafe', {icon:'☕', name:'Café Code', desc:'Atiende a los clientes: teclea la orden de cada pedido, define recetas y automatiza con bucles.', ready:()=>CAFE_ORDERS.length>=30, run:runCafe,
   bestText:()=>{ const d = cafeState().day; return d > 1 ? '☕ Día '+d : ''; }});
 
+/* =====================================================================
+   2. FÁBRICA DE BITS
+   ===================================================================== */
+function fabState(){
+  const a = arcState(), f = objOf(a, 'fab');
+  objOf(f, 'done'); Object.keys(f.done).forEach(k => { f.done[k] = intOf(f.done[k], 1, 1, 3); });
+  const fr = objOf(f, 'free');
+  fr.bits = Math.max(0, +fr.bits || 0); fr.total = Math.max(0, +fr.total || 0); fr.best = Math.max(0, +fr.best || 0); fr.savedAt = Math.max(0, +fr.savedAt || 0);
+  objOf(fr, 'o'); FAB_IDS.forEach(k => { fr.o[k] = intOf(fr.o[k], 0, 0, 999); });
+  return f;
+}
+const fabCodes = {};
+const FAB_FREE_CAP_S = 300, FAB_FREE_RATE = 0.5;
+const fabNum = n => n >= 1e6 ? (n/1e6).toFixed(1)+' M' : n >= 1e4 ? Math.floor(n/1000)+' k' : String(Math.floor(n));
+const FAB_CONSTRUCTS = [
+  [/\bfor\s*\(\s*(const|let)\s+\w+\s+of\b/, 'for (const x of lista)', 'for...of recorre una lista elemento por elemento.'],
+  [/\bfor\s*\(\s*(const|let)\s+\w+\s+in\b/, 'for (const k in objeto)', 'for...in recorre los nombres de un objeto.'],
+  [/\bfor\s*\(/, 'for (let i=0; i<n; i++)', 'for repite una orden un número de veces.'],
+  [/\bwhile\s*\(/, 'while (condición)', 'while repite mientras la condición sea verdadera.'],
+  [/\bif\s*\(/, 'if (condición)', 'if ejecuta una orden solo si se cumple la condición.'],
+  [/\bfunction\b|=>/, 'function nombre() { }', 'Una función guarda órdenes bajo un nombre para reutilizarlas.'],
+  [/\[[^\]]*\]/, '["robot", "granja"]', 'Una lista guarda varios valores entre corchetes.'],
+  [/\{[^}]*:[^}]*\}/, '{ robot: 5 }', 'Un objeto guarda datos con nombre.']
+];
+function fabLearned(code, goal){
+  const rows = [], seen = {};
+  if(goal) rows.push({code:goal.solutionCode.split('\n')[0].slice(0, 60), why:goal.learn});
+  FAB_CONSTRUCTS.forEach(c => { if(rows.length < 5 && c[0].test(code) && !seen[c[1]]){ seen[c[1]] = 1; rows.push({code:c[1], why:c[2]}); } });
+  return rows;
+}
+/* El Worker solo devuelve la lista de acciones (texto compacto). Los bits, el tiempo y la meta los calcula el hilo principal. */
+async function fabSimulate(start, H, code){
+  const out = {ok:false, error:null, runtimeError:null, acts:null};
+  code = String(code == null ? '' : code);
+  if(code.length > 4000){ out.error = 'Tu programa es demasiado largo.'; return out; }
+  try{ new Function(code); }catch(e){ out.error = 'Error de sintaxis: '+String((e && e.message) || e)+'. Revisa paréntesis, llaves y comillas.'; return out; }
+  const getter = randName('__f'), brain = randName('__c');
+  let r;
+  try{ r = await runJS(fabWrap(code, brain), {tests:[{name:'f', call:getter+'()', want:null}], timeoutMs:1500, prelude:fabPrelude(start, getter, brain, H)}); }
+  catch(e){ out.error = String((e && e.message) || e); return out; }
+  if(r.timedOut){ out.error = 'Tu código tardó demasiado: ¿un bucle que no hace nada? Dentro de un while(true) pon producir() o comprar().'; return out; }
+  if(!r.ok){ out.error = 'Error: '+String(r.error || 'desconocido'); return out; }
+  const raw = r.results && r.results[0] && r.results[0].got;
+  const acts = raw && typeof raw === 'object' ? fabDecode(raw.acts) : null;
+  if(!acts){ out.error = 'No se pudo leer lo que hizo tu programa.'; return out; }
+  out.runtimeError = typeof raw.err === 'string' && raw.err ? raw.err : null;
+  out.acts = acts; out.ok = true;
+  return out;
+}
+window.fabSimulate = fabSimulate;
+function runFabrica(g){
+  if(g.opts.goal){ const i = FAB_GOALS.findIndex(x => x.id === g.opts.goal); if(i >= 0){ fabScreen(g, i); return; } }
+  fabList(g);
+}
+function fabReset(g){
+  if(g.editor){ try{ g.editor.destroy(); }catch(e){} g.editor = null; }
+  g.fa = null; g.onPause = null; g.over = false; stopLoop(g);
+}
+const fabUnlocked = i => i === 0 || !!fabState().done[FAB_GOALS[i-1].id];
+function fabList(g){
+  fabReset(g);
+  const f = fabState(), n = Object.keys(f.done).length, total = FAB_GOALS.length;
+  setStat(g, '⭐ '+FAB_GOALS.reduce((s, x) => s + (f.done[x.id] || 0), 0)+'/'+total*3); setBar(g, n/total);
+  const freeOK = n >= 3;
+  g.body.innerHTML = '<div class="arc-bats" id="fabList"><p class="dim arc-lead">Programa tu fábrica: cada reto tiene una meta. Completar uno abre el siguiente. ⭐⭐⭐ = igualar o mejorar a la solución de ejemplo.</p>'+
+    FAB_GOALS.map((x, i) => { const ok = fabUnlocked(i), s = f.done[x.id] || 0;
+      return '<button type="button" class="mission mg-card arc-bat'+(ok ? '' : ' mg-locked')+'" data-i="'+i+'" data-goal="'+x.id+'"'+(ok ? '' : ' disabled')+'><span class="m-ic">'+(i+1)+'</span><span class="m-body"><span class="m-title">'+esc(x.title)+'</span><span class="m-desc">'+esc(x.target+' bits · '+x.H+' s'+(x.maxLines ? ' · ≤ '+x.maxLines+' líneas' : ''))+'</span></span><span class="m-reward" aria-label="'+s+' estrellas">'+starsTxt(s)+'</span><span class="m-go">'+(ok ? '→' : '🔒')+'</span></button>'; }).join('')+
+    '<button type="button" class="mission mg-card arc-bat'+(freeOK ? '' : ' mg-locked')+'" data-free="1"'+(freeOK ? '' : ' disabled')+'><span class="m-ic">♾️</span><span class="m-body"><span class="m-title">Fábrica libre</span><span class="m-desc">'+(freeOK ? 'Tu fábrica sigue produciendo mientras la app está abierta.' : 'Se abre al completar 3 retos.')+'</span></span><span class="m-go">'+(freeOK ? '→' : '🔒')+'</span></button></div>';
+  g.body.querySelector('#fabList').onclick = e => { const b = e.target.closest('.arc-bat'); if(!b || b.disabled) return; sfx('click'); if(b.dataset.free) fabScreen(g, 'free'); else fabScreen(g, +b.dataset.i); };
+}
+function fabScreen(g, which){
+  fabReset(g);
+  const free = which === 'free', goal = free ? null : FAB_GOALS[which], F0 = fabState();
+  let F, startSpec, H, hintN = 0, busy = false, resetAsk = false, ranScripts = 0, lastCode = '';
+  if(free){
+    const fr = F0.free; startSpec = {bits:fr.bits, o:fr.o}; H = 120;
+    F = fabNew(startSpec); F.total = 0; F.t = 0;
+    const now = Date.now(), el = fr.savedAt && now > fr.savedAt ? Math.min(FAB_FREE_CAP_S, (now - fr.savedAt)/1000) : 0;
+    g.offline = 0;
+    if(el >= 2){ const secs = Math.floor(el * FAB_FREE_RATE), before = F.bits; for(let k = secs; k > 0; k -= 60) F = stepFactory(F, ['w', Math.min(60, k)]).s; g.offline = Math.floor(F.bits - before); fr.total += g.offline; }
+    F.t = 0; fr.savedAt = now;
+  } else { startSpec = goal.start; H = goal.H; F = fabNew(startSpec); }
+  const target = free ? null : goal.target;
+  setStat(g, free ? '♾️ Fábrica libre' : 'Reto '+(which+1)+'/'+FAB_GOALS.length); setBar(g, 0);
+  g.body.innerHTML = '<div class="fb-screen"><div class="arc-btop"><button type="button" class="btn btn-ghost btn-sm" id="fbBack">← Retos</button><b class="arc-btitle">'+(free ? '♾️ Fábrica libre' : (which+1)+'. '+esc(goal.title))+'</b></div>'+
+    '<p class="arc-story">'+esc(free ? 'Escribe programas y mira cómo tu fábrica crece sola. Los robots siguen trabajando mientras la app esté abierta.' : goal.story)+'</p>'+
+    (free ? '' : '<p class="fb-goal"><b>🎯 Meta:</b> producir <b>'+goal.target+' bits</b> en <b>'+goal.H+' s</b> de fábrica'+(goal.maxLines ? ' con <b>≤ '+goal.maxLines+' líneas</b>' : '')+'.</p>')+
+    '<div class="arc-stage fb-stage"><div class="fb-view" role="group" aria-label="Estado de la fábrica"><div class="fb-bits"><span id="fbBits">0</span> <small>bits</small></div><div class="fb-rate" id="fbRate"></div><div class="fb-mach" id="fbMach"></div>'+
+    (free ? '<div class="fb-time tiny dim" id="fbTime"></div>' : '<div class="fb-prog" aria-hidden="true"><i id="fbProg"></i></div><div class="fb-time tiny dim" id="fbTime"></div>')+'</div></div>'+
+    '<div class="arc-log" id="fbLog" role="status" aria-live="polite">'+(g.offline ? '🌙 Mientras no estabas, la fábrica produjo '+g.offline+' bits (máx. 5 min al 50 %).' : 'Escribe un comando rápido o un programa y pulsa ▶ Ejecutar.')+'</div>'+
+    '<div id="fbQuick"></div><div id="fbEd" class="arc-ed"></div>'+
+    '<div class="row mg-actions arc-bactions"><button type="button" class="btn btn-primary" id="fbRun">▶ Ejecutar</button><button type="button" class="btn" id="fbHint">💡 Pista (0/3)</button><button type="button" class="btn" id="fbReset">↺ Reiniciar</button><button type="button" class="btn btn-ghost" id="fbSkip" hidden>⏭ Saltar</button>'+(free ? '<button type="button" class="btn" id="fbDone">✅ Terminar</button>' : '')+'</div>'+
+    '<div id="fbErr" class="arc-err" role="alert" hidden></div><div id="fbHints" class="arc-hints" aria-live="polite"></div>'+
+    '<details class="arc-api"'+(which === 0 || which === 1 ? ' open' : '')+'><summary>📖 Órdenes de tu fábrica</summary><p class="tiny">'+FAB_API.map(a => '<code>'+esc(a[0])+'</code>').join(' ')+'</p><p class="tiny dim">'+FAB_API.map(a => '<b>'+esc(a[0])+'</b>: '+esc(a[1])).join(' · ')+'</p></details></div>';
+  const q = id => g.body.querySelector(id);
+  const logEl = q('#fbLog'), errEl = q('#fbErr'), runBtn = q('#fbRun'), skipBtn = q('#fbSkip'), bitsEl = q('#fbBits'), rateEl = q('#fbRate'), machEl = q('#fbMach'), progEl = q('#fbProg'), timeEl = q('#fbTime');
+  const typer = mountTyper(g, q('#fbQuick'), {label:'Comando rápido', placeholder:'producir()', maxlength:60, onSubmit:quick, onInput:()=>{}});
+  typer.symbols(['()";']);
+  const editor = mountEditor(q('#fbEd'), {lang:'js', minLines:6});
+  g.editor = editor;
+  editor.setValue(fabCodes[free ? 'free' : goal.id] != null ? fabCodes[free ? 'free' : goal.id] : '// Escribe tu programa aquí\n');
+  const ta = g.body.querySelector('.ed-ta');
+  if(ta) ta.addEventListener('paste', e => { e.preventDefault(); toast('Aquí se teclea a mano: ¡así se aprende!', 'info'); });
+  const keep = () => { fabCodes[free ? 'free' : goal.id] = editor.getValue(); };
+  q('#fbBack').onclick = () => { keep(); if(free) fabSave(); fabList(g); };
+  g.onPause = on => { if(ta) ta.disabled = !!on; runBtn.disabled = !!on || busy; };
+  function fabSave(){ if(!free) return; const fr = fabState().free; fr.bits = F.bits; fr.o = Object.assign({}, F.o); fr.savedAt = Date.now(); fr.best = Math.max(fr.best, fr.total); save(); }
+  function draw(sn){
+    sn = sn || {bits:F.bits, total:F.total, t:F.t, o:F.o};
+    bitsEl.textContent = fabNum(sn.bits);
+    rateEl.textContent = '+'+fabRate(sn)+' bits/s'+(free ? ' · '+fabNum((fabState().free.total || 0) + Math.floor(sn.total))+' producidos' : '');
+    machEl.innerHTML = FAB_IDS.filter(k => sn.o[k] > 0).map(k => '<span class="fb-m" title="'+esc(FAB_ITEMS[k].name)+'"><span aria-hidden="true">'+FAB_ITEMS[k].emoji+'</span>×'+sn.o[k]+'</span>').join('') || '<span class="dim">Aún no hay máquinas</span>';
+    if(progEl){ progEl.style.width = clampN(sn.total/target, 0, 1)*100+'%'; timeEl.textContent = '⏱ '+Math.min(H, sn.t).toFixed(0)+' / '+H+' s · producidos '+Math.floor(sn.total)+' / '+target; setBar(g, sn.total/target); }
+    else timeEl.textContent = '';
+  }
+  draw();
+  /* comandos rápidos: se interpretan en el hilo principal (sin eval) y usan la misma economía */
+  function quick(v){
+    if(busy || g.fa) return;
+    const t = String(v).trim();
+    let a = null, m;
+    if(/^producir\(\s*\)\s*;?$/.test(t)) a = ['p'];
+    else if((m = /^comprar\(\s*(["'])(robot|granja|mina|fabrica)\1\s*\)\s*;?$/.exec(t))) a = ['b', m[2]];
+    if(!a){ errEl.hidden = false; errEl.textContent = 'El comando rápido solo entiende producir() y comprar("robot"). Para programas más largos usa el editor de abajo.'; sfx('bad'); return; }
+    errEl.hidden = true;
+    if(!free && F.t >= H){ logEl.textContent = 'Se acabó el tiempo de este intento. Pulsa ↺ Reiniciar.'; return; }
+    const r = stepFactory(F, a); F = r.s; typer.clear(); sfx(r.ok ? 'click' : 'bad'); typer.focus();
+    if(!r.ok) logEl.textContent = 'No te alcanzan los bits para '+a[1]+' (cuesta '+fabCost(a[1], F.o[a[1]])+').'; else logEl.textContent = a[0] === 'p' ? '+1 bit' : 'Compraste: '+FAB_ITEMS[a[1]].name;
+    if(free) fabState().free.total += a[0] === 'p' ? 1 : 0;
+    draw();
+    if(!free && goal.manual && F.total >= target && F.t <= H) win('', {reached:F.t});
+  }
+  q('#fbHint').onclick = e => {
+    if(free){ logEl.textContent = 'Idea: usa un while(true) que compre máquinas con if y produzca cuando no alcance.'; return; }
+    if(hintN >= 3) return;
+    sfx('click'); hintN++;
+    q('#fbHints').innerHTML = goal.hints.slice(0, hintN).map((h, i) => '<p class="arc-hint"><b>Pista '+(i+1)+':</b> '+esc(h)+'</p>').join('');
+    e.currentTarget.textContent = '💡 Pista ('+hintN+'/3)';
+    if(hintN >= 3) e.currentTarget.disabled = true;
+  };
+  q('#fbReset').onclick = () => {
+    if(busy || g.fa) return;
+    if(free){ if(!resetAsk){ resetAsk = true; logEl.textContent = '¿Seguro? Se borrarán tus máquinas. Pulsa ↺ otra vez para confirmar.'; return; } const fr = fabState().free; fr.bits = 0; fr.o = {}; fr.total = 0; fr.savedAt = Date.now(); F = fabNew({}); resetAsk = false; save(); }
+    else F = fabNew(startSpec);
+    errEl.hidden = true; logEl.textContent = 'Fábrica reiniciada.'; draw(); sfx('click');
+  };
+  const doneBtn = q('#fbDone');
+  if(doneBtn) doneBtn.onclick = () => {
+    fabSave(); const fr = fabState().free;
+    arcadeResults(g, {win:ranScripts > 0, score:Math.floor(fr.total), best:Math.floor(fr.best), xp:Math.min(12, ranScripts*3), gems:0,
+      title:'¡Buena fábrica! +%XP% XP', big:fabNum(fr.total)+' bits producidos', detail:ranScripts+' programas ejecutados en esta visita. Tu fábrica queda guardada.',
+      learned:fabLearned(lastCode, null), okText:'Ejecuta un programa para ver aquí lo que practicaste.',
+      again:() => fabScreen(g, 'free'), againLabel:'Volver a la fábrica', extra:{label:'Retos', fn:() => fabList(g)},
+      rec:{free:v => (v||0)+1}});
+  };
+  /* animación del resultado */
+  function animate(rp, onEnd){
+    const hist = rp.hist, fast = reduced();
+    const steps = fast ? 6 : 40, per = Math.max(1, Math.ceil(hist.length/steps));
+    g.fa = {i:0, per:per, ms:0, every:fast ? 250 : 60, hist:hist, onEnd:onEnd};
+    skipBtn.hidden = false; runBtn.disabled = true;
+    skipBtn.onclick = () => finishAnim();
+  }
+  function finishAnim(){
+    const fa = g.fa; if(!fa) return;
+    g.fa = null; skipBtn.hidden = true; runBtn.disabled = false;
+    fa.onEnd();
+  }
+  function win(code, rp){
+    const j = fabJudge(goal, code, Object.assign({reached:rp.reached}, rp));
+    finishGoal(code, j, rp);
+  }
+  function finishGoal(code, j, rp){
+    const r = fabState(), prev = r.done[goal.id] || 0, stars = j.stars;
+    let xp = 0, gems = 0;
+    if(stars > prev){ xp = (prev === 0 ? 25 : 0) + 5*(stars - Math.max(prev, 1)) + (prev === 0 ? 0 : 0); if(stars === 3 && prev < 3) gems = 1; r.done[goal.id] = stars; if(prev === 0) arcEvidence(g, goal.concept, 2 + (which > 7 ? 1 : 0)); }
+    const total = Object.keys(r.done).length;
+    keep();
+    const hasNext = which + 1 < FAB_GOALS.length;
+    arcadeResults(g, {win:true, score:stars*100 + Math.max(0, Math.round(H - rp.reached)), best:FAB_GOALS.reduce((s, x) => s + (r.done[x.id] || 0), 0),
+      title:stars >= 3 ? '¡Fábrica perfecta! +%XP% XP' : '¡Meta cumplida! +%XP% XP', big:starsTxt(stars)+' '+stars+(stars === 1 ? ' estrella' : ' estrellas'),
+      detail:'Llegaste a '+goal.target+' bits a los '+Math.ceil(rp.reached)+' s'+(code ? ' con '+j.lines+(j.lines === 1 ? ' línea' : ' líneas') : '')+(stars < 3 ? '. Con '+(goal.parLines != null && j.lines > goal.parLines ? 'menos líneas' : 'menos tiempo')+' conseguirás ⭐⭐⭐' : '')+(prev >= stars && prev ? ' · ya tenías '+prev+' ⭐: sin XP extra' : '')+'.',
+      xp, gems, learned:fabLearned(code, goal), okText:'',
+      againLabel:'Mejorar mis estrellas', again:() => fabScreen(g, which),
+      extra:hasNext ? {label:'Siguiente reto →', fn:() => fabScreen(g, which+1)} : {label:'Todos los retos', fn:() => fabList(g)},
+      rec:{done:() => total}});
+  }
+  runBtn.onclick = async () => {
+    if(busy || g.fa || g.over) return;
+    sfx('click'); errEl.hidden = true; errEl.textContent = '';
+    const code = editor.getValue(); keep(); lastCode = code;
+    busy = true; runBtn.disabled = true; logEl.textContent = 'Ejecutando tu programa…';
+    const start = free ? {bits:F.bits, o:F.o} : startSpec;
+    const sim = await fabSimulate(start, H, code);
+    busy = false;
+    if(g.dead || g.over || g.fa) return;
+    runBtn.disabled = false;
+    if(!sim.ok){ errEl.hidden = false; errEl.textContent = sim.error; logEl.textContent = 'Corrige el código y vuelve a pulsar Ejecutar.'; sfx('bad'); return; }
+    if(sim.runtimeError){ errEl.hidden = false; errEl.textContent = 'Tu código dio un error: '+sim.runtimeError; }
+    const rp = fabReplay(start, sim.acts, H, target);
+    ranScripts++;
+    animate(rp, () => {
+      if(free){
+        const fr = fabState().free;
+        fr.total += rp.final.total; F = fabNew({bits:rp.final.bits, o:rp.final.o}); F.total = 0; F.t = 0; fabSave(); draw();
+        logEl.textContent = '✅ Programa terminado: '+sim.acts.length+' acciones. La fábrica sigue trabajando.'; sfx('ok');
+        return;
+      }
+      F = rp.final; draw();
+      const j = fabJudge(goal, code, rp);
+      if(j.win){ sfx('win'); finishGoal(code, j, rp); return; }
+      sfx('bad');
+      logEl.textContent = 'Casi: llegaste a '+Math.floor(rp.final.total)+' de '+goal.target+' bits.'+(rp.fails ? ' ('+rp.fails+' compras no alcanzaban los bits.)' : '');
+      errEl.hidden = false; errEl.textContent = j.why.join(' ')+' Usa 💡 Pista si quieres.';
+    });
+  };
+  let idle = 0, saveMs = 0;
+  tickLoop(g, dt => {
+    const fa = g.fa;
+    if(fa){
+      fa.ms += dt;
+      if(fa.ms >= fa.every){
+        fa.ms = 0; fa.i = Math.min(fa.hist.length - 1, fa.i + fa.per);
+        draw(fa.hist[fa.i]);
+        if(fa.i >= fa.hist.length - 1) finishAnim();
+      }
+      return;
+    }
+    if(free && !busy){
+      idle += dt; saveMs += dt;
+      if(idle >= 1000){ idle -= 1000; F = stepFactory(F, ['w', 1]).s; fabState().free.total += fabRate(F); F.t = 0; draw(); }
+      if(saveMs >= 10000){ saveMs = 0; fabSave(); }
+    }
+  });
+  if(ta) ta.focus();
+}
+K.register('fabrica', {icon:'🏭', name:'Fábrica de bits', desc:'Escribe programas que automatizan una fábrica: bucles, condiciones, funciones y listas. Con modo libre.', ready:()=>FAB_GOALS.length>=10, run:runFabrica,
+  bestText:()=>{ const n = Object.keys(fabState().done).length; return n ? '🏭 '+n+'/'+FAB_GOALS.length : ''; }});
+
 /* ---------- Insignias del Arcade 2 ---------- */
 (function(){
   const rec = (s, k) => (s.log && s.log.mini && s.log.mini[k]) || {};
   [
    ['cafe25','☕','Barista aprendiz','Sirve 25 pedidos en Café Code.',s=>(rec(s,'cafe').served||0)>=25],
    ['cafe3','🌟','Café de tres estrellas','Cierra un día de Café Code con ⭐⭐⭐.',s=>(rec(s,'cafe').best3||0)>=1],
-   ['caferec','📘','Chef de recetas','Guarda 3 recetas (funciones tuyas) en Café Code.',s=>(rec(s,'cafe').recipes||0)>=3]
+   ['caferec','📘','Chef de recetas','Guarda 3 recetas (funciones tuyas) en Café Code.',s=>(rec(s,'cafe').recipes||0)>=3],
+   ['fab4','🏭','Fábrica en marcha','Completa 4 retos de la Fábrica de bits.',s=>(rec(s,'fabrica').done||0)>=4],
+   ['fab12','🤖','Ingeniero de bits','Completa los 12 retos de la Fábrica de bits.',s=>(rec(s,'fabrica').done||0)>=12]
   ].forEach(a=>BADGES.push({id:a[0],emoji:a[1],icon:a[1],name:a[2],desc:a[3],check:a[4]}));
 })();
 })();

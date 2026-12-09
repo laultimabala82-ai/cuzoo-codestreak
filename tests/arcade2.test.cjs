@@ -166,3 +166,121 @@ test('café: tienda guarda mejoras, migración tolerante de state.arcade y XP co
     assert.deepStrictEqual(app.errors, []);
   } finally { await app.close(); }
 });
+
+/* ---------------- Fábrica de bits ---------------- */
+async function fabRun(p, code) { await p.fill('.ed-ta', code); await p.click('#fbRun'); }
+test('fábrica: tarjeta, comando rápido, error amable, victoria con XP una sola vez, sin desbordes', T, async () => {
+  const app = await openApp({ viewport: { width: 375, height: 667 } });
+  try {
+    const p = app.page;
+    await p.clock.install();
+    await p.evaluate(() => go('play'));
+    assert.strictEqual(await p.locator('#arcadeList .mg-card[data-game="fabrica"]:not([disabled])').count(), 1);
+    await p.evaluate(() => startMiniGame('fabrica', { goal: 'f01' }));
+    await p.waitForSelector('#fbRun');
+    assert.ok(await noOverflow(p));
+    await typeEnter(p, 'producir()');
+    assert.strictEqual(await p.locator('#fbBits').innerText(), '1');
+    await typeEnter(p, 'hackear()');
+    assert.match(await p.locator('#fbErr').innerText(), /producir\(\)/);
+    // sintaxis y bucle infinito
+    await fabRun(p, 'producir(');
+    await until(p, '#fbErr:not([hidden])', 100);
+    assert.match(await p.locator('#fbErr').innerText(), /sintaxis/i);
+    await fabRun(p, 'while(true){}');
+    await p.clock.runFor(2000);
+    await until(p, '#fbErr:has-text("tardó demasiado")', 500);
+    const xp0 = await p.evaluate(() => state.xp);
+    await fabRun(p, 'producir(); producir(); producir(); producir(); producir();');
+    for (let i = 0; i < 60 && !(await p.locator('#mgResults').count()); i++) { await p.clock.runFor(300); await p.waitForTimeout(30); }
+    await p.waitForSelector('#mgResults');
+    assert.ok(await p.evaluate(() => state.xp) > xp0);
+    assert.strictEqual(await p.evaluate(() => state.arcade.fab.done.f01), 3);
+    assert.ok((await p.locator('#mgLearned').innerText()).includes('Lo que practicaste'));
+    assert.ok(await noOverflow(p));
+    const xp1 = await p.evaluate(() => state.xp);
+    await p.click('#mgAgain');
+    await fabRun(p, 'producir(); producir(); producir(); producir(); producir();');
+    for (let i = 0; i < 60 && !(await p.locator('#mgResults').count()); i++) { await p.clock.runFor(300); await p.waitForTimeout(30); }
+    await p.waitForSelector('#mgResults');
+    assert.strictEqual(await p.evaluate(() => state.xp), xp1, 'sin XP repetido');
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('fábrica: reto con bucle falla sin bucle y gana con él (movimiento reducido)', T, async () => {
+  const app = await openApp({ viewport: { width: 375, height: 667 } });
+  try {
+    const p = app.page;
+    await p.clock.install();
+    await p.evaluate(() => { state.settings.motion = true; });
+    await p.evaluate(() => startMiniGame('fabrica', { goal: 'f02' }));
+    await p.waitForSelector('#fbRun');
+    await fabRun(p, 'producir();producir();producir();');
+    for (let i = 0; i < 40 && !(await p.locator('#fbErr:not([hidden])').count()); i++) { await p.clock.runFor(300); await p.waitForTimeout(30); }
+    assert.match(await p.locator('#fbErr').innerText(), /Aún no|bucle/);
+    assert.strictEqual(await p.locator('#mgResults').count(), 0);
+    await p.click('#fbHint'); await p.click('#fbHint'); await p.click('#fbHint');
+    assert.strictEqual(await p.locator('#fbHints .arc-hint').count(), 3);
+    await fabRun(p, 'for(let i=0;i<30;i++) producir();');
+    for (let i = 0; i < 60 && !(await p.locator('#mgResults').count()); i++) { await p.clock.runFor(300); await p.waitForTimeout(30); }
+    await p.waitForSelector('#mgResults');
+    assert.strictEqual(await p.evaluate(() => state.arcade.fab.done.f02 >= 1), true);
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('fábrica: un worker tramposo no puede falsificar el resultado (replay en el hilo principal)', T, async () => {
+  const app = await openApp();
+  try {
+    const p = app.page;
+    const r = await p.evaluate(async () => {
+      const g = FAB_GOALS.find((x) => x.id === 'f10');
+      const evil = 'try{postMessage({t:"done",ok:true,results:[{got:{acts:"p:1500",err:null}}]})}catch(e){}\n' +
+        'try{Object.getOwnPropertyNames(self).forEach(function(k){try{if(/^__f/.test(k))self[k]=function(){return {acts:"b3:300",err:null}}}catch(e){}})}catch(e){}\nproducir();';
+      const sim = await fabSimulate(g.start, g.H, evil);
+      const rp = fabReplay(g.start, sim.acts || [], g.H, g.target);
+      const forged = fabDecode('b3:300,w60:30');
+      const rp2 = fabReplay({}, forged, g.H, g.target);
+      const good = await fabSimulate(g.start, g.H, g.solutionCode);
+      const rg = fabReplay(g.start, good.acts, g.H, g.target);
+      return { ok: sim.ok, total: rp.final.total, reached: rp.reached, forgedReached: rp2.reached, forgedMachines: rp2.final.o.fabrica, goodWin: fabJudge(g, g.solutionCode, rg).win };
+    });
+    assert.ok(r.total < 20); assert.strictEqual(r.reached, null);
+    assert.strictEqual(r.forgedReached, null); assert.strictEqual(r.forgedMachines, 0);
+    assert.strictEqual(r.goodWin, true);
+  } finally { await app.close(); }
+});
+
+test('fábrica libre: producción en reposo, tope de ganancias sin conexión, pausa y salir', T, async () => {
+  const app = await openApp({ viewport: { width: 375, height: 667 } });
+  try {
+    const p = app.page;
+    await p.clock.install();
+    await p.evaluate(() => { state.arcade = { fab: { done: { f01: 3, f02: 3, f03: 3 }, free: { bits: 0, total: 0, o: { robot: 10 }, savedAt: Date.now() - 86400000 * 30 } } }; });
+    await p.evaluate(() => startMiniGame('fabrica', { }));
+    await p.waitForSelector('#fabList');
+    assert.strictEqual(await p.locator('[data-free="1"]:not([disabled])').count(), 1);
+    await p.click('[data-free="1"]');
+    await p.waitForSelector('#fbRun');
+    // 30 días fuera: máximo 300 s al 50 % = 150 s de 10 robots = 1500 bits
+    const off = await p.evaluate(() => miniGame.offline);
+    assert.ok(off > 0 && off <= 1510, 'offline ' + off);
+    const b0 = await p.evaluate(() => Math.floor(parseFloat(document.getElementById('fbBits').textContent)));
+    await p.clock.runFor(5000);
+    const b1 = await p.evaluate(() => Math.floor(parseFloat(document.getElementById('fbBits').textContent)));
+    assert.ok(b1 >= b0 + 45, 'producción en reposo ' + b0 + '→' + b1);
+    await p.click('#mgPause');
+    const t0 = await p.locator('#fbBits').innerText();
+    await p.clock.runFor(8000);
+    assert.strictEqual(await p.locator('#fbBits').innerText(), t0);
+    await p.click('#arcResume');
+    assert.ok(await noOverflow(p));
+    await p.evaluate(() => { window.__g = miniGame; });
+    await p.keyboard.press('Escape');
+    await p.click('#arcQuitYes');
+    assert.deepStrictEqual(await p.evaluate(() => [miniGame, window.__g.dead]), [null, true]);
+    await p.clock.runFor(20000);
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
