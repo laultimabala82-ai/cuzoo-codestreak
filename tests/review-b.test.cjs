@@ -27,10 +27,12 @@ test('I6: una pestaña inactiva no pisa el progreso guardado por otra', T, async
     const stored = await b.evaluate(() => JSON.parse(localStorage.getItem('codequest_v7')).xp);
     assert.strictEqual(stored, 777, 'B no debe sobrescribir');
     // B recibe el cambio por el evento storage
+    await b.waitForFunction(() => state.xp === 777, null, { timeout: 8000 });
     assert.strictEqual(await b.evaluate(() => state.xp), 777);
     // y puede seguir guardando sobre lo nuevo
     await b.evaluate(() => { addXP(10); });
-    assert.strictEqual(await a.evaluate(() => { return state.xp; }), 787);
+    await a.waitForFunction(() => state.xp === 787, null, { timeout: 8000 });
+    assert.strictEqual(await a.evaluate(() => state.xp), 787);
     assert.deepStrictEqual(errs, []);
   } finally { await browser.close(); }
 });
