@@ -103,6 +103,7 @@ registerBeat('project', (beat, ctx) => {
         '<div class="proj-badge" aria-hidden="true">🏅</div>' +
         '<div class="proj-big">¡Proyecto terminado!</div>' +
         '<p>Insignia: <b>' + esc(beat.badge || 'Constructor') + '</b></p>' +
+        (explanationFor(beat) ? '<p class="why why-txt" id="projWhy"><b>Por qué:</b> ' + cqFmt(explanationFor(beat)) + '</p>' : '') +
         (allOk ? '' : '<p class="dim">Lo terminaste con ayuda: ¡vuelve cuando quieras a hacerlo tú solo!</p>') +
         '<p class="dim">Es tuyo: descárgalo y ábrelo en cualquier navegador para enseñárselo a alguien.</p>' +
         '<button type="button" class="btn" id="projDl">⬇ Descargar mi proyecto</button>' +

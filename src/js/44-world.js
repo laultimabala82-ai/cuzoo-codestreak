@@ -144,10 +144,7 @@ registerBeat('world', (beat, {body, done}) => {
   };
   function finish(ok, extraStar){
     finished = true; runBtn.disabled = true; hintBtn.disabled = true;
-    $q('#worldEnd').innerHTML = '<div class="row act-actions" style="margin-top:14px"><button class="btn btn-primary btn-block" id="actContinue" type="button">Continuar →</button></div>';
-    const c = $q('#actContinue');
-    c.onclick = () => { c.disabled = true; done({ok, firstTry:ok && attempts === 1 && hints === 0, hintsUsed:hints > 0, hints, extraStar:!!extraStar}); };
-    c.focus();
+    cqWhyMount($q('#worldEnd'), {item:beat, ok, first:ok && attempts === 1 && hints === 0, answer:''}, () => done({ok, firstTry:ok && attempts === 1 && hints === 0, hintsUsed:hints > 0, hints, extraStar:!!extraStar}));
   }
   function verdict(r){
     if(!r.ok) return {win:false, msg:'✗ ' + r.error};
@@ -174,7 +171,7 @@ registerBeat('world', (beat, {body, done}) => {
       const extra = beat.par != null && lines <= beat.par;
       if(extra) $q('#worldHints').insertAdjacentHTML('beforeend', '<p class="code-hint">⭐ ¡Estrella extra por código corto!</p>');
       finish(true, extra);
-    } else { fails++; runBtn.disabled = false; offerSolution(); }
+    } else { if(++fails === 1) cqRecordMistake(beat); runBtn.disabled = false; offerSolution(); }
   }
   runBtn.onclick = async () => {
     if(busy || finished) return;

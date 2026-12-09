@@ -19,7 +19,7 @@ registerBeat('bug', (beat, {body, done}) => {
     const b = e.target.closest('.bug-line'); if (!b || finished || stage !== 'line') return;
     const i = +b.dataset.i;
     if (i !== beat.bugLine) {
-      misses++;
+      if (++misses === 1) cqRecordMistake(beat);
       b.classList.add('bug-bad');
       setMsg('bad', '✗ No es esa línea. Sigue buscando.');
       return;
@@ -38,7 +38,7 @@ registerBeat('bug', (beat, {body, done}) => {
     const b = e.target.closest('.bug-fix'); if (!b || finished || stage !== 'fix') return;
     const k = +b.dataset.k;
     if (k !== beat.correctFix) {
-      misses++;
+      if (++misses === 1) cqRecordMistake(beat, beat.fixes[k]);
       b.disabled = true; b.classList.add('bug-bad');
       setMsg('bad', '✗ Esa corrección no arregla el error. Prueba otra.');
       return;
@@ -46,11 +46,9 @@ registerBeat('bug', (beat, {body, done}) => {
     finished = true;
     body.querySelectorAll('.bug-fix,.bug-line').forEach(x => { x.disabled = true; });
     b.classList.add('bug-ok');
-    setMsg('ok', '<b>✓ ¡Bug arreglado!</b>' + (beat.why ? ' ' + esc(beat.why) : ''));
-    msg.insertAdjacentHTML('afterend', '<div class="row act-actions" style="margin-top:14px"><button class="btn btn-primary btn-block" id="actContinue" type="button">Continuar →</button></div>');
-    const c = body.querySelector('#actContinue');
-    c.onclick = () => { c.disabled = true; done({ok:true, firstTry: misses === 0}); };
-    c.focus();
+    setMsg('ok', '<b>✓ ¡Bug arreglado!</b>');
+    const host = document.createElement('div'); host.id = 'bugWhy'; msg.after(host);
+    cqWhyMount(host, {item:beat, ok:true, first:misses === 0}, () => done({ok:true, firstTry: misses === 0}));
   });
 });
 
@@ -132,10 +130,12 @@ registerBeat('fill', (beat, {body, done}) => {
       inputs.forEach(x => { x.classList.add('good'); x.disabled = true; });
       body.querySelectorAll('button').forEach(b => { b.disabled = true; });
       setMsg('ok', '<b>✓ ¡Correcto!</b>');
-      done({ok:true, firstTry: attempts === 1, hintsUsed: hinted});
+      const fin = () => done({ok:true, firstTry: attempts === 1, hintsUsed: hinted});
+      if (cqWhyLegacy()) { fin(); return; }
+      cqWhyMount(body.querySelector('#fillEnd'), {item:beat, ok:true, first:attempts === 1 && !hinted}, fin);
     } finally {
       busy = false;
-      if (failed && !finished) { fails++; offerSolution(); }
+      if (failed && !finished) { if (++fails === 1) cqRecordMistake(beat); offerSolution(); }
       if (!finished) btn.disabled = false;
     }
   };
@@ -152,10 +152,7 @@ registerBeat('fill', (beat, {body, done}) => {
       inputs.forEach(x => { x.disabled = true; });
       btn.disabled = true;
       setMsg('', '<b>Solución</b><pre class="code-sol">'+esc(sol)+'</pre>');
-      end.innerHTML = '<div class="row act-actions" style="margin-top:14px"><button class="btn btn-primary btn-block" id="actContinue" type="button">Continuar →</button></div>';
-      const c = end.querySelector('#actContinue');
-      c.onclick = () => { c.disabled = true; done({ok:false, firstTry:false, hintsUsed:hinted}); };
-      c.focus();
+      cqWhyMount(end, {item:beat, ok:false, answer:cqAnswerLine(beat)}, () => done({ok:false, firstTry:false, hintsUsed:hinted}));
     };
   }
 });

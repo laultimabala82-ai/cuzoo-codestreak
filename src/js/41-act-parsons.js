@@ -115,10 +115,14 @@ registerBeat('parsons', (beat, {body, done}) => {
       finished = true;
       body.querySelectorAll('button').forEach(b => { b.disabled = true; });
       setMsg('ok', '<b>✓ ¡Correcto!</b>');
-      done({ok:true, firstTry: failures === 0, hintsUsed: hinted});
+      const fin = () => done({ok:true, firstTry: failures === 0, hintsUsed: hinted});
+      if (cqWhyLegacy()) { fin(); return; }
+      const host = document.createElement('div'); host.id = 'pzWhy'; msg.after(host);
+      cqWhyMount(host, {item:beat, ok:true, first:failures === 0 && !hinted, answer:''}, fin);
       return;
     }
     failures++; checkedClean = true;
+    if (failures === 1) cqRecordMistake(beat);
     const row = solEl.querySelector('.pz-row[data-pos="'+bad+'"]');
     row.classList.add('pz-bad');
     const mk = document.createElement('span'); mk.className = 'pz-mark'; mk.textContent = '✗'; mk.setAttribute('aria-hidden','true');

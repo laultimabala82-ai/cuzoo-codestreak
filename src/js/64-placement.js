@@ -224,8 +224,9 @@ function _plRenderQ(body, beat, token){
     all.forEach(x=>{ x.disabled=true; });
     if(all[q.ans]) all[q.ans].classList.add('good');
     const fb=$('#plFb'); fb.className='fb show'+(ok?' ok':'');
-    fb.innerHTML=(ok?'¡Anotado!':'Gracias, así sabremos por dónde empezar.')+(q.exp?'<div class="why">'+esc(q.exp)+'</div>':'');
-    const nx=$('#plNext'); nx.classList.remove('hidden'); nx.focus();
+    if(!ok) cqRecordMistake({type:'q',q:q}, q.opts[+b.dataset.i]);
+    fb.innerHTML=(ok?'¡Anotado!':'Gracias, así sabremos por dónde empezar.')+cqWhyHTML({item:{type:'q',q:q}, ok:ok, first:true, picked:q.opts[+b.dataset.i]});
+    const nx=$('#plNext'); nx.classList.remove('hidden'); nx.textContent='Entendido →'; nx.focus();
     nx.onclick=()=>placementAnswer(ok, token);
   });
 }

@@ -248,6 +248,7 @@ function makeBeatCtx(beat){
       if(state.counts && beat.type && beat.type in state.counts) state.counts[beat.type]++;
       if(first) runner.perfect++;
     } else if(beat.id) runner.wrongIds.push(beat.id);
+    if(typeof cqNoteResult==='function') cqNoteResult(beat.id, ok);
     const rec = hints?{ok, first, hints}:{ok, first};
     if(ok && r.extraStar) rec.extraStar = true;
     runner.results.push(rec);
@@ -322,8 +323,9 @@ function renderQBeat(rawQ){
       if(tries===1) runner.perfect++;
       burstFrom(b,'#2ee6a8',8);
       fb.className='fb show ok';
-      fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ +'+xp+' XP</span>'+(hinted?' <span class="dim">(con pista)</span>':'')+'<div class="why">'+esc(q.exp||'')+'</div>';
-      $('#rNext').classList.remove('hidden');
+      fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ +'+xp+' XP</span>'+(hinted?' <span class="dim">(con pista)</span>':'')+cqWhyHTML({item:{type:'q',q:q}, ok:true, first:tries===1&&!hinted});
+      cqNoteResult(q.id, true);
+      const nxt=$('#rNext'); nxt.classList.remove('hidden'); nxt.textContent='Entendido →'; try{ nxt.focus(); }catch(e){}
     } else {
       b.classList.add('bad'); sfx('bad'); haptic(30);
       if(all[q.ans]) all[q.ans].classList.add('good');
@@ -333,9 +335,10 @@ function renderQBeat(rawQ){
       if(typeof metricsBeat==='function') metricsBeat(false, wrongAt-t0);
       updateSM2(q.id, tries>=2?1:2);
       fb.className='fb show bad';
-      fb.innerHTML=mascotFb('oops')+'<b>✗ No es esa.</b> La correcta está marcada en verde.<div class="why">'+esc(q.exp||'')+'</div>'+
-        '<div class="row" style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="rSkip">Saltar y seguir →</button></div>';
-      const sk=$('#rSkip');
+      cqRecordMistake({type:'q',q:q}, q.opts[i]);
+      fb.innerHTML=mascotFb('oops')+'La correcta está marcada en verde.'+cqWhyHTML({item:{type:'q',q:q}, ok:false, picked:q.opts[i]})+
+        '<div class="row" style="margin-top:10px"><button class="btn btn-primary btn-block" id="rSkip">Entendido →</button></div>';
+      const sk=$('#rSkip'); if(sk){ try{ sk.focus(); }catch(e){} }
       if(sk) sk.onclick=()=>{ if(Date.now()-wrongAt<METRICS_FAST_MS && typeof metricsSkip==='function') metricsSkip(); runner.i++; nextBeat(); };
       $('#rNext').classList.add('hidden');
     }
@@ -347,7 +350,7 @@ function renderQBeat(rawQ){
 /* ---------- Beat: ordenar bloques ---------- */
 const BS = {puzzle:null, order:[], sel:null};
 function renderBlockBeat(puzzle){
-  BS.puzzle = puzzle; BS.order = new Array(puzzle.blocks.length).fill(null); BS.sel = null;
+  BS.puzzle = puzzle; BS.order = new Array(puzzle.blocks.length).fill(null); BS.sel = null; BS.wrongNoted = false;
   const html = runnerHTML(
     '<span class="q-lang">🧩 Bloques · '+esc(TRACKS[puzzle.track]?TRACKS[puzzle.track].name:'')+'</span>'+
     '<h3 class="q-stem">'+esc(puzzle.title)+'</h3>'+
@@ -383,14 +386,15 @@ function renderBlockBeat(puzzle){
       cqrFromBeat({type:'block',puzzle:BS.puzzle,track:BS.puzzle&&BS.puzzle.track,id:BS.puzzle&&BS.puzzle.id}, true, false);
       state.totalQuizzes++; state.totalCorrect++;
       fb.className='fb show ok';
-      fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ ¡Orden correcto! +40 XP</span><div class="why">'+esc(puzzle.exp)+'</div>';
+      fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ ¡Orden correcto! +40 XP</span>'+cqWhyHTML({item:{type:'block',puzzle:puzzle}, ok:true, first:true});
       $('#bOk').classList.add('hidden');
       $('#bHint').classList.add('hidden');
       $('#bReset').classList.add('hidden');
       const nx=document.createElement('button');
       nx.className='btn btn-primary btn-block'; nx.id='rNext'; nx.textContent='Siguiente →'; nx.style.marginTop='14px';
+      nx.textContent='Entendido →';
       nx.onclick=()=>{ runner.i++; nextBeat(); };
-      $('#rBody').appendChild(nx);
+      $('#rBody').appendChild(nx); try{ nx.focus(); }catch(e){}
     } else {
       sfx('bad');
       $$('#rSlots .slot').forEach((s,i)=>{
@@ -398,7 +402,8 @@ function renderBlockBeat(puzzle){
         if(block) block.classList.add(BS.order[i]===i?'good':'bad');
       });
       fb.className='fb show bad';
-      fb.innerHTML=mascotFb('oops')+'<b>✗ Casi.</b> Hay bloques en posición incorrecta.<div class="why">'+esc(puzzle.exp)+'</div>';
+      if(!BS.wrongNoted){ BS.wrongNoted=true; cqRecordMistake({type:'block',puzzle:puzzle}); }
+      fb.innerHTML=mascotFb('oops')+'<b>✗ Casi.</b> Hay bloques en posición incorrecta.'+cqWhyHTML({item:{type:'block',puzzle:puzzle}, ok:false, answer:''});
     }
   };
 }
@@ -812,16 +817,16 @@ function buildQuestionsRaw(gameId){
     const pool=arenaShuffle(ALL_QUESTIONS).slice(0,n);
     return pool.map(q=>{
       const s=shuffleOpts(q);
-      return {type:'duel', lang:s.lang, code:s.code, isText:s.isText, question:'¿Cuál es la respuesta?', opts:s.opts, ans:s.ans, exp:s.exp||''};
+      return {type:'duel', _id:q.id, lang:s.lang, code:s.code, isText:s.isText, question:'¿Cuál es la respuesta?', opts:s.opts, ans:s.ans, exp:s.exp||''};
     });
   }
   if(gameId==='bugs'){
     const pool=arenaShuffle(BUG_QS).slice(0,n);
-    return pool.map(q=>({type:'bugs', code:q.code, question:q.q, opts:shuffle(q.opts), ans:0, exp:q.exp, _a:q.ans}));
+    return pool.map(q=>{ const o=shuffle(q.opts); return {type:'bugs', _id:'bq:'+BUG_QS.indexOf(q), code:q.code, question:q.q, opts:o, ans:o.indexOf(q.opts[q.ans]), exp:q.exp, _a:o.indexOf(q.opts[q.ans])}; });
   }
   if(gameId==='match'){
     const pool=arenaShuffle(MATCH_QS).slice(0,n);
-    return pool.map(q=>({type:'match', question:q.q, opts:shuffle(q.opts), ans:0, exp:q.exp, _a:q.ans}));
+    return pool.map(q=>{ const o=shuffle(q.opts); return {type:'match', _id:'mq:'+MATCH_QS.indexOf(q), question:q.q, opts:o, ans:o.indexOf(q.opts[q.ans]), exp:q.exp, _a:o.indexOf(q.opts[q.ans])}; });
   }
   if(gameId==='memory'){
     const out=[];
@@ -831,7 +836,7 @@ function buildQuestionsRaw(gameId){
       const correct=shown[Math.floor(Math.random()*shown.length)];
       const distractors=arenaShuffle(MEMORY_POOL.flat().filter(t=>shown.indexOf(t)<0)).slice(0,3);
       const opts=arenaShuffle([correct].concat(distractors));
-      out.push({type:'memory', showItems:shown, showDuration:4200, question:'¿Cuál viste en pantalla?', opts:opts, ans:opts.indexOf(correct), exp:'Memorizar sintaxis entrena la memoria de trabajo.'});
+      out.push({type:'memory', showItems:shown, showDuration:4200, question:'¿Cuál viste en pantalla?', opts:opts, ans:opts.indexOf(correct), exp:'Eran: '+shown.join(', ')+'. Memorizar sintaxis entrena la memoria de trabajo: repetirla en voz baja ayuda a que se quede.'});
     }
     return out;
   }
@@ -971,7 +976,7 @@ function arenaStart(){
 function arenaRenderGame(){
   const root=$('#arenaRoot');
   if(arena.idx>=arena.questions.length){ arenaFinish(); return; }
-  if(arena.idx===0) arena.rec=[];
+  if(arena.idx===0){ arena.rec=[]; arena.missed=[]; }
   arena.live=true;
   const q=arena.questions[arena.idx];
   const cfg=ARENA_GAMES[arena.game];
@@ -1013,6 +1018,7 @@ function arenaRenderQuestion(q){
     arenaAnswer(+b.dataset.i, b);
   });
 }
+function arenaExplItem(q){ return {type:'arena', opts:q.opts, ans:(q._a!=null?q._a:q.ans), exp:q.exp||''}; }
 function arenaAnswer(i,btn){
   clearInterval(arena.qTimeout);
   const q=arena.questions[arena.idx];
@@ -1024,16 +1030,23 @@ function arenaAnswer(i,btn){
   (arena.rec||(arena.rec=[]))[arena.idx]={id:arena.game+arena.idx, ok:ok, ms:Math.max(0,Math.min(60000,Math.round(elapsed)))};
   if(ok){
     arena.myScore++; if(btn) btn.classList.add('good');
-    fb.className='fb show ok'; fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ +1 · '+(elapsed/1000).toFixed(1)+'s</span><div class="why">'+esc(q.exp||'')+'</div>';
+    fb.className='fb show ok'; fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ +1 · '+(elapsed/1000).toFixed(1)+'s</span>'+cqWhyHTML({item:arenaExplItem(q), ok:true, first:true});
     sfx('ok'); burstFrom(btn,'#2ee6a8',8);
   } else {
     if(btn) btn.classList.add('bad');
     if(all[correctIdx]) all[correctIdx].classList.add('good');
-    fb.className='fb show bad'; fb.innerHTML=mascotFb('oops')+'<b>✗ Era: '+esc(q.opts[correctIdx])+'</b><div class="why">'+esc(q.exp||'')+'</div>';
+    fb.className='fb show bad'; fb.innerHTML=mascotFb('oops')+cqWhyHTML({item:arenaExplItem(q), ok:false, answer:q.opts[correctIdx], picked:(i>=0&&q.opts[i]!=null)?q.opts[i]:null});
     sfx('bad');
+    (arena.missed||(arena.missed=[])).push({q:q, ans:q.opts[correctIdx]});
+    if(q._id){ const it=cqMistakeItem(q._id); if(it) cqRecordMistake(it, (i>=0&&q.opts[i]!=null)?q.opts[i]:''); }
   }
   const gen=arena._gen||0;
-  arena._advT=setTimeout(()=>{ if(gen!==(arena._gen||0)||!arena.live) return; arena.idx++; if(arena.idx>=arena.questions.length) arenaFinish(); else arenaRenderGame(); }, ok?1200:1900);
+  arena._advT=setTimeout(()=>{ if(gen!==(arena._gen||0)||!arena.live) return; arena.idx++; if(arena.idx>=arena.questions.length) arenaFinish(); else arenaRenderGame(); }, ok?1400:3600);
+}
+function arenaLearnedHTML(){
+  const ms=(arena.missed||[]).slice(0,6);
+  if(!ms.length) return '';
+  return '<div class="arena-learned" id="arenaLearned"><h4>📚 Lo que aprendiste</h4><ul>'+ms.map(m=>'<li><b>'+esc(m.ans)+'</b>: '+cqFmt(m.q.exp||'')+'</li>').join('')+'</ul></div>';
 }
 function arenaFinish(){
   if(arena.mode==='ghost' && arena.ghost){
@@ -1084,6 +1097,7 @@ function arenaShowResult(){
         '<div class="sc"><b style="color:var(--rose)">'+arena.oppScore+'</b><small>'+(isGhost?'FANTASMA':'RIVAL')+'</small></div></div>'+
       '<p class="tiny dim">Tu tiempo: '+((arena.myTime/1000).toFixed(1))+'s · Rival: '+((arena.oppTime/1000).toFixed(1))+'s</p>'+
       '<p style="color:var(--amber);font-weight:900;font-size:var(--fs-xl);margin:12px 0">'+(rewarded?'+'+xp+' XP':'Sin XP: límite de 5 partidas diarias')+'</p>'+
+      arenaLearnedHTML()+
       '<div class="row" style="justify-content:center">'+
         '<button class="btn btn-primary" id="arAgain">🔄 Revancha</button>'+
         '<button class="btn btn-ghost" id="arMenu">← Arena</button>'+
@@ -1104,6 +1118,7 @@ function arenaShowResult(){
    ============================================================ */
 function renderProfile(){
   const ps=$('#profileStats'); ps.innerHTML='';
+  if(typeof cqMistakesCard==='function') cqMistakesCard();
   const today = state.todaySeconds||0;
   const total = Object.keys(state.history).reduce((a,k)=>a+(state.history[k]||0),0);
   const acc = state.totalQuizzes? Math.round(state.totalCorrect/state.totalQuizzes*100):0;

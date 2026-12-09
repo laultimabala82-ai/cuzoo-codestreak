@@ -71,7 +71,7 @@ function freshState(){
     arenaDay:null, arenaCount:0, arenaWins:0,
     createdAt:Date.now(), lastSeen:Date.now(),
     settings:{sound:true, motion:false, haptic:true, timer:true, theme:'dark', goalSeconds:3600, intensive:false, focus:true, tourDone:false},
-    help:{seen:{}}, seenIntro:false,
+    help:{seen:{}}, seenIntro:false, mistakes:[],
     rung:{}, rungStreak:{}, bonus:{date:null,open:false,chests:0,xpEarned:0}, chestPity:0,
     sessionStart:0, lastBreakAt:0, blocks:{date:null,count:0,workSec:0}, projects:{}, worldProgress:{}, cqr:{peak:0, hitos:{}}, concepts:{}, placement:null, squad:{code:null,name:'',ghosts:[],friends:[],league:{},lastRun:null}, habit:{plan:null,pledge:null,remind:false,lastWelcome:null}, metrics:{sessions:{},signals:{},suggested:{},cqr:{}}, schema:7
   };
@@ -136,6 +136,7 @@ function cqSanitize(raw){
     });
     s.sm2 = o;
   } else if('sm2' in s) delete s.sm2;
+  if('mistakes' in s) s.mistakes = Array.isArray(s.mistakes) ? s.mistakes.filter(m=>isObj(m) && typeof m.id==='string' && m.id.length>0 && m.id.length<80).slice(-30).map(m=>({id:m.id, t:numOr(m.t,0), k:typeof m.k==='string'?m.k.slice(0,12):'', p:typeof m.p==='string'?m.p.slice(0,120):''})) : [];
   if('badges' in s) s.badges = Array.isArray(s.badges) ? s.badges.filter(b=>typeof b==='string').slice(0,200) : [];
   if('checkpoints' in s){
     s.checkpoints = (Array.isArray(s.checkpoints)?s.checkpoints:[]).filter(isObj).map(c=>({date:isDateStr(c.date)?c.date:todayStr(), quality:numOr(c.quality), funcionalidad:numOr(c.funcionalidad), understanding:numOr(c.understanding), notes:typeof c.notes==='string'?c.notes.slice(0,500):''}));

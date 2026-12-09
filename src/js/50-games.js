@@ -100,6 +100,18 @@ function setBar(g, frac){ g.bar.style.width = Math.max(0, Math.min(1, frac))*100
 function tickEvery(g, fn){ g.iv = setInterval(()=>{ if(!g.dead && !g.paused) fn(); }, 100); }
 
 /* ---- resultados ---- */
+/* Aprendizaje de la partida: cada reto fallado con su explicación (no frena el juego: se lee al final). */
+const shortWhy = a => { const e = explanationFor(a); const m = cqSplitText(e); return cqPlain(m.short); };
+function noteMiss(g, a, picked){
+  if(!a) return;
+  (g.missed || (g.missed = [])).some(x=>x.a===a) || g.missed.push({a, ans:cqAnswerLine(a)});
+  cqRecordMistake(a, picked);
+}
+function learnedHTML(g){
+  const ms = (g.missed || []).slice(0, 6);
+  if(!ms.length) return '';
+  return '<div class="mg-learned" id="mgLearned"><h4>📚 Lo que aprendiste</h4><ul>'+ms.map(m=>'<li>'+(m.ans?'<b>'+esc(m.ans)+'</b>: ':'')+cqFmt(explanationFor(m.a))+'</li>').join('')+'</ul></div>';
+}
 function finish(g, o){
   if(g.dead) return;
   if(g.iv){ clearInterval(g.iv); g.iv=0; }
@@ -120,7 +132,7 @@ function finish(g, o){
   g.body.innerHTML = '<div id="mgResults" class="mg-results" tabindex="-1"><h3>'+esc(o.title||'Fin de la partida')+'</h3>'+
     '<p class="mg-big">'+score+' puntos</p>'+
     (isRecord?'<p class="pill ok">🏆 ¡Nuevo récord!</p>':'<p class="dim">Récord: '+rec.best+'</p>')+
-    '<p>'+esc(o.detail||'')+'</p><p><b>+'+xp+' XP</b>'+(gems?' · +'+gems+' 💎':'')+'</p>'+
+    '<p>'+esc(o.detail||'')+'</p><p><b>+'+xp+' XP</b>'+(gems?' · +'+gems+' 💎':'')+'</p>'+learnedHTML(g)+
     '<div class="row mg-actions"><button type="button" class="btn btn-primary" id="mgAgain">Jugar otra vez</button>'+
     '<button type="button" class="btn" id="mgBack">Volver</button></div></div>';
   g.body.querySelector('#mgAgain').onclick = ()=>{ const id=g.id, op=g.opts; closeMini(); startMiniGame(id, op); };
@@ -151,7 +163,7 @@ function runBugBlitz(g){
     g.body.querySelector('.mg-code').onclick = e=>{
       const b = e.target.closest('.mg-line'); if(!b || stage!=='line') return;
       if(+b.dataset.i !== a.bugLine){
-        g.streak = 0; g.left -= 2000; b.classList.add('bad'); b.disabled = true; msg.textContent = '✗ Esa línea está bien (−2 s)'; status();
+        g.streak = 0; g.left -= 2000; b.classList.add('bad'); b.disabled = true; msg.textContent = '✗ Esa línea está bien (−2 s)'; status(); noteMiss(g, a, a.lines[+b.dataset.i]);
         if(g.left<=0) end();
         return;
       }
@@ -166,8 +178,8 @@ function runBugBlitz(g){
       stage = 'done';
       if(+b.dataset.k === a.correctFix){
         g.score += 10 * (g.streak>=3?2:1); g.streak++; g.correct++; g.total++; g.left += 3000; g.maxLeft = Math.max(g.maxLeft, g.left);
-        g.msg = '✓ ¡Bug arreglado! +3 s'; sfx('ok');
-      } else { g.streak = 0; g.total++; g.msg = '✗ Esa corrección no era (siguiente bug)'; sfx('bad'); }
+        g.msg = '✓ ¡Bug arreglado! +3 s · '+shortWhy(a); sfx('ok');
+      } else { g.streak = 0; g.total++; g.msg = '✗ Esa corrección no era. Era: '+a.fixes[a.correctFix]+' · '+shortWhy(a); sfx('bad'); noteMiss(g, a, a.fixes[+b.dataset.k]); }
       status(); round();
     };
     const first = g.body.querySelector('.mg-line'); if(first) first.focus();
@@ -186,8 +198,8 @@ function runSprint(g){
   const answer = (v, timeout) => {
     const a = g.cur, ok = !timeout && fillOK(a, v);
     n++;
-    if(ok){ g.score += 10 + Math.min(g.streak,5)*2; g.streak++; g.correct++; maxStreak = Math.max(maxStreak, g.streak); sfx('ok'); g.msg = '✓ Correcto'; }
-    else { g.streak = 0; sfx('bad'); g.msg = (timeout?'⏱ Se acabó el tiempo':'✗ No era')+': '+a.blanks[0].accept[0]; }
+    if(ok){ g.score += 10 + Math.min(g.streak,5)*2; g.streak++; g.correct++; maxStreak = Math.max(maxStreak, g.streak); sfx('ok'); g.msg = '✓ Correcto · '+shortWhy(a); }
+    else { g.streak = 0; sfx('bad'); g.msg = (timeout?'⏱ Se acabó el tiempo':'✗ No era')+': '+a.blanks[0].accept[0]+' · '+shortWhy(a); noteMiss(g, a, timeout?'':v); }
     round();
   };
   const round = () => {
@@ -230,8 +242,8 @@ function runTowers(g){
     g.msg = '';
     const inp = g.body.querySelector('.mg-in');
     const submit = () => {
-      if(fillOK(a, inp.value)){ g.score += 15; g.correct++; last='hit'; g.msg='💥 ¡La torre acierta!'; sfx('ok'); }
-      else { fails++; last='miss'; g.msg='✗ El enemigo llegó a la base. Era: '+a.blanks[0].accept[0]; sfx('bad'); }
+      if(fillOK(a, inp.value)){ g.score += 15; g.correct++; last='hit'; g.msg='💥 ¡La torre acierta! '+shortWhy(a); sfx('ok'); }
+      else { fails++; last='miss'; g.msg='✗ El enemigo llegó a la base. Era: '+a.blanks[0].accept[0]+' · '+shortWhy(a); sfx('bad'); noteMiss(g, a, inp.value); }
       status(); round();
     };
     g.body.querySelector('#mgCheck').onclick = submit;

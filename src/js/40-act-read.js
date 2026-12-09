@@ -60,13 +60,15 @@ registerBeat('example', (beat, {body, done}) => {
     answered = true;
     opts.forEach(o => { o.disabled = true; });
     const ok = +b.dataset.i === beat.check.correct;
-    if (ok) { b.classList.add('good'); done({ok:true, firstTry:true, selfExplained}); return; }
+    if (ok) {
+      b.classList.add('good');
+      if (cqWhyLegacy()) { done({ok:true, firstTry:true, selfExplained}); return; }
+      cqWhyMount(body.querySelector('#actEnd'), {item:beat, ok:true, first:true}, () => done({ok:true, firstTry:true, selfExplained}));
+      return;
+    }
     b.classList.add('bad'); const rt = optByIndex(opts, beat.check.correct); if (rt) rt.classList.add('good');
-    const fb = body.querySelector('#actFb');
-    fb.className = 'fb show bad';
-    fb.innerHTML = '<b>✗ No es esa.</b> La correcta está marcada en verde.';
-    const end = body.querySelector('#actEnd'); end.innerHTML = contBtn();
-    end.querySelector('#actContinue').onclick = () => done({ok:false, firstTry:false});
+    cqRecordMistake(beat, beat.check.opts[+b.dataset.i]);
+    cqWhyMount(body.querySelector('#actEnd'), {item:beat, ok:false, picked:beat.check.opts[+b.dataset.i]}, () => done({ok:false, firstTry:false}));
   });
 });
 
@@ -95,11 +97,13 @@ registerBeat('predict', (beat, {body, done}) => {
     } else real = beat.opts[beat.correct];
     const fb = body.querySelector('#actFb');
     fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
-    fb.innerHTML = (ok ? '<b>✓ ¡Correcto!</b>' : '<b>✗ No es esa.</b> La correcta está marcada en verde.') +
-      (beat.why ? '<div class="why">'+esc(beat.why)+'</div>' : '');
+    fb.innerHTML = cqWhyHTML({item:beat, ok, first:true, picked:beat.opts[+b.dataset.i]});
+    if (!ok) cqRecordMistake(beat, beat.opts[+b.dataset.i]);
     const end = body.querySelector('#actEnd');
     end.innerHTML = '<div class="act-real"><b>'+(runnable ? 'Salida real:' : 'Salida esperada:')+'</b><pre>'+esc(real)+'</pre></div>' + contBtn();
-    end.querySelector('#actContinue').onclick = () => done(ok ? {ok:true, firstTry:true} : {ok:false, firstTry:false});
+    const c = end.querySelector('#actContinue'); c.textContent = 'Entendido →';
+    c.onclick = () => done(ok ? {ok:true, firstTry:true} : {ok:false, firstTry:false});
+    try { c.focus(); } catch (err) {}
   });
 });
 
@@ -165,7 +169,11 @@ registerBeat('trace', (beat, {body, done}) => {
     if (finished || pending > 0) return;
     if (cur >= steps.length - 1 && cur >= 0) {
       finished = true; next.disabled = true;
-      done({ok: mistakes === 0, firstTry: mistakes === 0});
+      const fin = () => done({ok: mistakes === 0, firstTry: mistakes === 0});
+      if (mistakes > 0) cqRecordMistake(beat);
+      if (cqWhyLegacy()) { fin(); return; }
+      const host = document.createElement('div'); host.id = 'trWhy'; next.closest('.act-actions').after(host);
+      cqWhyMount(host, {item:beat, ok:mistakes === 0, first:mistakes === 0, answer:''}, fin);
       return;
     }
     cur++; showStep();

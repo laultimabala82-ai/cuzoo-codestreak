@@ -148,6 +148,7 @@ test('cómo se juega: tarjeta la primera vez, Entendido la guarda, ❓ la reabre
     assert.strictEqual(await page.locator('#coachCard').count(), 0);
     // siguiente reto (q): su tarjeta sale la primera vez; example ya no
     await playBeat(page, await page.evaluate(() => JSON.parse(JSON.stringify(runner.beats[runner.i]))));
+    await page.locator('#actContinue').click(); // ahora el panel "Por qué" espera a "Entendido"
     await page.waitForFunction(() => runner.i === 1);
     assert.ok(/Pregunta rápida/.test(await page.locator('#coachCard').textContent()));
     assert.deepStrictEqual(app.errors, []);

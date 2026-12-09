@@ -120,10 +120,7 @@ function controller(beat, body, done, grade){
   function finish(ok){
     finished = true;
     run.disabled = true; hintBtn.disabled = true;
-    $q('#codeEnd').innerHTML = contBtn;
-    const c = $q('#actContinue');
-    c.onclick = () => { c.disabled = true; done({ ok, firstTry: ok && fails === 0 && hints === 0, hintsUsed: hints > 0, hints }); };
-    c.focus();
+    cqWhyMount($q('#codeEnd'), { item: beat, ok, first: ok && fails === 0 && hints === 0, answer: '' }, () => done({ ok, firstTry: ok && fails === 0 && hints === 0, hintsUsed: hints > 0, hints }));
   }
   function offerSolution(){
     if (finished || fails < MAX_FAILS || $q('#codeSol')) return;
@@ -146,7 +143,7 @@ function controller(beat, body, done, grade){
       const r = await grade({ setMsg, res, tutor });
       if (r === 'empty') return;
       if (r === 'ok') { setMsg('ok', '<b>✓ ¡Lo lograste!</b>'); finish(true); }
-      else { fails++; offerSolution(); }
+      else { if (++fails === 1) cqRecordMistake(beat); offerSolution(); }
     } finally {
       busy = false;
       if (!finished) run.disabled = false;
