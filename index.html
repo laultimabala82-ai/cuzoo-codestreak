@@ -946,6 +946,35 @@ button.chip{min-width:44px;min-height:44px;justify-content:center}
 .arc-sheet .mg-quit{order:3}
 .arc-sheet .ux-help-btn{order:4;flex:0 0 auto}
 .arc-sheet .mg-stat{order:5;flex:1 1 140px;text-align:right;font-size:.95rem}
+/* Arcade 2: Café Code, Fábrica de bits, Ritmo de código y Aventura de texto */
+.cf-stage{display:flex;flex-direction:column;gap:8px}
+.cf-scene{position:relative;border-radius:var(--r-md,14px);border:2px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--amber) 16%,var(--surface-2)),var(--surface-2));padding:6px 10px 8px;overflow:hidden;min-width:0}
+.cf-toldo{position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(90deg,var(--rose) 0 14px,#fff 14px 28px)}
+.cf-toldo2{height:14px}
+.cf-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.cf-sign{font:900 .85rem var(--mono,monospace);letter-spacing:.06em;padding:2px 10px;border-radius:8px;background:var(--surface);border:2px solid var(--amber);color:var(--amber);text-shadow:0 0 8px color-mix(in srgb,var(--amber) 60%,transparent)}
+.cf-sign0{border-color:var(--line-2,var(--line));color:var(--text);text-shadow:none}
+.cf-floor{display:flex;align-items:flex-end;gap:8px;font-size:1.5rem;line-height:1.1;margin-top:2px;flex-wrap:wrap}
+.cf-tables{letter-spacing:2px;overflow-wrap:anywhere}
+.cf-tickets{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:60px}
+.cf-empty{margin:10px 0;text-align:center}
+.cf-tk{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;padding:7px 10px;border-radius:12px;background:var(--surface);border:2px solid var(--line);cursor:pointer;min-width:0;touch-action:manipulation}
+.cf-sel{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 30%,transparent)}
+.cf-rush{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,var(--surface))}
+.cf-who{font-size:1.6rem;grid-row:span 2;line-height:1}
+.cf-say{font-weight:700;font-size:.92rem;line-height:1.3;overflow-wrap:anywhere}
+.cf-tip{display:block;font-weight:600;font-size:.8rem;opacity:.85;margin-top:2px}
+.cf-pat{grid-column:2;height:7px;border-radius:4px;background:var(--surface-3);overflow:hidden}
+.cf-pat i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--amber) 45%,var(--ok))}
+.cf-api{min-width:0}
+.cf-good{color:var(--ok)}
+.cf-shop{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cf-shop h3{margin:0}
+.cf-ups{display:flex;flex-direction:column;gap:6px}
+.cf-up{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--surface-2);min-width:0}
+.cf-upic{font-size:1.6rem}
+.cf-upbody{flex:1;min-width:0}
+.cf-buy{min-height:44px;white-space:nowrap}
 .bonus-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 var(--sp-4,16px);padding:12px 14px;border-radius:14px;background:var(--surface-2,#222);border:1px solid var(--amber,#ffc857)}
 .bonus-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .bonus-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -5781,6 +5810,18 @@ const HELP = {
   bitrunner:{icon:'🏃', title:'Bit Runner',
     text:['Bit corre solo. Cada obstáculo muestra el comando que lo supera: escríbelo y pulsa Enter antes de que llegue.','Tienes 3 vidas. Cada 100 metros hay un checkpoint que te devuelve una.'],
     visual:['🪨 Obstáculo','⌨️ Escribe el comando','🏃 Sigue corriendo']},
+  cafe:{icon:'☕', title:'Café Code',
+    text:['Llegan clientes con un pedido. Escribe la orden en código (por ejemplo cafe("grande", 2)) y pulsa Enter para servirlo.','Cada cliente tiene una barra de paciencia. Si se va no pasa nada. Más adelante defines tus propias recetas y usas bucles para tandas.'],
+    visual:['🧑 Lee el pedido','⌨️ Escribe el código','☕ Servido']},
+  fabrica:{icon:'🏭', title:'Fábrica de bits',
+    text:['Ganas bits con producir() y luego escribes pequeños programas que lo hacen por ti: bucles, comprar("robot") y condiciones.','Cada reto tiene una meta. Pulsa Ejecutar para ver tu programa trabajar. Tienes 3 pistas en cada reto.'],
+    visual:['⌨️ Escribe el programa','▶ Ejecutar','🏭 Bits automáticos']},
+  ritmo:{icon:'🎵', title:'Ritmo de código',
+    text:['Los trozos de código caen hacia la línea. Escribe cada uno y pulsa Enter justo cuando lo cruce.','Perfecto y bien suman puntos. Fallar solo rompe la racha. Hay un metrónomo visual y el sonido se puede silenciar.'],
+    visual:['🔤 Mira el token','⌨️ Escríbelo','⏎ Enter en el compás']},
+  aventura:{icon:'🗝️', title:'Aventura de texto',
+    text:['Bit y tú estáis atrapados. Te mueves y actúas escribiendo comandos de código: abrir(puerta), tomar("llave")…','Si te atascas escribe ayuda(): te da una pista suave, y si la repites, otra más clara.'],
+    visual:['👀 Mira la escena','⌨️ Escribe un comando','🔓 Avanza']},
   arena:{icon:'⚔️', title:'Arena',
     text:['Compites en rondas rápidas de preguntas contra el bot o contra otra pestaña.','Elige un nivel, elige un juego y responde lo más rápido que puedas. Perder no quita nada.'],
     visual:['🤖 Elige rival','🎮 Elige juego','🏆 Responde']}
@@ -6994,7 +7035,7 @@ function renderArcadeCards(){
     const rec = state.log && state.log.mini && state.log.mini[id];
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mission mg-card arc-card'+(ok?'':' mg-locked'); b.dataset.game = id; b.disabled = !ok;
-    const best = rec && rec.best ? (id==='batalla' ? '⭐ '+rec.best : '🏆 '+rec.best) : '';
+    const best = d.bestText ? d.bestText(rec) : (rec && rec.best ? (id==='batalla' ? '⭐ '+rec.best : '🏆 '+rec.best) : '');
     b.innerHTML = '<span class="m-ic">'+d.icon+'</span><span class="m-body"><span class="m-title">'+esc(d.name)+'</span>'+
       '<span class="m-desc">'+esc(ok ? d.desc : 'Aún no hay suficiente contenido')+'</span></span>'+
       '<span class="m-reward">'+esc(best)+'</span><span class="m-go">'+(ok?'→':'🔒')+'</span>';
@@ -7042,7 +7083,7 @@ function startArc(id, opts){
   document.addEventListener('keydown', g.onKey, true);
   o.querySelector('#mgQuit').onclick = ()=>askQuit(g);
   o.querySelector('#mgPause').onclick = ()=>setPause(g, !g.userPause);
-  const launch = ()=>{ g.started = true; ({comandorush:runRush, batalla:runBatalla, bitrunner:runRunner})[id](g); };
+  const launch = ()=>{ g.started = true; (def.run || ({comandorush:runRush, batalla:runBatalla, bitrunner:runRunner})[id])(g); };
   g.launch = launch;
   if(typeof uxMiniHelp==='function') uxMiniHelp(o, id, launch); else launch();
 }
@@ -7070,6 +7111,7 @@ function syncPauseUI(g){
     pn.querySelector('#arcResume').onclick = ()=>setPause(g, false);
   } else if(!stopped && pn) pn.remove();
   const inp = g.o.querySelector('.arc-in'); if(inp){ inp.disabled = !!stopped; if(!stopped && g.started && !g.over){ try{ inp.focus(); }catch(e){} } }
+  if(g.onPause) g.onPause(!!stopped);
 }
 function askQuit(g){
   if(g.dead) return;
@@ -7083,12 +7125,14 @@ function askQuit(g){
   box.querySelector('#arcQuitNo').onclick = ()=>resumeFromQuit(g);
   box.querySelector('#arcQuitYes').onclick = ()=>window.closeMiniGame();
   const inp = g.o.querySelector('.arc-in'); if(inp) inp.disabled = true;
+  if(g.onPause) g.onPause(true);
   box.querySelector('#arcQuitNo').focus();
 }
 function resumeFromQuit(g){
   g.quitAsk = false;
   const b = g.o.querySelector('#arcQuit'); if(b) b.remove();
   const inp = g.o.querySelector('.arc-in'); if(inp && !g.userPause){ inp.disabled = false; try{ inp.focus(); }catch(e){} }
+  if(g.onPause && !g.userPause) g.onPause(false);
 }
 
 /* ---------- Campo de texto con barra de símbolos (sin pegar ni autocompletar) ---------- */
@@ -7096,7 +7140,7 @@ const SYM_ORDER = '(){}[];:"\'`=<>/.,_!+-*%#&|$@\\?';
 function symbolsOn(){ try{ return matchMedia('(pointer: coarse)').matches || window.innerWidth < 700; }catch(e){ return true; } }
 function mountTyper(g, host, opts){
   const wrap = document.createElement('div'); wrap.className = 'arc-typer';
-  wrap.innerHTML = '<form class="arc-form" autocomplete="off"><input class="arc-in" id="arcIn" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="90" aria-label="'+esc(opts.label||'Escribe el comando')+'" placeholder="'+esc(opts.placeholder||'Escribe y pulsa Enter')+'">'+
+  wrap.innerHTML = '<form class="arc-form" autocomplete="off"><input class="arc-in" id="arcIn" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="'+(opts.maxlength||90)+'" aria-label="'+esc(opts.label||'Escribe el comando')+'" placeholder="'+esc(opts.placeholder||'Escribe y pulsa Enter')+'">'+
     '<button type="submit" class="btn btn-primary arc-go" id="arcGo">Enter ⏎</button></form>'+
     (symbolsOn() ? '<div class="arc-sym" id="arcSym" role="group" aria-label="Símbolos"></div>' : '');
   host.appendChild(wrap);
@@ -7694,6 +7738,13 @@ function runRunner(g){
   g.run = R;
 }
 
+/* ---------- Kit compartido para los juegos del Arcade 2 (53-arcade2.js) ---------- */
+window.ARC_KIT = {
+  register(id, def){ ARC[id] = def; },
+  mountTyper, arcEvidence, arcGrantXP, arcadeResults, arcState, arcLevel, setStat, setBar, tickLoop, stopLoop, paused, setPause, askQuit,
+  clampN, reduced, rnd, pick, commonPrefix, prefixHTML, diffMsg, learnedHTML
+};
+
 /* ---------- Insignias del arcade ---------- */
 (function(){
   const rec = (s, k) => (s.log && s.log.mini && s.log.mini[k]) || {};
@@ -7706,6 +7757,373 @@ function runRunner(g){
    ['bots12','🏆','Campeón de bots','Gana las 12 batallas de bots.',s=>nb(s)>=12],
    ['run300','🏃','Corredor de código','Llega a 300 m en Bit Runner.',s=>(rec(s,'bitrunner').bestM||0)>=300],
    ['arcade3','🕹️','Arcade completo','Juega una partida de cada juego del Arcade.',s=>['comandorush','batalla','bitrunner'].every(k=>(rec(s,k).plays||0)>=1)]
+  ].forEach(a=>BADGES.push({id:a[0],emoji:a[1],icon:a[1],name:a[2],desc:a[3],check:a[4]}));
+})();
+})();
+/* Arcade 2 (datos + lógica pura): Café Code, Fábrica de bits, Ritmo de código y Aventura de texto.
+   Todo lo que decide un resultado es puro y sin DOM: así lo prueba el validador en Node y así lo reproduce el hilo principal
+   sin fiarse nunca de un veredicto del Worker. */
+
+/* =====================================================================
+   1. CAFÉ CODE
+   ===================================================================== */
+const CAFE_API = [
+ ['cafe(tamaño, azúcares)', 'Prepara un café. Tamaños: "chico", "mediano", "grande".'],
+ ['batir(x)', 'Bate algo: huevos, masa, crema.'],
+ ['tostar(x)', 'Tuesta pan o granos.'],
+ ['servir(x)', 'Pone algo en la mesa: "zumo", "tarta", "caliente".'],
+ ['hornear()', 'Hornea una bandeja.'],
+ ['cobrar(euros)', 'Cobra al cliente.']
+];
+/* Recetas: funciones que el jugador define una vez y luego puede llamar. La versión de referencia es la que usan los pedidos. */
+const CAFE_RECIPES = {
+  doble:  {code:'function doble(n){return n*2}', sig:'doble(n)', what:'devuelve el doble de n'},
+  combo:  {code:'function combo(a,b){return a+b}', sig:'combo(a, b)', what:'suma a y b'},
+  total:  {code:'function total(precio,n){return precio*n}', sig:'total(precio, n)', what:'precio por cantidad'},
+  esPar:  {code:'function esPar(n){return n%2===0}', sig:'esPar(n)', what:'dice si n es par'},
+  propina:{code:'function propina(c){return c/10}', sig:'propina(c)', what:'el 10 % de la cuenta'},
+  saludo: {code:'function saludo(nombre){return "Hola "+nombre}', sig:'saludo(nombre)', what:'devuelve "Hola " y el nombre'}
+};
+/* Normalización de las llamadas tecleadas: sin espacios, comillas simples = dobles, sin ; final. */
+function cafeNorm(s){ return String(s == null ? '' : s).replace(/\s+/g, '').replace(/'/g, '"').replace(/;+$/, ''); }
+function cafeSameCall(typed, order){ const t = cafeNorm(typed); return order.ok.indexOf(t) >= 0; }
+
+/* Pedidos. tier 1: llamar funciones (coincidencia con lista); 2: expresiones y if; 3: definir recetas; 4: bucles.
+   kind 'run': se ejecuta en el sandbox con varios escenarios y el hilo principal compara los resultados. */
+const C1 = (say, show, why, extra) => Object.assign({tier:1, kind:'call', concept:'core.funciones', say, show, ok:[show].concat((extra || [])).map(cafeNorm), why}, {});
+const CX = (say, ref, scen, why, o) => Object.assign({tier:2, kind:'run', mode:'expr', concept:'core.operadores', say, ref, scen, why, must:/[-+*\/%]/, tip:'Escribe la cuenta con operadores.'}, o || {});
+const CA = (tier, concept, say, ref, scen, why, o) => Object.assign({tier, kind:'run', mode:'acts', concept, say, ref, scen, why}, o || {});
+const CF = (name, say, tests, ref, why) => ({tier:3, kind:'run', mode:'fn', concept:'core.funciones', say, name, tests, ref, why, define:name, tip:'Define la función con function o con =>.'});
+const CAFE_ORDERS = [
+ /* Nivel 1: llamar a funciones que ya existen */
+ C1('☕ Un café grande con 2 azúcares', 'cafe("grande", 2)', 'cafe recibe el tamaño (texto entre comillas) y cuántos azúcares (un número).'),
+ C1('☕ Un café chico sin azúcar', 'cafe("chico", 0)', 'Un 0 como azúcares significa "sin azúcar". Los textos van entre comillas, los números no.'),
+ C1('☕ Café mediano con 1 azúcar', 'cafe("mediano", 1)', 'Los argumentos van entre paréntesis y separados por comas.'),
+ C1('☕ Café grande con 3 azúcares', 'cafe("grande", 3)', 'El primer argumento es el tamaño y el segundo, los azúcares.'),
+ C1('☕ Un café chico con 2 azúcares', 'cafe("chico", 2)', 'Llamar a una función es escribir su nombre y sus argumentos entre paréntesis.'),
+ C1('🍳 Huevos revueltos: bate los huevos', 'batir(huevos)', 'huevos es el nombre de algo que ya existe, por eso va sin comillas.', ['batir("huevos")']),
+ C1('🥞 Bate la masa de las tortitas', 'batir(masa)', 'batir(masa) le pasa la masa a la función batir.', ['batir("masa")']),
+ C1('🍰 Bate la crema', 'batir(crema)', 'Los nombres sin comillas se buscan como variables; con comillas son texto.', ['batir("crema")']),
+ C1('🍞 Una tostada de pan', 'tostar(pan)', 'tostar necesita saber qué tostar: le pasas pan entre paréntesis.', ['tostar("pan")']),
+ C1('🥐 Hornea un croissant', 'hornear()', 'Si una función no necesita datos, los paréntesis van vacíos pero siguen ahí.'),
+ C1('🧁 Hornea la bandeja de magdalenas', 'hornear()', 'Los paréntesis son lo que ejecuta la función: sin ellos solo la nombras.'),
+ C1('🥤 Sirve un zumo', 'servir("zumo")', 'Un texto entre comillas se pasa tal cual a la función.', ["servir(zumo)"]),
+ C1('🍰 Sirve la tarta', 'servir("tarta")', 'servir("tarta") pone la tarta en la mesa.'),
+ C1('💶 El cliente paga 4 euros', 'cobrar(4)', 'Un número se escribe sin comillas.'),
+ C1('💶 Cobra 7 euros', 'cobrar(7)', 'cobrar(7): el argumento es el número de euros.'),
+ C1('💶 Son 12 euros, cóbralos', 'cobrar(12)', 'Los números se escriben tal cual dentro de los paréntesis.'),
+ C1('☕ Café mediano sin azúcar', 'cafe("mediano", 0)', 'El orden de los argumentos importa: primero el tamaño y luego los azúcares.'),
+ C1('🍞 Tuesta los granos de café', 'tostar("granos")', 'Entre comillas es texto: "granos".', ['tostar(granos)']),
+ /* Nivel 2: expresiones y condiciones */
+ CX('💶 3 cafés a 2 euros cada uno. Escribe la cuenta', '3 * 2', [{pre:'', want:6}], 'El * multiplica: 3 cafés por 2 euros son 6.'),
+ CX('💶 4 tartas a 3 euros. Escribe la cuenta', '4 * 3', [{pre:'', want:12}], 'Una expresión se calcula y da un valor: 4 * 3 vale 12.'),
+ CX('💶 Un café de 2 y una tarta de 5. Suma la cuenta', '2 + 5', [{pre:'', want:7}], 'El + suma números: 2 + 5 vale 7.'),
+ CX('💶 Pagan con 10 y cuesta 7. Calcula el cambio', '10 - 7', [{pre:'', want:3}], 'El - resta: 10 - 7 vale 3.'),
+ CX('🧮 Tienes precio y cantidad. Calcula el total', 'precio * cantidad', [{pre:'precio=3;cantidad=4;', want:12}, {pre:'precio=5;cantidad=2;', want:10}], 'precio y cantidad son variables: la expresión usa lo que valgan en ese momento.'),
+ CX('🧮 Hay tazas y mesas. ¿Cuántas tazas en total?', 'tazas * mesas', [{pre:'tazas=4;mesas=3;', want:12}, {pre:'tazas=2;mesas=5;', want:10}], 'Multiplicar variables funciona igual que multiplicar números.'),
+ CX('💶 El cliente da pago y la cuenta vale cuenta. Calcula el cambio', 'pago - cuenta', [{pre:'pago=20;cuenta=14;', want:6}, {pre:'pago=10;cuenta=9;', want:1}], 'Con variables, la misma expresión sirve para cualquier cliente.'),
+ CX('🍪 Reparte galletas entre 3 mesas. ¿Cuántas sobran?', 'galletas % 3', [{pre:'galletas=10;', want:1}, {pre:'galletas=12;', want:0}], 'El % da el resto de una división.'),
+ CX('💸 Propina del 10 % sobre cuenta', 'cuenta * 0.1', [{pre:'cuenta=50;', want:5}, {pre:'cuenta=20;', want:2}], 'Un 10 % es multiplicar por 0.1 (o dividir entre 10).'),
+ CX('👋 Saluda: "Hola " seguido del nombre', '"Hola " + nombre', [{pre:'nombre="Ana";', want:'Hola Ana'}, {pre:'nombre="Leo";', want:'Hola Leo'}], 'El + también une textos.', {must:/\+/, tip:'Une el texto con el nombre usando +.'}),
+ CA(2, 'core.condicionales', '🥶 Si frio es verdadero, sirve "caliente"', 'if(frio) servir("caliente")', [{pre:'frio=true;', want:['servir:caliente']}, {pre:'frio=false;', want:[]}], 'Un if solo ejecuta su acción cuando la condición es verdadera.', {must:/\bif\b/, tip:'Empieza con if (condición) y luego la acción.'}),
+ CA(2, 'core.condicionales', '🥛 Si hayLeche, prepara cafe("grande", 1)', 'if(hayLeche) cafe("grande", 1)', [{pre:'hayLeche=true;', want:['cafe:grande:1']}, {pre:'hayLeche=false;', want:[]}], 'La condición va entre paréntesis justo después de if.', {must:/\bif\b/, tip:'if (condición) acción.'}),
+ CA(2, 'core.condicionales', '💶 Si cuenta > 10, cobra la cuenta', 'if(cuenta > 10) cobrar(cuenta)', [{pre:'cuenta=15;', want:['cobrar:15']}, {pre:'cuenta=8;', want:[]}], 'Comparar con > da true o false, y el if decide con eso.', {must:/\bif\b/, tip:'if (cuenta > 10) y cobra.'}),
+ CA(2, 'core.condicionales', '🍞 Si hayPan, tuesta el pan', 'if(hayPan) tostar(pan)', [{pre:'hayPan=true;', want:['tostar:pan']}, {pre:'hayPan=false;', want:[]}], 'Sin llaves, el if gobierna solo la siguiente orden.', {must:/\bif\b/, tip:'if (condición) acción.'}),
+ CA(2, 'core.condicionales', '🥶 Si frio sirve "caliente"; si no, sirve "fresco"', 'if(frio) servir("caliente"); else servir("fresco")', [{pre:'frio=true;', want:['servir:caliente']}, {pre:'frio=false;', want:['servir:fresco']}], 'else es el camino alternativo cuando la condición es falsa.', {must:/\belse\b/, tip:'Usa if (...) ...; else ...'}),
+ /* Nivel 3: definir recetas */
+ CF('doble', '📘 Receta nueva: crea doble(n), que devuelva el doble de n', [{call:'doble(3)', want:6}, {call:'doble(10)', want:20}, {call:'doble(0)', want:0}], 'function doble(n){ return n*2 }', 'Una función guarda una receta: recibe n y return devuelve el resultado.'),
+ CF('combo', '📘 Receta nueva: crea combo(a, b), que devuelva a + b', [{call:'combo(2,3)', want:5}, {call:'combo(10,5)', want:15}], 'function combo(a,b){ return a+b }', 'Una función puede recibir varios datos separados por comas.'),
+ CF('total', '📘 Receta nueva: crea total(precio, n), precio por n', [{call:'total(3,4)', want:12}, {call:'total(5,2)', want:10}], 'function total(precio,n){ return precio*n }', 'Los nombres entre paréntesis son los datos que recibe la función.'),
+ CF('esPar', '📘 Receta nueva: crea esPar(n), true si n es par', [{call:'esPar(4)', want:true}, {call:'esPar(7)', want:false}, {call:'esPar(0)', want:true}], 'function esPar(n){ return n%2===0 }', 'Una función puede devolver true o false.'),
+ CF('propina', '📘 Receta nueva: crea propina(c), el 10 % de c', [{call:'propina(50)', want:5}, {call:'propina(20)', want:2}], 'function propina(c){ return c/10 }', 'return envía el resultado a quien llamó a la función.'),
+ CF('saludo', '📘 Receta nueva: crea saludo(nombre) → "Hola " + nombre', [{call:'saludo("Ana")', want:'Hola Ana'}, {call:'saludo("Leo")', want:'Hola Leo'}], 'function saludo(nombre){ return "Hola "+nombre }', 'Una función de texto: une "Hola " con el dato que recibe.'),
+ /* Nivel 3: usar recetas (solo si ya las tienes). Clientes con prisa. */
+ CX('⚡ Con prisa: el doble de 7 cafés. ¡Usa tu receta doble()!', 'doble(7)', [{pre:'', want:14}], 'Llamar a tu receta es mucho más corto que repetir la cuenta.', {tier:3, recipe:'doble', rush:true, must:null, tip:'Llama a doble(...).'}),
+ CX('⚡ Con prisa: el doble de n. ¡Usa doble()!', 'doble(n)', [{pre:'n=6;', want:12}, {pre:'n=11;', want:22}], 'Las funciones se reutilizan con datos distintos.', {tier:3, recipe:'doble', rush:true, must:/doble\(/, tip:'Llama a doble(n).'}),
+ CX('⚡ Con prisa: combo de 12 y 30', 'combo(12, 30)', [{pre:'', want:42}], 'Una función guardada se llama con otros argumentos las veces que haga falta.', {tier:3, recipe:'combo', rush:true, must:/combo\(/, tip:'Llama a combo(a, b).'}),
+ CX('⚡ Con prisa: total de 6 a 4 euros', 'total(6, 4)', [{pre:'', want:24}], 'total(6, 4) es la receta total con precio 6 y cantidad 4.', {tier:3, recipe:'total', rush:true, must:/total\(/, tip:'Llama a total(precio, n).'}),
+ CX('⚡ Con prisa: la propina de 80 euros', 'propina(80)', [{pre:'', want:8}], 'Tu función propina te evita recordar la cuenta.', {tier:3, recipe:'propina', rush:true, must:/propina\(/, tip:'Llama a propina(c).'}),
+ CX('⚡ Con prisa: saluda a Marta', 'saludo("Marta")', [{pre:'', want:'Hola Marta'}], 'Pasas "Marta" como dato y la receta hace el resto.', {tier:3, recipe:'saludo', rush:true, must:/saludo\(/, tip:'Llama a saludo("Marta").'}),
+ /* Nivel 4: bucles para tandas */
+ CA(4, 'core.bucles', '🧁 Hornea 3 bandejas con un bucle', 'for(let i=0;i<3;i++) hornear()', [{pre:'', want:['hornear', 'hornear', 'hornear']}], 'for repite: empieza en 0, sigue mientras i<3 y sube i en cada vuelta.', {must:/\b(for|while)\b/, tip:'for (let i=0; i<3; i++) hornear()'}),
+ CA(4, 'core.bucles', '🥚 Bate la masa 4 veces con un bucle', 'for(let i=0;i<4;i++) batir(masa)', [{pre:'', want:['batir:masa', 'batir:masa', 'batir:masa', 'batir:masa']}], 'El cuerpo del bucle se ejecuta una vez por vuelta: 4 vueltas, 4 batidos.', {must:/\b(for|while)\b/, tip:'for (let i=0; i<4; i++) ...'}),
+ CA(4, 'core.bucles', '🥤 Sirve zumo a n mesas con un bucle', 'for(let i=0;i<n;i++) servir("zumo")', [{pre:'n=2;', want:['servir:zumo', 'servir:zumo']}, {pre:'n=4;', want:['servir:zumo', 'servir:zumo', 'servir:zumo', 'servir:zumo']}], 'Si el límite es una variable, el bucle se adapta a cada día.', {must:/\b(for|while)\b/, tip:'for (let i=0; i<n; i++) ...'}),
+ CA(4, 'core.bucles', '🥐 Hornea n bandejas con un bucle', 'for(let i=0;i<n;i++) hornear()', [{pre:'n=2;', want:['hornear', 'hornear']}, {pre:'n=5;', want:['hornear', 'hornear', 'hornear', 'hornear', 'hornear']}], 'i<n repite exactamente n veces cuando i empieza en 0.', {must:/\b(for|while)\b/, tip:'for (let i=0; i<n; i++) ...'}),
+ CA(4, 'core.bucles', '☕ Prepara 3 cafés grandes con 1 azúcar', 'for(let i=0;i<3;i++) cafe("grande", 1)', [{pre:'', want:['cafe:grande:1', 'cafe:grande:1', 'cafe:grande:1']}], 'Un bucle te ahorra escribir la misma orden varias veces.', {must:/\b(for|while)\b/, tip:'for (let i=0; i<3; i++) ...'}),
+ CA(4, 'core.bucles', '👥 Mientras cola > 0, sirve zumo y baja cola', 'while(cola > 0){ servir("zumo"); cola-- }', [{pre:'cola=3;', want:['servir:zumo', 'servir:zumo', 'servir:zumo']}, {pre:'cola=1;', want:['servir:zumo']}], 'while repite mientras la condición sea verdadera; cola-- la va acercando al final.', {must:/\bwhile\b/, tip:'while (cola > 0) { ... cola-- }'}),
+ CA(4, 'core.arrays', '🍽️ Sirve cada plato de la lista platos', 'for(const p of platos) servir(p)', [{pre:'platos=["sopa","pan"];', want:['servir:sopa', 'servir:pan']}, {pre:'platos=["té"];', want:['servir:té']}], 'for...of recorre una lista elemento por elemento.', {must:/\bfor\b/, tip:'for (const p of platos) ...'}),
+ CA(4, 'core.bucles', '🧁 Hornea 2 bandejas y sirve tarta, 3 veces', 'for(let i=0;i<3;i++){ hornear(); hornear(); servir("tarta") }', [{pre:'', want:['hornear', 'hornear', 'servir:tarta', 'hornear', 'hornear', 'servir:tarta', 'hornear', 'hornear', 'servir:tarta']}], 'Con llaves, el bucle repite varias órdenes juntas.', {must:/\bfor\b/, tip:'for (...) { orden; orden; orden }'})
+];
+CAFE_ORDERS.forEach((o, i) => { o.id = 'q' + i; });
+const CAFE_UPS = [
+ {id:'mesas',  name:'Más mesas', emoji:'🪑', costs:[25, 60, 110], desc:'Más mesas llenas de clientes en tu café.'},
+ {id:'deco',   name:'Plantas y luces', emoji:'🪴', costs:[20, 50, 90], desc:'Un café más bonito y acogedor.'},
+ {id:'maquina',name:'Cafetera pro', emoji:'☕', costs:[40, 100], desc:'Una cafetera reluciente en la barra.'},
+ {id:'toldo',  name:'Toldo a rayas', emoji:'⛱️', costs:[30, 80], desc:'Un toldo vistoso en la entrada.'},
+ {id:'cartel', name:'Cartel luminoso', emoji:'🪧', costs:[45], desc:'Tu café ya tiene nombre en luces.'}
+];
+const CAFE_PATIENCE = {1:24000, 2:30000, 3:36000, 4:34000};
+function cafeMaxTier(day){ return Math.max(1, Math.min(4, Math.floor(day) || 1)); }
+/* Elige el siguiente pedido (puro salvo por rng). recipes = {nombre:1}; used = {id:1}. */
+function cafePick(day, recipes, used, rng){
+  const max = cafeMaxTier(day);
+  const tier = (max > 1 && rng() < 0.5) ? max : 1 + Math.floor(rng() * max);
+  const ok = o => {
+    if(o.tier !== tier) return false;
+    if(o.recipe && !recipes[o.recipe]) return false;
+    if(o.define && recipes[o.define]) return false;
+    return true;
+  };
+  let c = CAFE_ORDERS.filter(o => ok(o) && !used[o.id]);
+  if(!c.length) c = CAFE_ORDERS.filter(ok);
+  if(!c.length) c = CAFE_ORDERS.filter(o => o.tier === 1);
+  return c[Math.floor(rng() * c.length)];
+}
+function cafeStars(served, angry){ return served >= 8 && angry <= 1 ? 3 : (served >= 6 && angry <= 2 ? 2 : (served >= 3 ? 1 : 0)); }
+/* Construye lo que se ejecuta en el sandbox. names={acts, brain} con nombres aleatorios. */
+function cafePrelude(acts, recipes){
+  const A = acts;
+  let p = 'var ' + A + '=[];var huevos="huevos",masa="masa",pan="pan",crema="crema",zumo="zumo";' +
+    'function cafe(t,a){' + A + '.push("cafe:"+t+":"+a)}function batir(x){' + A + '.push("batir:"+x)}function tostar(x){' + A + '.push("tostar:"+x)}' +
+    'function servir(x){' + A + '.push("servir:"+x)}function hornear(){' + A + '.push("hornear")}function cobrar(x){' + A + '.push("cobrar:"+x)}';
+  (recipes || []).forEach(r => { if(CAFE_RECIPES[r]) p += CAFE_RECIPES[r].code + ';'; });
+  return p;
+}
+function cafeSyntaxOK(order, code){
+  try{
+    if(order.mode === 'expr'){ if(/[;{}`]/.test(code)) return 'En esta cuenta no hace falta ; ni llaves: escribe solo la expresión.'; new Function('return (' + code + '\n)'); }
+    else new Function(code);
+    return '';
+  }catch(e){ return String((e && e.message) || e); }
+}
+function cafeBuild(order, code, recipes, names){
+  names = names || {acts:'__a' + Math.random().toString(36).slice(2), brain:'__c' + Math.random().toString(36).slice(2)};
+  code = String(code);
+  if(order.mode === 'fn') return {prelude:'', code:code, tests:order.tests.map((t, i) => ({name:'t' + i, call:t.call, want:t.want}))};
+  const A = names.acts, B = names.brain;
+  const prelude = cafePrelude(A, recipes);
+  if(order.mode === 'expr')
+    return {prelude, code:'var ' + B + '=function(){return (\n' + code + '\n)};', tests:order.scen.map((s, i) => ({name:'e' + i, call:'(function(){' + s.pre + ' return ' + B + '()})()', want:s.want}))};
+  return {prelude, code:'var ' + B + '=function(){\n' + code + '\n};', tests:order.scen.map((s, i) => ({name:'a' + i, call:'(function(){' + A + '.length=0;' + s.pre + ' ' + B + '();return ' + A + '.slice()})()', want:s.want}))};
+}
+/* Arcade 2: Café Code, Fábrica de bits, Ritmo de código y Aventura de texto. Todo se teclea a mano.
+   Usa el kit del Arcade (52-arcade.js): overlay de minijuegos, pausa, salir con confirmación, pantalla final amable,
+   topes diarios compartidos de XP y de evidencia CQR (state.arcade). Los resultados los decide siempre el hilo principal:
+   el Worker solo ejecuta el código del jugador y devuelve valores crudos (nunca se fía de un veredicto suyo). */
+(function(){
+const K = window.ARC_KIT;
+const {mountTyper, arcEvidence, arcadeResults, arcState, setStat, setBar, tickLoop, stopLoop, clampN, reduced, rnd, pick, commonPrefix, diffMsg} = K;
+const objOf = (o, k) => { if(!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {}; return o[k]; };
+const intOf = (v, d, lo, hi) => { v = Math.floor(+v); if(!isFinite(v)) v = d; return clampN(v, lo == null ? 0 : lo, hi == null ? 1e9 : hi); };
+const randName = p => p + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+const starsTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const SYMS = '(){}[];"\'=<>,+';
+const arcRec = id => { if(!state.log || typeof state.log !== 'object') state.log = {}; if(!state.log.mini || typeof state.log.mini !== 'object') state.log.mini = {}; return state.log.mini[id] || {}; };
+function againInPlace(g, fn){ g.over = false; g.userPause = false; g.quitAsk = false; const b = g.o.querySelector('#mgPause'); if(b){ b.setAttribute('aria-pressed','false'); b.textContent = '⏸'; b.setAttribute('aria-label','Pausa'); } stopLoop(g); fn(g); }
+function setSyms(typer){ typer.symbols([SYMS]); }
+
+/* =====================================================================
+   1. CAFÉ CODE
+   ===================================================================== */
+const DAY_MS = 90000;
+function cafeState(){
+  const a = arcState(), c = objOf(a, 'cafe');
+  c.day = intOf(c.day, 1, 1, 999); c.coins = intOf(c.coins, 0, 0, 1e7);
+  objOf(c, 'ups'); objOf(c, 'recipes'); objOf(c, 'stars');
+  CAFE_UPS.forEach(u => { c.ups[u.id] = intOf(c.ups[u.id], 0, 0, u.costs.length); });
+  Object.keys(c.recipes).forEach(k => { if(!CAFE_RECIPES[k]) delete c.recipes[k]; else c.recipes[k] = 1; });
+  return c;
+}
+function cafeSceneHTML(c){
+  const u = c.ups, tables = 2 + u.mesas, plants = u.deco, lights = u.deco >= 2;
+  const toldo = u.toldo ? '<div class="cf-toldo cf-toldo'+u.toldo+'" aria-hidden="true"></div>' : '';
+  const sign = u.cartel ? '<span class="cf-sign">☕ CAFÉ CODE</span>' : '<span class="cf-sign cf-sign0">Café Code</span>';
+  return '<div class="cf-scene" id="cfScene" role="img" aria-label="Tu café: '+tables+' mesas'+(plants ? ', plantas' : '')+(u.maquina ? ', cafetera pro' : '')+'">'+toldo+
+    '<div class="cf-top">'+sign+(lights ? '<span class="cf-lights" aria-hidden="true">💡💡💡</span>' : '')+'</div>'+
+    '<div class="cf-floor"><span class="cf-mach" aria-hidden="true">'+(u.maquina >= 2 ? '✨☕' : u.maquina === 1 ? '☕' : '🫖')+'</span>'+
+    '<span class="cf-tables" aria-hidden="true">'+'🪑'.repeat(tables)+'</span><span class="cf-plants" aria-hidden="true">'+'🪴'.repeat(plants)+'</span></div></div>';
+}
+const WHO = ['🧑‍🦰','👵','🧔','👧','🧑‍🎤','🐻','🦊','🐸','👨‍🍳','🧑‍🚀','🐼','🦉'];
+const orderCode = o => o.show || o.ref;
+async function cafeEvaluate(order, typed, recipes){
+  const code = String(typed).trim();
+  if(code.length > 120) return {pass:false, msg:'Es un poco largo para un pedido: ¿puedes hacerlo más corto?'};
+  const syn = cafeSyntaxOK(order, code);
+  if(syn) return {pass:false, msg:'Hay un error al escribirlo: '+syn+'. Revisa paréntesis y comillas.'};
+  if(order.must && !order.must.test(code)) return {pass:false, msg:'Casi: '+(order.tip || 'revisa cómo se pide.')};
+  const names = {acts:randName('__a'), brain:randName('__c')};
+  const spec = cafeBuild(order, code, Object.keys(recipes), names);
+  let r;
+  try{ r = await runJS(spec.code, {tests:spec.tests, prelude:spec.prelude, timeoutMs:1500}); }
+  catch(e){ return {pass:false, msg:'No se pudo probar tu código. Inténtalo otra vez.'}; }
+  if(r.timedOut) return {pass:false, msg:'Tu código tardó demasiado: ¿un bucle que no termina? Revisa la condición.'};
+  if(!r.ok) return {pass:false, msg:'Tu código tiene un problema: '+String(r.error || 'error')+'.'};
+  const bad = r.results.findIndex(x => !x.pass);
+  if(bad < 0 && r.results.length === spec.tests.length) return {pass:true};
+  const x = r.results[bad < 0 ? 0 : bad], sc = order.scen && order.scen[bad], tc = order.tests && order.tests[bad];
+  const fmt = v => typeof v === 'string' ? '«'+v+'»' : JSON.stringify(v);
+  const got = typeof x.got === 'string' && /^Error:/.test(x.got) ? x.got : fmt(x.got);
+  const where = sc && sc.pre ? 'Con '+sc.pre.replace(/;/g, ', ').replace(/, $/, '')+' ' : (tc ? 'Con '+tc.call+' ' : 'Probando ');
+  return {pass:false, msg:where+'esperaba '+fmt(x.want)+' y salió '+got+'.'};
+}
+function runCafe(g){
+  const c = cafeState();
+  const R = g.r = {day:c.day, t:0, orders:[], nextAt:1200, served:0, angry:0, coins:0, sel:null, used:{}, busy:false, nid:0, rf:0, practiced:[], missed:[],
+    recipes:Object.assign({}, c.recipes), statMs:0, whyMs:0, tickets:'', msgMs:0};
+  g.body.innerHTML = '<div class="arc-stage cf-stage">'+cafeSceneHTML(c)+'<div class="cf-tickets" id="cfTickets" role="list" aria-label="Clientes esperando"></div></div>'+
+    '<details class="arc-api cf-api"'+(R.day <= 2 ? ' open' : '')+'><summary>📖 Tu cocina</summary><p class="tiny">'+CAFE_API.map(a=>'<code>'+esc(a[0])+'</code>').join(' ')+'</p>'+
+    '<p class="tiny dim">'+CAFE_API.map(a=>'<b>'+esc(a[0].split('(')[0])+'</b>: '+esc(a[1])).join(' · ')+'</p><div id="cfRecipes" class="tiny"></div></details>'+
+    '<div class="arc-why" id="arcWhy" role="status" aria-live="polite"></div><div class="arc-msg" id="arcMsg" role="status" aria-live="polite"></div>';
+  const tk = g.body.querySelector('#cfTickets'), whyEl = g.body.querySelector('#arcWhy'), msg = g.body.querySelector('#arcMsg'), recEl = g.body.querySelector('#cfRecipes');
+  const typer = mountTyper(g, g.body, {label:'Escribe el código del pedido', placeholder:'Escribe el código y pulsa Enter', maxlength:110, onSubmit:submit, onInput:()=>{ msg.textContent = ''; }});
+  setSyms(typer);
+  const say = (t, ok) => { msg.textContent = t; msg.classList.toggle('cf-good', !!ok); };
+  const recipesHTML = () => { const k = Object.keys(R.recipes); recEl.innerHTML = k.length ? '📘 Tus recetas: '+k.map(n=>'<code>'+esc(CAFE_RECIPES[n].sig)+'</code> '+esc(CAFE_RECIPES[n].what)).join(' · ') : ''; };
+  recipesHTML();
+  const timeLeft = () => Math.max(0, Math.ceil((DAY_MS - R.t)/1000));
+  const status = () => setStat(g, 'Día '+R.day+' · ⏱ '+timeLeft()+' s · 💰 '+R.coins+' · ✅ '+R.served);
+  const selOrder = () => R.orders.find(o => o.id === R.sel) || R.orders[0] || null;
+  function drawTickets(){
+    const s = selOrder();
+    tk.innerHTML = R.orders.length ? R.orders.map(o => '<div class="cf-tk'+(s === o ? ' cf-sel' : '')+(o.def.rush ? ' cf-rush' : '')+'" role="listitem" data-id="'+o.id+'" tabindex="0">'+
+      '<span class="cf-who" aria-hidden="true">'+o.who+'</span><span class="cf-say">'+esc(o.def.say)+(s === o && o.def.tip && o.def.tier >= 2 ? '<span class="cf-tip">💡 '+esc(o.def.tip)+'</span>' : '')+'</span>'+
+      '<span class="cf-pat" aria-hidden="true"><i style="width:'+Math.round(o.left/o.total*100)+'%"></i></span></div>').join('') : '<p class="cf-empty dim">Esperando clientes… ☕</p>';
+    R.tickets = R.orders.map(o=>o.id+(s===o?'*':'')).join(',');
+  }
+  tk.addEventListener('click', e => { const t = e.target.closest('.cf-tk'); if(!t) return; R.sel = +t.dataset.id; sfx('click'); drawTickets(); typer.focus(); });
+  tk.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ const t = e.target.closest('.cf-tk'); if(t){ e.preventDefault(); R.sel = +t.dataset.id; drawTickets(); typer.focus(); } } });
+  function arrive(){
+    const def = cafePick(R.day, R.recipes, R.used, Math.random);
+    R.used[def.id] = 1;
+    const total = Math.round((CAFE_PATIENCE[def.tier] || 30000) * (def.rush ? 0.55 : 1));
+    const o = {id:++R.nid, def, who:pick(WHO), left:total, total, wrong:''};
+    R.orders.push(o);
+    if(R.sel == null) R.sel = o.id;
+    sfx('pop'); drawTickets();
+  }
+  function drop(o){ R.orders = R.orders.filter(x => x !== o); if(R.sel === o.id) R.sel = R.orders[0] ? R.orders[0].id : null; }
+  function serve(o, typed){
+    drop(o);
+    const d = o.def, base = 4 + 3*d.tier + (d.rush ? 2 : 0);
+    const usedRecipe = d.kind === 'run' && Object.keys(R.recipes).some(n => typed.indexOf(n+'(') >= 0) && d.mode !== 'fn';
+    const gain = base + Math.round(base * 0.5 * Math.max(0, o.left)/o.total) + (usedRecipe ? 3 : 0);
+    R.coins += gain; R.served++;
+    arcEvidence(g, d.concept, d.tier);
+    let note = '';
+    if(d.define){ R.recipes[d.define] = 1; cafeState().recipes[d.define] = 1; recipesHTML(); note = ' 📘 ¡Receta guardada! Ya puedes llamar a '+CAFE_RECIPES[d.define].sig+'.'; }
+    if(usedRecipe) note += ' ⚡ ¡Receta usada! +3';
+    R.practiced.push({code:orderCode(d), typed:o.wrong, why:d.why, tier:d.tier});
+    whyEl.innerHTML = '<b>Qué hace</b> <code>'+esc(orderCode(d))+'</code> → '+esc(d.why); R.whyMs = 9000;
+    typer.clear(); typer.focus();
+    say('✅ ¡Servido! +'+gain+' 💰.'+note, true); sfx('ok');
+    drawTickets(); status();
+  }
+  function wrong(o, typed, why){
+    o.wrong = String(typed).trim().slice(0, 60); sfx('bad');
+    say(why || '✗ Casi. ¡Prueba otra vez, sin prisa!');
+    if(!R.missed.some(m => m.code === orderCode(o.def))) R.missed.push({code:orderCode(o.def), typed:o.wrong, why:o.def.why});
+  }
+  async function submit(v){
+    const typed = String(v).trim();
+    if(!typed || R.busy || R.orders.length === 0){ if(!R.orders.length && typed) say('Aún no ha llegado ningún cliente: ¡respira! ☕'); return; }
+    const o = selOrder();
+    if(o.def.kind === 'call'){
+      if(cafeSameCall(typed, o.def)){ serve(o, typed); return; }
+      const other = R.orders.find(x => x !== o && x.def.kind === 'call' && cafeSameCall(typed, x.def));
+      if(other){ serve(other, typed); return; }
+      const near = diffMsg(typed, o.def.show);
+      wrong(o, typed, '✗ '+near+' · Pedido: '+o.def.say.replace(/^\S+\s/, ''));
+      return;
+    }
+    R.busy = true; say('⏳ Probando tu código…');
+    const res = await cafeEvaluate(o.def, typed, R.recipes);
+    if(g.dead || g.r !== R || g.over) return;
+    R.busy = false;
+    if(!R.orders.includes(o)){ typer.clear(); say('Ese cliente ya se fue. ¡Va el siguiente!'); return; }
+    if(res.pass) serve(o, typed); else wrong(o, typed, '✗ '+res.msg);
+  }
+  function finishDay(){
+    if(g.over) return;
+    const stars = cafeStars(R.served, R.angry), cs = cafeState();
+    const first = R.day === cs.day;
+    cs.coins += R.coins;
+    let advanced = false;
+    if(stars >= 1 && first){ cs.day = R.day + 1; advanced = true; }
+    cs.stars[R.day] = Math.max(+cs.stars[R.day] || 0, stars);
+    const xp = Math.min(40, R.served*3 + stars*4), gems = stars >= 3 ? 1 : 0;
+    const seen = {}, rows = R.missed.slice();
+    R.practiced.slice().reverse().forEach(p => { if(rows.length < 6 && !seen[p.code] && !rows.some(m => m.code === p.code)){ seen[p.code] = 1; rows.push({code:p.code, why:p.why, typed:''}); } });
+    const nextDay = advanced ? R.day + 1 : R.day;
+    const newRecipes = Object.keys(cs.recipes).length;
+    arcadeResults(g, {win:stars >= 2, score:R.coins, xp, gems,
+      title: stars >= 1 ? '¡Día '+R.day+' completado! +%XP% XP' : 'Día '+R.day+': ¡buen intento! +%XP% XP',
+      big: starsTxt(stars)+' '+R.served+(R.served === 1 ? ' cliente' : ' clientes'),
+      detail: '+'+R.coins+' 💰 ('+cs.coins+' en total)'+(R.angry ? ' · '+R.angry+' se fueron sin su pedido, ¡no pasa nada!' : '')+(stars === 0 ? ' · Sirve 3 pedidos para conseguir ⭐.' : ''),
+      learned:rows, okText:'¡Todos los pedidos salieron a la primera!',
+      againLabel: advanced ? 'Día '+nextDay+' →' : 'Repetir el día '+R.day,
+      again: ()=>againInPlace(g, runCafe),
+      extra:{label:'🛍️ Mejorar mi café', fn:()=>cafeShop(g)},
+      rec:{served:v=>(v||0)+R.served, best3:v=>(v||0)+(stars >= 3 ? 1 : 0), days:v=>Math.max(v||0, advanced ? R.day : (v||0)), recipes:()=>newRecipes}});
+  }
+  tickLoop(g, dt => {
+    R.t += dt;
+    if(R.whyMs > 0){ R.whyMs -= dt; if(R.whyMs <= 0) whyEl.innerHTML = ''; }
+    if(R.t >= R.nextAt){
+      if(R.orders.length < 3){ arrive(); R.nextAt = R.t + clampN(9000 - R.day*350, 6500, 9000) + rnd(2500); }
+      else R.nextAt = R.t + 1500;
+    }
+    let changed = false;
+    R.orders.slice().forEach(o => {
+      o.left -= dt;
+      if(o.left <= 0){
+        R.angry++; drop(o); changed = true; sfx('bad');
+        if(!R.missed.some(m => m.code === orderCode(o.def))) R.missed.push({code:orderCode(o.def), typed:o.wrong, why:o.def.why});
+        say('😞 Un cliente se fue. ¡Sin problema, el siguiente!');
+      }
+    });
+    if(changed) drawTickets();
+    else if(!reduced() || (++R.rf % 5 === 0)){
+      const bars = tk.querySelectorAll('.cf-pat i');
+      R.orders.forEach((o, i) => { if(bars[i]) bars[i].style.width = Math.max(0, Math.round(o.left/o.total*100))+'%'; });
+    }
+    R.statMs -= dt; if(R.statMs <= 0){ R.statMs = 500; status(); }
+    setBar(g, R.t/DAY_MS);
+    if(R.t >= DAY_MS) finishDay();
+  });
+  drawTickets(); status(); typer.focus();
+}
+function cafeShop(g){
+  const c = cafeState();
+  const draw = () => {
+    setStat(g, '💰 '+c.coins); setBar(g, 0);
+    g.body.innerHTML = '<div class="cf-shop" id="cfShop"><h3>🛍️ Mejorar mi café</h3><p class="dim">Tus monedas son tuyas: solo cambian cómo se ve tu café. No hay prisa.</p>'+cafeSceneHTML(c)+
+      '<div class="cf-ups">'+CAFE_UPS.map(u => {
+        const lv = c.ups[u.id], max = u.costs.length, cost = u.costs[lv];
+        return '<div class="cf-up"><span class="cf-upic" aria-hidden="true">'+u.emoji+'</span><span class="cf-upbody"><b>'+esc(u.name)+'</b> <span class="dim">nivel '+lv+'/'+max+'</span><br><span class="tiny dim">'+esc(u.desc)+'</span></span>'+
+          (lv >= max ? '<span class="pill ok">Completo</span>' : '<button type="button" class="btn btn-sm cf-buy" data-up="'+u.id+'"'+(c.coins < cost ? ' disabled' : '')+'>'+cost+' 💰</button>')+'</div>';
+      }).join('')+'</div><div class="row mg-actions"><button type="button" class="btn btn-primary" id="cfPlay">▶ Jugar el día '+c.day+'</button><button type="button" class="btn" id="mgBack2">Volver</button></div></div>';
+    g.body.querySelectorAll('.cf-buy').forEach(b => b.onclick = () => {
+      const u = CAFE_UPS.find(x => x.id === b.dataset.up), lv = c.ups[u.id], cost = u.costs[lv];
+      if(cost == null || c.coins < cost) return;
+      c.coins -= cost; c.ups[u.id] = lv + 1; sfx('big'); save(); draw();
+      const nb = g.body.querySelector('.cf-buy:not([disabled])') || g.body.querySelector('#cfPlay'); if(nb) nb.focus();
+    });
+    g.body.querySelector('#cfPlay').onclick = () => againInPlace(g, runCafe);
+    g.body.querySelector('#mgBack2').onclick = () => window.closeMiniGame();
+  };
+  draw();
+  const p = g.body.querySelector('#cfPlay'); if(p) p.focus();
+}
+K.register('cafe', {icon:'☕', name:'Café Code', desc:'Atiende a los clientes: teclea la orden de cada pedido, define recetas y automatiza con bucles.', ready:()=>CAFE_ORDERS.length>=30, run:runCafe,
+  bestText:()=>{ const d = cafeState().day; return d > 1 ? '☕ Día '+d : ''; }});
+
+/* ---------- Insignias del Arcade 2 ---------- */
+(function(){
+  const rec = (s, k) => (s.log && s.log.mini && s.log.mini[k]) || {};
+  [
+   ['cafe25','☕','Barista aprendiz','Sirve 25 pedidos en Café Code.',s=>(rec(s,'cafe').served||0)>=25],
+   ['cafe3','🌟','Café de tres estrellas','Cierra un día de Café Code con ⭐⭐⭐.',s=>(rec(s,'cafe').best3||0)>=1],
+   ['caferec','📘','Chef de recetas','Guarda 3 recetas (funciones tuyas) en Café Code.',s=>(rec(s,'cafe').recipes||0)>=3]
   ].forEach(a=>BADGES.push({id:a[0],emoji:a[1],icon:a[1],name:a[2],desc:a[3],check:a[4]}));
 })();
 })();

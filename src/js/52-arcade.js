@@ -63,7 +63,7 @@ function renderArcadeCards(){
     const rec = state.log && state.log.mini && state.log.mini[id];
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mission mg-card arc-card'+(ok?'':' mg-locked'); b.dataset.game = id; b.disabled = !ok;
-    const best = rec && rec.best ? (id==='batalla' ? '⭐ '+rec.best : '🏆 '+rec.best) : '';
+    const best = d.bestText ? d.bestText(rec) : (rec && rec.best ? (id==='batalla' ? '⭐ '+rec.best : '🏆 '+rec.best) : '');
     b.innerHTML = '<span class="m-ic">'+d.icon+'</span><span class="m-body"><span class="m-title">'+esc(d.name)+'</span>'+
       '<span class="m-desc">'+esc(ok ? d.desc : 'Aún no hay suficiente contenido')+'</span></span>'+
       '<span class="m-reward">'+esc(best)+'</span><span class="m-go">'+(ok?'→':'🔒')+'</span>';
@@ -111,7 +111,7 @@ function startArc(id, opts){
   document.addEventListener('keydown', g.onKey, true);
   o.querySelector('#mgQuit').onclick = ()=>askQuit(g);
   o.querySelector('#mgPause').onclick = ()=>setPause(g, !g.userPause);
-  const launch = ()=>{ g.started = true; ({comandorush:runRush, batalla:runBatalla, bitrunner:runRunner})[id](g); };
+  const launch = ()=>{ g.started = true; (def.run || ({comandorush:runRush, batalla:runBatalla, bitrunner:runRunner})[id])(g); };
   g.launch = launch;
   if(typeof uxMiniHelp==='function') uxMiniHelp(o, id, launch); else launch();
 }
@@ -139,6 +139,7 @@ function syncPauseUI(g){
     pn.querySelector('#arcResume').onclick = ()=>setPause(g, false);
   } else if(!stopped && pn) pn.remove();
   const inp = g.o.querySelector('.arc-in'); if(inp){ inp.disabled = !!stopped; if(!stopped && g.started && !g.over){ try{ inp.focus(); }catch(e){} } }
+  if(g.onPause) g.onPause(!!stopped);
 }
 function askQuit(g){
   if(g.dead) return;
@@ -152,12 +153,14 @@ function askQuit(g){
   box.querySelector('#arcQuitNo').onclick = ()=>resumeFromQuit(g);
   box.querySelector('#arcQuitYes').onclick = ()=>window.closeMiniGame();
   const inp = g.o.querySelector('.arc-in'); if(inp) inp.disabled = true;
+  if(g.onPause) g.onPause(true);
   box.querySelector('#arcQuitNo').focus();
 }
 function resumeFromQuit(g){
   g.quitAsk = false;
   const b = g.o.querySelector('#arcQuit'); if(b) b.remove();
   const inp = g.o.querySelector('.arc-in'); if(inp && !g.userPause){ inp.disabled = false; try{ inp.focus(); }catch(e){} }
+  if(g.onPause && !g.userPause) g.onPause(false);
 }
 
 /* ---------- Campo de texto con barra de símbolos (sin pegar ni autocompletar) ---------- */
@@ -165,7 +168,7 @@ const SYM_ORDER = '(){}[];:"\'`=<>/.,_!+-*%#&|$@\\?';
 function symbolsOn(){ try{ return matchMedia('(pointer: coarse)').matches || window.innerWidth < 700; }catch(e){ return true; } }
 function mountTyper(g, host, opts){
   const wrap = document.createElement('div'); wrap.className = 'arc-typer';
-  wrap.innerHTML = '<form class="arc-form" autocomplete="off"><input class="arc-in" id="arcIn" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="90" aria-label="'+esc(opts.label||'Escribe el comando')+'" placeholder="'+esc(opts.placeholder||'Escribe y pulsa Enter')+'">'+
+  wrap.innerHTML = '<form class="arc-form" autocomplete="off"><input class="arc-in" id="arcIn" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="'+(opts.maxlength||90)+'" aria-label="'+esc(opts.label||'Escribe el comando')+'" placeholder="'+esc(opts.placeholder||'Escribe y pulsa Enter')+'">'+
     '<button type="submit" class="btn btn-primary arc-go" id="arcGo">Enter ⏎</button></form>'+
     (symbolsOn() ? '<div class="arc-sym" id="arcSym" role="group" aria-label="Símbolos"></div>' : '');
   host.appendChild(wrap);
@@ -762,6 +765,13 @@ function runRunner(g){
   status(); spawn(); onInput(''); typer.focus();
   g.run = R;
 }
+
+/* ---------- Kit compartido para los juegos del Arcade 2 (53-arcade2.js) ---------- */
+window.ARC_KIT = {
+  register(id, def){ ARC[id] = def; },
+  mountTyper, arcEvidence, arcGrantXP, arcadeResults, arcState, arcLevel, setStat, setBar, tickLoop, stopLoop, paused, setPause, askQuit,
+  clampN, reduced, rnd, pick, commonPrefix, prefixHTML, diffMsg, learnedHTML
+};
 
 /* ---------- Insignias del arcade ---------- */
 (function(){
