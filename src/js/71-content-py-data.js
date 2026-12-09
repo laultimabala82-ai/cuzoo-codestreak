@@ -89,7 +89,7 @@ addActivities([
   why:'Python no suma texto con número: da TypeError. Con a = 5 (número) la suma vale 8.'},
  {id:'n7-pyv-fill',type:'fill',track:'py',goal:'Convierte lo que escribe el usuario a número',
   template:J('edad = ___(input("Edad: "))','print("Tienes", ___, "años")'),
-  blanks:[{accept:['int'],hint:'Convierte texto a número entero.'},{accept:['edad'],hint:'Muestra la variable que guardaste.'}]},
+  blanks:[{accept:['int','float'],hint:'Convierte texto a número entero.'},{accept:['edad'],hint:'Muestra la variable que guardaste.'}]},
 
  /* ===== py · condicionales ===== */
  {id:'n7-pyc-ex',type:'example',track:'py',title:'if, elif y else',
@@ -144,7 +144,7 @@ addActivities([
  {id:'n7-pyli-tr',type:'trace',track:'py',lines:['l = [1, 2]','l.append(3)','n = len(l)','m = l[0] + l[2]'],vars:['n','m'],
   steps:[{__line:0},{__line:1},{n:'3',__line:2},{m:'4',__line:3}]},
  {id:'n7-pyli-pz',type:'parsons',track:'py',goal:'Suma los elementos de una lista',hint:'El acumulador empieza en 0 antes del bucle.',
-  lines:[{t:'nums = [2, 4, 6]',indent:0},{t:'total = 0',indent:0},{t:'for n in nums:',indent:0},{t:'total += n',indent:1},{t:'print(total)',indent:0}],
+  lines:[{t:'nums = [2, 4, 6]',indent:0,group:1},{t:'total = 0',indent:0,group:1},{t:'for n in nums:',indent:0},{t:'total += n',indent:1},{t:'print(total)',indent:0}],
   distractors:['total = nums']},
  {id:'n7-pyli-bug',type:'bug',track:'py',goal:'Debe mostrar el último color',
   lines:['colores = ["rojo", "verde", "azul"]','print(colores[3])'],bugLine:1,

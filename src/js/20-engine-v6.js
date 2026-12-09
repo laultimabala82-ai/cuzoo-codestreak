@@ -483,7 +483,12 @@ function finishRunner(){
     const l=levelById(runner.nodeId);
     const prev=state.progress[runner.nodeId]||{stars:0,done:false};
     state.progress[runner.nodeId]={done:true, stars:Math.max(prev.stars||0,stars), best:Math.max(prev.best||0,good)};
-    if(!(l&&l.boss && (state.progress[runner.nodeId].bossDone))){ }
+    // bossWon: solo cuenta una victoria real (el nodo sigue "hecho" para desbloquear, sin culpa)
+    if(l && l.boss){
+      const hasBossBeat = runner.beats.some(b=>b&&b.type==='boss');
+      const won = hasBossBeat ? runner.results.some((r,i)=>r.ok && runner.beats[i] && runner.beats[i].type==='boss') : stars>=2;
+      state.progress[runner.nodeId].bossWon = !!(prev.bossWon || won);
+    }
     state.levelsDone = Object.keys(state.progress).filter(k=>(state.progress[k]||{}).done).length;
     state.bossesDone = LEVELS.filter(l=>l.boss && (state.progress[l.id]||{}).done).length;
   }
@@ -1036,7 +1041,7 @@ function arenaShowResult(){
   $('#arenaRoot').innerHTML =
     '<div class="center">'+
       '<div style="font-size:58px">'+(win?'🏆':tie?'🤝':'💪')+'</div>'+
-      '<h3 style="justify-content:center;color:'+(win?'var(--amber)':tie?'var(--cyan)':'var(--rose)')+'">'+(isGhost ? (win?'¡Superaste al fantasma!':tie?'Empate con el fantasma':'El fantasma ganó esta vez. ¡Buen intento!') : (win?'¡Victoria!':tie?'Empate':'Derrota'))+'</h3>'+
+      '<h3 style="justify-content:center;color:'+(win?'var(--amber)':tie?'var(--cyan)':'var(--rose)')+'">'+(isGhost ? (win?'¡Superaste al fantasma!':tie?'Empate con el fantasma':'El fantasma ganó esta vez. ¡Buen intento!') : (win?'¡Victoria!':tie?'Empate':'Esta vez ganó el rival'))+'</h3>'+
       '<p class="tiny dim">'+cfg.emoji+' '+cfg.name+'</p>'+
       '<div class="vs"><div class="sc"><b style="color:var(--mint)">'+arena.myScore+'</b><small>TÚ</small></div>'+
         '<div class="mid">vs</div>'+

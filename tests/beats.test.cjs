@@ -75,7 +75,7 @@ test('el repaso mezcla actividades vencidas', async () => {
   const app = await openApp();
   try {
     await setup(app);
-    await app.page.evaluate(() => { initSM2(); Object.keys(state.sm2).forEach((k) => { if (k !== 'act_echo') state.sm2[k].due = '2999-01-01'; }); runReview(); });
+    await app.page.evaluate(() => { initSM2(); Object.keys(state.sm2).forEach((k) => { if (k !== 'act_echo') state.sm2[k].due = '2999-01-01'; }); state.sm2.act_echo.last = '2020-01-01'; runReview(); });
     assert.ok(await app.page.evaluate(() => runner.beats.some(b => b.id === 'act_echo')));
     assert.ok(await app.page.evaluate(() => runner.beats.length <= 5));
     assert.deepStrictEqual(app.errors, []);

@@ -42,6 +42,18 @@ async function validateContent() {
     if (!isStr(q.exp)) bad(q.id, 'exp vacía');
   });
 
+  // preguntas JS con console.log: se ejecutan y la salida debe coincidir con la opción marcada
+  const flat = (x) => String(x).replace(/[\s'"`]/g, '');
+  for (const q of ALL_QUESTIONS) {
+    if (q.lang !== 'JS' || q.isText || !/console\.log/.test(q.code) || !inRange(q.ans, (q.opts || []).length)) continue;
+    try {
+      const r = await runJS(q.code, { timeoutMs: 3000 });
+      const want = String(q.opts[q.ans]);
+      if (!r.ok) { if (!/error/i.test(want)) bad(q.id, 'el código da error (' + r.error + ') pero la respuesta marcada es ' + JSON.stringify(want)); }
+      else if (flat(r.logs.join(' ')) !== flat(want)) bad(q.id, 'respuesta marcada ' + JSON.stringify(want) + ' pero la salida real es ' + JSON.stringify(r.logs.join(' ')));
+    } catch (e) { bad(q.id, 'excepción al ejecutar: ' + String((e && e.message) || e)); }
+  }
+
   // (b) niveles
   const BL = {}; BLOCKS.forEach((b) => { BL[b.id] = 1; });
   LEVELS.forEach((l) => {
@@ -125,6 +137,13 @@ async function validateContent() {
         (a.distractors || []).forEach((d) => { if (real.indexOf(d.trim()) >= 0) bad(id, 'un distractor coincide con una línea real: ' + d); });
         if (a.hint !== undefined && !isStr(a.hint)) bad(id, 'hint vacía');
         if (a.lines[0] && a.lines[0].indent !== 0) bad(id, 'la primera línea debe tener sangría 0');
+        // group: líneas contiguas, misma sangría (se aceptan en cualquier orden entre sí)
+        a.lines.forEach((l, i) => {
+          if (l.group === undefined) return;
+          if (!(Number.isInteger(l.group) && l.group > 0)) bad(id, 'group inválido en línea ' + i);
+          const first = a.lines.findIndex((x) => x.group === l.group), lastIdx = a.lines.map((x) => x.group).lastIndexOf(l.group);
+          for (let k = first; k <= lastIdx; k++) if (a.lines[k].group !== l.group || a.lines[k].indent !== l.indent) bad(id, 'group ' + l.group + ' no es contiguo o mezcla sangrías');
+        });
         for (let i = 1; i < a.lines.length; i++) if (a.lines[i].indent > a.lines[i - 1].indent + 1) bad(id, 'sangría salta más de un nivel en línea ' + i);
       } else if (a.type === 'fill') {
         const nb = String(a.template).split('___').length - 1;

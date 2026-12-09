@@ -118,7 +118,7 @@ function mountEditor(host, opts) {
   function onKeyDown(ev) {
     if (ev.isComposing) return;
     if (ev.key === 'Shift' || ev.key === 'Control' || ev.key === 'Alt' || ev.key === 'Meta') return;
-    if (ev.key === 'Escape') { escaped = true; return; }
+    if (ev.key === 'Escape') { escaped = true; ev.stopPropagation(); return; }
     if (ev.key === 'Tab') {
       if (escaped || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       ev.preventDefault();

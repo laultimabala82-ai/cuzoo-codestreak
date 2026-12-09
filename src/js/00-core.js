@@ -42,6 +42,7 @@ function parseDate(s){ if(!s) return null; const p=String(s).split('-').map(Numb
 function dayGap(a,b){ const A=parseDate(a),B=parseDate(b); if(!A||!B) return 0; return Math.round((B-A)/86400000); }
 function fmt(s){ const m=Math.floor(s/60); return m>=60 ? Math.floor(m/60)+'h '+pad(m%60) : pad(m)+':'+pad(Math.floor(s%60)); }
 function shuffle(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+function permOrder(n){ return shuffle(Array.from({length:n},(_,i)=>i)); }
 function shuffleOpts(q){ const ix=q.opts.map((_,i)=>i); const sh=shuffle(ix); return Object.assign({},q,{opts:sh.map(i=>q.opts[i]), ans:sh.indexOf(q.ans)}); }
 
 /* ---------------- Estado ---------------- */
@@ -277,7 +278,15 @@ function closeSheet(){
   lastFocus=null;
 }
 document.addEventListener('keydown', e=>{
-  if(e.key==='Escape' && $('#overlay').classList.contains('on')) closeSheet();
+  if(e.key==='Escape'){
+    const ay=document.querySelector('[data-ay]');
+    if(ay){ ay.remove(); return; }
+    const ov=$('#overlay');
+    if(ov.classList.contains('on')){
+      if(e.target && e.target.closest && e.target.closest('.ed')) return;   // Esc dentro del editor: solo sale de la trampa del Tab
+      if(ov.classList.contains('runner') && typeof quitRunner==='function') quitRunner(); else closeSheet();
+    }
+  }
   if(e.key==='Tab' && $('#overlay').classList.contains('on')){
     const f=$$('#sheet button,#sheet input,#sheet textarea,#sheet select,#sheet [tabindex]:not([tabindex="-1"])').filter(x=>x.offsetParent!==null);
     if(!f.length) return;
@@ -302,7 +311,7 @@ function initSM2(){
 }
 function updateSM2(id, quality){
   if(!state.sm2) state.sm2={};
-  if(!state.sm2[id] && ACTIVITIES[id]) state.sm2[id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0};
+  if(!state.sm2[id] && ACTIVITIES[id] && !NO_REVIEW_TYPES[ACTIVITIES[id].type]) state.sm2[id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0};
   const c = state.sm2[id]; if(!c) return;
   if(quality < 3){
     c.reps=0; c.interval=0; c.due=todayStr(); c.lapses=(c.lapses||0)+1;
@@ -316,10 +325,12 @@ function updateSM2(id, quality){
   const d=new Date(); d.setDate(d.getDate()+c.interval);
   c.due = dateStr(d); c.last = todayStr();
 }
+/* Una tarjeta solo cuenta tras la primera exposición (c.last) y los jefes, proyectos y ejemplos no se repasan. */
+const NO_REVIEW_TYPES = {boss:1, project:1, example:1};
 function dueCards(){
   const t = todayStr();
-  const isDue=q=>{ const c=state.sm2[q.id]; return c && c.due<=t; };
-  return ALL_QUESTIONS.filter(isDue).concat(Object.keys(ACTIVITIES).map(id=>ACTIVITIES[id]).filter(isDue));
+  const isDue=q=>{ const c=state.sm2[q.id]; return !!(c && c.last!=null && c.due<=t); };
+  return ALL_QUESTIONS.filter(isDue).concat(Object.keys(ACTIVITIES).map(id=>ACTIVITIES[id]).filter(a=>a && !NO_REVIEW_TYPES[a.type] && isDue(a)));
 }
 function dueByTrack(){
   const m={}; TRACK_KEYS.forEach(k=>m[k]=0);
@@ -402,7 +413,7 @@ addEventListener('beforeunload', save);
 /* ---------------- Confirmación sin bloquear la pantalla ---------------- */
 function askYesNo(title, text, yesLabel, onYes){
   const d=document.createElement('div');
-  d.className='overlay'; d.style.zIndex='160';
+  d.className='overlay on'; d.style.zIndex='160'; d.dataset.ay='1';
   d.innerHTML='<div class="sheet" style="max-width:440px">'+
     '<h3>'+title+'</h3><p class="tiny dim" style="margin-bottom:16px;line-height:1.6">'+text+'</p>'+
     '<div class="row-actions"><button class="btn btn-ghost" id="ayNo">Cancelar</button>'+

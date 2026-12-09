@@ -46,7 +46,7 @@ addQuestions([].concat(
   {id:'v8-c-q-ler1',code:'"TypeError: x is not a function" significa que…',isText:true,opts:['Intentas llamar con () algo que no es una función','x no está definida','Falta un punto y coma','El bucle es infinito'],ans:0,exp:'Si x no existiera sería ReferenceError. Aquí existe, pero su valor no es una función.'},
   {id:'v8-c-q-ler2',code:'En un error, ¿qué indica  app.js:12:5 ?',isText:true,opts:['Archivo app.js, línea 12, columna 5','Versión 12.5 del archivo','Error número 12, gravedad 5','Doce errores en app.js'],ans:0,exp:'La pila de errores indica archivo:línea:columna. Empieza por la primera línea de la pila.'}]),
  DQ(C.clg,[
-  {id:'v8-c-q-clg1',code:'console.log("a", 1, true)  imprime…',opts:['a 1 true','"a",1,true','a1true','[a, 1, true]'],ans:0,exp:'Con varios argumentos console.log los muestra separados por espacios.'},
+  {id:'v8-c-q-clg1',isText:true,code:'console.log("a", 1, true)  imprime…',opts:['a 1 true','"a",1,true','a1true','[a, 1, true]'],ans:0,exp:'Con varios argumentos console.log los muestra separados por espacios.'},
   {id:'v8-c-q-clg2',code:J('const o = {a: 1};','console.log("o = " + o);'),opts:['o = [object Object]','o = {a: 1}','o = 1','Error'],ans:0,exp:'Al concatenar con texto el objeto se convierte en "[object Object]". Mejor console.log("o =", o).'}]),
  DQ(C.dep,[
   {id:'v8-c-q-dep1',code:'¿Qué hace un breakpoint (punto de interrupción)?',isText:true,opts:['Pausa la ejecución en esa línea para inspeccionar variables','Borra la línea','Salta al final del programa','Imprime la línea en consola'],ans:0,exp:'Con el programa en pausa puedes ver el valor de cada variable y avanzar paso a paso.'}])

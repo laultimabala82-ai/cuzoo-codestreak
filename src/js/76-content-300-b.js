@@ -192,7 +192,7 @@ addActivities([].concat(
    fixes:['    return n * n','    print(n * n)','    return n'],correctFix:0,
    why:'Calcular n * n no basta: sin return la función devuelve None. Con print mostraría 16 y luego None.'},
   PF('v8-e-pyfn-f1','Define y usa una función',J('___ doble(n):','    ___ n * 2','print(doble(21))'),[B(['def'],'Palabra que define funciones.'),B(['return'],'Entrega el resultado.')]),
-  PF('v8-e-pyfn-f2','Un parámetro con valor por defecto',J('def saludar(nombre=___):','    return "Hola, " ___ nombre','print(saludar())'),[B(['"mundo"',"'mundo'"],'Un texto: "mundo".'),B(['+'],'Une los textos.')])
+  PF('v8-e-pyfn-f2','Un parámetro con valor por defecto',J('def saludar(nombre=___):','    return "Hola, " ___ nombre','print(saludar())'),[B(['"mundo"',"'mundo'",'"amigo"',"'amigo'",'"todos"',"'todos'",'"amiga"',"'amiga'",'"gente"',"'gente'"],'Un texto entre comillas, por ejemplo "mundo".'),B(['+'],'Une los textos.')])
  ]),
  /* ===== C: listas, dicts, tuplas y sets ===== */
  P(C.lis,[

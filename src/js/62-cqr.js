@@ -156,7 +156,13 @@ function verifyHito(n){
   cqrState().hitos[n]=true; return true;
 }
 function bossDoneFor(track){
-  return LEVELS.some(l=>l.boss && l.track===track && (state.progress[l.id]||{}).done);
+  return LEVELS.some(l=>{
+    if(!(l.boss && l.track===track)) return false;
+    const p=state.progress[l.id]||{};
+    if(!p.done) return false;
+    if(p.bossWon===undefined && (p.stars||0)>=1) p.bossWon=true;   // migración: saves previos con estrellas = victoria
+    return p.bossWon===true;
+  });
 }
 function projectClean(id){ const p=state.projects&&state.projects[id]; return !!(p&&p.done&&p.clean!==false); }
 /* 100: los dos proyectos del laboratorio (web + juego) completados limpios (el código pasó los tests).

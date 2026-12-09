@@ -170,7 +170,7 @@ registerBeat('code', (beat, {body, done}) => {
       else {
         bad++;
         html += hidden ? '<li class="code-bad">✗ Falló un caso oculto</li>'
-          : '<li class="code-bad">✗ ' + esc(x.name) + ': esperado <code>' + esc(JSON.stringify(x.want)) + '</code>, obtenido <code>' + esc(typeof x.got === 'string' && /^Error: /.test(x.got) ? x.got : JSON.stringify(x.got)) + '</code></li>';
+          : '<li class="code-bad">✗ ' + esc(x.name) + ': esperado <code>' + esc(JSON.stringify(x.want)) + '</code>, obtenido <code>' + esc(typeof x.got === 'string' && /^Error: /.test(x.got) ? x.got : (x.gotText !== undefined ? x.gotText : JSON.stringify(x.got))) + '</code></li>';
       }
     });
     res.innerHTML = '<ul class="code-list">' + html + '</ul>';

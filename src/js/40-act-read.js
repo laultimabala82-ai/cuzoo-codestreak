@@ -1,8 +1,10 @@
 /* Actividades de lectura: example, predict, trace */
 (function(){
 const KEYS = ['A','B','C','D','E','F'];
-const optsHTML = (opts, disabled) => '<div class="opts">' + opts.map((o,i) =>
-  '<button class="opt" data-i="'+i+'"'+(disabled?' disabled':'')+'><span class="k">'+KEYS[i]+'</span><span class="txt">'+esc(o)+'</span></button>').join('') + '</div>';
+// order: permutación de índices originales (data-i conserva el índice del código fuente; la letra sigue la posición visible)
+const optsHTML = (opts, disabled, order) => '<div class="opts">' + (order || opts.map((_,i) => i)).map((i,pos) =>
+  '<button class="opt" data-i="'+i+'"'+(disabled?' disabled':'')+'><span class="k">'+KEYS[pos]+'</span><span class="txt">'+esc(opts[i])+'</span></button>').join('') + '</div>';
+const optByIndex = (opts, i) => opts.find(o => +o.dataset.i === i);
 const contBtn = () => '<div class="row act-actions" style="margin-top:14px"><button class="btn btn-primary btn-block" id="actContinue">Continuar →</button></div>';
 
 registerBeat('example', (beat, {body, done}) => {
@@ -19,7 +21,7 @@ registerBeat('example', (beat, {body, done}) => {
     '<div class="ex-code">' + beat.lines.map((l,i) =>
       '<button type="button" class="ex-line'+(faded.has(i)?' ex-faded':'')+'" data-i="'+i+'"><span class="ex-src">'+esc(l)+'</span>'+(faded.has(i)?'<span class="ex-note ex-ask">🤔 Completa tú: ¿qué hace esta línea?</span>':'')+'</button>'+
         (faded.has(i)?'<button type="button" class="btn btn-sm ex-try" data-i="'+i+'">Intentar explicar</button>':'')).join('') + '</div>' +
-    '<h3 class="q-stem">'+esc(beat.check.q)+'</h3>' + optsHTML(beat.check.opts, true) +
+    '<h3 class="q-stem">'+esc(beat.check.q)+'</h3>' + optsHTML(beat.check.opts, true, permOrder(beat.check.opts.length)) +
     '<div class="fb" id="actFb"></div><div id="actEnd"></div>';
   const prog = body.querySelector('.ex-prog');
   const opts = Array.from(body.querySelectorAll('.opt'));
@@ -59,7 +61,7 @@ registerBeat('example', (beat, {body, done}) => {
     opts.forEach(o => { o.disabled = true; });
     const ok = +b.dataset.i === beat.check.correct;
     if (ok) { b.classList.add('good'); done({ok:true, firstTry:true, selfExplained}); return; }
-    b.classList.add('bad'); opts[beat.check.correct].classList.add('good');
+    b.classList.add('bad'); const rt = optByIndex(opts, beat.check.correct); if (rt) rt.classList.add('good');
     const fb = body.querySelector('#actFb');
     fb.className = 'fb show bad';
     fb.innerHTML = '<b>✗ No es esa.</b> La correcta está marcada en verde.';
@@ -71,7 +73,7 @@ registerBeat('example', (beat, {body, done}) => {
 registerBeat('predict', (beat, {body, done}) => {
   body.innerHTML =
     '<h3 class="q-stem">¿Qué muestra?</h3><div class="q-code">'+esc(beat.code)+'</div>' +
-    optsHTML(beat.opts) + '<div class="fb" id="actFb"></div><div id="actEnd"></div>';
+    optsHTML(beat.opts, false, permOrder(beat.opts.length)) + '<div class="fb" id="actFb"></div><div id="actEnd"></div>';
   let answered = false;
   body.querySelector('.opts').addEventListener('click', async e => {
     const b = e.target.closest('.opt');
@@ -81,18 +83,22 @@ registerBeat('predict', (beat, {body, done}) => {
     opts.forEach(o => { o.disabled = true; });
     const ok = +b.dataset.i === beat.correct;
     b.classList.add(ok ? 'good' : 'bad');
-    if (!ok && opts[beat.correct]) opts[beat.correct].classList.add('good');
+    const rt = optByIndex(opts, beat.correct); if (!ok && rt) rt.classList.add('good');
+    // Solo se ejecuta JS real; Python, SQL y los ejemplos no ejecutables muestran la salida esperada.
+    const runnable = beat.track !== 'py' && beat.track !== 'data' && beat.jsCode !== false;
     let real;
-    try {
-      const r = await runJS(beat.code);
-      real = r.ok ? (r.logs.join('\n') || '(sin salida)') : 'Error: ' + (r.error || 'desconocido');
-    } catch (err) { real = 'Error: ' + String((err && err.message) || err); }
+    if (runnable) {
+      try {
+        const r = await runJS(beat.code);
+        real = r.ok ? (r.logs.join('\n') || '(sin salida)') : 'Error: ' + (r.error || 'desconocido');
+      } catch (err) { real = 'Error: ' + String((err && err.message) || err); }
+    } else real = beat.opts[beat.correct];
     const fb = body.querySelector('#actFb');
     fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
     fb.innerHTML = (ok ? '<b>✓ ¡Correcto!</b>' : '<b>✗ No es esa.</b> La correcta está marcada en verde.') +
       (beat.why ? '<div class="why">'+esc(beat.why)+'</div>' : '');
     const end = body.querySelector('#actEnd');
-    end.innerHTML = '<div class="act-real"><b>Salida real:</b><pre>'+esc(real)+'</pre></div>' + contBtn();
+    end.innerHTML = '<div class="act-real"><b>'+(runnable ? 'Salida real:' : 'Salida esperada:')+'</b><pre>'+esc(real)+'</pre></div>' + contBtn();
     end.querySelector('#actContinue').onclick = () => done(ok ? {ok:true, firstTry:true} : {ok:false, firstTry:false});
   });
 });

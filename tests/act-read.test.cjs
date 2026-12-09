@@ -43,7 +43,7 @@ test('example: la pregunta exige revelar todas las notas', async () => {
     await app.page.keyboard.press('Enter');
     assert.match(await app.page.textContent('#rBody'), /NOTA-C/);
     assert.ok(!(await app.page.locator(opts).first().isDisabled()));
-    await app.page.locator(opts).nth(1).dblclick();
+    await app.page.locator(opts + '[data-i="1"]').dblclick();
     assert.deepStrictEqual(await app.page.evaluate(() => runner.results.length), 1);
     const r = await last(app);
     assert.strictEqual(r.ok, true); assert.strictEqual(r.first, true);
@@ -57,7 +57,7 @@ test('example: respuesta errónea -> ok false tras Continuar', async () => {
     await setup(app);
     await app.page.evaluate(() => startLevel('t6a'));
     for (const i of [0, 2]) await app.page.locator('#rBody .ex-line').nth(i).click();
-    await app.page.locator('#rBody .opts .opt').nth(0).click();
+    await app.page.locator('#rBody .opts .opt[data-i="0"]').click();
     assert.strictEqual(await app.page.evaluate(() => runner.results.length), 0);
     assert.ok(await app.page.locator('#rBody .opts .opt.good').count() === 1);
     await app.page.locator('#actContinue').click();
@@ -71,7 +71,7 @@ test('predict: correcta -> ok/firstTry y salida real', async () => {
     await setup(app);
     await app.page.evaluate(() => startLevel('t6b'));
     assert.ok(await app.page.$('#rBody .q-code'));
-    await app.page.locator('#rBody .opts .opt').nth(1).dblclick();
+    await app.page.locator('#rBody .opts .opt[data-i="1"]').dblclick();
     await app.page.waitForSelector('#rBody .act-real');
     assert.match(await app.page.textContent('#rBody .act-real'), /Salida real:\s*3/);
     assert.strictEqual(await app.page.evaluate(() => runner.results.length), 0);
@@ -88,7 +88,7 @@ test('predict: errónea -> firstTry false y explica', async () => {
   try {
     await setup(app);
     await app.page.evaluate(() => startLevel('t6c'));
-    await app.page.locator('#rBody .opts .opt').nth(0).click();
+    await app.page.locator('#rBody .opts .opt[data-i="0"]').click();
     await app.page.waitForSelector('#rBody .act-real');
     const t = await app.page.textContent('#rBody');
     assert.match(t, /Suma numérica/); assert.match(t, /Salida real:\s*3/);

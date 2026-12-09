@@ -20,12 +20,22 @@ function sandboxWorkerMain() {
     }
     try { lock(self.navigator, 'sendBeacon'); } catch (e) {}
     let nlog = 0;
+    const pReplace = String.prototype.replace;
+    // Réplica visible de los valores que JSON borra o convierte en null: NaN, ±Infinity, undefined
+    const rep = (k, v) => {
+      if (typeof v === 'number' && v !== v) return '@@CQ@@NaN';
+      if (v === Infinity) return '@@CQ@@Infinity';
+      if (v === -Infinity) return '@@CQ@@-Infinity';
+      if (v === undefined) return '@@CQ@@undefined';
+      if (typeof v === 'function' || typeof v === 'symbol') return '@@CQ@@[' + typeof v + ']';
+      return v;
+    };
     const ser = (a) => {
       try {
         if (typeof a === 'string') return pSlice.call(a, 0, 200);
         if (typeof a === 'function' || typeof a === 'symbol') return '[' + typeof a + ']';
-        const s = pStr(a);
-        return pSlice.call(s === undefined ? pStrOf(a) : s, 0, 200);
+        const s = pStr(a, rep);
+        return pSlice.call(s === undefined ? pStrOf(a) : pReplace.call(s, /"@@CQ@@([^"]*)"/g, '$1'), 0, 200);
       } catch (e) { return '[?]'; }
     };
     const log = function () {
@@ -56,7 +66,7 @@ function sandboxWorkerMain() {
       const fns = (0, eval)(src);
       for (let i = 0; i < d.calls.length; i++) {
         if (thunks[i] === null) { out.results.push({ err: 'llamada inválida (sintaxis)' }); continue; }
-        try { out.results.push({ got: norm(fns[i]()) }); }
+        try { const v = fns[i](); out.results.push({ got: norm(v), txt: typeof v === 'string' ? pSlice.call(pStr(v), 0, 200) : ser(v) }); }
         catch (e) { out.results.push({ err: pSlice.call(pStrOf((e && e.message) || e), 0, 200) }); }
       }
     } catch (e) {
@@ -105,7 +115,9 @@ function runJS(code, opts) {
             try { got = JSON.parse(JSON.stringify(r.got === undefined ? null : r.got)); } catch (e) { got = null; }
             try { pass = JSON.stringify(got) === JSON.stringify(t.want); } catch (e) {}
           }
-          results.push({ name: String(t.name), pass, got, want: t.want, hidden: !!t.hidden });
+          const res = { name: String(t.name), pass, got, want: t.want, hidden: !!t.hidden };
+          if (typeof r.txt === 'string') res.gotText = r.txt.slice(0, 200);
+          results.push(res);
         });
       }
       finish({ ok: !!o.ok, timedOut: false, error: o.error == null ? null : String(o.error).slice(0, 300), logs: logs.slice(), results });

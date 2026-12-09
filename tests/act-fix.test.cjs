@@ -35,7 +35,7 @@ test('bug: línea equivocada no gasta el intento de arreglo', async () => {
     await app.page.locator('#rBody .bug-line').nth(1).click(T);
     assert.strictEqual(await app.page.locator('#rBody .bug-fix').count(), 3);
     assert.doesNotMatch(await app.page.innerHTML('#rBody'), /<b>a<\/b>/);
-    await app.page.locator('#rBody .bug-fix').nth(0).click(T);
+    await app.page.locator('#rBody .bug-fix[data-k="0"]').click(T);
     await app.page.locator('#actContinue').dblclick(T);
     const r = await last(app);
     assert.strictEqual(r.ok, true); assert.strictEqual(r.first, false);
@@ -49,10 +49,10 @@ test('bug: flujo correcto firstTry y muestra why; fix errónea permite reintento
     await setup(app);
     await app.page.evaluate(() => startLevel('t8a'));
     await app.page.locator('#rBody .bug-line').nth(1).click(T);
-    await app.page.locator('#rBody .bug-fix').nth(1).click(T);
+    await app.page.locator('#rBody .bug-fix[data-k="1"]').click(T);
     assert.strictEqual(await nres(app), 0);
     assert.ok(await app.page.locator('#bugMsg').textContent());
-    await app.page.locator('#rBody .bug-fix').nth(0).click(T);
+    await app.page.locator('#rBody .bug-fix[data-k="0"]').click(T);
     assert.match(await app.page.textContent('#rBody'), /Sumar usa/);
     await app.page.locator('#actContinue').click(T);
     assert.strictEqual((await last(app)).first, false);
@@ -65,7 +65,7 @@ test('bug: todo a la primera -> firstTry', async () => {
     await setup(app);
     await app.page.evaluate(() => startLevel('t8a'));
     await app.page.locator('#rBody .bug-line').nth(1).click(T);
-    await app.page.locator('#rBody .bug-fix').nth(0).click(T);
+    await app.page.locator('#rBody .bug-fix[data-k="0"]').click(T);
     await app.page.locator('#actContinue').dblclick(T);
     const r = await last(app);
     assert.strictEqual(r.ok, true); assert.strictEqual(r.first, true);

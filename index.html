@@ -1232,6 +1232,7 @@ function parseDate(s){ if(!s) return null; const p=String(s).split('-').map(Numb
 function dayGap(a,b){ const A=parseDate(a),B=parseDate(b); if(!A||!B) return 0; return Math.round((B-A)/86400000); }
 function fmt(s){ const m=Math.floor(s/60); return m>=60 ? Math.floor(m/60)+'h '+pad(m%60) : pad(m)+':'+pad(Math.floor(s%60)); }
 function shuffle(a){ const b=a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=b[i]; b[i]=b[j]; b[j]=t; } return b; }
+function permOrder(n){ return shuffle(Array.from({length:n},(_,i)=>i)); }
 function shuffleOpts(q){ const ix=q.opts.map((_,i)=>i); const sh=shuffle(ix); return Object.assign({},q,{opts:sh.map(i=>q.opts[i]), ans:sh.indexOf(q.ans)}); }
 
 /* ---------------- Estado ---------------- */
@@ -1467,7 +1468,15 @@ function closeSheet(){
   lastFocus=null;
 }
 document.addEventListener('keydown', e=>{
-  if(e.key==='Escape' && $('#overlay').classList.contains('on')) closeSheet();
+  if(e.key==='Escape'){
+    const ay=document.querySelector('[data-ay]');
+    if(ay){ ay.remove(); return; }
+    const ov=$('#overlay');
+    if(ov.classList.contains('on')){
+      if(e.target && e.target.closest && e.target.closest('.ed')) return;   // Esc dentro del editor: solo sale de la trampa del Tab
+      if(ov.classList.contains('runner') && typeof quitRunner==='function') quitRunner(); else closeSheet();
+    }
+  }
   if(e.key==='Tab' && $('#overlay').classList.contains('on')){
     const f=$$('#sheet button,#sheet input,#sheet textarea,#sheet select,#sheet [tabindex]:not([tabindex="-1"])').filter(x=>x.offsetParent!==null);
     if(!f.length) return;
@@ -1492,7 +1501,7 @@ function initSM2(){
 }
 function updateSM2(id, quality){
   if(!state.sm2) state.sm2={};
-  if(!state.sm2[id] && ACTIVITIES[id]) state.sm2[id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0};
+  if(!state.sm2[id] && ACTIVITIES[id] && !NO_REVIEW_TYPES[ACTIVITIES[id].type]) state.sm2[id]={ef:2.5,interval:0,reps:0,due:todayStr(),last:null,lapses:0};
   const c = state.sm2[id]; if(!c) return;
   if(quality < 3){
     c.reps=0; c.interval=0; c.due=todayStr(); c.lapses=(c.lapses||0)+1;
@@ -1506,10 +1515,12 @@ function updateSM2(id, quality){
   const d=new Date(); d.setDate(d.getDate()+c.interval);
   c.due = dateStr(d); c.last = todayStr();
 }
+/* Una tarjeta solo cuenta tras la primera exposición (c.last) y los jefes, proyectos y ejemplos no se repasan. */
+const NO_REVIEW_TYPES = {boss:1, project:1, example:1};
 function dueCards(){
   const t = todayStr();
-  const isDue=q=>{ const c=state.sm2[q.id]; return c && c.due<=t; };
-  return ALL_QUESTIONS.filter(isDue).concat(Object.keys(ACTIVITIES).map(id=>ACTIVITIES[id]).filter(isDue));
+  const isDue=q=>{ const c=state.sm2[q.id]; return !!(c && c.last!=null && c.due<=t); };
+  return ALL_QUESTIONS.filter(isDue).concat(Object.keys(ACTIVITIES).map(id=>ACTIVITIES[id]).filter(a=>a && !NO_REVIEW_TYPES[a.type] && isDue(a)));
 }
 function dueByTrack(){
   const m={}; TRACK_KEYS.forEach(k=>m[k]=0);
@@ -1592,7 +1603,7 @@ addEventListener('beforeunload', save);
 /* ---------------- Confirmación sin bloquear la pantalla ---------------- */
 function askYesNo(title, text, yesLabel, onYes){
   const d=document.createElement('div');
-  d.className='overlay'; d.style.zIndex='160';
+  d.className='overlay on'; d.style.zIndex='160'; d.dataset.ay='1';
   d.innerHTML='<div class="sheet" style="max-width:440px">'+
     '<h3>'+title+'</h3><p class="tiny dim" style="margin-bottom:16px;line-height:1.6">'+text+'</p>'+
     '<div class="row-actions"><button class="btn btn-ghost" id="ayNo">Cancelar</button>'+
@@ -1655,9 +1666,9 @@ const Q_JS = [
  {id:'js_16',track:'js',lang:'JS',code:'console.log([..."abc"])',opts:['"abc"','["a","b","c"]','["abc"]','Error'],ans:1,exp:'El spread descompone un iterable (string, array, Set) en elementos sueltos.'},
  {id:'js_17',track:'js',lang:'JS',code:'console.log([1,2,3].filter(n=>n>1))',opts:['[1,2]','[2,3]','[1]','[3]'],ans:1,exp:'filter devuelve solo los elementos que cumplen la condición, aquí 2 y 3.'},
  {id:'js_18',track:'js',lang:'JS',code:'console.log(2**3**2)',opts:['64','512','12','Error'],ans:1,exp:'El operador ** es asociativo a la derecha: 2**(3**2) = 2**9 = 512.'},
- {id:'js_19',track:'js',lang:'JS',code:'console.log([1,2,3][::-1])',opts:['[1,2,3]','[3,2,1]','[3,2]','Error'],ans:1,exp:'El paso -1 invierte la lista: empieza en el final y retrocede.'},
- {id:'js_20',track:'js',lang:'JS',code:'console.log(bool(""))',opts:['True','False','None','Error'],ans:1,exp:'La cadena vacía es falsy: se convierte a false al usarla como booleano.'},
- {id:'js_21',track:'js',lang:'JS',code:'console.log(len("hello"))',opts:['4','5','6','Error'],ans:1,exp:'length cuenta los caracteres de la cadena hello: 5.'},
+ {id:'js_19',track:'js',lang:'JS',code:'console.log([1,2,3].reverse())',opts:['[1,2,3]','[3,2,1]','[3,2]','Error'],ans:1,exp:'reverse() invierte el orden del array: de [1,2,3] pasa a [3,2,1].'},
+ {id:'js_20',track:'js',lang:'JS',code:'console.log(Boolean(""))',opts:['true','false','null','Error'],ans:1,exp:'La cadena vacía es falsy: Boolean("") da false.'},
+ {id:'js_21',track:'js',lang:'JS',code:'console.log("hello".length)',opts:['4','5','6','Error'],ans:1,exp:'length cuenta los caracteres de la cadena hello: 5.'},
  {id:'js_22',track:'js',lang:'JS',code:'¿Qué estructura es inmutable?',opts:['list','dict','tuple','set'],ans:2,exp:'La tupla es inmutable: una vez creada no se puede modificar, así que es segura para compartir.'},
  {id:'js_23',track:'js',lang:'JS',code:'console.log([1,2,3].includes(2))',opts:['true','false','2','undefined'],ans:0,exp:'includes devuelve true si el valor está en el array; no devuelve el índice.'},
  {id:'js_24',track:'js',lang:'JS',code:'console.log("5"+3)',opts:['8','"53"','NaN','Error'],ans:1,exp:'Si uno de los operandos es string, + concatena en vez de sumar.'},
@@ -2606,7 +2617,12 @@ function finishRunner(){
     const l=levelById(runner.nodeId);
     const prev=state.progress[runner.nodeId]||{stars:0,done:false};
     state.progress[runner.nodeId]={done:true, stars:Math.max(prev.stars||0,stars), best:Math.max(prev.best||0,good)};
-    if(!(l&&l.boss && (state.progress[runner.nodeId].bossDone))){ }
+    // bossWon: solo cuenta una victoria real (el nodo sigue "hecho" para desbloquear, sin culpa)
+    if(l && l.boss){
+      const hasBossBeat = runner.beats.some(b=>b&&b.type==='boss');
+      const won = hasBossBeat ? runner.results.some((r,i)=>r.ok && runner.beats[i] && runner.beats[i].type==='boss') : stars>=2;
+      state.progress[runner.nodeId].bossWon = !!(prev.bossWon || won);
+    }
     state.levelsDone = Object.keys(state.progress).filter(k=>(state.progress[k]||{}).done).length;
     state.bossesDone = LEVELS.filter(l=>l.boss && (state.progress[l.id]||{}).done).length;
   }
@@ -3159,7 +3175,7 @@ function arenaShowResult(){
   $('#arenaRoot').innerHTML =
     '<div class="center">'+
       '<div style="font-size:58px">'+(win?'🏆':tie?'🤝':'💪')+'</div>'+
-      '<h3 style="justify-content:center;color:'+(win?'var(--amber)':tie?'var(--cyan)':'var(--rose)')+'">'+(isGhost ? (win?'¡Superaste al fantasma!':tie?'Empate con el fantasma':'El fantasma ganó esta vez. ¡Buen intento!') : (win?'¡Victoria!':tie?'Empate':'Derrota'))+'</h3>'+
+      '<h3 style="justify-content:center;color:'+(win?'var(--amber)':tie?'var(--cyan)':'var(--rose)')+'">'+(isGhost ? (win?'¡Superaste al fantasma!':tie?'Empate con el fantasma':'El fantasma ganó esta vez. ¡Buen intento!') : (win?'¡Victoria!':tie?'Empate':'Esta vez ganó el rival'))+'</h3>'+
       '<p class="tiny dim">'+cfg.emoji+' '+cfg.name+'</p>'+
       '<div class="vs"><div class="sc"><b style="color:var(--mint)">'+arena.myScore+'</b><small>TÚ</small></div>'+
         '<div class="mid">vs</div>'+
@@ -3560,12 +3576,22 @@ function sandboxWorkerMain() {
     }
     try { lock(self.navigator, 'sendBeacon'); } catch (e) {}
     let nlog = 0;
+    const pReplace = String.prototype.replace;
+    // Réplica visible de los valores que JSON borra o convierte en null: NaN, ±Infinity, undefined
+    const rep = (k, v) => {
+      if (typeof v === 'number' && v !== v) return '@@CQ@@NaN';
+      if (v === Infinity) return '@@CQ@@Infinity';
+      if (v === -Infinity) return '@@CQ@@-Infinity';
+      if (v === undefined) return '@@CQ@@undefined';
+      if (typeof v === 'function' || typeof v === 'symbol') return '@@CQ@@[' + typeof v + ']';
+      return v;
+    };
     const ser = (a) => {
       try {
         if (typeof a === 'string') return pSlice.call(a, 0, 200);
         if (typeof a === 'function' || typeof a === 'symbol') return '[' + typeof a + ']';
-        const s = pStr(a);
-        return pSlice.call(s === undefined ? pStrOf(a) : s, 0, 200);
+        const s = pStr(a, rep);
+        return pSlice.call(s === undefined ? pStrOf(a) : pReplace.call(s, /"@@CQ@@([^"]*)"/g, '$1'), 0, 200);
       } catch (e) { return '[?]'; }
     };
     const log = function () {
@@ -3596,7 +3622,7 @@ function sandboxWorkerMain() {
       const fns = (0, eval)(src);
       for (let i = 0; i < d.calls.length; i++) {
         if (thunks[i] === null) { out.results.push({ err: 'llamada inválida (sintaxis)' }); continue; }
-        try { out.results.push({ got: norm(fns[i]()) }); }
+        try { const v = fns[i](); out.results.push({ got: norm(v), txt: typeof v === 'string' ? pSlice.call(pStr(v), 0, 200) : ser(v) }); }
         catch (e) { out.results.push({ err: pSlice.call(pStrOf((e && e.message) || e), 0, 200) }); }
       }
     } catch (e) {
@@ -3645,7 +3671,9 @@ function runJS(code, opts) {
             try { got = JSON.parse(JSON.stringify(r.got === undefined ? null : r.got)); } catch (e) { got = null; }
             try { pass = JSON.stringify(got) === JSON.stringify(t.want); } catch (e) {}
           }
-          results.push({ name: String(t.name), pass, got, want: t.want, hidden: !!t.hidden });
+          const res = { name: String(t.name), pass, got, want: t.want, hidden: !!t.hidden };
+          if (typeof r.txt === 'string') res.gotText = r.txt.slice(0, 200);
+          results.push(res);
         });
       }
       finish({ ok: !!o.ok, timedOut: false, error: o.error == null ? null : String(o.error).slice(0, 300), logs: logs.slice(), results });
@@ -3808,7 +3836,7 @@ function mountEditor(host, opts) {
   function onKeyDown(ev) {
     if (ev.isComposing) return;
     if (ev.key === 'Shift' || ev.key === 'Control' || ev.key === 'Alt' || ev.key === 'Meta') return;
-    if (ev.key === 'Escape') { escaped = true; return; }
+    if (ev.key === 'Escape') { escaped = true; ev.stopPropagation(); return; }
     if (ev.key === 'Tab') {
       if (escaped || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       ev.preventDefault();
@@ -3946,8 +3974,10 @@ function addTrack(key, meta){
 /* Actividades de lectura: example, predict, trace */
 (function(){
 const KEYS = ['A','B','C','D','E','F'];
-const optsHTML = (opts, disabled) => '<div class="opts">' + opts.map((o,i) =>
-  '<button class="opt" data-i="'+i+'"'+(disabled?' disabled':'')+'><span class="k">'+KEYS[i]+'</span><span class="txt">'+esc(o)+'</span></button>').join('') + '</div>';
+// order: permutación de índices originales (data-i conserva el índice del código fuente; la letra sigue la posición visible)
+const optsHTML = (opts, disabled, order) => '<div class="opts">' + (order || opts.map((_,i) => i)).map((i,pos) =>
+  '<button class="opt" data-i="'+i+'"'+(disabled?' disabled':'')+'><span class="k">'+KEYS[pos]+'</span><span class="txt">'+esc(opts[i])+'</span></button>').join('') + '</div>';
+const optByIndex = (opts, i) => opts.find(o => +o.dataset.i === i);
 const contBtn = () => '<div class="row act-actions" style="margin-top:14px"><button class="btn btn-primary btn-block" id="actContinue">Continuar →</button></div>';
 
 registerBeat('example', (beat, {body, done}) => {
@@ -3964,7 +3994,7 @@ registerBeat('example', (beat, {body, done}) => {
     '<div class="ex-code">' + beat.lines.map((l,i) =>
       '<button type="button" class="ex-line'+(faded.has(i)?' ex-faded':'')+'" data-i="'+i+'"><span class="ex-src">'+esc(l)+'</span>'+(faded.has(i)?'<span class="ex-note ex-ask">🤔 Completa tú: ¿qué hace esta línea?</span>':'')+'</button>'+
         (faded.has(i)?'<button type="button" class="btn btn-sm ex-try" data-i="'+i+'">Intentar explicar</button>':'')).join('') + '</div>' +
-    '<h3 class="q-stem">'+esc(beat.check.q)+'</h3>' + optsHTML(beat.check.opts, true) +
+    '<h3 class="q-stem">'+esc(beat.check.q)+'</h3>' + optsHTML(beat.check.opts, true, permOrder(beat.check.opts.length)) +
     '<div class="fb" id="actFb"></div><div id="actEnd"></div>';
   const prog = body.querySelector('.ex-prog');
   const opts = Array.from(body.querySelectorAll('.opt'));
@@ -4004,7 +4034,7 @@ registerBeat('example', (beat, {body, done}) => {
     opts.forEach(o => { o.disabled = true; });
     const ok = +b.dataset.i === beat.check.correct;
     if (ok) { b.classList.add('good'); done({ok:true, firstTry:true, selfExplained}); return; }
-    b.classList.add('bad'); opts[beat.check.correct].classList.add('good');
+    b.classList.add('bad'); const rt = optByIndex(opts, beat.check.correct); if (rt) rt.classList.add('good');
     const fb = body.querySelector('#actFb');
     fb.className = 'fb show bad';
     fb.innerHTML = '<b>✗ No es esa.</b> La correcta está marcada en verde.';
@@ -4016,7 +4046,7 @@ registerBeat('example', (beat, {body, done}) => {
 registerBeat('predict', (beat, {body, done}) => {
   body.innerHTML =
     '<h3 class="q-stem">¿Qué muestra?</h3><div class="q-code">'+esc(beat.code)+'</div>' +
-    optsHTML(beat.opts) + '<div class="fb" id="actFb"></div><div id="actEnd"></div>';
+    optsHTML(beat.opts, false, permOrder(beat.opts.length)) + '<div class="fb" id="actFb"></div><div id="actEnd"></div>';
   let answered = false;
   body.querySelector('.opts').addEventListener('click', async e => {
     const b = e.target.closest('.opt');
@@ -4026,18 +4056,22 @@ registerBeat('predict', (beat, {body, done}) => {
     opts.forEach(o => { o.disabled = true; });
     const ok = +b.dataset.i === beat.correct;
     b.classList.add(ok ? 'good' : 'bad');
-    if (!ok && opts[beat.correct]) opts[beat.correct].classList.add('good');
+    const rt = optByIndex(opts, beat.correct); if (!ok && rt) rt.classList.add('good');
+    // Solo se ejecuta JS real; Python, SQL y los ejemplos no ejecutables muestran la salida esperada.
+    const runnable = beat.track !== 'py' && beat.track !== 'data' && beat.jsCode !== false;
     let real;
-    try {
-      const r = await runJS(beat.code);
-      real = r.ok ? (r.logs.join('\n') || '(sin salida)') : 'Error: ' + (r.error || 'desconocido');
-    } catch (err) { real = 'Error: ' + String((err && err.message) || err); }
+    if (runnable) {
+      try {
+        const r = await runJS(beat.code);
+        real = r.ok ? (r.logs.join('\n') || '(sin salida)') : 'Error: ' + (r.error || 'desconocido');
+      } catch (err) { real = 'Error: ' + String((err && err.message) || err); }
+    } else real = beat.opts[beat.correct];
     const fb = body.querySelector('#actFb');
     fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
     fb.innerHTML = (ok ? '<b>✓ ¡Correcto!</b>' : '<b>✗ No es esa.</b> La correcta está marcada en verde.') +
       (beat.why ? '<div class="why">'+esc(beat.why)+'</div>' : '');
     const end = body.querySelector('#actEnd');
-    end.innerHTML = '<div class="act-real"><b>Salida real:</b><pre>'+esc(real)+'</pre></div>' + contBtn();
+    end.innerHTML = '<div class="act-real"><b>'+(runnable ? 'Salida real:' : 'Salida esperada:')+'</b><pre>'+esc(real)+'</pre></div>' + contBtn();
     end.querySelector('#actContinue').onclick = () => done(ok ? {ok:true, firstTry:true} : {ok:false, firstTry:false});
   });
 });
@@ -4216,7 +4250,10 @@ registerBeat('parsons', (beat, {body, done}) => {
     for (let i=0; i<sol.length; i++) {
       const it = items[sol[i].id], exp = beat.lines[i];
       if (it.dis) { bad = i; reason = 'dis'; break; }
-      if (!exp || it.t !== exp.t) { bad = i; reason = 'text'; break; }
+      // línea con grupo: vale cualquier orden de las líneas del mismo grupo (declaraciones independientes)
+      const own = beat.lines[sol[i].id];
+      const sameGroup = exp && exp.group != null && own && own.group === exp.group;
+      if (!exp || (it.t !== exp.t && !sameGroup)) { bad = i; reason = 'text'; break; }
       if (sol[i].indent !== exp.indent) { bad = i; reason = 'indent'; break; }
     }
     if (bad < 0 && sol.length < n) { bad = sol.length - 1; reason = 'missing'; }
@@ -4250,6 +4287,7 @@ const norm = s => String(s).replace(/\s+/g,'').toLowerCase();
 
 registerBeat('bug', (beat, {body, done}) => {
   let misses = 0, stage = 'line', finished = false;
+  const fixOrder = permOrder(beat.fixes.length);
   body.innerHTML =
     '<h3 class="q-stem">'+esc(beat.goal||'Encuentra el bug')+'</h3>' +
     '<p class="dim" id="bugHelp">Toca la línea que tiene el error.</p>' +
@@ -4276,7 +4314,7 @@ registerBeat('bug', (beat, {body, done}) => {
     setMsg('', '');
     msg.className = 'fb';
     fixesEl.innerHTML = '<div class="bug-fixes" role="group" aria-label="Correcciones">' +
-      beat.fixes.map((f,k) => '<button type="button" class="btn bug-fix" data-k="'+k+'">'+esc(f)+'</button>').join('') + '</div>';
+      fixOrder.map(k => '<button type="button" class="btn bug-fix" data-k="'+k+'">'+esc(beat.fixes[k])+'</button>').join('') + '</div>';
     const first = fixesEl.querySelector('.bug-fix'); if (first) first.focus();
   });
   fixesEl.addEventListener('click', e => {
@@ -4302,7 +4340,7 @@ registerBeat('bug', (beat, {body, done}) => {
 registerBeat('fill', (beat, {body, done}) => {
   const parts = String(beat.template).split('___');
   const nb = parts.length - 1;
-  let attempts = 0, hinted = false, finished = false, busy = false;
+  let attempts = 0, fails = 0, hinted = false, finished = false, busy = false;
   let html = '<pre class="fill-code" aria-label="Código con huecos">';
   for (let i=0; i<parts.length; i++) {
     html += esc(parts[i]);
@@ -4314,7 +4352,7 @@ registerBeat('fill', (beat, {body, done}) => {
     '<h3 class="q-stem">'+esc(beat.goal||'Completa el código')+'</h3>' + html +
     '<div class="fb" id="fillMsg" role="status" aria-live="polite"></div>' +
     '<div class="row act-actions" style="margin-top:12px;gap:8px;flex-wrap:wrap">'+hints+
-    '<button class="btn btn-primary btn-block" id="fillCheck" type="button">Comprobar</button></div>';
+    '<button class="btn btn-primary btn-block" id="fillCheck" type="button">Comprobar</button></div><div id="fillEnd"></div>';
   const msg = body.querySelector('#fillMsg'), btn = body.querySelector('#fillCheck');
   const inputs = [...body.querySelectorAll('.fill-in')];
   const setMsg = (cls, h) => { msg.className = 'fb show' + (cls ? ' '+cls : ''); msg.innerHTML = h; };
@@ -4343,6 +4381,7 @@ registerBeat('fill', (beat, {body, done}) => {
     }
     busy = true; btn.disabled = true;
     attempts++;
+    let failed = true;
     try {
       const wrong = vals.map((v,i) => {
         const acc = (beat.blanks[i] && beat.blanks[i].accept) || [];
@@ -4366,11 +4405,12 @@ registerBeat('fill', (beat, {body, done}) => {
         const failed = r.results.filter(x => !x.pass);
         if (failed.length) {
           const f = failed[0];
-          setMsg('bad', '✗ La prueba <code>'+esc(f.name)+'</code> falla: esperaba <code>'+esc(JSON.stringify(f.want))+'</code> y obtuve <code>'+esc(JSON.stringify(f.got))+'</code>.');
+          setMsg('bad', '✗ La prueba <code>'+esc(f.name)+'</code> falla: esperaba <code>'+esc(JSON.stringify(f.want))+'</code> y obtuve <code>'+esc(f.gotText!==undefined?f.gotText:JSON.stringify(f.got))+'</code>.');
           tutorNote(code, null, r.results);
           return;
         }
       }
+      failed = false;
       finished = true;
       inputs.forEach(x => { x.classList.add('good'); x.disabled = true; });
       body.querySelectorAll('button').forEach(b => { b.disabled = true; });
@@ -4378,9 +4418,29 @@ registerBeat('fill', (beat, {body, done}) => {
       done({ok:true, firstTry: attempts === 1, hintsUsed: hinted});
     } finally {
       busy = false;
+      if (failed && !finished) { fails++; offerSolution(); }
       if (!finished) btn.disabled = false;
     }
   };
+
+  /* Tras 3 comprobaciones fallidas: se puede ver la solución y seguir (cuenta como no resuelto, sin castigo). */
+  function offerSolution(){
+    const end = body.querySelector('#fillEnd');
+    if (finished || fails < 3 || !end || end.querySelector('#fillSol')) return;
+    end.innerHTML = '<div class="row act-actions" style="margin-top:10px"><button type="button" class="btn" id="fillSol">Ver solución</button></div>';
+    end.querySelector('#fillSol').onclick = () => {
+      let sol = parts[0];
+      for (let i=0; i<nb; i++) sol += String((beat.blanks[i] && beat.blanks[i].accept && beat.blanks[i].accept[0]) || '') + parts[i+1];
+      finished = true;
+      inputs.forEach(x => { x.disabled = true; });
+      btn.disabled = true;
+      setMsg('', '<b>Solución</b><pre class="code-sol">'+esc(sol)+'</pre>');
+      end.innerHTML = '<div class="row act-actions" style="margin-top:14px"><button class="btn btn-primary btn-block" id="actContinue" type="button">Continuar →</button></div>';
+      const c = end.querySelector('#actContinue');
+      c.onclick = () => { c.disabled = true; done({ok:false, firstTry:false, hintsUsed:hinted}); };
+      c.focus();
+    };
+  }
 });
 })();
 /* Misiones de código (code) y web (webcode) con escalera de pistas */
@@ -4555,7 +4615,7 @@ registerBeat('code', (beat, {body, done}) => {
       else {
         bad++;
         html += hidden ? '<li class="code-bad">✗ Falló un caso oculto</li>'
-          : '<li class="code-bad">✗ ' + esc(x.name) + ': esperado <code>' + esc(JSON.stringify(x.want)) + '</code>, obtenido <code>' + esc(typeof x.got === 'string' && /^Error: /.test(x.got) ? x.got : JSON.stringify(x.got)) + '</code></li>';
+          : '<li class="code-bad">✗ ' + esc(x.name) + ': esperado <code>' + esc(JSON.stringify(x.want)) + '</code>, obtenido <code>' + esc(typeof x.got === 'string' && /^Error: /.test(x.got) ? x.got : (x.gotText !== undefined ? x.gotText : JSON.stringify(x.got))) + '</code></li>';
       }
     });
     res.innerHTML = '<ul class="code-list">' + html + '</ul>';
@@ -5265,7 +5325,7 @@ registerBeat('boss', (beat, ctx) => {
       const ok = !!(r && r.ok);
       cqrFromBeat(act, ok, false);
       if(ok){ hp = Math.max(0, hp - dmg); flash('hit', '¡Golpe! -' + dmg + ' de vida al jefe'); }
-      else { hearts = Math.max(0, hearts - 1); flash('hurt', 'Fallaste: pierdes un corazón'); }
+      else { hearts = Math.max(0, hearts - 1); flash('hurt', 'Se escapó un corazón'); }
       ri++; paint(); nextRound();
     }};
     try { BEAT_TYPES[act.type](Object.assign({}, act), child); }
@@ -5652,7 +5712,13 @@ function verifyHito(n){
   cqrState().hitos[n]=true; return true;
 }
 function bossDoneFor(track){
-  return LEVELS.some(l=>l.boss && l.track===track && (state.progress[l.id]||{}).done);
+  return LEVELS.some(l=>{
+    if(!(l.boss && l.track===track)) return false;
+    const p=state.progress[l.id]||{};
+    if(!p.done) return false;
+    if(p.bossWon===undefined && (p.stars||0)>=1) p.bossWon=true;   // migración: saves previos con estrellas = victoria
+    return p.bossWon===true;
+  });
 }
 function projectClean(id){ const p=state.projects&&state.projects[id]; return !!(p&&p.done&&p.clean!==false); }
 /* 100: los dos proyectos del laboratorio (web + juego) completados limpios (el código pasó los tests).
@@ -7049,7 +7115,8 @@ function interleavedReview(n){
   const itemOf = id => ACTIVITIES[id] || ALL_QUESTIONS.find(q => q.id === id);
   // 0) tarjetas SM-2 ya vistas y vencidas: las más atrasadas primero
   Object.keys(sm2).forEach(id => {
-    const c = sm2[id], it = c && c.due <= today && c.last ? itemOf(id) : null;
+    const c = sm2[id], it0 = c && c.due <= today && c.last ? itemOf(id) : null;
+    const it = it0 && !(typeof NO_REVIEW_TYPES!=='undefined' && NO_REVIEW_TYPES[it0.type]) ? it0 : null;
     if(it) push(it, 0, -dayGap(c.due, today));
   });
   // 1) conceptos con evidencia: menor dominio x frescura (más olvidado) primero
@@ -7066,13 +7133,10 @@ function interleavedReview(n){
   });
   concepts.sort((a, b) => a.score - b.score);
   concepts.forEach(({cid, score}) => {
-    const list = byC[cid].filter(it => !used[it.id]);
+    const list = byC[cid].filter(it => !used[it.id] && sm2[it.id] && sm2[it.id].last);
     if(list.length) push(list[Math.floor(Math.random() * list.length)], 1, score);
   });
-  // 2) tarjetas nuevas pendientes (nunca vistas)
-  shuffle(Object.keys(sm2).filter(id => sm2[id] && sm2[id].due <= today && !sm2[id].last)).forEach(id => {
-    const it = itemOf(id); if(it) push(it, 2, 0);
-  });
+  // Las tarjetas nunca vistas no se piden aquí: el repaso solo recupera lo que ya se practicó, en su orden.
   cands.sort((a, b) => a.tier - b.tier || a.key - b.key);
   const tracks = new Set(cands.map(c => c.track));
   const cap = tracks.size >= 2 ? Math.ceil(n / 2) : n;
@@ -7824,7 +7888,7 @@ addActivities([
   why:'Python no suma texto con número: da TypeError. Con a = 5 (número) la suma vale 8.'},
  {id:'n7-pyv-fill',type:'fill',track:'py',goal:'Convierte lo que escribe el usuario a número',
   template:J('edad = ___(input("Edad: "))','print("Tienes", ___, "años")'),
-  blanks:[{accept:['int'],hint:'Convierte texto a número entero.'},{accept:['edad'],hint:'Muestra la variable que guardaste.'}]},
+  blanks:[{accept:['int','float'],hint:'Convierte texto a número entero.'},{accept:['edad'],hint:'Muestra la variable que guardaste.'}]},
 
  /* ===== py · condicionales ===== */
  {id:'n7-pyc-ex',type:'example',track:'py',title:'if, elif y else',
@@ -7879,7 +7943,7 @@ addActivities([
  {id:'n7-pyli-tr',type:'trace',track:'py',lines:['l = [1, 2]','l.append(3)','n = len(l)','m = l[0] + l[2]'],vars:['n','m'],
   steps:[{__line:0},{__line:1},{n:'3',__line:2},{m:'4',__line:3}]},
  {id:'n7-pyli-pz',type:'parsons',track:'py',goal:'Suma los elementos de una lista',hint:'El acumulador empieza en 0 antes del bucle.',
-  lines:[{t:'nums = [2, 4, 6]',indent:0},{t:'total = 0',indent:0},{t:'for n in nums:',indent:0},{t:'total += n',indent:1},{t:'print(total)',indent:0}],
+  lines:[{t:'nums = [2, 4, 6]',indent:0,group:1},{t:'total = 0',indent:0,group:1},{t:'for n in nums:',indent:0},{t:'total += n',indent:1},{t:'print(total)',indent:0}],
   distractors:['total = nums']},
  {id:'n7-pyli-bug',type:'bug',track:'py',goal:'Debe mostrar el último color',
   lines:['colores = ["rojo", "verde", "azul"]','print(colores[3])'],bugLine:1,
@@ -9073,7 +9137,7 @@ addQuestions([
  T('n7-world-q11','world','Un bucle while se repite…',['Mientras su condición sea verdadera','Solo una vez','Exactamente diez veces','Hasta que Bit se canse'],3,'while (condición) { … } vuelve a empezar mientras la condición siga siendo true.'),
  T('n7-world-q12','world','while (!en_meta()) avanzar();  La condición !en_meta() significa…',['Mientras Bit NO esté en la meta','Mientras Bit esté en la meta','Nunca','Siempre'],0,'El ! niega: en_meta() dice si Bit está en la meta y !en_meta() lo contrario.'),
  T('n7-world-q13','world','Un while cuya condición nunca deja de ser verdadera es un…',['Bucle infinito','Bucle for','Condicional','Parámetro'],2,'Un bucle infinito no termina nunca. En Mundo vivo el robot se detiene al pasar el límite de pasos.'),
- Qa('n7-world-q14','world',J('let n = 10;','while (n > 4) {','  n -= 3;','}','console.log(n);'),['7','1','4','10'],2,'n pasa de 10 a 7 y a 4; con 4 la condición n > 4 ya es falsa y el bucle termina.'),
+ Qa('n7-world-q14','world',J('let n = 10;','while (n > 4) {','  n -= 3;','}','console.log(n);'),['4','7','1','10'],2,'n pasa de 10 a 7 y a 4; con 4 la condición n > 4 ya es falsa y el bucle termina.'),
  T('n7-world-q15','world','hay_pared() devuelve…',['true si hay un muro (o el borde del mapa) justo delante','El número de muros del mapa','La posición de Bit','Siempre false'],0,'Es un sensor: mira la casilla de enfrente y responde true o false.'),
  T('n7-world-q16','world','if (hay_pared()) { girar_der(); } else { avanzar(); }  Si hay muro delante, Bit…',['Gira a la derecha','Avanza','Recoge una gema','No hace nada'],1,'La condición es verdadera, así que se ejecuta el bloque del if y no el del else.'),
  T('n7-world-q17','world','Un if sirve para…',['Tomar una decisión según una condición','Repetir órdenes','Crear imágenes','Terminar siempre el programa'],0,'if (condición) { … } ejecuta su bloque solo cuando la condición es verdadera.'),
@@ -9094,7 +9158,7 @@ addQuestions([
  Qa('n7-lab-q07','lab',J('const nombre = "Ana";','console.log("Hola, " + nombre + "!");'),['Hola, Ana!','Hola, nombre!','"Hola, Ana!"','Error'],2,'El + une textos: se usa el valor de la variable, no su nombre.'),
  Qa('n7-lab-q08','lab','console.log("Hola amigo".toLowerCase().includes("hola"));',['true','false','Hola','Error'],3,'toLowerCase() da "hola amigo", y ese texto sí incluye "hola".'),
  T('n7-lab-q09','lab','En un bot de respuestas, ¿para qué se usa toLowerCase() sobre el mensaje?',['Para comparar sin importar mayúsculas o minúsculas','Para borrar el mensaje','Para duplicar el mensaje','Para contar las letras'],0,'Así "HOLA", "Hola" y "hola" se tratan igual.'),
- Qa('n7-lab-q10','lab','console.log(Number("abc"));',['0','NaN','abc','Error'],1,'"abc" no es un número: Number lo convierte en NaN ("Not a Number").'),
+ Qa('n7-lab-q10','lab','console.log(Number("abc"));',['NaN','0','abc','Error'],1,'"abc" no es un número: Number lo convierte en NaN ("Not a Number").'),
  T('n7-lab-q11','lab','Validar la entrada de un usuario consiste en…',['Comprobar que tiene el formato esperado antes de usarla','Pedirle su contraseña','Ponerla siempre en mayúsculas','Guardarla sin mirarla'],2,'Un adivina-el-número debe rechazar "abc", 0 o 101 antes de compararlos con el secreto.'),
  Qa('n7-lab-q12','lab',J('const a = [1, 2, 3];','const b = [...a, 4];','console.log(a.length + " " + b.length);'),['3 4','3 3','4 4','Error'],0,'El spread crea un array nuevo: a se queda con 3 elementos y b tiene 4.'),
  Qa('n7-lab-q13','lab','console.log([1, 2, 3, 4].filter(n => n % 2 === 0).join(","));',['2,4','1,3','2','4'],1,'filter se queda con los elementos que cumplen la condición: los pares 2 y 4.'),
@@ -9522,7 +9586,7 @@ addActivities([].concat(
   {id:'v8-a-var-tr',type:'trace',lines:['let precio = 10;','let desc = 2;','let final = precio - desc;','precio = final * 2;'],vars:['precio','desc','final'],
    steps:[{precio:'10'},{desc:'2'},{final:'8'},{precio:'16'}]},
   {id:'v8-a-var-pz',type:'parsons',goal:'Calcula e imprime el área de un rectángulo',hint:'Primero los datos, luego el cálculo, al final el console.log.',
-   lines:[{t:'let ancho = 4;',indent:0},{t:'let alto = 3;',indent:0},{t:'let area = ancho * alto;',indent:0},{t:'console.log(area);',indent:0}],
+   lines:[{t:'let ancho = 4;',indent:0,group:1},{t:'let alto = 3;',indent:0,group:1},{t:'let area = ancho * alto;',indent:0},{t:'console.log(area);',indent:0}],
    distractors:['let area = ancho + alto;']},
   {id:'v8-a-var-bug',type:'bug',goal:'Debe mostrar 1',
    lines:['const contador = 0;','contador = contador + 1;','console.log(contador);'],bugLine:0,
@@ -9582,7 +9646,7 @@ addActivities([].concat(
   {id:'v8-a-ops-p1',type:'predict',code:'console.log(17 % 5, 2 ** 4);',opts:['2 8','2 16','3 16','2 24'],correct:1,why:'17 = 5·3 + 2, así que el resto es 2. 2 ** 4 son 16.'},
   {id:'v8-a-ops-p2',type:'predict',code:'console.log(2 + 3 * 4, (2 + 3) * 4);',opts:['20 20','14 14','14 20','20 14'],correct:2,why:'La multiplicación va antes que la suma. Los paréntesis cambian el orden.'},
   {id:'v8-a-ops-pz',type:'parsons',goal:'Calcula el perímetro de un rectángulo',hint:'Suma los dos lados y multiplica por 2.',
-   lines:[{t:'let ancho = 5;',indent:0},{t:'let alto = 2;',indent:0},{t:'let perimetro = 2 * (ancho + alto);',indent:0},{t:'console.log(perimetro);',indent:0}],
+   lines:[{t:'let ancho = 5;',indent:0,group:1},{t:'let alto = 2;',indent:0,group:1},{t:'let perimetro = 2 * (ancho + alto);',indent:0},{t:'console.log(perimetro);',indent:0}],
    distractors:['let perimetro = 2 * ancho + alto;']},
   {id:'v8-a-ops-bug',type:'bug',goal:'Debe mostrar 8 (la media de 6 y 10)',
    lines:['let a = 6;','let b = 10;','let media = a + b / 2;','console.log(media);'],bugLine:2,
@@ -9803,7 +9867,7 @@ addActivities([].concat(
   {id:'v8-a-boo-tr',type:'trace',lines:['let a = true;','let b = false;','let c = a && b;','let d = a || b;'],vars:['a','b','c','d'],
    steps:[{a:'true'},{b:'false'},{c:'false'},{d:'true'}]},
   {id:'v8-a-boo-pz',type:'parsons',goal:'Decide si puede conducir (mayor de edad y con carnet)',hint:'Las dos condiciones se unen con &&.',
-   lines:[{t:'let edad = 20;',indent:0},{t:'let carnet = true;',indent:0},{t:'let puede = edad >= 18 && carnet;',indent:0},{t:'console.log(puede);',indent:0}],
+   lines:[{t:'let edad = 20;',indent:0,group:1},{t:'let carnet = true;',indent:0,group:1},{t:'let puede = edad >= 18 && carnet;',indent:0},{t:'console.log(puede);',indent:0}],
    distractors:['let puede = edad >= 18 || carnet;']},
   {id:'v8-a-boo-bug',type:'bug',goal:'Solo debe entrar quien es socio Y hay aforo',
    lines:['let socio = true;','let aforo = false;','if (socio || aforo) {','  console.log("entra");','}'],bugLine:2,
@@ -9867,7 +9931,7 @@ addActivities([].concat(
   {id:'v8-a-alg-tr',type:'trace',lines:['let max = 3;','let n = 8;','if (n > max) max = n;','n = 2;','if (n > max) max = n;'],vars:['max','n'],
    steps:[{max:'3'},{n:'8'},{max:'8'},{n:'2'},{max:'8'}]},
   {id:'v8-a-alg-pz',type:'parsons',goal:'Intercambia el valor de dos variables',hint:'Guarda uno en una variable auxiliar antes de pisarlo.',
-   lines:[{t:'let a = 1;',indent:0},{t:'let b = 2;',indent:0},{t:'let aux = a;',indent:0},{t:'a = b;',indent:0},{t:'b = aux;',indent:0}],
+   lines:[{t:'let a = 1;',indent:0,group:1},{t:'let b = 2;',indent:0,group:1},{t:'let aux = a;',indent:0},{t:'a = b;',indent:0},{t:'b = aux;',indent:0}],
    distractors:['b = a;']},
   {id:'v8-a-alg-bug',type:'bug',goal:'Debe contar los números positivos',
    lines:['function contarPositivos(arr) {','  let c = 0;','  for (const n of arr) {','    if (n < 0) c++;','  }','  return c;','}'],bugLine:3,
@@ -10589,7 +10653,7 @@ addQuestions([].concat(
   {id:'v8-c-q-ler1',code:'"TypeError: x is not a function" significa que…',isText:true,opts:['Intentas llamar con () algo que no es una función','x no está definida','Falta un punto y coma','El bucle es infinito'],ans:0,exp:'Si x no existiera sería ReferenceError. Aquí existe, pero su valor no es una función.'},
   {id:'v8-c-q-ler2',code:'En un error, ¿qué indica  app.js:12:5 ?',isText:true,opts:['Archivo app.js, línea 12, columna 5','Versión 12.5 del archivo','Error número 12, gravedad 5','Doce errores en app.js'],ans:0,exp:'La pila de errores indica archivo:línea:columna. Empieza por la primera línea de la pila.'}]),
  DQ(C.clg,[
-  {id:'v8-c-q-clg1',code:'console.log("a", 1, true)  imprime…',opts:['a 1 true','"a",1,true','a1true','[a, 1, true]'],ans:0,exp:'Con varios argumentos console.log los muestra separados por espacios.'},
+  {id:'v8-c-q-clg1',isText:true,code:'console.log("a", 1, true)  imprime…',opts:['a 1 true','"a",1,true','a1true','[a, 1, true]'],ans:0,exp:'Con varios argumentos console.log los muestra separados por espacios.'},
   {id:'v8-c-q-clg2',code:J('const o = {a: 1};','console.log("o = " + o);'),opts:['o = [object Object]','o = {a: 1}','o = 1','Error'],ans:0,exp:'Al concatenar con texto el objeto se convierte en "[object Object]". Mejor console.log("o =", o).'}]),
  DQ(C.dep,[
   {id:'v8-c-q-dep1',code:'¿Qué hace un breakpoint (punto de interrupción)?',isText:true,opts:['Pausa la ejecución en esa línea para inspeccionar variables','Borra la línea','Salta al final del programa','Imprime la línea en consola'],ans:0,exp:'Con el programa en pausa puedes ver el valor de cada variable y avanzar paso a paso.'}])
@@ -12066,7 +12130,7 @@ addActivities([].concat(
    fixes:['    return n * n','    print(n * n)','    return n'],correctFix:0,
    why:'Calcular n * n no basta: sin return la función devuelve None. Con print mostraría 16 y luego None.'},
   PF('v8-e-pyfn-f1','Define y usa una función',J('___ doble(n):','    ___ n * 2','print(doble(21))'),[B(['def'],'Palabra que define funciones.'),B(['return'],'Entrega el resultado.')]),
-  PF('v8-e-pyfn-f2','Un parámetro con valor por defecto',J('def saludar(nombre=___):','    return "Hola, " ___ nombre','print(saludar())'),[B(['"mundo"',"'mundo'"],'Un texto: "mundo".'),B(['+'],'Une los textos.')])
+  PF('v8-e-pyfn-f2','Un parámetro con valor por defecto',J('def saludar(nombre=___):','    return "Hola, " ___ nombre','print(saludar())'),[B(['"mundo"',"'mundo'",'"amigo"',"'amigo'",'"todos"',"'todos'",'"amiga"',"'amiga'",'"gente"',"'gente'"],'Un texto entre comillas, por ejemplo "mundo".'),B(['+'],'Une los textos.')])
  ]),
  /* ===== C: listas, dicts, tuplas y sets ===== */
  P(C.lis,[

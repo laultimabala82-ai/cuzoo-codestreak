@@ -22,6 +22,9 @@ const SEED = () => {
     out[t] = Array.from(byTrack[t]).slice(0, 4);
     out[t].forEach(c => { state.concepts[c] = { rec: 0.6, prod: 0.3, stab: 4, last }; });
   });
+  // Las tarjetas solo se repasan tras la primera exposición: las de los conceptos sembrados ya se vieron.
+  const seeded = new Set([].concat(...Object.values(out)));
+  items.forEach(({ q, c }) => { if (seeded.has(c) && state.sm2[q.id]) state.sm2[q.id].last = last; });
   return out;
 };
 const trackOf = b => (b.q && b.q.track) || b.track;
@@ -57,7 +60,7 @@ test('el ejemplo oculta k pasos segun el dominio', T, () => withApp(async ({ pag
   assert.strictEqual(await page.locator('#rBody .ex-line.ex-faded:not(.shown)').count(), 1);
   await page.locator('#rBody .ex-try').nth(0).click();
   assert.ok(!(await page.locator('#rBody .opts .opt').first().isDisabled()));
-  await page.locator('#rBody .opts .opt').nth(0).click();
+  await page.locator('#rBody .opts .opt[data-i="0"]').click();
   const r = await page.evaluate(() => runner.results[0]);
   assert.strictEqual(r.ok, true);
 }));

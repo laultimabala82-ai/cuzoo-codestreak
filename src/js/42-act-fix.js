@@ -4,6 +4,7 @@ const norm = s => String(s).replace(/\s+/g,'').toLowerCase();
 
 registerBeat('bug', (beat, {body, done}) => {
   let misses = 0, stage = 'line', finished = false;
+  const fixOrder = permOrder(beat.fixes.length);
   body.innerHTML =
     '<h3 class="q-stem">'+esc(beat.goal||'Encuentra el bug')+'</h3>' +
     '<p class="dim" id="bugHelp">Toca la línea que tiene el error.</p>' +
@@ -30,7 +31,7 @@ registerBeat('bug', (beat, {body, done}) => {
     setMsg('', '');
     msg.className = 'fb';
     fixesEl.innerHTML = '<div class="bug-fixes" role="group" aria-label="Correcciones">' +
-      beat.fixes.map((f,k) => '<button type="button" class="btn bug-fix" data-k="'+k+'">'+esc(f)+'</button>').join('') + '</div>';
+      fixOrder.map(k => '<button type="button" class="btn bug-fix" data-k="'+k+'">'+esc(beat.fixes[k])+'</button>').join('') + '</div>';
     const first = fixesEl.querySelector('.bug-fix'); if (first) first.focus();
   });
   fixesEl.addEventListener('click', e => {
@@ -56,7 +57,7 @@ registerBeat('bug', (beat, {body, done}) => {
 registerBeat('fill', (beat, {body, done}) => {
   const parts = String(beat.template).split('___');
   const nb = parts.length - 1;
-  let attempts = 0, hinted = false, finished = false, busy = false;
+  let attempts = 0, fails = 0, hinted = false, finished = false, busy = false;
   let html = '<pre class="fill-code" aria-label="Código con huecos">';
   for (let i=0; i<parts.length; i++) {
     html += esc(parts[i]);
@@ -68,7 +69,7 @@ registerBeat('fill', (beat, {body, done}) => {
     '<h3 class="q-stem">'+esc(beat.goal||'Completa el código')+'</h3>' + html +
     '<div class="fb" id="fillMsg" role="status" aria-live="polite"></div>' +
     '<div class="row act-actions" style="margin-top:12px;gap:8px;flex-wrap:wrap">'+hints+
-    '<button class="btn btn-primary btn-block" id="fillCheck" type="button">Comprobar</button></div>';
+    '<button class="btn btn-primary btn-block" id="fillCheck" type="button">Comprobar</button></div><div id="fillEnd"></div>';
   const msg = body.querySelector('#fillMsg'), btn = body.querySelector('#fillCheck');
   const inputs = [...body.querySelectorAll('.fill-in')];
   const setMsg = (cls, h) => { msg.className = 'fb show' + (cls ? ' '+cls : ''); msg.innerHTML = h; };
@@ -97,6 +98,7 @@ registerBeat('fill', (beat, {body, done}) => {
     }
     busy = true; btn.disabled = true;
     attempts++;
+    let failed = true;
     try {
       const wrong = vals.map((v,i) => {
         const acc = (beat.blanks[i] && beat.blanks[i].accept) || [];
@@ -120,11 +122,12 @@ registerBeat('fill', (beat, {body, done}) => {
         const failed = r.results.filter(x => !x.pass);
         if (failed.length) {
           const f = failed[0];
-          setMsg('bad', '✗ La prueba <code>'+esc(f.name)+'</code> falla: esperaba <code>'+esc(JSON.stringify(f.want))+'</code> y obtuve <code>'+esc(JSON.stringify(f.got))+'</code>.');
+          setMsg('bad', '✗ La prueba <code>'+esc(f.name)+'</code> falla: esperaba <code>'+esc(JSON.stringify(f.want))+'</code> y obtuve <code>'+esc(f.gotText!==undefined?f.gotText:JSON.stringify(f.got))+'</code>.');
           tutorNote(code, null, r.results);
           return;
         }
       }
+      failed = false;
       finished = true;
       inputs.forEach(x => { x.classList.add('good'); x.disabled = true; });
       body.querySelectorAll('button').forEach(b => { b.disabled = true; });
@@ -132,8 +135,28 @@ registerBeat('fill', (beat, {body, done}) => {
       done({ok:true, firstTry: attempts === 1, hintsUsed: hinted});
     } finally {
       busy = false;
+      if (failed && !finished) { fails++; offerSolution(); }
       if (!finished) btn.disabled = false;
     }
   };
+
+  /* Tras 3 comprobaciones fallidas: se puede ver la solución y seguir (cuenta como no resuelto, sin castigo). */
+  function offerSolution(){
+    const end = body.querySelector('#fillEnd');
+    if (finished || fails < 3 || !end || end.querySelector('#fillSol')) return;
+    end.innerHTML = '<div class="row act-actions" style="margin-top:10px"><button type="button" class="btn" id="fillSol">Ver solución</button></div>';
+    end.querySelector('#fillSol').onclick = () => {
+      let sol = parts[0];
+      for (let i=0; i<nb; i++) sol += String((beat.blanks[i] && beat.blanks[i].accept && beat.blanks[i].accept[0]) || '') + parts[i+1];
+      finished = true;
+      inputs.forEach(x => { x.disabled = true; });
+      btn.disabled = true;
+      setMsg('', '<b>Solución</b><pre class="code-sol">'+esc(sol)+'</pre>');
+      end.innerHTML = '<div class="row act-actions" style="margin-top:14px"><button class="btn btn-primary btn-block" id="actContinue" type="button">Continuar →</button></div>';
+      const c = end.querySelector('#actContinue');
+      c.onclick = () => { c.disabled = true; done({ok:false, firstTry:false, hintsUsed:hinted}); };
+      c.focus();
+    };
+  }
 });
 })();

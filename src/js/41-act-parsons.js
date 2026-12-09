@@ -103,7 +103,10 @@ registerBeat('parsons', (beat, {body, done}) => {
     for (let i=0; i<sol.length; i++) {
       const it = items[sol[i].id], exp = beat.lines[i];
       if (it.dis) { bad = i; reason = 'dis'; break; }
-      if (!exp || it.t !== exp.t) { bad = i; reason = 'text'; break; }
+      // línea con grupo: vale cualquier orden de las líneas del mismo grupo (declaraciones independientes)
+      const own = beat.lines[sol[i].id];
+      const sameGroup = exp && exp.group != null && own && own.group === exp.group;
+      if (!exp || (it.t !== exp.t && !sameGroup)) { bad = i; reason = 'text'; break; }
       if (sol[i].indent !== exp.indent) { bad = i; reason = 'indent'; break; }
     }
     if (bad < 0 && sol.length < n) { bad = sol.length - 1; reason = 'missing'; }

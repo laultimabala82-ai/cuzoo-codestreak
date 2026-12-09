@@ -78,7 +78,7 @@ registerBeat('boss', (beat, ctx) => {
       const ok = !!(r && r.ok);
       cqrFromBeat(act, ok, false);
       if(ok){ hp = Math.max(0, hp - dmg); flash('hit', '¡Golpe! -' + dmg + ' de vida al jefe'); }
-      else { hearts = Math.max(0, hearts - 1); flash('hurt', 'Fallaste: pierdes un corazón'); }
+      else { hearts = Math.max(0, hearts - 1); flash('hurt', 'Se escapó un corazón'); }
       ri++; paint(); nextRound();
     }};
     try { BEAT_TYPES[act.type](Object.assign({}, act), child); }

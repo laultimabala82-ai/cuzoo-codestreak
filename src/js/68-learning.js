@@ -40,7 +40,8 @@ function interleavedReview(n){
   const itemOf = id => ACTIVITIES[id] || ALL_QUESTIONS.find(q => q.id === id);
   // 0) tarjetas SM-2 ya vistas y vencidas: las más atrasadas primero
   Object.keys(sm2).forEach(id => {
-    const c = sm2[id], it = c && c.due <= today && c.last ? itemOf(id) : null;
+    const c = sm2[id], it0 = c && c.due <= today && c.last ? itemOf(id) : null;
+    const it = it0 && !(typeof NO_REVIEW_TYPES!=='undefined' && NO_REVIEW_TYPES[it0.type]) ? it0 : null;
     if(it) push(it, 0, -dayGap(c.due, today));
   });
   // 1) conceptos con evidencia: menor dominio x frescura (más olvidado) primero
@@ -57,13 +58,10 @@ function interleavedReview(n){
   });
   concepts.sort((a, b) => a.score - b.score);
   concepts.forEach(({cid, score}) => {
-    const list = byC[cid].filter(it => !used[it.id]);
+    const list = byC[cid].filter(it => !used[it.id] && sm2[it.id] && sm2[it.id].last);
     if(list.length) push(list[Math.floor(Math.random() * list.length)], 1, score);
   });
-  // 2) tarjetas nuevas pendientes (nunca vistas)
-  shuffle(Object.keys(sm2).filter(id => sm2[id] && sm2[id].due <= today && !sm2[id].last)).forEach(id => {
-    const it = itemOf(id); if(it) push(it, 2, 0);
-  });
+  // Las tarjetas nunca vistas no se piden aquí: el repaso solo recupera lo que ya se practicó, en su orden.
   cands.sort((a, b) => a.tier - b.tier || a.key - b.key);
   const tracks = new Set(cands.map(c => c.track));
   const cap = tracks.size >= 2 ? Math.ceil(n / 2) : n;
