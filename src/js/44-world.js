@@ -112,7 +112,7 @@ function worldPaint(body, def, s, gl){
     c.innerHTML = h;
   });
 }
-const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
+const reduced = () => { try { if(state.settings && state.settings.motion) return true; return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
 
 registerBeat('world', (beat, {body, done}) => {
   const def = cleanDef(beat.def || {});

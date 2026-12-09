@@ -7,7 +7,7 @@ const CHEST_RATE = 0.5;     // probabilidad de que un nodo completado suelte cof
 const CHEST_MAX_DAY = 12;   // maximo de cofres por dia; despues rollChest() devuelve null
 const CHEST_PITY_AT = 3;    // tras 3 nodos sin cofre, el siguiente es al menos medium
 const CHEST_TABLE = {small:{xp:10,gems:0}, medium:{xp:25,gems:1}, big:{xp:60,gems:3}};
-const BREAK_MS = 50*60000;
+const BREAK_SEC = 50*60;   // segundos ACTIVOS (visible y con actividad), no tiempo de reloj
 
 /* 3 fallos seguidos bajan 1; 4 aciertos a la primera seguidos suben 1. Contadores persistidos. */
 function adaptRung(track, ok, firstTry){
@@ -95,9 +95,9 @@ function breakReminder(){
   const now = Date.now();
   if(_breakEl || document.hidden) return;
   if(!state.sessionStart) state.sessionStart = now;
-  if(now-state.sessionStart < BREAK_MS) return;
-  if(state.lastBreakAt && now-state.lastBreakAt < BREAK_MS) return;
-  state.lastBreakAt = now; save();
+  if(sessionActiveSec < BREAK_SEC) return;
+  if(lastBreakActiveSec!=null && sessionActiveSec-lastBreakActiveSec < BREAK_SEC) return;
+  lastBreakActiveSec = sessionActiveSec; state.lastBreakAt = now; save();
   _breakFocus = document.activeElement;
   const d = document.createElement('div');
   d.id = 'breakSheet'; d.className = 'overlay on break-sheet';
@@ -119,7 +119,7 @@ let _engTimer = null, _engLast = 0;
 function engagementTick(){
   const now = Date.now();
   /* Si el temporizador estuvo parado mucho (pagina suspendida), la sesion empieza de nuevo. */
-  if(_engLast && now-_engLast > 10*60000) state.sessionStart = now;
+  if(_engLast && now-_engLast > 10*60000) resetSession();
   _engLast = now;
   if(state.todayDate !== todayStr()){ rollover(); renderAll(); }
   breakReminder();
@@ -127,6 +127,6 @@ function engagementTick(){
 }
 function startEngagement(){
   if(_engTimer) clearInterval(_engTimer);
-  state.sessionStart = Date.now(); _engLast = Date.now();
+  resetSession(); _engLast = Date.now();
   _engTimer = setInterval(engagementTick, 30000);
 }

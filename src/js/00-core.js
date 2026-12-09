@@ -8,9 +8,20 @@ const PREV = 'codequest_v6';
 const LEGACY = 'codestreak_v4';
 
 /* Acceso a localStorage que nunca lanza (modo privado, cuota llena, bloqueado). */
+let storageWarned = false;
 const safeStorage = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
-  set(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+  set(k,v){
+    try{ localStorage.setItem(k,v); return true; }
+    catch(e){
+      /* Cuota llena o modo privado: se avisa una sola vez, sin culpas y con una salida (exportar). */
+      if(!storageWarned && typeof toast==='function' && typeof document!=='undefined' && document.getElementById('toasts')){
+        storageWarned = true;
+        try{ toast('No se puede guardar en este navegador. Tu progreso sigue contigo: usa Ajustes > Exportar para guardarlo en un archivo.','info',7000); }catch(e2){}
+      }
+      return false;
+    }
+  }
 };
 
 const TRACKS = {
@@ -69,50 +80,148 @@ function freshState(){
 }
 let state = freshState();
 
-function save(){ safeStorage.set(APP, JSON.stringify(state)); }
+/* ---- Saneado de datos guardados o importados (comparten ruta: load()) ---- */
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const isBadKey = k => k==='__proto__' || k==='constructor' || k==='prototype';
+const isDateStr = v => typeof v==='string' && DATE_RE.test(v);
+const dateOrNull = v => isDateStr(v) ? v : null;
+const numOr = (v,d) => { const n = (typeof v==='number'||typeof v==='string') && v!=='' ? +v : NaN; return Number.isFinite(n) ? n : (d||0); };
+const isObj = v => !!v && typeof v==='object' && !Array.isArray(v);
+/* Copia profunda sin __proto__/constructor/prototype (JSON.parse los crea como claves propias). */
+function stripBadKeys(v, depth){
+  depth = depth||0;
+  if(depth>24) return null;
+  if(Array.isArray(v)) return v.map(x=>stripBadKeys(x,depth+1));
+  if(v && typeof v==='object'){
+    const o = {};
+    Object.keys(v).forEach(k=>{ if(!isBadKey(k)) o[k] = stripBadKeys(v[k],depth+1); });
+    return o;
+  }
+  return v;
+}
+function numMap(m, dateKeys){
+  const o = {};
+  if(!isObj(m)) return o;
+  Object.keys(m).forEach(k=>{ if(dateKeys && !isDateStr(k)) return; o[k] = Math.max(0, numOr(m[k],0)); });
+  return o;
+}
+function cqSanitize(raw){
+  const s = stripBadKeys(raw);
+  if(!isObj(s)) return null;
+  ['xp','gems','shields','streak','todaySeconds','goalSeconds','totalQuizzes','totalCorrect','levelsDone','bossesDone','codeCount','drillsToday','arenaCount','arenaWins','chestPity','sessionStart','lastBreakAt','momentum','rev'].forEach(k=>{
+    if(k in s) s[k] = Math.max(0, numOr(s[k],0));
+  });
+  ['createdAt','lastSeen'].forEach(k=>{ if(k in s) s[k] = numOr(s[k], Date.now()); });
+  ['todayDate','lastActiveDate','codeDate','drillsDate','arenaDay'].forEach(k=>{ if(k in s) s[k] = dateOrNull(s[k]); });
+  if('skills' in s) s.skills = numMap(s.skills);
+  if('history' in s) s.history = numMap(s.history, true);
+  if('xpLog' in s) s.xpLog = numMap(s.xpLog, true);
+  if('rung' in s) s.rung = numMap(s.rung);
+  if('rungStreak' in s) s.rungStreak = numMap(s.rungStreak);
+  if('counts' in s) s.counts = numMap(s.counts);
+  if(isObj(s.lastPractice)){ const o={}; Object.keys(s.lastPractice).forEach(k=>{ o[k]=dateOrNull(s.lastPractice[k]); }); s.lastPractice=o; } else if('lastPractice' in s) delete s.lastPractice;
+  if(isObj(s.log)){
+    const o = {};
+    Object.keys(s.log).forEach(k=>{
+      if(k==='mini' || k==='storySeen') o[k] = isObj(s.log[k]) ? s.log[k] : {};
+      else if(isDateStr(k)) o[k] = String(s.log[k]).slice(0,500);
+    });
+    s.log = o;
+  } else if('log' in s) delete s.log;
+  if(isObj(s.sm2)){
+    const o = {};
+    Object.keys(s.sm2).forEach(k=>{
+      const c = s.sm2[k]; if(!isObj(c)) return;
+      o[k] = {ef:Math.max(1.3,numOr(c.ef,2.5)), interval:Math.max(0,numOr(c.interval,0)), reps:Math.max(0,numOr(c.reps,0)), due:isDateStr(c.due)?c.due:todayStr(), last:dateOrNull(c.last), lapses:Math.max(0,numOr(c.lapses,0))};
+    });
+    s.sm2 = o;
+  } else if('sm2' in s) delete s.sm2;
+  if('badges' in s) s.badges = Array.isArray(s.badges) ? s.badges.filter(b=>typeof b==='string').slice(0,200) : [];
+  if('checkpoints' in s){
+    s.checkpoints = (Array.isArray(s.checkpoints)?s.checkpoints:[]).filter(isObj).map(c=>({date:isDateStr(c.date)?c.date:todayStr(), quality:numOr(c.quality), funcionalidad:numOr(c.funcionalidad), understanding:numOr(c.understanding), notes:typeof c.notes==='string'?c.notes.slice(0,500):''}));
+  }
+  if('examScores' in s) s.examScores = (Array.isArray(s.examScores)?s.examScores:[]).map(x=>isObj(x)?x:numOr(x));
+  return s;
+}
+
+/* ---- Varias pestañas: cada guardado sube una revisión; gana la más nueva ---- */
+const REV_KEY = APP+'_rev';
+const storedRev = () => Math.max(0, +safeStorage.get(REV_KEY)||0);
+function persistState(){
+  if(safeStorage.set(APP, JSON.stringify(state))) safeStorage.set(REV_KEY, String(state.rev||0));
+}
+function save(){
+  const sr = storedRev();
+  if(sr > (state.rev||0) && window.__cqLoaded) adoptStored();   // otra pestaña guardó antes: no la pisamos con datos viejos
+  state.rev = Math.max(state.rev||0, sr) + 1;
+  persistState();
+}
+/* Guardado "de cortesía" (ocultar/cerrar): solo escribe si esta pestaña no está por detrás. */
+function saveIfCurrent(){
+  if(storedRev() > (state.rev||0)) return;
+  persistState();
+}
+/* Recarga el estado guardado si es más nuevo que el de esta pestaña. Devuelve true si cambió. */
+function adoptStored(){
+  if(storedRev() <= (state.rev||0)) return false;
+  const fresh = freshState();
+  Object.keys(state).forEach(k=>{ delete state[k]; });
+  Object.assign(state, fresh);
+  load();
+  return true;
+}
+function parseSaved(raw){
+  try{ const o = JSON.parse(raw); return isObj(o) ? o : null; }catch(e){ return null; }
+}
 function load(){
-  let raw = safeStorage.get(APP), fromPrev=false;
-  if(!raw){ raw = safeStorage.get(PREV); fromPrev = !!raw; }
-  if(raw){
+  let saved = null, fromPrev = false, corrupt = false;
+  const rawV7 = safeStorage.get(APP);
+  if(rawV7){
+    saved = parseSaved(rawV7);
+    if(!saved){ corrupt = true; safeStorage.set(APP+'_corrupt', rawV7); }   // copia de rescate: nunca se pierde el original
+  }
+  if(!saved){
+    const rawPrev = safeStorage.get(PREV);
+    if(rawPrev){ saved = parseSaved(rawPrev); fromPrev = !!saved; }
+  }
+  if(saved){
     try{
-      const saved = JSON.parse(raw);
-      if(saved && typeof saved==='object' && !Array.isArray(saved)){
-        const base = freshState();
-        Object.assign(state, base, saved);
-        // Objetos anidados nuevos: completar lo que falte sin pisar lo guardado.
-        state.bonus = Object.assign(base.bonus, saved.bonus&&typeof saved.bonus==='object'?saved.bonus:{});
-        state.rungStreak = Object.assign(base.rungStreak, saved.rungStreak&&typeof saved.rungStreak==='object'?saved.rungStreak:{});
-        state.rung = Object.assign(base.rung, saved.rung&&typeof saved.rung==='object'?saved.rung:{});
-        ['projects','worldProgress'].forEach(k=>{ if(!state[k]||typeof state[k]!=='object') state[k]={}; });
-        if(typeof cqrState==='function') cqrState(); else { if(!state.cqr||typeof state.cqr!=='object') state.cqr={peak:0,hitos:{}}; if(!state.concepts||typeof state.concepts!=='object') state.concepts={}; }
-        if(typeof squadState==='function') squadState(); else if(!state.squad||typeof state.squad!=='object'||Array.isArray(state.squad)) state.squad={code:null,name:'',ghosts:[],friends:[],league:{},lastRun:null};
-        if(typeof habitState==='function') habitState(); else if(!state.habit||typeof state.habit!=='object'||Array.isArray(state.habit)) state.habit={plan:null,pledge:null,remind:false,lastWelcome:null};
-        if(typeof metricsState==='function') metricsState(); else if(!state.metrics||typeof state.metrics!=='object'||Array.isArray(state.metrics)) state.metrics={sessions:{},signals:{},suggested:{},cqr:{}};
-        state.schema = 7;
-        if(fromPrev) save();
-      }
+      saved = cqSanitize(saved) || {};
+      const base = freshState();
+      Object.assign(state, base, saved);
+      // Objetos anidados nuevos: completar lo que falte sin pisar lo guardado.
+      state.bonus = Object.assign(base.bonus, saved.bonus&&typeof saved.bonus==='object'?saved.bonus:{});
+      state.rungStreak = Object.assign(base.rungStreak, saved.rungStreak&&typeof saved.rungStreak==='object'?saved.rungStreak:{});
+      state.rung = Object.assign(base.rung, saved.rung&&typeof saved.rung==='object'?saved.rung:{});
+      ['projects','worldProgress'].forEach(k=>{ if(!state[k]||typeof state[k]!=='object') state[k]={}; });
+      if(typeof cqrState==='function') cqrState(); else { if(!state.cqr||typeof state.cqr!=='object') state.cqr={peak:0,hitos:{}}; if(!state.concepts||typeof state.concepts!=='object') state.concepts={}; }
+      if(typeof squadState==='function') squadState(); else if(!state.squad||typeof state.squad!=='object'||Array.isArray(state.squad)) state.squad={code:null,name:'',ghosts:[],friends:[],league:{},lastRun:null};
+      if(typeof habitState==='function') habitState(); else if(!state.habit||typeof state.habit!=='object'||Array.isArray(state.habit)) state.habit={plan:null,pledge:null,remind:false,lastWelcome:null};
+      if(typeof metricsState==='function') metricsState(); else if(!state.metrics||typeof state.metrics!=='object'||Array.isArray(state.metrics)) state.metrics={sessions:{},signals:{},suggested:{},cqr:{}};
+      state.schema = 7;
+      if(fromPrev||corrupt) save();
     }catch(e){ state = freshState(); }
   } else {
     // Migración: el progreso del CodeStreak v5 (clave codestreak_v4) no se pierde.
     const legacy = safeStorage.get(LEGACY);
     if(legacy){
       try{
-        const old = JSON.parse(legacy);
-        state.xp = old.xp||0;
-        state.todaySeconds = old.todaySeconds||0;
-        state.history = old.history||{};
-        state.xpLog = old.xpLog||{};
-        state.log = old.log||{};
-        state.sm2 = old.sm2||{};
-        state.totalQuizzes = old.totalQuizzes||0;
-        state.totalCorrect = old.totalCorrect||0;
-        state.checkpoints = old.checkpoints||[];
-        state.examScores = old.examScores||[];
-        state.streak = old.streakFull||0;
-        state.lastActiveDate = old.lastFullDate||null;
-        if(old.skills){ state.skills.js=old.skills.js||0; state.skills.py=old.skills.python||0; state.skills.css=old.skills.css||0; state.skills.core=old.skills.general||0; }
-        if(old.lastPractice){ state.lastPractice.js=old.lastPractice.js||null; state.lastPractice.py=old.lastPractice.python||null; state.lastPractice.css=old.lastPractice.css||null; state.lastPractice.core=old.lastPractice.general||null; }
-        state.goalSeconds = old.settings&&old.settings.goalSeconds||3600;
+        const old = parseSaved(legacy) || {};
+        state.xp = numOr(old.xp);
+        state.todaySeconds = numOr(old.todaySeconds);
+        state.history = numMap(old.history, true);
+        state.xpLog = numMap(old.xpLog, true);
+        const lg = cqSanitize({log:old.log||{}}); state.log = lg&&lg.log||{};
+        state.sm2 = (cqSanitize({sm2:old.sm2||{}})||{}).sm2||{};
+        state.totalQuizzes = numOr(old.totalQuizzes);
+        state.totalCorrect = numOr(old.totalCorrect);
+        state.checkpoints = (cqSanitize({checkpoints:old.checkpoints})||{}).checkpoints||[];
+        state.examScores = (cqSanitize({examScores:old.examScores})||{}).examScores||[];
+        state.streak = numOr(old.streakFull);
+        state.lastActiveDate = dateOrNull(old.lastFullDate);
+        if(isObj(old.skills)){ state.skills.js=numOr(old.skills.js); state.skills.py=numOr(old.skills.python); state.skills.css=numOr(old.skills.css); state.skills.core=numOr(old.skills.general); }
+        if(isObj(old.lastPractice)){ state.lastPractice.js=dateOrNull(old.lastPractice.js); state.lastPractice.py=dateOrNull(old.lastPractice.python); state.lastPractice.css=dateOrNull(old.lastPractice.css); state.lastPractice.core=dateOrNull(old.lastPractice.general); }
+        state.goalSeconds = old.settings&&numOr(old.settings.goalSeconds)||3600;
         state.settings.goalSeconds = state.goalSeconds;
         state.migratedFrom = LEGACY;
         save();
@@ -143,6 +252,7 @@ function load(){
 function rollover(){
   const t = todayStr();
   if(state.todayDate === t) return;
+  if(state.todayDate && t < state.todayDate) return;   // reloj atrasado (viaje, ajuste): no se reinicia el día ni se repite la racha
   const prev = state.todayDate;
   if(prev){
     const gap = dayGap(prev, t);
@@ -156,6 +266,7 @@ function rollover(){
   state.todayDate = t;
   state.todaySeconds = 0;
   state.goalHit = false;
+  for(let i=0;i<4;i++) delete state['_m'+i];   // los hitos de minutos se reinician cada día
   state.blocks = {date:null,count:0,workSec:0};
   state.bonus = {date:null,open:false,chests:0,xpEarned:0};
   state.presenceToday = false;
@@ -357,6 +468,9 @@ function overallFreshness(){
 
 /* ---------------- Contador pasivo ---------------- */
 let running=false, lastTick=Date.now(), lastAct=Date.now(), tickInt=null;
+/* Segundos ACTIVOS de la sesión (pestaña visible y con actividad del usuario): base del descanso de 50 min y de la guarda de agotamiento. */
+let sessionActiveSec=0, lastBreakActiveSec=null;
+function resetSession(){ sessionActiveSec=0; lastBreakActiveSec=null; state.sessionStart=Date.now(); }
 function startTicker(){
   if(tickInt) clearInterval(tickInt);
   lastTick=Date.now(); lastAct=Date.now();
@@ -373,7 +487,8 @@ function tick(){
   const onBreak = typeof blockOnBreak==='function' && blockOnBreak();
   const active = state.settings.timer && !document.hidden && !onBreak && (now-lastAct)<60000;
   if(active!==running){ running=active; renderTimer(); }
-  if(!active){ save(); return; }
+  if(!active) return;   // inactiva u oculta: no se guarda (no pisa a otra pestaña)
+  sessionActiveSec += dt;
   creditSeconds(dt);
 }
 /* Suma segundos de trabajo al total del dia (todas las sesiones/bloques del dia se acumulan aqui). */
@@ -406,14 +521,30 @@ let lastMove=0;
 addEventListener('mousemove', ()=>{
   const n=Date.now(); if(n-lastMove<1000) return; lastMove=n; lastAct=n;
 }, {passive:true, capture:true});
-document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(); else { lastTick=Date.now(); lastAct=Date.now(); } });
-addEventListener('pagehide', save);
-addEventListener('beforeunload', save);
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden) saveIfCurrent();
+  else { lastTick=Date.now(); lastAct=Date.now(); syncFromOtherTab(true); }
+});
+addEventListener('pagehide', saveIfCurrent);
+addEventListener('beforeunload', saveIfCurrent);
+/* Otra pestaña guardó: se adopta su estado (gana el más nuevo) y se repinta sin interrumpir una actividad. */
+function syncFromOtherTab(full){
+  if(typeof window==='undefined' || !window.__cqLoaded) return;
+  if(!adoptStored()) return;
+  try{
+    if(typeof applyTheme==='function') applyTheme();
+    if(typeof applyMotion==='function') applyMotion();
+    renderHUD();
+    const busy = $('#overlay').classList.contains('on') || document.querySelector('[data-ay]');
+    if(full && !busy && typeof renderAll==='function') renderAll();
+  }catch(e){}
+}
+addEventListener('storage', e=>{ if(e.key===REV_KEY || e.key===APP) syncFromOtherTab(!document.hidden); });
 
 /* ---------------- Confirmación sin bloquear la pantalla ---------------- */
 function askYesNo(title, text, yesLabel, onYes){
   const d=document.createElement('div');
-  d.className='overlay on'; d.style.zIndex='160'; d.dataset.ay='1';
+  d.className='overlay on'; d.style.zIndex='200'; d.dataset.ay='1';
   d.innerHTML='<div class="sheet" style="max-width:440px">'+
     '<h3>'+title+'</h3><p class="tiny dim" style="margin-bottom:16px;line-height:1.6">'+text+'</p>'+
     '<div class="row-actions"><button class="btn btn-ghost" id="ayNo">Cancelar</button>'+
@@ -427,6 +558,7 @@ function askYesNo(title, text, yesLabel, onYes){
 /* ---------------- Router ---------------- */
 let currentView='map';
 function go(view){
+  if(currentView==='arena' && view!=='arena' && typeof arenaAbort==='function') arenaAbort();
   currentView=view;
   $$('.view').forEach(v=>v.classList.remove('on'));
   const el=$('#view-'+view);

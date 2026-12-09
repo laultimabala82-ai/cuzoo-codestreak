@@ -2,6 +2,7 @@
 <html lang="es" data-theme="dark">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self' blob:; frame-src blob: data: about:; manifest-src 'self'; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07070f">
 <meta name="description" content="CodeQuest V7 — Aprende a programar jugando: misiones de código, minijuegos, Mundo vivo y tu nivel CQR 1–1000. Funciona sin conexión.">
@@ -742,6 +743,8 @@ button.chip{min-width:44px;min-height:44px;justify-content:center}
 .ex-ask{color:var(--t-warn,#e6b450)}
 .ex-try{margin:4px 0 8px}
 .lab-portfolio{padding:0 var(--sp-3,12px)}
+
+.q-detail{margin:0 0 var(--sp-3);line-height:1.5;font-size:var(--fs-md)}
 .wd-grid{display:grid;gap:3px;margin:10px auto;max-width:min(100%,360px)}
 .wd-cell{aspect-ratio:1;min-height:44px;display:flex;align-items:center;justify-content:center;position:relative;border-radius:8px;background:var(--surface-2,#1a1f2e);border:1px solid var(--line-2,#334);font-size:22px}
 .wd-cell.wall{background:#3a3f55;border-color:#555b78}
@@ -1198,9 +1201,20 @@ const PREV = 'codequest_v6';
 const LEGACY = 'codestreak_v4';
 
 /* Acceso a localStorage que nunca lanza (modo privado, cuota llena, bloqueado). */
+let storageWarned = false;
 const safeStorage = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
-  set(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+  set(k,v){
+    try{ localStorage.setItem(k,v); return true; }
+    catch(e){
+      /* Cuota llena o modo privado: se avisa una sola vez, sin culpas y con una salida (exportar). */
+      if(!storageWarned && typeof toast==='function' && typeof document!=='undefined' && document.getElementById('toasts')){
+        storageWarned = true;
+        try{ toast('No se puede guardar en este navegador. Tu progreso sigue contigo: usa Ajustes > Exportar para guardarlo en un archivo.','info',7000); }catch(e2){}
+      }
+      return false;
+    }
+  }
 };
 
 const TRACKS = {
@@ -1259,50 +1273,148 @@ function freshState(){
 }
 let state = freshState();
 
-function save(){ safeStorage.set(APP, JSON.stringify(state)); }
+/* ---- Saneado de datos guardados o importados (comparten ruta: load()) ---- */
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const isBadKey = k => k==='__proto__' || k==='constructor' || k==='prototype';
+const isDateStr = v => typeof v==='string' && DATE_RE.test(v);
+const dateOrNull = v => isDateStr(v) ? v : null;
+const numOr = (v,d) => { const n = (typeof v==='number'||typeof v==='string') && v!=='' ? +v : NaN; return Number.isFinite(n) ? n : (d||0); };
+const isObj = v => !!v && typeof v==='object' && !Array.isArray(v);
+/* Copia profunda sin __proto__/constructor/prototype (JSON.parse los crea como claves propias). */
+function stripBadKeys(v, depth){
+  depth = depth||0;
+  if(depth>24) return null;
+  if(Array.isArray(v)) return v.map(x=>stripBadKeys(x,depth+1));
+  if(v && typeof v==='object'){
+    const o = {};
+    Object.keys(v).forEach(k=>{ if(!isBadKey(k)) o[k] = stripBadKeys(v[k],depth+1); });
+    return o;
+  }
+  return v;
+}
+function numMap(m, dateKeys){
+  const o = {};
+  if(!isObj(m)) return o;
+  Object.keys(m).forEach(k=>{ if(dateKeys && !isDateStr(k)) return; o[k] = Math.max(0, numOr(m[k],0)); });
+  return o;
+}
+function cqSanitize(raw){
+  const s = stripBadKeys(raw);
+  if(!isObj(s)) return null;
+  ['xp','gems','shields','streak','todaySeconds','goalSeconds','totalQuizzes','totalCorrect','levelsDone','bossesDone','codeCount','drillsToday','arenaCount','arenaWins','chestPity','sessionStart','lastBreakAt','momentum','rev'].forEach(k=>{
+    if(k in s) s[k] = Math.max(0, numOr(s[k],0));
+  });
+  ['createdAt','lastSeen'].forEach(k=>{ if(k in s) s[k] = numOr(s[k], Date.now()); });
+  ['todayDate','lastActiveDate','codeDate','drillsDate','arenaDay'].forEach(k=>{ if(k in s) s[k] = dateOrNull(s[k]); });
+  if('skills' in s) s.skills = numMap(s.skills);
+  if('history' in s) s.history = numMap(s.history, true);
+  if('xpLog' in s) s.xpLog = numMap(s.xpLog, true);
+  if('rung' in s) s.rung = numMap(s.rung);
+  if('rungStreak' in s) s.rungStreak = numMap(s.rungStreak);
+  if('counts' in s) s.counts = numMap(s.counts);
+  if(isObj(s.lastPractice)){ const o={}; Object.keys(s.lastPractice).forEach(k=>{ o[k]=dateOrNull(s.lastPractice[k]); }); s.lastPractice=o; } else if('lastPractice' in s) delete s.lastPractice;
+  if(isObj(s.log)){
+    const o = {};
+    Object.keys(s.log).forEach(k=>{
+      if(k==='mini' || k==='storySeen') o[k] = isObj(s.log[k]) ? s.log[k] : {};
+      else if(isDateStr(k)) o[k] = String(s.log[k]).slice(0,500);
+    });
+    s.log = o;
+  } else if('log' in s) delete s.log;
+  if(isObj(s.sm2)){
+    const o = {};
+    Object.keys(s.sm2).forEach(k=>{
+      const c = s.sm2[k]; if(!isObj(c)) return;
+      o[k] = {ef:Math.max(1.3,numOr(c.ef,2.5)), interval:Math.max(0,numOr(c.interval,0)), reps:Math.max(0,numOr(c.reps,0)), due:isDateStr(c.due)?c.due:todayStr(), last:dateOrNull(c.last), lapses:Math.max(0,numOr(c.lapses,0))};
+    });
+    s.sm2 = o;
+  } else if('sm2' in s) delete s.sm2;
+  if('badges' in s) s.badges = Array.isArray(s.badges) ? s.badges.filter(b=>typeof b==='string').slice(0,200) : [];
+  if('checkpoints' in s){
+    s.checkpoints = (Array.isArray(s.checkpoints)?s.checkpoints:[]).filter(isObj).map(c=>({date:isDateStr(c.date)?c.date:todayStr(), quality:numOr(c.quality), funcionalidad:numOr(c.funcionalidad), understanding:numOr(c.understanding), notes:typeof c.notes==='string'?c.notes.slice(0,500):''}));
+  }
+  if('examScores' in s) s.examScores = (Array.isArray(s.examScores)?s.examScores:[]).map(x=>isObj(x)?x:numOr(x));
+  return s;
+}
+
+/* ---- Varias pestañas: cada guardado sube una revisión; gana la más nueva ---- */
+const REV_KEY = APP+'_rev';
+const storedRev = () => Math.max(0, +safeStorage.get(REV_KEY)||0);
+function persistState(){
+  if(safeStorage.set(APP, JSON.stringify(state))) safeStorage.set(REV_KEY, String(state.rev||0));
+}
+function save(){
+  const sr = storedRev();
+  if(sr > (state.rev||0) && window.__cqLoaded) adoptStored();   // otra pestaña guardó antes: no la pisamos con datos viejos
+  state.rev = Math.max(state.rev||0, sr) + 1;
+  persistState();
+}
+/* Guardado "de cortesía" (ocultar/cerrar): solo escribe si esta pestaña no está por detrás. */
+function saveIfCurrent(){
+  if(storedRev() > (state.rev||0)) return;
+  persistState();
+}
+/* Recarga el estado guardado si es más nuevo que el de esta pestaña. Devuelve true si cambió. */
+function adoptStored(){
+  if(storedRev() <= (state.rev||0)) return false;
+  const fresh = freshState();
+  Object.keys(state).forEach(k=>{ delete state[k]; });
+  Object.assign(state, fresh);
+  load();
+  return true;
+}
+function parseSaved(raw){
+  try{ const o = JSON.parse(raw); return isObj(o) ? o : null; }catch(e){ return null; }
+}
 function load(){
-  let raw = safeStorage.get(APP), fromPrev=false;
-  if(!raw){ raw = safeStorage.get(PREV); fromPrev = !!raw; }
-  if(raw){
+  let saved = null, fromPrev = false, corrupt = false;
+  const rawV7 = safeStorage.get(APP);
+  if(rawV7){
+    saved = parseSaved(rawV7);
+    if(!saved){ corrupt = true; safeStorage.set(APP+'_corrupt', rawV7); }   // copia de rescate: nunca se pierde el original
+  }
+  if(!saved){
+    const rawPrev = safeStorage.get(PREV);
+    if(rawPrev){ saved = parseSaved(rawPrev); fromPrev = !!saved; }
+  }
+  if(saved){
     try{
-      const saved = JSON.parse(raw);
-      if(saved && typeof saved==='object' && !Array.isArray(saved)){
-        const base = freshState();
-        Object.assign(state, base, saved);
-        // Objetos anidados nuevos: completar lo que falte sin pisar lo guardado.
-        state.bonus = Object.assign(base.bonus, saved.bonus&&typeof saved.bonus==='object'?saved.bonus:{});
-        state.rungStreak = Object.assign(base.rungStreak, saved.rungStreak&&typeof saved.rungStreak==='object'?saved.rungStreak:{});
-        state.rung = Object.assign(base.rung, saved.rung&&typeof saved.rung==='object'?saved.rung:{});
-        ['projects','worldProgress'].forEach(k=>{ if(!state[k]||typeof state[k]!=='object') state[k]={}; });
-        if(typeof cqrState==='function') cqrState(); else { if(!state.cqr||typeof state.cqr!=='object') state.cqr={peak:0,hitos:{}}; if(!state.concepts||typeof state.concepts!=='object') state.concepts={}; }
-        if(typeof squadState==='function') squadState(); else if(!state.squad||typeof state.squad!=='object'||Array.isArray(state.squad)) state.squad={code:null,name:'',ghosts:[],friends:[],league:{},lastRun:null};
-        if(typeof habitState==='function') habitState(); else if(!state.habit||typeof state.habit!=='object'||Array.isArray(state.habit)) state.habit={plan:null,pledge:null,remind:false,lastWelcome:null};
-        if(typeof metricsState==='function') metricsState(); else if(!state.metrics||typeof state.metrics!=='object'||Array.isArray(state.metrics)) state.metrics={sessions:{},signals:{},suggested:{},cqr:{}};
-        state.schema = 7;
-        if(fromPrev) save();
-      }
+      saved = cqSanitize(saved) || {};
+      const base = freshState();
+      Object.assign(state, base, saved);
+      // Objetos anidados nuevos: completar lo que falte sin pisar lo guardado.
+      state.bonus = Object.assign(base.bonus, saved.bonus&&typeof saved.bonus==='object'?saved.bonus:{});
+      state.rungStreak = Object.assign(base.rungStreak, saved.rungStreak&&typeof saved.rungStreak==='object'?saved.rungStreak:{});
+      state.rung = Object.assign(base.rung, saved.rung&&typeof saved.rung==='object'?saved.rung:{});
+      ['projects','worldProgress'].forEach(k=>{ if(!state[k]||typeof state[k]!=='object') state[k]={}; });
+      if(typeof cqrState==='function') cqrState(); else { if(!state.cqr||typeof state.cqr!=='object') state.cqr={peak:0,hitos:{}}; if(!state.concepts||typeof state.concepts!=='object') state.concepts={}; }
+      if(typeof squadState==='function') squadState(); else if(!state.squad||typeof state.squad!=='object'||Array.isArray(state.squad)) state.squad={code:null,name:'',ghosts:[],friends:[],league:{},lastRun:null};
+      if(typeof habitState==='function') habitState(); else if(!state.habit||typeof state.habit!=='object'||Array.isArray(state.habit)) state.habit={plan:null,pledge:null,remind:false,lastWelcome:null};
+      if(typeof metricsState==='function') metricsState(); else if(!state.metrics||typeof state.metrics!=='object'||Array.isArray(state.metrics)) state.metrics={sessions:{},signals:{},suggested:{},cqr:{}};
+      state.schema = 7;
+      if(fromPrev||corrupt) save();
     }catch(e){ state = freshState(); }
   } else {
     // Migración: el progreso del CodeStreak v5 (clave codestreak_v4) no se pierde.
     const legacy = safeStorage.get(LEGACY);
     if(legacy){
       try{
-        const old = JSON.parse(legacy);
-        state.xp = old.xp||0;
-        state.todaySeconds = old.todaySeconds||0;
-        state.history = old.history||{};
-        state.xpLog = old.xpLog||{};
-        state.log = old.log||{};
-        state.sm2 = old.sm2||{};
-        state.totalQuizzes = old.totalQuizzes||0;
-        state.totalCorrect = old.totalCorrect||0;
-        state.checkpoints = old.checkpoints||[];
-        state.examScores = old.examScores||[];
-        state.streak = old.streakFull||0;
-        state.lastActiveDate = old.lastFullDate||null;
-        if(old.skills){ state.skills.js=old.skills.js||0; state.skills.py=old.skills.python||0; state.skills.css=old.skills.css||0; state.skills.core=old.skills.general||0; }
-        if(old.lastPractice){ state.lastPractice.js=old.lastPractice.js||null; state.lastPractice.py=old.lastPractice.python||null; state.lastPractice.css=old.lastPractice.css||null; state.lastPractice.core=old.lastPractice.general||null; }
-        state.goalSeconds = old.settings&&old.settings.goalSeconds||3600;
+        const old = parseSaved(legacy) || {};
+        state.xp = numOr(old.xp);
+        state.todaySeconds = numOr(old.todaySeconds);
+        state.history = numMap(old.history, true);
+        state.xpLog = numMap(old.xpLog, true);
+        const lg = cqSanitize({log:old.log||{}}); state.log = lg&&lg.log||{};
+        state.sm2 = (cqSanitize({sm2:old.sm2||{}})||{}).sm2||{};
+        state.totalQuizzes = numOr(old.totalQuizzes);
+        state.totalCorrect = numOr(old.totalCorrect);
+        state.checkpoints = (cqSanitize({checkpoints:old.checkpoints})||{}).checkpoints||[];
+        state.examScores = (cqSanitize({examScores:old.examScores})||{}).examScores||[];
+        state.streak = numOr(old.streakFull);
+        state.lastActiveDate = dateOrNull(old.lastFullDate);
+        if(isObj(old.skills)){ state.skills.js=numOr(old.skills.js); state.skills.py=numOr(old.skills.python); state.skills.css=numOr(old.skills.css); state.skills.core=numOr(old.skills.general); }
+        if(isObj(old.lastPractice)){ state.lastPractice.js=dateOrNull(old.lastPractice.js); state.lastPractice.py=dateOrNull(old.lastPractice.python); state.lastPractice.css=dateOrNull(old.lastPractice.css); state.lastPractice.core=dateOrNull(old.lastPractice.general); }
+        state.goalSeconds = old.settings&&numOr(old.settings.goalSeconds)||3600;
         state.settings.goalSeconds = state.goalSeconds;
         state.migratedFrom = LEGACY;
         save();
@@ -1333,6 +1445,7 @@ function load(){
 function rollover(){
   const t = todayStr();
   if(state.todayDate === t) return;
+  if(state.todayDate && t < state.todayDate) return;   // reloj atrasado (viaje, ajuste): no se reinicia el día ni se repite la racha
   const prev = state.todayDate;
   if(prev){
     const gap = dayGap(prev, t);
@@ -1346,6 +1459,7 @@ function rollover(){
   state.todayDate = t;
   state.todaySeconds = 0;
   state.goalHit = false;
+  for(let i=0;i<4;i++) delete state['_m'+i];   // los hitos de minutos se reinician cada día
   state.blocks = {date:null,count:0,workSec:0};
   state.bonus = {date:null,open:false,chests:0,xpEarned:0};
   state.presenceToday = false;
@@ -1547,6 +1661,9 @@ function overallFreshness(){
 
 /* ---------------- Contador pasivo ---------------- */
 let running=false, lastTick=Date.now(), lastAct=Date.now(), tickInt=null;
+/* Segundos ACTIVOS de la sesión (pestaña visible y con actividad del usuario): base del descanso de 50 min y de la guarda de agotamiento. */
+let sessionActiveSec=0, lastBreakActiveSec=null;
+function resetSession(){ sessionActiveSec=0; lastBreakActiveSec=null; state.sessionStart=Date.now(); }
 function startTicker(){
   if(tickInt) clearInterval(tickInt);
   lastTick=Date.now(); lastAct=Date.now();
@@ -1563,7 +1680,8 @@ function tick(){
   const onBreak = typeof blockOnBreak==='function' && blockOnBreak();
   const active = state.settings.timer && !document.hidden && !onBreak && (now-lastAct)<60000;
   if(active!==running){ running=active; renderTimer(); }
-  if(!active){ save(); return; }
+  if(!active) return;   // inactiva u oculta: no se guarda (no pisa a otra pestaña)
+  sessionActiveSec += dt;
   creditSeconds(dt);
 }
 /* Suma segundos de trabajo al total del dia (todas las sesiones/bloques del dia se acumulan aqui). */
@@ -1596,14 +1714,30 @@ let lastMove=0;
 addEventListener('mousemove', ()=>{
   const n=Date.now(); if(n-lastMove<1000) return; lastMove=n; lastAct=n;
 }, {passive:true, capture:true});
-document.addEventListener('visibilitychange', ()=>{ if(document.hidden) save(); else { lastTick=Date.now(); lastAct=Date.now(); } });
-addEventListener('pagehide', save);
-addEventListener('beforeunload', save);
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden) saveIfCurrent();
+  else { lastTick=Date.now(); lastAct=Date.now(); syncFromOtherTab(true); }
+});
+addEventListener('pagehide', saveIfCurrent);
+addEventListener('beforeunload', saveIfCurrent);
+/* Otra pestaña guardó: se adopta su estado (gana el más nuevo) y se repinta sin interrumpir una actividad. */
+function syncFromOtherTab(full){
+  if(typeof window==='undefined' || !window.__cqLoaded) return;
+  if(!adoptStored()) return;
+  try{
+    if(typeof applyTheme==='function') applyTheme();
+    if(typeof applyMotion==='function') applyMotion();
+    renderHUD();
+    const busy = $('#overlay').classList.contains('on') || document.querySelector('[data-ay]');
+    if(full && !busy && typeof renderAll==='function') renderAll();
+  }catch(e){}
+}
+addEventListener('storage', e=>{ if(e.key===REV_KEY || e.key===APP) syncFromOtherTab(!document.hidden); });
 
 /* ---------------- Confirmación sin bloquear la pantalla ---------------- */
 function askYesNo(title, text, yesLabel, onYes){
   const d=document.createElement('div');
-  d.className='overlay on'; d.style.zIndex='160'; d.dataset.ay='1';
+  d.className='overlay on'; d.style.zIndex='200'; d.dataset.ay='1';
   d.innerHTML='<div class="sheet" style="max-width:440px">'+
     '<h3>'+title+'</h3><p class="tiny dim" style="margin-bottom:16px;line-height:1.6">'+text+'</p>'+
     '<div class="row-actions"><button class="btn btn-ghost" id="ayNo">Cancelar</button>'+
@@ -1617,6 +1751,7 @@ function askYesNo(title, text, yesLabel, onYes){
 /* ---------------- Router ---------------- */
 let currentView='map';
 function go(view){
+  if(currentView==='arena' && view!=='arena' && typeof arenaAbort==='function') arenaAbort();
   currentView=view;
   $$('.view').forEach(v=>v.classList.remove('on'));
   const el=$('#view-'+view);
@@ -2375,12 +2510,13 @@ function makeBeatCtx(beat){
 function reviewBeat(c){
   return ACTIVITIES[c.id] ? Object.assign({}, ACTIVITIES[c.id]) : {type:'q', q:shuffleOpts(c)};
 }
-function quitRunner(){
+function quitRunner(onLeft){
   const leave=()=>{
     $('#overlay').classList.remove('on','runner');
     $('#sheet').innerHTML='';
     renderAll();
     if(typeof metricsRunnerEnd==='function') metricsRunnerEnd('quit');
+    if(typeof onLeft==='function') onLeft();
   };
   if(!runner.nodeId || runner.i===0){ leave(); return; }
   askYesNo('¿Sales del reto?',
@@ -2773,7 +2909,7 @@ function renderPlay(){
     const pct=Math.round(freshness(k)*100);
     const el=document.createElement('div');
     el.className='mt';
-    el.innerHTML='<div class="v" style="color:'+cfg.color+'">'+state.skills[k]+'</div><div class="l">'+cfg.short+'</div>'+
+    el.innerHTML='<div class="v" style="color:'+cfg.color+'">'+esc(state.skills[k])+'</div><div class="l">'+cfg.short+'</div>'+
       '<div class="trackbar"><i style="width:'+pct+'%;background:'+cfg.color+'"></i></div>';
     mg.appendChild(el);
   });
@@ -3056,7 +3192,7 @@ if(arenaChannel){
       if(arena.mode==='host' && m.hostId===myId){ arena.opponentId=m.guestId; renderArena(); }
       if(arena.mode==='guest' && m.guestId===myId){ arena.opponentId=m.hostId; clearTimeout(arena._joinT); toast('✅ Rival conectado','info'); }
     }
-    if(m.type==='start' && arena.mode==='guest' && m.code===arena.roomCode){
+    if(m.type==='start' && arena.mode==='guest' && m.code===arena.roomCode && currentView==='arena'){
       arena.game=m.game; arena.questions=m.questions; arena.seed=(typeof m.seed==='number')?m.seed:null; arena.idx=0; arena.myScore=0; arena.oppScore=0; arena.myTime=0; arena.oppTime=0;
       arenaRenderGame();
     }
@@ -3065,6 +3201,15 @@ if(arenaChannel){
       if(arena.idx>=arena.questions.length) arenaFinishRemote();
     }
   };
+}
+/* Salir de la Arena a mitad de partida: se paran los temporizadores y la partida queda abandonada (no puntúa ni se guarda). */
+function arenaAbort(){
+  clearInterval(arena.qTimeout); clearTimeout(arena.showTimeout); clearTimeout(arena._advT);
+  arena._gen = (arena._gen||0)+1;
+  if(arena.live){
+    arena.live=false; arena.rec=null; arena.questions=[]; arena.idx=0;
+    arena.mode=null; arena.game=null; arena.ghost=null; arena.roomCode=null; arena.opponentId=null; arena.oppDone=false; arena.oppResult=null;
+  }
 }
 function arenaStart(){
   arena.mode='bot'; arena.questions=buildQuestions(arena.game);
@@ -3075,6 +3220,7 @@ function arenaRenderGame(){
   const root=$('#arenaRoot');
   if(arena.idx>=arena.questions.length){ arenaFinish(); return; }
   if(arena.idx===0) arena.rec=[];
+  arena.live=true;
   const q=arena.questions[arena.idx];
   const cfg=ARENA_GAMES[arena.game];
   if(q.type==='memory'){
@@ -3134,7 +3280,8 @@ function arenaAnswer(i,btn){
     fb.className='fb show bad'; fb.innerHTML=mascotFb('oops')+'<b>✗ Era: '+esc(q.opts[correctIdx])+'</b><div class="why">'+esc(q.exp||'')+'</div>';
     sfx('bad');
   }
-  setTimeout(()=>{ arena.idx++; if(arena.idx>=arena.questions.length) arenaFinish(); else arenaRenderGame(); }, ok?1200:1900);
+  const gen=arena._gen||0;
+  arena._advT=setTimeout(()=>{ if(gen!==(arena._gen||0)||!arena.live) return; arena.idx++; if(arena.idx>=arena.questions.length) arenaFinish(); else arenaRenderGame(); }, ok?1200:1900);
 }
 function arenaFinish(){
   if(arena.mode==='ghost' && arena.ghost){
@@ -3160,7 +3307,9 @@ function arenaFinishRemote(){
   arenaShowResult();
 }
 function arenaShowResult(){
+  if(currentView!=='arena' || !arena.live || !$('#arenaRoot')){ arenaAbort(); return; }   // partida abandonada: no puntúa ni pisa el fantasma
   const cfg=ARENA_GAMES[arena.game];
+  arena.live=false;
   const isGhost = arena.mode==='ghost';
   if(typeof squadRecordRun==='function') squadRecordRun();
   const win = arena.myScore>arena.oppScore || (arena.myScore===arena.oppScore && arena.myTime<arena.oppTime);
@@ -3171,7 +3320,8 @@ function arenaShowResult(){
   const xp = rewarded ? (win?300:tie?150:80) : 0;
   if(xp) addXP(xp);
   if(win){ state.arenaWins=(state.arenaWins||0)+1; }
-  checkBadges(); save(); renderAll();
+  checkBadges(); save();
+  if($('#overlay').classList.contains('on')) renderHUD(); else renderAll();   // nunca repinta a mitad de una actividad
   $('#arenaRoot').innerHTML =
     '<div class="center">'+
       '<div style="font-size:58px">'+(win?'🏆':tie?'🤝':'💪')+'</div>'+
@@ -3193,7 +3343,7 @@ function arenaShowResult(){
     if(arena.mode==='host' && arenaChannel) arenaChannel.postMessage({type:'start',code:arena.roomCode,game:arena.game,seed:arena.seed,questions:arena.questions});
     arenaRenderGame();
   };
-  $('#arMenu').onclick=()=>{ arena.mode=null; arena.game=null; arena.ghost=null; arena.roomCode=null; arena.opponentId=null; renderArena(); };
+  $('#arMenu').onclick=()=>{ arena.live=false; arena.mode=null; arena.game=null; arena.ghost=null; arena.roomCode=null; arena.opponentId=null; renderArena(); };
   if(win){ confetti(60); sfx('win'); } else sfx('ok');
 }
 
@@ -3217,7 +3367,7 @@ function renderProfile(){
   ];
   stats.forEach(s=>{
     const d=document.createElement('div'); d.className='mt';
-    d.innerHTML='<div class="v" style="color:'+s.c+'">'+s.v+'</div><div class="l">'+s.l+'</div>';
+    d.innerHTML='<div class="v" style="color:'+s.c+'">'+esc(s.v)+'</div><div class="l">'+esc(s.l)+'</div>';
     ps.appendChild(d);
   });
 
@@ -3252,8 +3402,8 @@ function renderProfile(){
     cp.innerHTML='<p class="tiny dim">Cada 7 días de racha se abre un checkpoint: valoras tu código y tu comprensión, y se desbloquea un examen.</p>';
   } else {
     const l=state.checkpoints[state.checkpoints.length-1];
-    cp.innerHTML='<div class="tiny" style="line-height:1.8"><b>'+l.date+'</b><br>'+
-      'Calidad '+l.quality+'/5 · Funcionalidad '+l.funcionalidad+'/5 · Comprensión '+l.understanding+'/5'+
+    cp.innerHTML='<div class="tiny" style="line-height:1.8"><b>'+esc(l.date)+'</b><br>'+
+      'Calidad '+esc(l.quality)+'/5 · Funcionalidad '+esc(l.funcionalidad)+'/5 · Comprensión '+esc(l.understanding)+'/5'+
       (l.notes?'<br><span class="dim">'+esc(l.notes)+'</span>':'')+'</div>';
   }
   const eb=$('#evalButtons'); eb.innerHTML='';
@@ -3268,7 +3418,7 @@ function renderProfile(){
   if(typeof renderMetricsCard==='function') renderMetricsCard();
   const ll=$('#logList');
   const keys=Object.keys(state.log).filter(k=>k!=='mini'&&k!=='storySeen').sort().reverse().slice(0,8);
-  ll.innerHTML = keys.length ? keys.map(k=>'<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+k+'</b> — '+esc(state.log[k])+'</div>').join('') : 'Todavía no has escrito qué desbloqueaste hoy.';
+  ll.innerHTML = keys.length ? keys.map(k=>'<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+esc(k)+'</b> — '+esc(state.log[k])+'</div>').join('') : 'Todavía no has escrito qué desbloqueaste hoy.';
 }
 const RUNG_LABELS = ['Calentando','Calentando','En ritmo','En ritmo','Retador','Retador','Experto','Experto'];
 function rungLabel(r){ r=Math.max(1,Math.min(8,Math.round(+r||3))); return RUNG_LABELS[r-1]; }
@@ -3441,10 +3591,15 @@ const btnImportDo=document.createElement('button');
 btnImportDo.className='btn btn-primary btn-sm'; btnImportDo.textContent='Importar'; btnImportDo.classList.add('hidden');
 btnImportDo.onclick=()=>{
   try{
-    const data=JSON.parse($('#importBox').value);
-    if(!data || typeof data!=='object') throw new Error('formato');
-    state=Object.assign(freshState(), data);
-    TRACK_KEYS.forEach(k=>{ if(state.skills[k]==null) state.skills[k]=0; if(!(k in state.lastPractice)) state.lastPractice[k]=null; });
+    const data=cqSanitize(JSON.parse($('#importBox').value));
+    if(!data) throw new Error('formato');
+    // Misma ruta que al arrancar: se guarda y se vuelve a cargar con load() (migración y saneado).
+    data.rev = storedRev()+1;
+    if(!safeStorage.set(APP, JSON.stringify(data))) throw new Error('almacenamiento');
+    safeStorage.set(REV_KEY, String(data.rev));
+    Object.keys(state).forEach(k=>{ delete state[k]; });
+    Object.assign(state, freshState());
+    load();
     save(); applyTheme(); applyMotion(); renderAll();
     $('#importBox').classList.add('hidden'); btnImportDo.classList.add('hidden');
     toast('⬆ Progreso importado','info'); sfx('ok');
@@ -3463,7 +3618,7 @@ $('#btnReset').onclick=()=>{
   $('#rsCancel').onclick=closeSheet;
   $('#rsOk').onclick=()=>{
     try{ localStorage.removeItem(APP); }catch(e){}
-    state=freshState(); save(); applyTheme(); applyMotion(); closeSheet(); renderAll();
+    state=freshState(); state.rev=storedRev(); save(); applyTheme(); applyMotion(); closeSheet(); renderAll();
     toast('Progreso borrado','info');
   };
 };
@@ -3561,7 +3716,7 @@ function boot(){
    Un bucle que acumule memoria (OOM) no se puede acotar desde aquí. */
 function sandboxWorkerMain() {
   const pStr = JSON.stringify, pParse = JSON.parse, pPost = self.postMessage.bind(self);
-  const pSlice = String.prototype.slice, pPush = Array.prototype.push, pMap = Array.prototype.map, pJoin = Array.prototype.join;
+  const pSlice = String.prototype.slice, pMap = Array.prototype.map, pJoin = Array.prototype.join;
   const pStrOf = String;
   const hide = ['fetch', 'XMLHttpRequest', 'WebSocket', 'importScripts', 'indexedDB', 'postMessage', 'EventSource', 'caches'];
   const lock = (t, k) => { try { Object.defineProperty(t, k, { value: undefined, writable: false, configurable: false }); } catch (e) {} };
@@ -3614,16 +3769,16 @@ function sandboxWorkerMain() {
       const thunks = [];
       const calls = [];
       for (let i = 0; i < d.calls.length; i++) {
-        try { new Function('return (' + d.calls[i] + ')'); calls.push('function(){return (' + d.calls[i] + ')}'); }
-        catch (e) { calls.push('null'); thunks.push(null); continue; }
-        thunks.push(true);
+        try { new Function('return (' + d.calls[i] + ')'); calls[calls.length] = 'function(){return (' + d.calls[i] + ')}'; }
+        catch (e) { calls[calls.length] = 'null'; thunks[thunks.length] = null; continue; }
+        thunks[thunks.length] = true;
       }
       const src = d.prelude + '\n' + d.code + '\n;[' + calls.join(',') + ']';
       const fns = (0, eval)(src);
       for (let i = 0; i < d.calls.length; i++) {
-        if (thunks[i] === null) { out.results.push({ err: 'llamada inválida (sintaxis)' }); continue; }
-        try { const v = fns[i](); out.results.push({ got: norm(v), txt: typeof v === 'string' ? pSlice.call(pStr(v), 0, 200) : ser(v) }); }
-        catch (e) { out.results.push({ err: pSlice.call(pStrOf((e && e.message) || e), 0, 200) }); }
+        if (thunks[i] === null) { out.results[out.results.length] = { err: 'llamada inválida (sintaxis)' }; continue; }
+        try { const v = fns[i](); out.results[out.results.length] = { got: norm(v), txt: typeof v === 'string' ? pSlice.call(pStr(v), 0, 200) : ser(v) }; }
+        catch (e) { out.results[out.results.length] = { err: pSlice.call(pStrOf((e && e.message) || e), 0, 200) }; }
       }
     } catch (e) {
       out.ok = false;
@@ -4525,7 +4680,9 @@ window.gradeWebChecks = gradeWeb;   // expuesto para el validador de contenido
 
 /* ---- UI común ---- */
 function shell(beat, extra){
-  return '<h3 class="q-stem">' + esc(beat.prompt || '') + '</h3>' + extra +
+  /* Primera línea = título; el resto, párrafos cortos (lectura sin saturar). */
+  const lines = String(beat.prompt || '').split('\n');
+  return '<h3 class="q-stem">' + esc(lines[0]) + '</h3>' + lines.slice(1).map(l => '<p class="q-detail">' + esc(l) + '</p>').join('') + extra +
     '<div class="row act-actions code-actions">' +
       '<button type="button" class="btn btn-primary" id="codeRun">Probar</button>' +
       '<button type="button" class="btn" id="codeHint">Pista</button>' +
@@ -4779,7 +4936,7 @@ function worldPaint(body, def, s, gl){
     c.innerHTML = h;
   });
 }
-const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
+const reduced = () => { try { if(state.settings && state.settings.motion) return true; return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
 
 registerBeat('world', (beat, {body, done}) => {
   const def = cleanDef(beat.def || {});
@@ -4976,7 +5133,7 @@ registerBeat('project', (beat, ctx) => {
     pi = parts.length; paint();
     const prev = state.projects && state.projects[beat.id];
     if(!state.projects || typeof state.projects !== 'object') state.projects = {};
-    state.projects[beat.id] = {done:true, at:(prev && prev.at) || new Date().toISOString(), clean:allOk, title:String(beat.title || ''), html:''};
+    state.projects[beat.id] = {done:true, at:(prev && prev.at) || new Date().toISOString(), clean:!!(prev && prev.clean===true) || allOk, lastClean:allOk, title:String(beat.title || ''), html:''};
     try { const h = buildProjectHTML(beat, beat.kind === 'webjs' ? acc : (last || {})); if(h.length <= 61440) state.projects[beat.id].html = h; } catch(e){}
     updateCqr(); save();
     arena.innerHTML =
@@ -5361,7 +5518,7 @@ const CHEST_RATE = 0.5;     // probabilidad de que un nodo completado suelte cof
 const CHEST_MAX_DAY = 12;   // maximo de cofres por dia; despues rollChest() devuelve null
 const CHEST_PITY_AT = 3;    // tras 3 nodos sin cofre, el siguiente es al menos medium
 const CHEST_TABLE = {small:{xp:10,gems:0}, medium:{xp:25,gems:1}, big:{xp:60,gems:3}};
-const BREAK_MS = 50*60000;
+const BREAK_SEC = 50*60;   // segundos ACTIVOS (visible y con actividad), no tiempo de reloj
 
 /* 3 fallos seguidos bajan 1; 4 aciertos a la primera seguidos suben 1. Contadores persistidos. */
 function adaptRung(track, ok, firstTry){
@@ -5449,9 +5606,9 @@ function breakReminder(){
   const now = Date.now();
   if(_breakEl || document.hidden) return;
   if(!state.sessionStart) state.sessionStart = now;
-  if(now-state.sessionStart < BREAK_MS) return;
-  if(state.lastBreakAt && now-state.lastBreakAt < BREAK_MS) return;
-  state.lastBreakAt = now; save();
+  if(sessionActiveSec < BREAK_SEC) return;
+  if(lastBreakActiveSec!=null && sessionActiveSec-lastBreakActiveSec < BREAK_SEC) return;
+  lastBreakActiveSec = sessionActiveSec; state.lastBreakAt = now; save();
   _breakFocus = document.activeElement;
   const d = document.createElement('div');
   d.id = 'breakSheet'; d.className = 'overlay on break-sheet';
@@ -5473,7 +5630,7 @@ let _engTimer = null, _engLast = 0;
 function engagementTick(){
   const now = Date.now();
   /* Si el temporizador estuvo parado mucho (pagina suspendida), la sesion empieza de nuevo. */
-  if(_engLast && now-_engLast > 10*60000) state.sessionStart = now;
+  if(_engLast && now-_engLast > 10*60000) resetSession();
   _engLast = now;
   if(state.todayDate !== todayStr()){ rollover(); renderAll(); }
   breakReminder();
@@ -5481,7 +5638,7 @@ function engagementTick(){
 }
 function startEngagement(){
   if(_engTimer) clearInterval(_engTimer);
-  state.sessionStart = Date.now(); _engLast = Date.now();
+  resetSession(); _engLast = Date.now();
   _engTimer = setInterval(engagementTick, 30000);
 }
 /* Bit, la mascota: cubo robot con ojos grandes y antena. 5 estados.
@@ -5693,7 +5850,8 @@ function computeCQRPrecise(today){
 /* Texto del HUD/Perfil: un decimal por debajo de 20 ("3.4"); entero a partir de ahí. */
 function cqrDisplay(){
   const p=computeCQRPrecise();
-  return p<19.95 ? p.toFixed(1) : String(computeCQR());
+  /* Nunca baja al subir los puntos: por encima del umbral el entero no puede quedar por debajo de 20. */
+  return p<19.95 ? p.toFixed(1) : String(Math.max(20, computeCQR()));
 }
 function cqrPercentToNext(){
   const m=nextMilestone(), p=computeCQRPrecise();
@@ -5941,28 +6099,33 @@ function showBlockBreak(workMin, seconds){
   setTimeout(()=>{ const b=$('#bbSkip'); if(b) try{ b.focus(); }catch(e){} },30);
   d._start = startAt; d._total = total;
 }
+/* Si hay un reto en marcha no se rompe ni se reemplaza: se cierra con su confirmación y después se sigue. */
+function whenRunnerClosed(next){
+  const ov = $('#overlay');
+  if(ov && ov.classList.contains('runner') && ov.classList.contains('on') && typeof quitRunner==='function') quitRunner(next);
+  else next();
+}
 /* Fin del descanso (completo u omitido): ofrece otro bloque o terminar, sin presion. */
 function finishBlockBreak(completed){
   if(!_breakCard) return;
   if(_breakTimer){ clearInterval(_breakTimer); _breakTimer = null; }
   const el = _breakCard;
   /* Un descanso de al menos 3 min rompe la actividad continua (reinicia la guarda de agotamiento). */
-  if(Date.now()-el._start >= 180000) state.sessionStart = Date.now();
+  if(Date.now()-el._start >= 180000) resetSession();
   const sum = blockSummary();
   el.querySelector('.sheet').innerHTML =
     '<h3 id="bbTitle">'+(completed?'✨ Descanso completo':'👍 Cuando quieras')+'</h3>'+
     '<p class="tiny dim" style="line-height:1.6">Hoy: '+sum.minutesToday+'/'+dailyGoalMinutes()+' min · '+sum.blocksToday+' bloque'+(sum.blocksToday===1?'':'s')+'. '+esc(sum.nextSuggested)+'.</p>'+
     '<div class="row-actions"><button class="btn btn-ghost" id="bbEnd">Terminar por hoy</button>'+
     '<button class="btn btn-primary" id="bbMore">Otro bloque</button></div>';
-  $('#bbEnd').onclick = ()=>{ closeBlockBreak(); go('map'); toast('Buen trabajo hoy. Tu progreso está guardado 🌟','info',2500); };
-  $('#bbMore').onclick = ()=>{ closeBlockBreak(); startBlock(_blk.minutes||20); };
+  $('#bbEnd').onclick = ()=>whenRunnerClosed(()=>{ closeBlockBreak(); closeSheet(); go('map'); toast('Buen trabajo hoy. Tu progreso está guardado 🌟','info',2500); });
+  $('#bbMore').onclick = ()=>whenRunnerClosed(()=>{ closeBlockBreak(); startBlock(_blk.minutes||20); });
   try{ $('#bbMore').focus(); }catch(e){}
 }
 
 /* ---------- Guarda de agotamiento: recomienda, nunca bloquea ---------- */
 function _continuousMin(){
-  if(!state.sessionStart) return 0;
-  return (Date.now()-state.sessionStart)/60000;
+  return sessionActiveSec/60;   // minutos ACTIVOS, no de reloj
 }
 function burnoutGuard(){
   const m = _continuousMin();
@@ -5989,7 +6152,7 @@ function showGuardSheet(level){
     '<button class="btn btn-primary btn-sm" id="gsRest">Descansar</button></div>';
   document.body.appendChild(d); _guardEl = d;
   $('#gsGo').onclick = closeGuardSheet;
-  $('#gsRest').onclick = ()=>{ closeGuardSheet(); showBlockBreak(30); };
+  $('#gsRest').onclick = ()=>{ closeGuardSheet(); whenRunnerClosed(()=>showBlockBreak(30)); };
 }
 window.addEventListener('keydown', e=>{
   if(e.key==='Escape' && _guardEl){ e.stopImmediatePropagation(); e.preventDefault(); closeGuardSheet(); }
@@ -12275,25 +12438,25 @@ const refsOf = (list) => list.map(a => ({ref:a.id}));
 const WEB_HTML = J('<main class="app">','  <h1>Mi contador</h1>','  <p class="cuenta">Cuenta: <span id="cuenta">0</span></p>','  <div class="botones">','    <button type="button" id="menos">-1</button>','    <button type="button" id="mas">+1</button>','    <button type="button" id="reset">Reiniciar</button>','  </div>','  <h2>Mi lista</h2>','  <input id="nuevo" type="text" placeholder="Escribe algo" aria-label="Nuevo elemento">','  <button type="button" id="agregar">Añadir</button>','  <ul id="lista"></ul>','</main>');
 const WEB_CSS = J('.app { max-width: 360px; margin: 24px auto; padding: 16px; font-family: system-ui, sans-serif; text-align: center; }','#cuenta { font-size: 48px; font-weight: 700; color: #7c5cff; }','.botones { display: flex; gap: 8px; justify-content: center; }','button { background-color: #7c5cff; color: #ffffff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }','#lista { text-align: left; }');
 const webP1 = {id:'v8-e-hito-web-1',type:'webcode',track:'lab',concept:'lab.proyecto-web',
-  prompt:'Parte 1/5 · La estructura. Crea un <main class="app"> con: un <span id="cuenta"> que muestre 0, tres botones dentro de <div class="botones"> (ids menos, mas y reset), un campo de texto id="nuevo" con aria-label, un botón id="agregar" y una lista vacía <ul id="lista">.',
+  prompt:'Parte 1/5 · La estructura.\nCrea un <main class="app"> con un <span id="cuenta"> que muestre 0.\nDentro de <div class="botones"> pon tres botones con los ids menos, mas y reset.\nAñade un campo de texto id="nuevo" con aria-label, un botón id="agregar" y una lista vacía <ul id="lista">.',
   starterHTML:'<!-- Tu página interactiva aquí -->',starterCSS:'',solution:{html:WEB_HTML,css:''},
   checks:[{desc:'Un <main> con la clase "app"',selector:'main.app'},{desc:'Un <span id="cuenta"> con el texto 0',selector:'span#cuenta',text:'0'},{desc:'Exactamente tres botones dentro de .botones',selector:'.botones button',count:3},{desc:'Botones con los ids menos, mas y reset',selector:'#menos, #mas, #reset',count:3},{desc:'Un campo #nuevo con aria-label',selector:'input#nuevo[aria-label]'},{desc:'Un botón #agregar',selector:'button#agregar'},{desc:'Una lista <ul id="lista">',selector:'ul#lista'}],
   hints:['Todo va dentro de <main class="app">. El número es <span id="cuenta">0</span>.','Los tres botones van en <div class="botones"> con id="menos", id="mas" e id="reset".','Añade <input id="nuevo" type="text" aria-label="Nuevo elemento">, <button id="agregar"> y <ul id="lista"></ul>.']};
 const webP2 = {id:'v8-e-hito-web-2',type:'webcode',track:'lab',concept:'lab.proyecto-web',
-  prompt:'Parte 2/5 · El estilo. Centra la app (max-width 360px y text-align center), pon el número en 48px de color #7c5cff, coloca los botones en fila con display flex y separación de 8px, y dales fondo #7c5cff y esquinas de 8px.',
+  prompt:'Parte 2/5 · El estilo.\nCentra la app: max-width 360px y text-align center.\nPon el número en 48px de color #7c5cff.\nColoca los botones en fila (display flex, separación de 8px) con fondo #7c5cff y esquinas de 8px.',
   starterHTML:WEB_HTML,starterCSS:'',solution:{html:WEB_HTML,css:WEB_CSS},
   checks:[{desc:'.app con max-width de 360px',selector:'main.app',style:{maxWidth:'360px'}},{desc:'.app con el texto centrado',selector:'main.app',style:{textAlign:'center'}},{desc:'#cuenta de 48px y color #7c5cff',selector:'#cuenta',style:{fontSize:'48px',color:'#7c5cff'}},{desc:'.botones en fila (display flex) con separación de 8px',selector:'.botones',style:{display:'flex',columnGap:'8px'}},{desc:'Botones con fondo #7c5cff',selector:'button',style:{backgroundColor:'#7c5cff'}},{desc:'Botones con esquinas de 8px',selector:'button',style:{borderTopLeftRadius:'8px'}}],
   hints:['Escribe reglas para .app, #cuenta, .botones y button.','.app { max-width: 360px; text-align: center; } y #cuenta { font-size: 48px; color: #7c5cff; }','.botones { display: flex; gap: 8px; } button { background-color: #7c5cff; border-radius: 8px; }']};
 const webJs = chain('v8-e-hito-web','lab.proyecto-web',[
- {n:3,todo:'// Parte 3: escribe siguiente(cuenta, accion)',prompt:'Parte 3/5 · La lógica del contador. siguiente(cuenta, accion) devuelve el nuevo valor: "mas" suma 1, "menos" resta 1 (sin bajar de 0), "reset" vuelve a 0 y cualquier otra acción deja la cuenta igual.',
+ {n:3,todo:'// Parte 3: escribe siguiente(cuenta, accion)',prompt:'Parte 3/5 · La lógica del contador.\nsiguiente(cuenta, accion) devuelve el nuevo valor de la cuenta.\n"mas" suma 1, "menos" resta 1 (sin bajar de 0) y "reset" vuelve a 0.\nCualquier otra acción deja la cuenta igual.',
   add:J('function siguiente(cuenta, accion) {','  if (accion === "mas") return cuenta + 1;','  if (accion === "menos") return Math.max(0, cuenta - 1);','  if (accion === "reset") return 0;','  return cuenta;','}'),
   tests:[TL('siguiente(3, "mas")',4),TL('siguiente(3, "menos")',2),TL('siguiente(0, "menos")',0),TL('siguiente(9, "reset")',0),TL('siguiente(5, "otra")',5,true)],
   hints:['Un if por cada acción conocida.','Para no bajar de 0 usa Math.max(0, cuenta - 1).','Al final, return cuenta para las acciones desconocidas.']},
- {n:4,todo:'// Parte 4: añade agregarItem(lista, texto) y quitarItem(lista, i)',prompt:'Parte 4/5 · La lista. agregarItem(lista, texto) devuelve una lista NUEVA con el texto (sin espacios sobrantes) añadido al final; si queda vacío o ya está en la lista, devuelve la lista igual. quitarItem(lista, i) devuelve una lista nueva sin la posición i.',
+ {n:4,todo:'// Parte 4: añade agregarItem(lista, texto) y quitarItem(lista, i)',prompt:'Parte 4/5 · La lista.\nagregarItem(lista, texto) devuelve una lista NUEVA con el texto (sin espacios sobrantes) al final.\nSi el texto queda vacío o ya está en la lista, devuelve la lista igual.\nquitarItem(lista, i) devuelve una lista nueva sin la posición i.',
   add:J('function agregarItem(lista, texto) {','  const t = texto.trim();','  if (t === "" || lista.includes(t)) return lista;','  return [...lista, t];','}','','function quitarItem(lista, i) {','  return lista.filter((x, k) => k !== i);','}'),
   tests:[TL('agregarItem([], "  pan ")',['pan']),TL('agregarItem(["pan"], "pan")',['pan']),TL('agregarItem(["pan"], "   ")',['pan']),TL('quitarItem(["a", "b", "c"], 1)',['a','c']),TL('(() => { const l = []; agregarItem(l, "x"); return l.length; })()',0,true),TL('quitarItem(["a"], 5)',['a'],true)],
   hints:['agregarItem: limpia con trim() y comprueba con includes().','Crea la lista nueva con [...lista, t]; no uses push.','quitarItem: lista.filter((x, k) => k !== i)']},
- {n:5,todo:'// Parte 5: añade renderLista(lista)',prompt:'Parte 5/5 · Dibujar la lista. renderLista(lista) devuelve el HTML: un <li> por elemento con el texto ESCAPADO (& < > se convierten en &amp; &lt; &gt;) y un botón de quitar: <li>texto <button type="button" data-i="0">quitar</button></li>.',
+ {n:5,todo:'// Parte 5: añade renderLista(lista)',prompt:'Parte 5/5 · Dibujar la lista.\nrenderLista(lista) devuelve el HTML: un <li> por elemento, con el texto ESCAPADO (& < > pasan a &amp; &lt; &gt;).\nCada <li> lleva un botón de quitar: <li>texto <button type="button" data-i="0">quitar</button></li>',
   add:J('function escapar(t) {','  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");','}','','function renderLista(lista) {','  return lista.map((t, i) => "<li>" + escapar(t) + " <button type=\\"button\\" data-i=\\"" + i + "\\">quitar</button></li>").join("");','}'),
   tests:[TL('renderLista([])',''),TL('renderLista(["a"])','<li>a <button type="button" data-i="0">quitar</button></li>'),TL('renderLista(["x", "y"]).split("<li>").length',3),TL('renderLista(["<b>"])','<li>&lt;b&gt; <button type="button" data-i="0">quitar</button></li>'),TL('renderLista(["a&b"])','<li>a&amp;b <button type="button" data-i="0">quitar</button></li>',true)],
   hints:['Primero una función escapar(t) con tres replace (empieza por &).','map((t, i) => "<li>" + escapar(t) + " <button ...>") y join("").','Las comillas dentro del texto se escriben con \\" o con comillas simples fuera.']}
@@ -12303,19 +12466,19 @@ const webParts = [webP1, webP2].concat(webJs);
 
 /* --- Juego jugable: piedra, papel o tijera --- */
 const gameJs = chain('v8-e-hito-juego','lab.proyecto-juego',[
- {n:1,todo:'// Parte 1: escribe resultado(jugador, rival)',prompt:'Parte 1/5 · Las reglas. resultado(jugador, rival) recibe "piedra", "papel" o "tijera" y devuelve "gana", "pierde" o "empate" desde el punto de vista del jugador. La piedra gana a la tijera, la tijera al papel y el papel a la piedra.',
+ {n:1,todo:'// Parte 1: escribe resultado(jugador, rival)',prompt:'Parte 1/5 · Las reglas.\nresultado(jugador, rival) recibe "piedra", "papel" o "tijera" y devuelve "gana", "pierde" o "empate" para el jugador.\nLa piedra gana a la tijera, la tijera al papel y el papel a la piedra.',
   add:J('function resultado(jugador, rival) {','  if (jugador === rival) return "empate";','  const gana = { piedra: "tijera", papel: "piedra", tijera: "papel" };','  return gana[jugador] === rival ? "gana" : "pierde";','}'),
   tests:[TL('resultado("piedra", "tijera")','gana'),TL('resultado("piedra", "papel")','pierde'),TL('resultado("papel", "papel")','empate'),TL('resultado("tijera", "papel")','gana'),TL('resultado("papel", "tijera")','pierde',true)],
   hints:['Primero el empate: si las dos jugadas son iguales.','Un objeto puede guardar qué jugada vence a cuál: { piedra: "tijera", ... }.','return gana[jugador] === rival ? "gana" : "pierde";']},
- {n:2,todo:'// Parte 2: añade jugadaMaquina(n)',prompt:'Parte 2/5 · La máquina. jugadaMaquina(n) recibe un número n entre 0 y 1 (como Math.random()) y devuelve la jugada: de 0 a 1/3 "piedra", de 1/3 a 2/3 "papel" y el resto "tijera". Con n = 1 también "tijera".',
+ {n:2,todo:'// Parte 2: añade jugadaMaquina(n)',prompt:'Parte 2/5 · La máquina.\njugadaMaquina(n) recibe un número n entre 0 y 1 (como Math.random()) y devuelve la jugada.\nDe 0 a 1/3 "piedra", de 1/3 a 2/3 "papel" y el resto "tijera" (con n = 1 también "tijera").',
   add:J('function jugadaMaquina(n) {','  const jugadas = ["piedra", "papel", "tijera"];','  return jugadas[Math.min(2, Math.floor(n * 3))];','}'),
   tests:[TL('jugadaMaquina(0)','piedra'),TL('jugadaMaquina(0.5)','papel'),TL('jugadaMaquina(0.99)','tijera'),TL('jugadaMaquina(1)','tijera',true),TL('jugadaMaquina(0.34)','papel',true)],
   hints:['Guarda las tres jugadas en un array.','El índice es Math.floor(n * 3).','Si n vale 1 el índice sería 3: limítalo con Math.min(2, ...).']},
- {n:3,todo:'// Parte 3: añade actualizar(marcador, res)',prompt:'Parte 3/5 · El marcador. actualizar(marcador, res) recibe {ganadas, perdidas, empates} y el resultado ("gana", "pierde" o "empate") y devuelve un marcador NUEVO con ese contador sumado. No modifiques el original.',
+ {n:3,todo:'// Parte 3: añade actualizar(marcador, res)',prompt:'Parte 3/5 · El marcador.\nactualizar(marcador, res) recibe {ganadas, perdidas, empates} y el resultado ("gana", "pierde" o "empate").\nDevuelve un marcador NUEVO con ese contador sumado. No modifiques el original.',
   add:J('function actualizar(marcador, res) {','  const m = { ...marcador };','  if (res === "gana") m.ganadas++;','  else if (res === "pierde") m.perdidas++;','  else m.empates++;','  return m;','}'),
   tests:[TL('actualizar({ganadas: 0, perdidas: 0, empates: 0}, "gana")',{ganadas:1,perdidas:0,empates:0}),TL('actualizar({ganadas: 1, perdidas: 1, empates: 0}, "pierde")',{ganadas:1,perdidas:2,empates:0}),TL('actualizar({ganadas: 0, perdidas: 0, empates: 2}, "empate")',{ganadas:0,perdidas:0,empates:3}),TL('(() => { const m = {ganadas: 0, perdidas: 0, empates: 0}; actualizar(m, "gana"); return m.ganadas; })()',0,true)],
   hints:['Copia el marcador con { ...marcador } antes de cambiarlo.','Un if / else if por cada resultado.','Devuelve la copia: return m;']},
- {n:4,todo:'// Parte 4: añade ganadorFinal(marcador, objetivo)',prompt:'Parte 4/5 · El final. ganadorFinal(marcador, objetivo) devuelve "jugador" si ganadas ha llegado al objetivo, "maquina" si perdidas ha llegado al objetivo y null mientras nadie lo alcance.',
+ {n:4,todo:'// Parte 4: añade ganadorFinal(marcador, objetivo)',prompt:'Parte 4/5 · El final.\nganadorFinal(marcador, objetivo) devuelve "jugador" si ganadas ha llegado al objetivo.\nDevuelve "maquina" si perdidas ha llegado al objetivo, y null mientras nadie lo alcance.',
   add:J('function ganadorFinal(marcador, objetivo) {','  if (marcador.ganadas >= objetivo) return "jugador";','  if (marcador.perdidas >= objetivo) return "maquina";','  return null;','}'),
   tests:[TL('ganadorFinal({ganadas: 3, perdidas: 1, empates: 0}, 3)','jugador'),TL('ganadorFinal({ganadas: 1, perdidas: 3, empates: 2}, 3)','maquina'),TL('ganadorFinal({ganadas: 2, perdidas: 2, empates: 5}, 3)',null),TL('ganadorFinal({ganadas: 0, perdidas: 0, empates: 0}, 1)',null,true)],
   hints:['Compara ganadas y perdidas con el objetivo.','Usa >= para que valga también si se pasa.','Si ninguno lo alcanza, return null.']}
@@ -12323,7 +12486,7 @@ const gameJs = chain('v8-e-hito-juego','lab.proyecto-juego',[
 const GAME_HTML = J('<main class="juego">','  <h1>Piedra, papel o tijera</h1>','  <p>Gana quien llegue primero a 3 victorias.</p>','  <div class="mano">','    <button type="button" class="jugada" data-jugada="piedra">Piedra</button>','    <button type="button" class="jugada" data-jugada="papel">Papel</button>','    <button type="button" class="jugada" data-jugada="tijera">Tijera</button>','  </div>','  <p class="resumen">Marcador: <span id="marcador">0 - 0</span></p>','  <p id="mensaje" aria-live="polite">Elige tu jugada</p>','</main>');
 const GAME_CSS = J('.juego { max-width: 420px; margin: 24px auto; text-align: center; font-family: system-ui, sans-serif; }','.mano { display: flex; gap: 8px; justify-content: center; }','.jugada { font-size: 20px; padding: 12px 16px; background-color: #ff5d7e; color: #ffffff; border-radius: 12px; cursor: pointer; }','#marcador { font-size: 32px; font-weight: 700; }');
 const gameWeb = {id:'v8-e-hito-juego-5',type:'webcode',track:'lab',concept:'lab.proyecto-juego',
-  prompt:'Parte 5/5 · La carcasa del juego. Crea <main class="juego"> con tres botones class="jugada" (data-jugada piedra, papel y tijera) dentro de <div class="mano">, un <span id="marcador"> con 0 - 0 y un <p id="mensaje" aria-live="polite">. Después dale estilo: .juego centrado y de 420px, botones en fila (flex), .jugada de 20px con fondo #ff5d7e y esquinas de 12px, y el marcador en 32px.',
+  prompt:'Parte 5/5 · La carcasa del juego.\nCrea <main class="juego"> con tres botones class="jugada" (data-jugada piedra, papel y tijera) dentro de <div class="mano">.\nAñade un <span id="marcador"> con 0 - 0 y un <p id="mensaje" aria-live="polite">.\nEstilo: .juego centrado y de 420px, botones en fila (flex), .jugada de 20px con fondo #ff5d7e y esquinas de 12px, y el marcador en 32px.',
   starterHTML:'<!-- Tu juego aquí -->',starterCSS:'',solution:{html:GAME_HTML,css:GAME_CSS},
   checks:[{desc:'Un <main> con la clase "juego"',selector:'main.juego'},{desc:'Exactamente tres botones .jugada con data-jugada',selector:'button.jugada[data-jugada]',count:3},{desc:'Un botón con data-jugada="tijera"',selector:'button[data-jugada="tijera"]'},{desc:'Un #marcador con el texto 0 - 0',selector:'span#marcador',text:'0 - 0'},{desc:'Un párrafo #mensaje con aria-live',selector:'p#mensaje[aria-live]'},{desc:'.juego de 420px con el texto centrado',selector:'main.juego',style:{maxWidth:'420px',textAlign:'center'}},{desc:'.mano en fila (display flex)',selector:'.mano',style:{display:'flex'}},{desc:'.jugada de 20px, fondo #ff5d7e y esquinas de 12px',selector:'.jugada',style:{fontSize:'20px',backgroundColor:'#ff5d7e',borderTopLeftRadius:'12px'}},{desc:'#marcador de 32px',selector:'#marcador',style:{fontSize:'32px'}}],
   hints:['Estructura: <main class="juego"> con h1, <div class="mano">, el marcador y el mensaje.','Cada botón: <button type="button" class="jugada" data-jugada="piedra">Piedra</button> (y papel, tijera).','CSS: .juego { max-width: 420px; text-align: center; } .mano { display: flex; } .jugada { font-size: 20px; background-color: #ff5d7e; border-radius: 12px; } #marcador { font-size: 32px; }']};
@@ -12345,6 +12508,14 @@ boot();
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
 }
+
+/* Atajos del manifest (#play, #map): enrutado mínimo por hash al arrancar y al cambiar. */
+function routeHash(){
+  const v = String(location.hash||'').replace(/^#/,'');
+  if(v==='play' || v==='map') go(v);
+}
+routeHash();
+addEventListener('hashchange', routeHash);
 </script>
 </body>
 </html>

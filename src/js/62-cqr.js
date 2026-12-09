@@ -137,7 +137,8 @@ function computeCQRPrecise(today){
 /* Texto del HUD/Perfil: un decimal por debajo de 20 ("3.4"); entero a partir de ahí. */
 function cqrDisplay(){
   const p=computeCQRPrecise();
-  return p<19.95 ? p.toFixed(1) : String(computeCQR());
+  /* Nunca baja al subir los puntos: por encima del umbral el entero no puede quedar por debajo de 20. */
+  return p<19.95 ? p.toFixed(1) : String(Math.max(20, computeCQR()));
 }
 function cqrPercentToNext(){
   const m=nextMilestone(), p=computeCQRPrecise();

@@ -112,28 +112,33 @@ function showBlockBreak(workMin, seconds){
   setTimeout(()=>{ const b=$('#bbSkip'); if(b) try{ b.focus(); }catch(e){} },30);
   d._start = startAt; d._total = total;
 }
+/* Si hay un reto en marcha no se rompe ni se reemplaza: se cierra con su confirmación y después se sigue. */
+function whenRunnerClosed(next){
+  const ov = $('#overlay');
+  if(ov && ov.classList.contains('runner') && ov.classList.contains('on') && typeof quitRunner==='function') quitRunner(next);
+  else next();
+}
 /* Fin del descanso (completo u omitido): ofrece otro bloque o terminar, sin presion. */
 function finishBlockBreak(completed){
   if(!_breakCard) return;
   if(_breakTimer){ clearInterval(_breakTimer); _breakTimer = null; }
   const el = _breakCard;
   /* Un descanso de al menos 3 min rompe la actividad continua (reinicia la guarda de agotamiento). */
-  if(Date.now()-el._start >= 180000) state.sessionStart = Date.now();
+  if(Date.now()-el._start >= 180000) resetSession();
   const sum = blockSummary();
   el.querySelector('.sheet').innerHTML =
     '<h3 id="bbTitle">'+(completed?'✨ Descanso completo':'👍 Cuando quieras')+'</h3>'+
     '<p class="tiny dim" style="line-height:1.6">Hoy: '+sum.minutesToday+'/'+dailyGoalMinutes()+' min · '+sum.blocksToday+' bloque'+(sum.blocksToday===1?'':'s')+'. '+esc(sum.nextSuggested)+'.</p>'+
     '<div class="row-actions"><button class="btn btn-ghost" id="bbEnd">Terminar por hoy</button>'+
     '<button class="btn btn-primary" id="bbMore">Otro bloque</button></div>';
-  $('#bbEnd').onclick = ()=>{ closeBlockBreak(); go('map'); toast('Buen trabajo hoy. Tu progreso está guardado 🌟','info',2500); };
-  $('#bbMore').onclick = ()=>{ closeBlockBreak(); startBlock(_blk.minutes||20); };
+  $('#bbEnd').onclick = ()=>whenRunnerClosed(()=>{ closeBlockBreak(); closeSheet(); go('map'); toast('Buen trabajo hoy. Tu progreso está guardado 🌟','info',2500); });
+  $('#bbMore').onclick = ()=>whenRunnerClosed(()=>{ closeBlockBreak(); startBlock(_blk.minutes||20); });
   try{ $('#bbMore').focus(); }catch(e){}
 }
 
 /* ---------- Guarda de agotamiento: recomienda, nunca bloquea ---------- */
 function _continuousMin(){
-  if(!state.sessionStart) return 0;
-  return (Date.now()-state.sessionStart)/60000;
+  return sessionActiveSec/60;   // minutos ACTIVOS, no de reloj
 }
 function burnoutGuard(){
   const m = _continuousMin();
@@ -160,7 +165,7 @@ function showGuardSheet(level){
     '<button class="btn btn-primary btn-sm" id="gsRest">Descansar</button></div>';
   document.body.appendChild(d); _guardEl = d;
   $('#gsGo').onclick = closeGuardSheet;
-  $('#gsRest').onclick = ()=>{ closeGuardSheet(); showBlockBreak(30); };
+  $('#gsRest').onclick = ()=>{ closeGuardSheet(); whenRunnerClosed(()=>showBlockBreak(30)); };
 }
 window.addEventListener('keydown', e=>{
   if(e.key==='Escape' && _guardEl){ e.stopImmediatePropagation(); e.preventDefault(); closeGuardSheet(); }

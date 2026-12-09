@@ -70,3 +70,5 @@
 .ex-ask{color:var(--t-warn,#e6b450)}
 .ex-try{margin:4px 0 8px}
 .lab-portfolio{padding:0 var(--sp-3,12px)}
+
+.q-detail{margin:0 0 var(--sp-3);line-height:1.5;font-size:var(--fs-md)}

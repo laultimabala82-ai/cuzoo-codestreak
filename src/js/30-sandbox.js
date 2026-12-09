@@ -5,7 +5,7 @@
    Un bucle que acumule memoria (OOM) no se puede acotar desde aquí. */
 function sandboxWorkerMain() {
   const pStr = JSON.stringify, pParse = JSON.parse, pPost = self.postMessage.bind(self);
-  const pSlice = String.prototype.slice, pPush = Array.prototype.push, pMap = Array.prototype.map, pJoin = Array.prototype.join;
+  const pSlice = String.prototype.slice, pMap = Array.prototype.map, pJoin = Array.prototype.join;
   const pStrOf = String;
   const hide = ['fetch', 'XMLHttpRequest', 'WebSocket', 'importScripts', 'indexedDB', 'postMessage', 'EventSource', 'caches'];
   const lock = (t, k) => { try { Object.defineProperty(t, k, { value: undefined, writable: false, configurable: false }); } catch (e) {} };
@@ -58,16 +58,16 @@ function sandboxWorkerMain() {
       const thunks = [];
       const calls = [];
       for (let i = 0; i < d.calls.length; i++) {
-        try { new Function('return (' + d.calls[i] + ')'); calls.push('function(){return (' + d.calls[i] + ')}'); }
-        catch (e) { calls.push('null'); thunks.push(null); continue; }
-        thunks.push(true);
+        try { new Function('return (' + d.calls[i] + ')'); calls[calls.length] = 'function(){return (' + d.calls[i] + ')}'; }
+        catch (e) { calls[calls.length] = 'null'; thunks[thunks.length] = null; continue; }
+        thunks[thunks.length] = true;
       }
       const src = d.prelude + '\n' + d.code + '\n;[' + calls.join(',') + ']';
       const fns = (0, eval)(src);
       for (let i = 0; i < d.calls.length; i++) {
-        if (thunks[i] === null) { out.results.push({ err: 'llamada inválida (sintaxis)' }); continue; }
-        try { const v = fns[i](); out.results.push({ got: norm(v), txt: typeof v === 'string' ? pSlice.call(pStr(v), 0, 200) : ser(v) }); }
-        catch (e) { out.results.push({ err: pSlice.call(pStrOf((e && e.message) || e), 0, 200) }); }
+        if (thunks[i] === null) { out.results[out.results.length] = { err: 'llamada inválida (sintaxis)' }; continue; }
+        try { const v = fns[i](); out.results[out.results.length] = { got: norm(v), txt: typeof v === 'string' ? pSlice.call(pStr(v), 0, 200) : ser(v) }; }
+        catch (e) { out.results[out.results.length] = { err: pSlice.call(pStrOf((e && e.message) || e), 0, 200) }; }
       }
     } catch (e) {
       out.ok = false;

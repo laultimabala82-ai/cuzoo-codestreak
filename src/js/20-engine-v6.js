@@ -241,12 +241,13 @@ function makeBeatCtx(beat){
 function reviewBeat(c){
   return ACTIVITIES[c.id] ? Object.assign({}, ACTIVITIES[c.id]) : {type:'q', q:shuffleOpts(c)};
 }
-function quitRunner(){
+function quitRunner(onLeft){
   const leave=()=>{
     $('#overlay').classList.remove('on','runner');
     $('#sheet').innerHTML='';
     renderAll();
     if(typeof metricsRunnerEnd==='function') metricsRunnerEnd('quit');
+    if(typeof onLeft==='function') onLeft();
   };
   if(!runner.nodeId || runner.i===0){ leave(); return; }
   askYesNo('¿Sales del reto?',
@@ -639,7 +640,7 @@ function renderPlay(){
     const pct=Math.round(freshness(k)*100);
     const el=document.createElement('div');
     el.className='mt';
-    el.innerHTML='<div class="v" style="color:'+cfg.color+'">'+state.skills[k]+'</div><div class="l">'+cfg.short+'</div>'+
+    el.innerHTML='<div class="v" style="color:'+cfg.color+'">'+esc(state.skills[k])+'</div><div class="l">'+cfg.short+'</div>'+
       '<div class="trackbar"><i style="width:'+pct+'%;background:'+cfg.color+'"></i></div>';
     mg.appendChild(el);
   });
@@ -922,7 +923,7 @@ if(arenaChannel){
       if(arena.mode==='host' && m.hostId===myId){ arena.opponentId=m.guestId; renderArena(); }
       if(arena.mode==='guest' && m.guestId===myId){ arena.opponentId=m.hostId; clearTimeout(arena._joinT); toast('✅ Rival conectado','info'); }
     }
-    if(m.type==='start' && arena.mode==='guest' && m.code===arena.roomCode){
+    if(m.type==='start' && arena.mode==='guest' && m.code===arena.roomCode && currentView==='arena'){
       arena.game=m.game; arena.questions=m.questions; arena.seed=(typeof m.seed==='number')?m.seed:null; arena.idx=0; arena.myScore=0; arena.oppScore=0; arena.myTime=0; arena.oppTime=0;
       arenaRenderGame();
     }
@@ -931,6 +932,15 @@ if(arenaChannel){
       if(arena.idx>=arena.questions.length) arenaFinishRemote();
     }
   };
+}
+/* Salir de la Arena a mitad de partida: se paran los temporizadores y la partida queda abandonada (no puntúa ni se guarda). */
+function arenaAbort(){
+  clearInterval(arena.qTimeout); clearTimeout(arena.showTimeout); clearTimeout(arena._advT);
+  arena._gen = (arena._gen||0)+1;
+  if(arena.live){
+    arena.live=false; arena.rec=null; arena.questions=[]; arena.idx=0;
+    arena.mode=null; arena.game=null; arena.ghost=null; arena.roomCode=null; arena.opponentId=null; arena.oppDone=false; arena.oppResult=null;
+  }
 }
 function arenaStart(){
   arena.mode='bot'; arena.questions=buildQuestions(arena.game);
@@ -941,6 +951,7 @@ function arenaRenderGame(){
   const root=$('#arenaRoot');
   if(arena.idx>=arena.questions.length){ arenaFinish(); return; }
   if(arena.idx===0) arena.rec=[];
+  arena.live=true;
   const q=arena.questions[arena.idx];
   const cfg=ARENA_GAMES[arena.game];
   if(q.type==='memory'){
@@ -1000,7 +1011,8 @@ function arenaAnswer(i,btn){
     fb.className='fb show bad'; fb.innerHTML=mascotFb('oops')+'<b>✗ Era: '+esc(q.opts[correctIdx])+'</b><div class="why">'+esc(q.exp||'')+'</div>';
     sfx('bad');
   }
-  setTimeout(()=>{ arena.idx++; if(arena.idx>=arena.questions.length) arenaFinish(); else arenaRenderGame(); }, ok?1200:1900);
+  const gen=arena._gen||0;
+  arena._advT=setTimeout(()=>{ if(gen!==(arena._gen||0)||!arena.live) return; arena.idx++; if(arena.idx>=arena.questions.length) arenaFinish(); else arenaRenderGame(); }, ok?1200:1900);
 }
 function arenaFinish(){
   if(arena.mode==='ghost' && arena.ghost){
@@ -1026,7 +1038,9 @@ function arenaFinishRemote(){
   arenaShowResult();
 }
 function arenaShowResult(){
+  if(currentView!=='arena' || !arena.live || !$('#arenaRoot')){ arenaAbort(); return; }   // partida abandonada: no puntúa ni pisa el fantasma
   const cfg=ARENA_GAMES[arena.game];
+  arena.live=false;
   const isGhost = arena.mode==='ghost';
   if(typeof squadRecordRun==='function') squadRecordRun();
   const win = arena.myScore>arena.oppScore || (arena.myScore===arena.oppScore && arena.myTime<arena.oppTime);
@@ -1037,7 +1051,8 @@ function arenaShowResult(){
   const xp = rewarded ? (win?300:tie?150:80) : 0;
   if(xp) addXP(xp);
   if(win){ state.arenaWins=(state.arenaWins||0)+1; }
-  checkBadges(); save(); renderAll();
+  checkBadges(); save();
+  if($('#overlay').classList.contains('on')) renderHUD(); else renderAll();   // nunca repinta a mitad de una actividad
   $('#arenaRoot').innerHTML =
     '<div class="center">'+
       '<div style="font-size:58px">'+(win?'🏆':tie?'🤝':'💪')+'</div>'+
@@ -1059,7 +1074,7 @@ function arenaShowResult(){
     if(arena.mode==='host' && arenaChannel) arenaChannel.postMessage({type:'start',code:arena.roomCode,game:arena.game,seed:arena.seed,questions:arena.questions});
     arenaRenderGame();
   };
-  $('#arMenu').onclick=()=>{ arena.mode=null; arena.game=null; arena.ghost=null; arena.roomCode=null; arena.opponentId=null; renderArena(); };
+  $('#arMenu').onclick=()=>{ arena.live=false; arena.mode=null; arena.game=null; arena.ghost=null; arena.roomCode=null; arena.opponentId=null; renderArena(); };
   if(win){ confetti(60); sfx('win'); } else sfx('ok');
 }
 
@@ -1083,7 +1098,7 @@ function renderProfile(){
   ];
   stats.forEach(s=>{
     const d=document.createElement('div'); d.className='mt';
-    d.innerHTML='<div class="v" style="color:'+s.c+'">'+s.v+'</div><div class="l">'+s.l+'</div>';
+    d.innerHTML='<div class="v" style="color:'+s.c+'">'+esc(s.v)+'</div><div class="l">'+esc(s.l)+'</div>';
     ps.appendChild(d);
   });
 
@@ -1118,8 +1133,8 @@ function renderProfile(){
     cp.innerHTML='<p class="tiny dim">Cada 7 días de racha se abre un checkpoint: valoras tu código y tu comprensión, y se desbloquea un examen.</p>';
   } else {
     const l=state.checkpoints[state.checkpoints.length-1];
-    cp.innerHTML='<div class="tiny" style="line-height:1.8"><b>'+l.date+'</b><br>'+
-      'Calidad '+l.quality+'/5 · Funcionalidad '+l.funcionalidad+'/5 · Comprensión '+l.understanding+'/5'+
+    cp.innerHTML='<div class="tiny" style="line-height:1.8"><b>'+esc(l.date)+'</b><br>'+
+      'Calidad '+esc(l.quality)+'/5 · Funcionalidad '+esc(l.funcionalidad)+'/5 · Comprensión '+esc(l.understanding)+'/5'+
       (l.notes?'<br><span class="dim">'+esc(l.notes)+'</span>':'')+'</div>';
   }
   const eb=$('#evalButtons'); eb.innerHTML='';
@@ -1134,7 +1149,7 @@ function renderProfile(){
   if(typeof renderMetricsCard==='function') renderMetricsCard();
   const ll=$('#logList');
   const keys=Object.keys(state.log).filter(k=>k!=='mini'&&k!=='storySeen').sort().reverse().slice(0,8);
-  ll.innerHTML = keys.length ? keys.map(k=>'<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+k+'</b> — '+esc(state.log[k])+'</div>').join('') : 'Todavía no has escrito qué desbloqueaste hoy.';
+  ll.innerHTML = keys.length ? keys.map(k=>'<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b>'+esc(k)+'</b> — '+esc(state.log[k])+'</div>').join('') : 'Todavía no has escrito qué desbloqueaste hoy.';
 }
 const RUNG_LABELS = ['Calentando','Calentando','En ritmo','En ritmo','Retador','Retador','Experto','Experto'];
 function rungLabel(r){ r=Math.max(1,Math.min(8,Math.round(+r||3))); return RUNG_LABELS[r-1]; }
@@ -1307,10 +1322,15 @@ const btnImportDo=document.createElement('button');
 btnImportDo.className='btn btn-primary btn-sm'; btnImportDo.textContent='Importar'; btnImportDo.classList.add('hidden');
 btnImportDo.onclick=()=>{
   try{
-    const data=JSON.parse($('#importBox').value);
-    if(!data || typeof data!=='object') throw new Error('formato');
-    state=Object.assign(freshState(), data);
-    TRACK_KEYS.forEach(k=>{ if(state.skills[k]==null) state.skills[k]=0; if(!(k in state.lastPractice)) state.lastPractice[k]=null; });
+    const data=cqSanitize(JSON.parse($('#importBox').value));
+    if(!data) throw new Error('formato');
+    // Misma ruta que al arrancar: se guarda y se vuelve a cargar con load() (migración y saneado).
+    data.rev = storedRev()+1;
+    if(!safeStorage.set(APP, JSON.stringify(data))) throw new Error('almacenamiento');
+    safeStorage.set(REV_KEY, String(data.rev));
+    Object.keys(state).forEach(k=>{ delete state[k]; });
+    Object.assign(state, freshState());
+    load();
     save(); applyTheme(); applyMotion(); renderAll();
     $('#importBox').classList.add('hidden'); btnImportDo.classList.add('hidden');
     toast('⬆ Progreso importado','info'); sfx('ok');
@@ -1329,7 +1349,7 @@ $('#btnReset').onclick=()=>{
   $('#rsCancel').onclick=closeSheet;
   $('#rsOk').onclick=()=>{
     try{ localStorage.removeItem(APP); }catch(e){}
-    state=freshState(); save(); applyTheme(); applyMotion(); closeSheet(); renderAll();
+    state=freshState(); state.rev=storedRev(); save(); applyTheme(); applyMotion(); closeSheet(); renderAll();
     toast('Progreso borrado','info');
   };
 };

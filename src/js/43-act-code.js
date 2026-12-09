@@ -80,7 +80,9 @@ window.gradeWebChecks = gradeWeb;   // expuesto para el validador de contenido
 
 /* ---- UI común ---- */
 function shell(beat, extra){
-  return '<h3 class="q-stem">' + esc(beat.prompt || '') + '</h3>' + extra +
+  /* Primera línea = título; el resto, párrafos cortos (lectura sin saturar). */
+  const lines = String(beat.prompt || '').split('\n');
+  return '<h3 class="q-stem">' + esc(lines[0]) + '</h3>' + lines.slice(1).map(l => '<p class="q-detail">' + esc(l) + '</p>').join('') + extra +
     '<div class="row act-actions code-actions">' +
       '<button type="button" class="btn btn-primary" id="codeRun">Probar</button>' +
       '<button type="button" class="btn" id="codeHint">Pista</button>' +

@@ -130,10 +130,12 @@ test('engagement: descanso aparece una vez a los 50 min, no a los 51, Escape cie
   const app = await openApp();
   try {
     await app.page.clock.install();
-    await app.page.evaluate(() => startEngagement());
-    await app.page.clock.runFor(49 * 60000);
+    await app.page.evaluate(() => { startTicker(); startEngagement(); });
+    // El descanso cuenta tiempo ACTIVO: se simula actividad del usuario cada 30 s.
+    const active = async (ms) => { for (let t = 0; t < ms; t += 30000) { await app.page.keyboard.press('Shift'); await app.page.clock.runFor(30000); } };
+    await active(49 * 60000);
     assert.strictEqual(await app.page.locator('#breakSheet').count(), 0);
-    await app.page.clock.runFor(2 * 60000);
+    await active(2 * 60000);
     assert.strictEqual(await app.page.locator('#breakSheet').count(), 1);
     assert.ok((await app.page.locator('#breakSheet').textContent()).includes('Descansa 5 min'));
     await app.page.keyboard.press('Escape');
@@ -141,7 +143,7 @@ test('engagement: descanso aparece una vez a los 50 min, no a los 51, Escape cie
     await app.page.clock.runFor(60000);
     assert.strictEqual(await app.page.locator('#breakSheet').count(), 0);
     // Boton Seguir tambien cierra, y no vuelve en 50 min
-    await app.page.evaluate(() => { state.lastBreakAt = 0; state.sessionStart = Date.now() - 51 * 60000; });
+    await app.page.evaluate(() => { lastBreakActiveSec = null; sessionActiveSec = 51 * 60; });
     await app.page.clock.runFor(31000);
     assert.strictEqual(await app.page.locator('#breakSheet').count(), 1);
     await app.page.clock.runFor(600);

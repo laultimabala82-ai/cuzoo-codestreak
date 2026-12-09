@@ -81,7 +81,7 @@ test('blocks: a 180 min seguidos warn, a 240 stop; la UI sigue usable y Escape c
     await p.clock.install();
     await p.evaluate(() => startEngagement());
     assert.strictEqual(await p.evaluate(() => burnoutGuard()), 'ok');
-    await p.evaluate(() => { state.sessionStart = Date.now() - 181 * 60000; state.lastBreakAt = Date.now(); });
+    await p.evaluate(() => { sessionActiveSec = 181 * 60; lastBreakActiveSec = sessionActiveSec; });
     assert.strictEqual(await p.evaluate(() => burnoutGuard()), 'warn');
     await p.clock.runFor(31000);
     assert.strictEqual(await p.locator('#guardSheet').count(), 1);
@@ -91,7 +91,7 @@ test('blocks: a 180 min seguidos warn, a 240 stop; la UI sigue usable y Escape c
     await p.clock.runFor(61000);
     assert.strictEqual(await p.locator('#guardSheet').count(), 0);
     // cruce a stop: aparece de nuevo, sin bloquear
-    await p.evaluate(() => { state.sessionStart = Date.now() - 241 * 60000; state.lastBreakAt = Date.now(); });
+    await p.evaluate(() => { sessionActiveSec = 241 * 60; lastBreakActiveSec = sessionActiveSec; });
     assert.strictEqual(await p.evaluate(() => burnoutGuard()), 'stop');
     await p.clock.runFor(31000);
     assert.strictEqual(await p.locator('#guardSheet').count(), 1);

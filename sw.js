@@ -1,5 +1,5 @@
 /* CodeQuest · Service worker — red primero, caché como respaldo */
-const CACHE = 'codequest-v7-9e5f3144';
+const CACHE = 'codequest-v7-dd26d639';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-maskable.svg'];
 
 self.addEventListener('install', event => {
@@ -49,8 +49,13 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(req)
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put('./index.html', copy));
+          // Solo la propia app (raíz o index.html) y solo respuestas buenas: nunca un 404/5xx ni una redirección.
+          const root = new URL('./', self.registration.scope).pathname;
+          const isApp = url.pathname === root || url.pathname === root + 'index.html';
+          if (isApp && res.ok && res.type === 'basic' && !res.redirected) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put('./index.html', copy)).catch(() => {});
+          }
           return res;
         })
         .catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
