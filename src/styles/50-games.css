@@ -1,5 +1,5 @@
 /* Minijuegos */
-.mg-overlay{position:fixed;inset:0;z-index:130;display:flex;align-items:stretch;justify-content:center;background:color-mix(in srgb,var(--bg) 94%,transparent);overflow:auto}
+.mg-overlay{position:fixed;inset:0;z-index:130;display:flex;align-items:stretch;justify-content:center;background:var(--bg);overflow:auto}
 .mg-sheet{width:min(640px,100%);padding:var(--sp-4,16px);display:flex;flex-direction:column;gap:12px}
 .mg-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mg-title{font-size:1.1rem}

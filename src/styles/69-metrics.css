@@ -12,3 +12,5 @@
 .mt-variety.mt-inline{position:static;transform:none;width:auto;max-width:none;margin:8px 12px;flex:0 0 auto;z-index:auto;box-shadow:none;gap:6px;padding:8px 12px}
 .mt-variety.mt-inline .tiny{display:none}
 .mt-variety[hidden]{display:none}
+/* la tarjeta "¿Cómo estuvo?" no se superpone a los controles de un minijuego abierto */
+body:has(#miniGame) #sessCard,body:has(#overlay.on) #sessCard{display:none}

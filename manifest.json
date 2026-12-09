@@ -1,7 +1,7 @@
 {
-  "name": "CodeQuest · Aventura de código",
+  "name": "CodeQuest V7 · Aprende a programar jugando",
   "short_name": "CodeQuest",
-  "description": "Aprende a programar jugando: mapa de aventura, retos sin teclear, repetición espaciada y arena. Pensado para mentes dispersas.",
+  "description": "Aprende a programar jugando: misiones de código, minijuegos, Mundo vivo, laboratorio y proyectos, repetición espaciada y tu nivel CQR 1–1000. Funciona sin conexión.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -9,13 +9,33 @@
   "background_color": "#07070f",
   "theme_color": "#07070f",
   "lang": "es",
-  "categories": ["education", "productivity", "games"],
+  "categories": [
+    "education",
+    "productivity",
+    "games"
+  ],
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Repaso del día", "url": "./index.html#play" },
-    { "name": "Mapa de aventura", "url": "./index.html#map" }
+    {
+      "name": "Repaso del día",
+      "url": "./index.html#play"
+    },
+    {
+      "name": "Mapa de aventura",
+      "url": "./index.html#map"
+    }
   ]
 }

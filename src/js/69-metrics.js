@@ -80,7 +80,7 @@ function metricsRunnerEnd(kind){
   const arr = metricsState().sessions[todayStr()];
   _msess.lastIdx = arr.length-1;
   /* La tarjeta nunca tapa la pantalla de resultados: espera a que se cierre la hoja/descanso. */
-  const idx = _msess.lastIdx, busy = ()=>$('#overlay').classList.contains('on') || document.getElementById('blockBreak');
+  const idx = _msess.lastIdx, busy = ()=>$('#overlay').classList.contains('on') || document.getElementById('blockBreak') || document.getElementById('miniGame') || _varCard;
   if(!busy()){ showSessionCard(idx); return; }
   let tries = 0;
   const iv = setInterval(()=>{
@@ -160,7 +160,7 @@ function showSessionCard(idx){
   d.querySelector('#mtClose').onclick = closeSessionCard;
 }
 function suggestVariety(){
-  if(_msess.suggested || _varCard) return false;
+  if(_msess.suggested || _varCard || _sessCard) return false;
   if(boredomSignals().level<1) return false;
   { const sh = document.getElementById('sheet'), ov = document.getElementById('overlay');
     if(ov && ov.classList.contains('on') && sh && sh.querySelector('.ed')) return false; }  // nunca durante un editor de código
@@ -195,7 +195,7 @@ function suggestVariety(){
 window.addEventListener('keydown', e=>{
   if(e.key!=='Escape') return;
   if(_varCard){ e.stopImmediatePropagation(); e.preventDefault(); closeVarietyCard(); }
-  else if(_sessCard){ e.stopImmediatePropagation(); e.preventDefault(); closeSessionCard(); }
+  else if(_sessCard && !document.getElementById('miniGame') && !document.querySelector('#overlay.on')){ e.stopImmediatePropagation(); e.preventDefault(); closeSessionCard(); }
 }, true);
 
 /* ---------- Clasificacion y reporte semanal ---------- */

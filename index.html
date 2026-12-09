@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07070f">
-<meta name="description" content="CodeQuest — Aprende a programar jugando: mapa de aventura, retos sin teclear, repetición espaciada y arena.">
+<meta name="description" content="CodeQuest V7 — Aprende a programar jugando: misiones de código, minijuegos, Mundo vivo y tu nivel CQR 1–1000. Funciona sin conexión.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
@@ -770,7 +770,7 @@ button.chip{min-width:44px;min-height:44px;justify-content:center}
 .proj-prog .bar{height:12px;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden}
 .proj-prog .bar i{width:0;background:linear-gradient(90deg,var(--mint),var(--cyan));border-radius:var(--r-pill);transition:width .4s var(--ease)}
 /* Minijuegos */
-.mg-overlay{position:fixed;inset:0;z-index:130;display:flex;align-items:stretch;justify-content:center;background:color-mix(in srgb,var(--bg) 94%,transparent);overflow:auto}
+.mg-overlay{position:fixed;inset:0;z-index:130;display:flex;align-items:stretch;justify-content:center;background:var(--bg);overflow:auto}
 .mg-sheet{width:min(640px,100%);padding:var(--sp-4,16px);display:flex;flex-direction:column;gap:12px}
 .mg-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mg-title{font-size:1.1rem}
@@ -941,6 +941,8 @@ html[data-motion="off"] .bt-bar i,html[data-motion="off"] .bb-bar i{transition:n
 .mt-variety.mt-inline{position:static;transform:none;width:auto;max-width:none;margin:8px 12px;flex:0 0 auto;z-index:auto;box-shadow:none;gap:6px;padding:8px 12px}
 .mt-variety.mt-inline .tiny{display:none}
 .mt-variety[hidden]{display:none}
+/* la tarjeta "¿Cómo estuvo?" no se superpone a los controles de un minijuego abierto */
+body:has(#miniGame) #sessCard,body:has(#overlay.on) #sessCard{display:none}
 </style>
 </head>
 
@@ -7234,7 +7236,7 @@ function metricsRunnerEnd(kind){
   const arr = metricsState().sessions[todayStr()];
   _msess.lastIdx = arr.length-1;
   /* La tarjeta nunca tapa la pantalla de resultados: espera a que se cierre la hoja/descanso. */
-  const idx = _msess.lastIdx, busy = ()=>$('#overlay').classList.contains('on') || document.getElementById('blockBreak');
+  const idx = _msess.lastIdx, busy = ()=>$('#overlay').classList.contains('on') || document.getElementById('blockBreak') || document.getElementById('miniGame') || _varCard;
   if(!busy()){ showSessionCard(idx); return; }
   let tries = 0;
   const iv = setInterval(()=>{
@@ -7314,7 +7316,7 @@ function showSessionCard(idx){
   d.querySelector('#mtClose').onclick = closeSessionCard;
 }
 function suggestVariety(){
-  if(_msess.suggested || _varCard) return false;
+  if(_msess.suggested || _varCard || _sessCard) return false;
   if(boredomSignals().level<1) return false;
   { const sh = document.getElementById('sheet'), ov = document.getElementById('overlay');
     if(ov && ov.classList.contains('on') && sh && sh.querySelector('.ed')) return false; }  // nunca durante un editor de código
@@ -7349,7 +7351,7 @@ function suggestVariety(){
 window.addEventListener('keydown', e=>{
   if(e.key!=='Escape') return;
   if(_varCard){ e.stopImmediatePropagation(); e.preventDefault(); closeVarietyCard(); }
-  else if(_sessCard){ e.stopImmediatePropagation(); e.preventDefault(); closeSessionCard(); }
+  else if(_sessCard && !document.getElementById('miniGame') && !document.querySelector('#overlay.on')){ e.stopImmediatePropagation(); e.preventDefault(); closeSessionCard(); }
 }, true);
 
 /* ---------- Clasificacion y reporte semanal ---------- */
@@ -12274,6 +12276,11 @@ addLevels([
 ]);
 })();
 boot();
+
+// PWA: el service worker solo existe en http(s)/localhost; en file:// se omite sin error.
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+}
 </script>
 </body>
 </html>

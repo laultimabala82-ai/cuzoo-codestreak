@@ -355,3 +355,69 @@ tiene una capa de validación aislada que se puede sustituir por un runPython() 
 5. **Sincronización opcional** con un backend mínimo (Cloudflare Workers + KV) y cuentas anónimas.
 6. **Tests automatizados** dentro del repo (Playwright + validador del banco de preguntas).
 7. **Más islas**: Git, testing, algoritmos, accesibilidad, TypeScript.
+
+---
+
+## 11. V7/V8: de "reconocer" a "producir código" y medir con CQR
+
+### 11.1 Decisiones de diseño
+- **Producir, no solo reconocer.** V6 enseñaba a reconocer código; la simulación (`sim/RESULTADOS.md`)
+  mostraba que producir código apenas subía. V7 añade una escalera por concepto (ejemplo → predecir/trazar
+  → Parsons → bug → huecos → código), misiones con sandbox y tests ocultos, Mundo vivo (programar a Bit) y
+  proyectos descargables.
+- **Un solo indicador de dominio: CQR 1–1000.** 160 conceptos con peso; dominio = 0.35·reconocer +
+  0.65·producir, con frescura (SM-2) que resta como máximo 30 %. El XP queda como recompensa. Los hitos
+  (100, 250, 450, 700, 900) exigen un proyecto/jefe y no se saltan con puntos. Sin puntos por tiempo conectado.
+- **Dificultad adaptativa** por isla (escalón 1-5) para mantener la zona de flujo.
+- **Motivación sana.** Hora extra (+25 % XP) tras la meta, con guardas: aviso a las 3 h, recomendación de parar
+  a las 4 h, nunca bloquea. Bloques de ~20 min repartidos y descansos activos; Modo Intensivo (180 min) opcional.
+- **Menos fricción de entrada.** Prueba de colocación de 8 min y ruta enfocada hacia CQR 100/300; tutor local por
+  tipo de error; tarjetas de variedad cuando hay señales de aburrimiento (no bloqueantes, descartables).
+- **Social ligero y honesto.** Escuadrón de 2 y fantasmas asíncronos; recordatorios de mejor esfuerzo; métricas
+  anónimas exportables a mano. Todo local; sin cuentas ni servidor.
+- **Entrega.** Un `index.html` generado desde `src/` (`node build.mjs`), caché del service worker con hash de build,
+  zip con los archivos publicables.
+
+### 11.2 Simulaciones (`sim/RESULTADOS.md`, `sim/RESULTADOS_V8.md`)
+**Aviso: son un modelo Monte Carlo con supuestos propios (efectos de cada palanca sorteados ±50 %), no datos de
+personas reales.** Sirven para comparar versiones y ordenar palancas, no para predecir.
+- V7 vs V6 (1000 simulaciones × 50 jugadores, 7 días): dominio 10.4 → 14.4 puntos y producir código 5.7 → 11.1.
+- V8 (1000 × 1000 personas, 1 h/día), meta "80 % en CQR 100 y 40 % en CQR 300 a las 5 semanas": con efectos
+  nominales **72 % y 28 %** a 35 días (77 % y 39 % a 42 días); pesimista (×0.5) 36 % y 5 %; optimista (×1.5)
+  92 % y 64 %. Es decir, **la meta solo se alcanza con efectos optimistas** (hacen falta ≈ ×1.15 de los nominales).
+  V6 y V7 quedan en 0-1 % en el mismo horizonte.
+- **El cuello de botella es la adherencia, no el contenido.** Solo el 15 % cumple la hora diaria (≥ 80 % de los
+  días) y casi todo el incumplimiento se debe a vida/falta de tiempo (85 %). Si todos cumplieran 1 h/día: 76 % en
+  CQR 100 y 33 % en CQR 300 a 35 días; con 3 h/día: 91 % en CQR 100 a 14 días y 62 % en CQR 300 a 11 días.
+- **Caveat del 0 % de abandono por aburrimiento en V8:** es sospechosamente optimista; indica que el modelo
+  sobrestima las palancas de variedad y adaptación (V6: 82 %, V7: 17 %). No debe leerse como resultado esperado.
+- Meta B (≥ 3 h/día y CQR 300 en 1.5 semanas): en el modelo **nadie** sostiene 3 h/día (0 %) ni siquiera con modo
+  intensivo; CQR 300 al día 11 llega a 8.7 % (30 % con efectos ×1.5). El modo intensivo solo acelera a quien aguanta.
+- Palancas por impacto (pp en CQR100/CQR300): bloques repartidos +34/+28, ruta enfocada +12/+13, tutor +10/+12,
+  contenido ×3 +8/+9, mentor/cohorte +5/+5; el resto < 3.
+
+### 11.3 Límites conocidos
+- **Python y SQL no se ejecutan** (no hay intérprete en el navegador); sus salidas se verificaron aparte con
+  `python3` y `sqlite3`. Solo JS, HTML y CSS corren en el sandbox.
+- **Sandbox de mejor esfuerzo** (diferidos de las revisiones): el Worker aún puede alcanzar `fetch` de mismo
+  origen; `import()` dinámico o `new Worker(blob)` anidado podrían salir a red; `Array.prototype.push` y
+  `Function.prototype.call` son sobrescribibles por el código del jugador; `runHTML` puede falsificar su mensaje
+  `cq-result` (no se usa para dar XP); un `</style>` en el CSS del jugador rompe su propia vista previa; no se
+  verifica el agotamiento de memoria del Worker.
+- **Recordatorios de mejor esfuerzo** (permisos del navegador, `TimestampTrigger` no universal, sin push).
+- **Fantasmas y códigos de escuadrón no autenticados.** Cualquiera con el código puede suplantar.
+- **`webcode`** evalúa el CSS sin `@media`; el contenido **asíncrono** se practica con lógica pura (sin red).
+- Otros diferidos: sin fase roja en algunos tests de contenido, las estrellas no bajan por pista usada, los
+  contadores omiten actividades de contexto hijo (proyectos/jefe), los jefes solo admiten rondas del registro de
+  actividades, y los hitos 250+ del CQR están aproximados.
+- La Prueba de colocación y la ruta enfocada son heurísticas no calibradas con datos reales.
+
+### 11.4 Qué validar con jugadores reales
+1. ¿Cuántas personas cumplen realmente la hora diaria y qué la rompe? (la adherencia manda en el modelo).
+2. ¿Llegan a CQR 100 en 2-5 semanas? ¿Qué proporción abandona y por qué (aburrimiento vs vida)? El export de
+   métricas está pensado para esto.
+3. ¿El CQR refleja saber programar? Comparar CQR contra una tarea externa ciega (escribir un programa pequeño).
+4. ¿La ruta enfocada y la colocación saltan lo correcto, o dejan huecos?
+5. Efecto real de bloques repartidos, tutor y variedad, que en el modelo son hipótesis.
+6. Seguridad percibida de la Hora extra y del Modo Intensivo (¿empuja a sobreuso?).
+7. Funcionamiento de los recordatorios en iOS/Android y de la instalación como PWA.
