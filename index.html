@@ -1341,6 +1341,19 @@ body:has(#miniGame) #sessCard,body:has(#overlay.on) #sessCard{display:none}
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script>
+/* En un iframe (p. ej. la vista previa de Claude) el navegador registra un error si se llama a
+   focus() sin gesto del usuario ("focus-without-user-activation"). Se omite el foco automático
+   hasta que haya interacción; el foco por teclado/clic funciona igual. */
+(function(){
+  try{
+    if(window.top===window || !navigator.userActivation) return;
+    const orig = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function(){
+      if(!navigator.userActivation.hasBeenActive) return;
+      return orig.apply(this, arguments);
+    };
+  }catch(e){ /* sin shim */ }
+})();
 /* ============================================================
    CodeQuest V6 — Núcleo
    ============================================================ */
