@@ -549,6 +549,7 @@ function finishRunner(){
   else { confetti(30); sfx('big'); }
   $('#fMap').onclick=()=>{ closeSheet(); go('map'); };
   if($('#fNext')) $('#fNext').onclick=()=>{ closeSheet(); startLevel(next.level.id); };
+  if(typeof hfAfter==='function') hfAfter('mission');
 }
 
 /* ---------- Nodo del mapa ---------- */
@@ -1425,6 +1426,7 @@ function renderAll(){
   $('#swIntensive').setAttribute('aria-checked', String(!!state.settings.intensive));
   $('#hudSound').textContent = state.settings.sound?'🔊':'🔇';
   if(typeof syncFocusUI==='function') syncFocusUI();
+  if(typeof hfSync==='function') hfSync();
   if(typeof renderHabitPanel==='function') renderHabitPanel();
 }
 

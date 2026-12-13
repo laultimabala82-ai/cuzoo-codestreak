@@ -104,7 +104,7 @@ function habitTick(){
   if(h.lastNotified===t || p.days.indexOf(now.getDay())<0) return;
   const pt = p.time.split(':'), due = new Date(now.getFullYear(),now.getMonth(),now.getDate(),+pt[0],+pt[1],0).getTime();
   const late = now.getTime()-due;
-  if(late>=0 && late<=60*60000){ h.lastNotified=t; save(); habitNotify(); }
+  if(late>=0 && late<=60*60000){ if(window.hfGate && hfGate('habit')==='wait') return; h.lastNotified=t; save(); habitNotify(); }
 }
 function habitArm(){
   if(habitTimer){ clearInterval(habitTimer); habitTimer=null; }

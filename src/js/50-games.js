@@ -139,6 +139,7 @@ function finish(g, o){
   g.body.querySelector('#mgAgain').onclick = ()=>{ const id=g.id, op=g.opts; closeMini(); startMiniGame(id, op); };
   g.body.querySelector('#mgBack').onclick = closeMini;
   g.body.querySelector('#mgAgain').focus();
+  if(typeof hfAfter==='function') hfAfter('game');
 }
 const rewards = (correct, bonus) => ({xp: correct*10 + (bonus||0), gems: Math.floor(correct/5)});
 

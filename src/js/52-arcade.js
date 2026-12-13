@@ -260,6 +260,7 @@ function arcadeResults(g, o){
   const ex = g.body.querySelector('#mgExtra'); if(ex) ex.onclick = o.extra.fn;
   g.body.querySelector('#mgBack').onclick = ()=>window.closeMiniGame();
   g.body.querySelector('#mgAgain').focus();
+  if(typeof hfAfter==='function') hfAfter('game');
   return {xp, isRecord};
 }
 window.arcadeResults = arcadeResults;
@@ -769,6 +770,7 @@ function runRunner(g){
 /* ---------- Kit compartido para los juegos del Arcade 2 (53-arcade2.js) ---------- */
 window.ARC_KIT = {
   register(id, def){ ARC[id] = def; },
+  ready: () => Object.keys(ARC).filter(isReady).map(id => ({id, name:ARC[id].name, icon:ARC[id].icon})),
   mountTyper, arcEvidence, arcGrantXP, arcadeResults, arcState, arcLevel, setStat, setBar, tickLoop, stopLoop, paused, setPause, askQuit,
   clampN, reduced, rnd, pick, commonPrefix, prefixHTML, diffMsg, learnedHTML
 };

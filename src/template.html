@@ -67,6 +67,7 @@
       <div class="row" style="margin-bottom:var(--sp-5);gap:var(--sp-2)">
         <button class="btn btn-primary" id="btnContinue">▶ Continuar aventura</button>
         <button class="btn btn-ghost btn-sm" id="btnQuick">⚡ Reto rápido</button>
+        <button class="btn btn-ghost btn-sm" id="btnHiper" type="button" aria-pressed="false">🎯 Hiperfoco</button>
         <span class="pill" id="pillDue">0 repasos</span>
       </div>
       <div class="block-today" id="blockToday" aria-label="Tiempo de hoy"></div>
@@ -232,6 +233,11 @@
           <div class="set-row">
             <div class="lbl"><b>Modo Intensivo (opcional)</b><span>Un objetivo de 3 h al día, repartidas en bloques cortos con descansos activos. Nunca es obligatorio: si hoy no llegas, no pasa nada y no pierdes nada.</span></div>
             <button class="switch" id="swIntensive" role="switch" aria-checked="false" aria-label="Modo Intensivo"></button>
+          </div>
+          <div class="set-row">
+            <div class="lbl"><b>Modo Hiperfoco (opcional)</b><span id="hfLabel">Retos encadenados sin menús, meta pequeña con reloj, avisos solo en las pausas y una libreta para las ideas que distraen.</span>
+              <span class="hf-set-actions"><button class="btn btn-ghost btn-sm" id="btnHfInterest" type="button">🎯 Elegir interés</button> <button class="btn btn-ghost btn-sm" id="btnHfNotes" type="button">📝 Libreta</button></span></div>
+            <button class="switch" id="swHiper" role="switch" aria-checked="false" aria-label="Modo Hiperfoco"></button>
           </div>
           <div class="set-row">
             <div class="lbl"><b>Ruta enfocada</b><span>El mapa te sugiere primero el camino más corto hacia CQR 100 y luego 300, saltando lo que ya dominas. Desactívala para seguir el orden clásico de las islas.</span></div>

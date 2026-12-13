@@ -97,6 +97,7 @@ function breakReminder(){
   if(!state.sessionStart) state.sessionStart = now;
   if(sessionActiveSec < BREAK_SEC) return;
   if(lastBreakActiveSec!=null && sessionActiveSec-lastBreakActiveSec < BREAK_SEC) return;
+  if(window.hfGate){ const r = hfGate('break'); if(r==='wait') return; if(r==='soft'){ lastBreakActiveSec = sessionActiveSec; state.lastBreakAt = now; save(); return; } }   // Hiperfoco: nunca a mitad de reto ni modal
   lastBreakActiveSec = sessionActiveSec; state.lastBreakAt = now; save();
   _breakFocus = document.activeElement;
   const d = document.createElement('div');

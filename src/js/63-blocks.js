@@ -177,6 +177,7 @@ function blocksTick(){
   const lv = burnoutGuard();
   if(lv==='ok'){ _guardShown = 'ok'; return; }
   if(_GRANK[lv] > _GRANK[_guardShown]){
+    if(window.hfGate){ const r = hfGate('guard'); if(r==='wait') return; if(r==='soft'){ _guardShown = lv; return; } }
     _guardShown = lv;
     if(!document.hidden) showGuardSheet(lv);
   }
