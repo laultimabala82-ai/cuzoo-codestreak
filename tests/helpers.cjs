@@ -23,6 +23,7 @@ async function openApp(opts = {}) {
       for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
     }, opts.seed);
   }
+  if (!opts.arcade) await context.addInitScript(() => { window.__cqNoArcadeBeats = true; });   // los recorridos por la UI no esperan descansos arcade
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e && e.message || e)));

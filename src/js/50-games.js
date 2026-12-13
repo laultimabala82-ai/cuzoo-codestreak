@@ -55,6 +55,7 @@ function closeMini(){
     g.timeouts.forEach(t=>clearTimeout(t));
     g.timeouts.clear();
     g.dead = true;
+    if(g.opts && typeof g.opts.onClose==='function'){ const cb = g.opts.onClose; g.opts.onClose = null; setTimeout(()=>{ if(!window.miniGame) try{ cb(); }catch(e){ console.warn(e); } else g.opts.onClose = cb; }, 0); }   // 'Otra vez' abre otra partida: el aviso espera a la última
     document.removeEventListener('keydown', g.onKey, true);
     if(g.prevFocus && g.prevFocus.focus){ try{ g.prevFocus.focus(); }catch(e){} }
   }

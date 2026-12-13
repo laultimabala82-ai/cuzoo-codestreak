@@ -553,7 +553,7 @@ function finishRunner(){
 }
 
 /* ---------- Nodo del mapa ---------- */
-function levelBeats(l){
+function levelBeatsRaw(l){
   const beats=[];
   if(l.steps){
     const rung = (state.rung&&state.rung[l.track])||3;

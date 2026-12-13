@@ -3266,7 +3266,7 @@ function finishRunner(){
 }
 
 /* ---------- Nodo del mapa ---------- */
-function levelBeats(l){
+function levelBeatsRaw(l){
   const beats=[];
   if(l.steps){
     const rung = (state.rung&&state.rung[l.track])||3;
@@ -6302,6 +6302,7 @@ function closeMini(){
     g.timeouts.forEach(t=>clearTimeout(t));
     g.timeouts.clear();
     g.dead = true;
+    if(g.opts && typeof g.opts.onClose==='function'){ const cb = g.opts.onClose; g.opts.onClose = null; setTimeout(()=>{ if(!window.miniGame) try{ cb(); }catch(e){ console.warn(e); } else g.opts.onClose = cb; }, 0); }   // 'Otra vez' abre otra partida: el aviso espera a la última
     document.removeEventListener('keydown', g.onKey, true);
     if(g.prevFocus && g.prevFocus.focus){ try{ g.prevFocus.focus(); }catch(e){} }
   }
@@ -7862,6 +7863,8 @@ function runRunner(g){
 /* ---------- Kit compartido para los juegos del Arcade 2 (53-arcade2.js) ---------- */
 window.ARC_KIT = {
   register(id, def){ ARC[id] = def; },
+  readyIds: () => Object.keys(ARC).filter(isReady),
+  def: id => ARC[id],
   ready: () => Object.keys(ARC).filter(isReady).map(id => ({id, name:ARC[id].name, icon:ARC[id].icon})),
   mountTyper, arcEvidence, arcGrantXP, arcadeResults, arcState, arcLevel, setStat, setBar, tickLoop, stopLoop, paused, setPause, askQuit,
   clampN, reduced, rnd, pick, commonPrefix, prefixHTML, diffMsg, learnedHTML
@@ -9494,6 +9497,40 @@ const WS_TEMPLATES = [
    ]}
 ];
 
+/* Guardia de bucles: inserta __lg() al abrir el cuerpo { } de while/for/do. Salta cadenas, plantillas y comentarios.
+   shortcut: bucles sin llaves (while(x) y++;) y regex con comillas no se vigilan; los cubre el vigilante del padre solo si el iframe es otro proceso. */
+function wsGuard(src){
+  let out = '', i = 0, m;
+  const n = src.length;
+  const skipStr = (j, q) => { for(j++; j < n && src[j] !== q; j++) if(src[j] === '\\') j++; return j + 1; };
+  const ws = (j) => { while(j < n && /\s/.test(src[j])) j++; return j; };
+  while(i < n){
+    const c = src[i];
+    if(c === '"' || c === "'" || c === '`'){ const j = skipStr(i, c); out += src.slice(i, j); i = j; continue; }
+    if(c === '/' && (src[i+1] === '/' || src[i+1] === '*')){
+      let j = src[i+1] === '/' ? src.indexOf('\n', i) : src.indexOf('*/', i + 2) + 2;
+      if(j < 2 || (src[i+1] === '/' && j < 0)) j = n; out += src.slice(i, j); i = j; continue;
+    }
+    if(/[A-Za-z_$]/.test(c)){
+      let e = i; while(e < n && /[\w$]/.test(src[e])) e++;
+      const w = src.slice(i, e);
+      if((w === 'while' || w === 'for' || w === 'do') && !/[\w$.]/.test(src[i-1] || '')){
+        let j = e;
+        if(w !== 'do'){
+          j = ws(j);
+          if(src[j] === '('){ let d = 0; for(; j < n; j++){ const ch = src[j]; if(ch === '"' || ch === "'" || ch === '`') j = skipStr(j, ch) - 1; else if(ch === '(') d++; else if(ch === ')' && --d === 0){ j++; break; } } }
+        }
+        const k = ws(j);
+        if(src[k] === '{'){ out += src.slice(i, k + 1) + '__lg();'; i = k + 1; } else { out += src.slice(i, j); i = j; }
+        continue;
+      }
+      out += w; i = e; continue;
+    }
+    out += c; i++;
+  }
+  return out;
+}
+
 /* Motor que corre DENTRO del iframe (se serializa con toString). Nunca toca la página: sin allow-same-origin. */
 function wsRuntime(CFG, OFF){
   const W = 360, H = 420;
@@ -9502,6 +9539,8 @@ function wsRuntime(CFG, OFF){
   const nk = k => { k = String(k).toLowerCase(); return NORM[k] || k; };
   const down = {}, keyFns = [], ticks = [], cols = [], timers = [], sprites = [];
   const R = {n:0, buttons:[], keys:[], fired:{}, btnFired:0, ticks:0, score:0, gravity:0, falls:0, hits:0, timers:0, sounds:0, down:0};
+  let lg = 0;
+  window.__lg = () => { if (++lg > 3e6) { lg = 0; const e = new Error('bucle'); e.name = 'Bucle'; throw e; } };
   let dead = false, last = 0, over = null, say = null, ac = null, t0 = 0;
   const post = (o) => { try { if (parent !== window) parent.postMessage(Object.assign({cq:CFG.nonce}, o), '*'); } catch (e) {} };
   const fail = (e) => {
@@ -9513,7 +9552,7 @@ function wsRuntime(CFG, OFF){
     post({t:'err', name, msg, line});
   };
   const need = (ok, msg) => { if (!ok) { const e = new Error(msg); e.name = 'Taller'; throw e; } };
-  const safe = (fn, a, b) => { if (dead) return; try { fn(a, b); } catch (e) { fail(e); } };
+  const safe = (fn, a, b) => { if (dead) return; lg = 0; try { fn(a, b); } catch (e) { fail(e); } };
   window.onerror = (msg, src, line, col, err) => {
     if (dead) return true; dead = true;
     const nm = err && err.name || (/^(?:Uncaught )?(\w*Error)/.exec(msg) || [])[1] || 'Error';
@@ -9614,7 +9653,7 @@ function wsRuntime(CFG, OFF){
     }
   };
   const loop = (now) => {
-    if (!last) last = now;
+    lg = 0; if (!last) last = now;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!dead) { step(dt); }
     draw();
@@ -9632,6 +9671,7 @@ function wsRuntime(CFG, OFF){
   addEventListener('blur', () => { for (const k in down) down[k] = false; });
   cv.addEventListener('pointerdown', () => cv.focus());
   setInterval(() => {
+    post({t:'hb'});
     R.n = sprites.length; R.score = +game.score || 0; R.gravity = +game.gravity || 0; R.falls = sprites.filter(s => s.falls).length;
     post({t:'rep', rep:R, dead});
   }, 250);
@@ -9678,7 +9718,7 @@ const IFR_CSS = 'html,body{margin:0;height:100%}body{background:#0b1020;color:#f
   '#bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px;justify-content:center}#bar button{min-height:48px;min-width:64px;font:700 16px sans-serif;border-radius:12px;border:2px solid #5b61a8;background:#2c2f62;color:#fff;padding:0 14px;touch-action:manipulation}' +
   '#bar button:active{background:#5b61a8}#bar button:focus-visible{outline:3px solid #ffd04d}#err{color:#ffb4c2;font:12px monospace;white-space:pre-wrap;margin:0;padding:4px 8px}';
 function wsDoc(code, nonce, name, exportSrc){
-  const safe = String(code).replace(/<\/script/gi, '<\\/script');
+  const safe = wsGuard(String(code)).replace(/<\/script/gi, '<\\/script');
   const head = '<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta http-equiv="Content-Security-Policy" content="'+CSP+'"><title>'+esc(name||'Juego')+'</title><style>'+IFR_CSS+'</style></head><body>' +
     '<canvas id="c" width="360" height="420" tabindex="0" role="img" aria-label="Pantalla del juego"></canvas><div id="bar" role="group" aria-label="Botones del juego"></div><pre id="err" role="alert"></pre>' +
@@ -9693,6 +9733,7 @@ window.wsDoc = wsDoc;
 function wsFriendly(name, msg){
   let m;
   if(name === 'Taller') return msg;
+  if(name === 'Bucle') return 'Tu código se quedó en un bucle infinito: un while o for que nunca termina. Asegúrate de que su condición cambie dentro del bucle.';
   if(name === 'SyntaxError'){
     if(/already been declared/.test(msg)) return 'Ya creaste algo con ese nombre. Usa otro nombre distinto.';
     return 'Hay un error de escritura: falta o sobra algún símbolo, como ( ) { } , o unas comillas. Mira la línea indicada y la anterior.';
@@ -9905,12 +9946,14 @@ function runGame(userClick){
   ifr.setAttribute('sandbox', 'allow-scripts'); ifr.title = 'Tu juego'; ifr.className = 'ws-frame';
   ifr.srcdoc = wsDoc(S.proj.code, nonce, S.proj.name);
   const st = q('#wsStage'); st.innerHTML = ''; st.appendChild(ifr); S.ifr = ifr;
-  showErr(null);
+  if(userClick){ try{ ifr.focus(); }catch(e){} }   // dentro del clic: el teclado llega al juego sin tocar la pantalla
+  showErr(null); S.hb = Date.now(); clearInterval(S.wd);
+  S.wd = setInterval(()=>{ if(S.running && S.ifr && !document.hidden && Date.now()-S.hb > 5000){ stopGame(true); showErr({name:'Bucle', msg:'sin respuesta', line:0}); } }, 1000);
   if(userClick && matchMedia('(max-width: 899px)').matches) showTab('play');
 }
 function stopGame(keepErr){
   if(!S) return;
-  clearTimeout(S.live);
+  clearTimeout(S.live); clearInterval(S.wd);
   S.running = false;
   if(S.ifr){ S.ifr.remove(); S.ifr = null; }
   S.nonce = '';
@@ -9927,6 +9970,7 @@ function onMsg(e){
   if(!S || !S.ifr || e.source !== S.ifr.contentWindow) return;
   const d = e.data;
   if(!isObj(d) || d.cq !== S.nonce || !S.nonce) return;
+  S.hb = Date.now();
   if(d.t === 'ready'){ if(S.focusIt){ try{ S.ifr.focus(); }catch(x){} S.focusIt = false; } }
   else if(d.t === 'err'){ showErr({name:String(d.name).slice(0,40), msg:String(d.msg).slice(0,300), line:Math.floor(+d.line)||0}); }
   else if(d.t === 'rep' && isObj(d.rep)){
@@ -9986,6 +10030,51 @@ const mb = document.getElementById('btnWorkshop');
 if(mb) mb.onclick = ()=>{ sfx('click'); openWorkshop(); };
 renderWorkshopCard();
 })();
+/* Rebalanceo: ningún nivel encadena más de 2 preguntas/puzles seguidos ni pasa de 3 pasos sin un descanso arcade.
+   Se aplica al construir los beats (levelBeats), así no hay que tocar cientos de niveles. El beat 'arcade' es opcional:
+   al terminar o saltarlo se SACA de runner.beats, así estrellas, XP del nodo, CQR, SM-2 y adaptRung no lo ven. */
+const PUZZLE_BEATS = {q:1, predict:1, trace:1, parsons:1, bug:1, fill:1};
+/* Minijuegos que encajan con cada isla (el primero listo gana, rotando por nivel para variar). */
+const ARC_BY_TRACK = {
+  cero:['comandorush','bitrunner'], core:['cafe','comandorush','fabrica'], js:['fabrica','comandorush','ritmo','bitrunner'],
+  py:['fabrica','comandorush','cafe','bitrunner'], css:['ritmo','comandorush'], html:['ritmo','comandorush'], data:['fabrica','cafe','comandorush'],
+  api:['aventura','comandorush'], oop:['batalla','aventura'], dbg:['aventura','bitrunner'], algo:['fabrica','batalla','ritmo'],
+  world:['aventura','bitrunner'], lab:['aventura','ritmo']
+};
+function arcadeBeatFor(level, n){ return {type:'arcade', track:level.track, levelId:level.id, n:n||0}; }
+function rebalanceBeats(beats, level){
+  if(!level || beats.length < 3 || window.__cqNoArcadeBeats) return beats;   // __cqNoArcadeBeats: solo lo pone el arnés de pruebas
+  const out = []; let run = 0, since = 0, n = 0;
+  beats.forEach(b=>{
+    const pz = !!PUZZLE_BEATS[b.type];
+    if(out.length && (run >= 2 && pz || since >= 3)){ out.push(arcadeBeatFor(level, n++)); run = 0; since = 0; }
+    out.push(b); since++; run = pz ? run+1 : 0;
+  });
+  return out;
+}
+function levelBeats(l){ return rebalanceBeats(levelBeatsRaw(l), l); }
+
+registerBeat('arcade', (beat, ctx) => {
+  const ready = (window.ARC_KIT && ARC_KIT.readyIds) ? ARC_KIT.readyIds() : [];
+  const pref = (ARC_BY_TRACK[beat.track] || []).filter(id=>ready.indexOf(id)>=0);
+  const pool = pref.length ? pref : ready;
+  const skip = ()=>{ const i = runner.beats.indexOf(beat); if(i>=0) runner.beats.splice(i, 1); nextBeat(); };
+  if(!pool.length){ skip(); return; }
+  let h = 0; String(beat.levelId||'').split('').forEach(c=>{ h = (h*31 + c.charCodeAt(0)) >>> 0; });
+  const id = pool[(h + (beat.n||0)) % pool.length];
+  const g = {icon:'🎮', name:id};
+  try{ const d = window.ARC_KIT.def(id); if(d) Object.assign(g, d); }catch(e){}
+  $('#sheet').innerHTML = runnerHTML(
+    '<div class="center" style="text-align:center;padding:18px 6px"><div style="font-size:48px" aria-hidden="true">'+g.icon+'</div>'+
+    '<h3 class="q-stem">Descanso arcade: '+esc(g.name)+'</h3>'+
+    '<p class="dim">Respira de las preguntas y juega una partida. No cuenta para las estrellas del nivel, es solo para pasarlo bien (y practicar).</p>'+
+    '<div class="row" style="justify-content:center;gap:8px;margin-top:14px"><button type="button" class="btn btn-primary" id="rArcGo" data-autofocus>🎮 Jugar una partida</button>'+
+    '<button type="button" class="btn btn-ghost" id="rArcSkip">Saltar →</button></div></div>');
+  let fired = false;
+  const next = ()=>{ if(fired) return; fired = true; skip(); };
+  $('#rArcSkip').onclick = ()=>{ sfx('click'); next(); };
+  $('#rArcGo').onclick = ()=>{ sfx('click'); startMiniGame(id, {onClose: next}); };
+});
 /* ============================================================
    MOTIVACION SANA: dificultad adaptativa, Hora extra, cofres, descanso.
    Sin culpa: nada se pierde, nada tiene cuenta atras de perdida.

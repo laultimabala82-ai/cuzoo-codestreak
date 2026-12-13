@@ -87,6 +87,40 @@ const WS_TEMPLATES = [
    ]}
 ];
 
+/* Guardia de bucles: inserta __lg() al abrir el cuerpo { } de while/for/do. Salta cadenas, plantillas y comentarios.
+   shortcut: bucles sin llaves (while(x) y++;) y regex con comillas no se vigilan; los cubre el vigilante del padre solo si el iframe es otro proceso. */
+function wsGuard(src){
+  let out = '', i = 0, m;
+  const n = src.length;
+  const skipStr = (j, q) => { for(j++; j < n && src[j] !== q; j++) if(src[j] === '\\') j++; return j + 1; };
+  const ws = (j) => { while(j < n && /\s/.test(src[j])) j++; return j; };
+  while(i < n){
+    const c = src[i];
+    if(c === '"' || c === "'" || c === '`'){ const j = skipStr(i, c); out += src.slice(i, j); i = j; continue; }
+    if(c === '/' && (src[i+1] === '/' || src[i+1] === '*')){
+      let j = src[i+1] === '/' ? src.indexOf('\n', i) : src.indexOf('*/', i + 2) + 2;
+      if(j < 2 || (src[i+1] === '/' && j < 0)) j = n; out += src.slice(i, j); i = j; continue;
+    }
+    if(/[A-Za-z_$]/.test(c)){
+      let e = i; while(e < n && /[\w$]/.test(src[e])) e++;
+      const w = src.slice(i, e);
+      if((w === 'while' || w === 'for' || w === 'do') && !/[\w$.]/.test(src[i-1] || '')){
+        let j = e;
+        if(w !== 'do'){
+          j = ws(j);
+          if(src[j] === '('){ let d = 0; for(; j < n; j++){ const ch = src[j]; if(ch === '"' || ch === "'" || ch === '`') j = skipStr(j, ch) - 1; else if(ch === '(') d++; else if(ch === ')' && --d === 0){ j++; break; } } }
+        }
+        const k = ws(j);
+        if(src[k] === '{'){ out += src.slice(i, k + 1) + '__lg();'; i = k + 1; } else { out += src.slice(i, j); i = j; }
+        continue;
+      }
+      out += w; i = e; continue;
+    }
+    out += c; i++;
+  }
+  return out;
+}
+
 /* Motor que corre DENTRO del iframe (se serializa con toString). Nunca toca la página: sin allow-same-origin. */
 function wsRuntime(CFG, OFF){
   const W = 360, H = 420;
@@ -95,6 +129,8 @@ function wsRuntime(CFG, OFF){
   const nk = k => { k = String(k).toLowerCase(); return NORM[k] || k; };
   const down = {}, keyFns = [], ticks = [], cols = [], timers = [], sprites = [];
   const R = {n:0, buttons:[], keys:[], fired:{}, btnFired:0, ticks:0, score:0, gravity:0, falls:0, hits:0, timers:0, sounds:0, down:0};
+  let lg = 0;
+  window.__lg = () => { if (++lg > 3e6) { lg = 0; const e = new Error('bucle'); e.name = 'Bucle'; throw e; } };
   let dead = false, last = 0, over = null, say = null, ac = null, t0 = 0;
   const post = (o) => { try { if (parent !== window) parent.postMessage(Object.assign({cq:CFG.nonce}, o), '*'); } catch (e) {} };
   const fail = (e) => {
@@ -106,7 +142,7 @@ function wsRuntime(CFG, OFF){
     post({t:'err', name, msg, line});
   };
   const need = (ok, msg) => { if (!ok) { const e = new Error(msg); e.name = 'Taller'; throw e; } };
-  const safe = (fn, a, b) => { if (dead) return; try { fn(a, b); } catch (e) { fail(e); } };
+  const safe = (fn, a, b) => { if (dead) return; lg = 0; try { fn(a, b); } catch (e) { fail(e); } };
   window.onerror = (msg, src, line, col, err) => {
     if (dead) return true; dead = true;
     const nm = err && err.name || (/^(?:Uncaught )?(\w*Error)/.exec(msg) || [])[1] || 'Error';
@@ -207,7 +243,7 @@ function wsRuntime(CFG, OFF){
     }
   };
   const loop = (now) => {
-    if (!last) last = now;
+    lg = 0; if (!last) last = now;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!dead) { step(dt); }
     draw();
@@ -225,6 +261,7 @@ function wsRuntime(CFG, OFF){
   addEventListener('blur', () => { for (const k in down) down[k] = false; });
   cv.addEventListener('pointerdown', () => cv.focus());
   setInterval(() => {
+    post({t:'hb'});
     R.n = sprites.length; R.score = +game.score || 0; R.gravity = +game.gravity || 0; R.falls = sprites.filter(s => s.falls).length;
     post({t:'rep', rep:R, dead});
   }, 250);

@@ -65,6 +65,7 @@ for (const vp of VIEWPORTS) {
     try {
       const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 2, acceptDownloads: true });
       await require('./helpers.cjs').muteUx(context);
+      await context.addInitScript(() => { window.__cqNoArcadeBeats = true; });
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e && e.message || e)));

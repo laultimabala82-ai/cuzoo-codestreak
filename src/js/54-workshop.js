@@ -39,7 +39,7 @@ const IFR_CSS = 'html,body{margin:0;height:100%}body{background:#0b1020;color:#f
   '#bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px;justify-content:center}#bar button{min-height:48px;min-width:64px;font:700 16px sans-serif;border-radius:12px;border:2px solid #5b61a8;background:#2c2f62;color:#fff;padding:0 14px;touch-action:manipulation}' +
   '#bar button:active{background:#5b61a8}#bar button:focus-visible{outline:3px solid #ffd04d}#err{color:#ffb4c2;font:12px monospace;white-space:pre-wrap;margin:0;padding:4px 8px}';
 function wsDoc(code, nonce, name, exportSrc){
-  const safe = String(code).replace(/<\/script/gi, '<\\/script');
+  const safe = wsGuard(String(code)).replace(/<\/script/gi, '<\\/script');
   const head = '<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta http-equiv="Content-Security-Policy" content="'+CSP+'"><title>'+esc(name||'Juego')+'</title><style>'+IFR_CSS+'</style></head><body>' +
     '<canvas id="c" width="360" height="420" tabindex="0" role="img" aria-label="Pantalla del juego"></canvas><div id="bar" role="group" aria-label="Botones del juego"></div><pre id="err" role="alert"></pre>' +
@@ -54,6 +54,7 @@ window.wsDoc = wsDoc;
 function wsFriendly(name, msg){
   let m;
   if(name === 'Taller') return msg;
+  if(name === 'Bucle') return 'Tu código se quedó en un bucle infinito: un while o for que nunca termina. Asegúrate de que su condición cambie dentro del bucle.';
   if(name === 'SyntaxError'){
     if(/already been declared/.test(msg)) return 'Ya creaste algo con ese nombre. Usa otro nombre distinto.';
     return 'Hay un error de escritura: falta o sobra algún símbolo, como ( ) { } , o unas comillas. Mira la línea indicada y la anterior.';
@@ -266,12 +267,14 @@ function runGame(userClick){
   ifr.setAttribute('sandbox', 'allow-scripts'); ifr.title = 'Tu juego'; ifr.className = 'ws-frame';
   ifr.srcdoc = wsDoc(S.proj.code, nonce, S.proj.name);
   const st = q('#wsStage'); st.innerHTML = ''; st.appendChild(ifr); S.ifr = ifr;
-  showErr(null);
+  if(userClick){ try{ ifr.focus(); }catch(e){} }   // dentro del clic: el teclado llega al juego sin tocar la pantalla
+  showErr(null); S.hb = Date.now(); clearInterval(S.wd);
+  S.wd = setInterval(()=>{ if(S.running && S.ifr && !document.hidden && Date.now()-S.hb > 5000){ stopGame(true); showErr({name:'Bucle', msg:'sin respuesta', line:0}); } }, 1000);
   if(userClick && matchMedia('(max-width: 899px)').matches) showTab('play');
 }
 function stopGame(keepErr){
   if(!S) return;
-  clearTimeout(S.live);
+  clearTimeout(S.live); clearInterval(S.wd);
   S.running = false;
   if(S.ifr){ S.ifr.remove(); S.ifr = null; }
   S.nonce = '';
@@ -288,6 +291,7 @@ function onMsg(e){
   if(!S || !S.ifr || e.source !== S.ifr.contentWindow) return;
   const d = e.data;
   if(!isObj(d) || d.cq !== S.nonce || !S.nonce) return;
+  S.hb = Date.now();
   if(d.t === 'ready'){ if(S.focusIt){ try{ S.ifr.focus(); }catch(x){} S.focusIt = false; } }
   else if(d.t === 'err'){ showErr({name:String(d.name).slice(0,40), msg:String(d.msg).slice(0,300), line:Math.floor(+d.line)||0}); }
   else if(d.t === 'rep' && isObj(d.rep)){

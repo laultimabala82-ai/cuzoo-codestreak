@@ -770,6 +770,8 @@ function runRunner(g){
 /* ---------- Kit compartido para los juegos del Arcade 2 (53-arcade2.js) ---------- */
 window.ARC_KIT = {
   register(id, def){ ARC[id] = def; },
+  readyIds: () => Object.keys(ARC).filter(isReady),
+  def: id => ARC[id],
   ready: () => Object.keys(ARC).filter(isReady).map(id => ({id, name:ARC[id].name, icon:ARC[id].icon})),
   mountTyper, arcEvidence, arcGrantXP, arcadeResults, arcState, arcLevel, setStat, setBar, tickLoop, stopLoop, paused, setPause, askQuit,
   clampN, reduced, rnd, pick, commonPrefix, prefixHTML, diffMsg, learnedHTML

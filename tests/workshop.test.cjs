@@ -248,3 +248,27 @@ test('taller: en móvil 375 px los botones propios caben y son tocables, y hay t
     assert.deepStrictEqual(app.errors, []);
   } finally { await app.close(); }
 });
+
+test('taller: bucle infinito no cuelga la app y muestra mensaje amable', T, async () => {
+  const app = await openApp();
+  try {
+    const { page } = app;
+    await openWs(page);
+    await startTpl(page, 'blanco', 'const a = "while(true){}";\n// for(;;){}\nlet n = 0;\nwhile (true) { n++; }');
+    await run(page);
+    await page.waitForSelector('#wsErr:not([hidden])', { timeout: 15000 });
+    assert.match(await page.textContent('#wsErr'), /bucle infinito/);
+    const t0 = Date.now();
+    assert.strictEqual(await page.evaluate(() => 1 + 1), 2);   // la página principal responde
+    assert.ok(Date.now() - t0 < 2000);
+    await page.fill('.ed-ta', 'let k = 0;\nfor (;;) { k++; }');
+    await run(page);
+    await page.waitForSelector('#wsErr:not([hidden]) >> text=bucle infinito', { timeout: 15000 });
+    // el teclado llega al juego tras Probar
+    await page.fill('.ed-ta', 'const s = game.sprite("rect", 100, 100); game.onKey("space", () => { s.x += 10; });');
+    await run(page);
+    await page.waitForFunction(() => { const f = document.querySelector('iframe.ws-frame'); return f && document.activeElement === f; }, null, { timeout: 8000 });
+    await page.keyboard.press('Space');
+    await waitRep(page, (r) => (r.fired.space || 0) >= 1);
+  } finally { await app.close(); }
+});
