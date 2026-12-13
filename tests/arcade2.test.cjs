@@ -284,3 +284,193 @@ test('fábrica libre: producción en reposo, tope de ganancias sin conexión, pa
     assert.deepStrictEqual(app.errors, []);
   } finally { await app.close(); }
 });
+
+/* ---------------- Ritmo de código ---------------- */
+async function ritHit(p, offset = 0) {
+  const info = await p.evaluate(() => { const r = miniGame.r, t = r.toks[r.i]; return t && { text: t.text, wait: t.time - r.now }; });
+  if (!info) return null;
+  if (info.wait + offset > 0) await p.clock.runFor(Math.ceil((info.wait + offset) / 50) * 50);
+  await typeEnter(p, info.text);
+  return info.text;
+}
+test('ritmo: tarjeta, pieza correcta en el compás suma, incorrecta no mata, temprano espera, 375 sin desbordes', T, async () => {
+  const app = await openApp({ viewport: { width: 375, height: 667 } });
+  try {
+    const p = app.page;
+    await p.clock.install();
+    await p.evaluate(() => go('play'));
+    assert.strictEqual(await p.locator('#arcadeList .mg-card[data-game="ritmo"]:not([disabled])').count(), 1);
+    await p.evaluate(() => startMiniGame('ritmo', { song: 'r01' }));
+    await p.waitForSelector('#rtTrack');
+    assert.ok(await noOverflow(p));
+    assert.strictEqual(await p.locator('#rtBeat i').count(), 4);
+    // temprano: bien escrito pero fuera de ventana
+    await p.clock.runFor(500);
+    const first = await p.evaluate(() => miniGame.r.toks[0].text);
+    await typeEnter(p, first);
+    assert.match(await p.locator('#arcMsg').innerText(), /aún no es el compás/);
+    assert.strictEqual(await p.evaluate(() => miniGame.r.perfect + miniGame.r.good), 0);
+    await p.fill('.arc-in', '');
+    // incorrecta
+    await p.clock.runFor(3400);
+    await typeEnter(p, 'zzz');
+    assert.match(await p.locator('#arcMsg').innerText(), /Casi/);
+    assert.strictEqual(await p.evaluate(() => miniGame.r.miss), 0);
+    await typeEnter(p, first);
+    assert.strictEqual(await p.evaluate(() => miniGame.r.perfect), 1);
+    assert.match(await p.locator('#rtJudge').innerText(), /Perfecto/);
+    assert.ok(await p.evaluate(() => miniGame.r.score) >= 100);
+    assert.ok(await p.locator('.arc-sym button[data-sym="{"]').count() === 1);
+    assert.ok(await noOverflow(p));
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('ritmo: canción perfecta da nota S, XP con tope, evidencia y badges; fallar solo rompe la racha', T, async () => {
+  const app = await openApp({ viewport: { width: 375, height: 667 } });
+  try {
+    const p = app.page;
+    await p.clock.install();
+    const xp0 = await p.evaluate(() => state.xp);
+    await p.evaluate(() => startMiniGame('ritmo', { song: 'r10' }));
+    await p.waitForSelector('#rtTrack');
+    for (let i = 0; i < 60; i++) { const t = await ritHit(p); if (!t) break; }
+    for (let i = 0; i < 20 && !(await p.locator('#mgResults').count()); i++) await p.clock.runFor(500);
+    await p.waitForSelector('#mgResults');
+    assert.match(await p.locator('#mgResults .mg-big').innerText(), /Nota S/);
+    assert.ok(await p.evaluate(() => state.xp) > xp0);
+    assert.strictEqual(await p.evaluate(() => state.arcade.rit.stars.r10), 3);
+    assert.ok((await p.locator('#mgLearned').innerText()).includes('Lo que practicaste'));
+    assert.ok(await p.evaluate(() => arcadeToday().ev) >= 1);
+    assert.ok(await noOverflow(p));
+    // volver a jugar sin tocar nada: acaba amable, sin XP extra grande y sin errores
+    const xp1 = await p.evaluate(() => state.xp);
+    await p.click('#mgAgain');
+    await p.clock.runFor(200000);
+    await p.waitForSelector('#mgResults');
+    assert.match(await p.locator('#mgResults h3').innerText(), /Buena canción/);
+    assert.strictEqual(await p.evaluate(() => state.xp), xp1);
+    assert.strictEqual(await p.evaluate(() => state.arcade.rit.stars.r10), 3, 'no empeora tu nota');
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('ritmo: pausa congela el compás, salir limpia, reducido y sonido silenciado', T, async () => {
+  const app = await openApp({ viewport: { width: 375, height: 667 } });
+  try {
+    const p = app.page;
+    await p.clock.install();
+    await p.evaluate(() => { state.settings.motion = true; state.settings.sound = false; window.__beeps = 0; const ac = window.AudioContext; window.AudioContext = function () { window.__beeps++; return new ac(); }; });
+    await p.evaluate(() => startMiniGame('ritmo', { song: 'r02' }));
+    await p.waitForSelector('#rtTrack');
+    await p.clock.runFor(2500);
+    assert.strictEqual(await p.evaluate(() => window.__beeps), 0, 'silencio con sonido apagado');
+    assert.ok(await p.locator('#rtBeat i.on').count() === 1, 'metrónomo visual');
+    await p.click('#mgPause');
+    const n0 = await p.evaluate(() => miniGame.r.now);
+    await p.clock.runFor(9000);
+    assert.strictEqual(await p.evaluate(() => miniGame.r.now), n0);
+    await p.click('#arcResume');
+    await p.evaluate(() => { window.__g = miniGame; });
+    await p.keyboard.press('Escape');
+    await p.click('#arcQuitYes');
+    assert.deepStrictEqual(await p.evaluate(() => [miniGame, window.__g.dead]), [null, true]);
+    await p.clock.runFor(30000);
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+/* ---------------- Aventura de texto ---------------- */
+test('aventura: episodio 1 se resuelve tecleando, errores amables, ayuda en 3 niveles, XP una vez, 375 sin desbordes', T, async () => {
+  const app = await openApp({ viewport: { width: 375, height: 667 } });
+  try {
+    const p = app.page;
+    await p.clock.install();
+    await p.evaluate(() => go('play'));
+    assert.strictEqual(await p.locator('#arcadeList .mg-card[data-game="aventura"]:not([disabled])').count(), 1);
+    await p.evaluate(() => startMiniGame('aventura'));
+    await p.waitForSelector('#advList');
+    assert.strictEqual(await p.locator('.arc-bat:not([disabled])').count(), 1, 'solo el primero está abierto');
+    await p.click('[data-ep="e1"]');
+    await p.waitForSelector('#avLog');
+    assert.ok(await noOverflow(p));
+    for (const c of ['{', '}', '(', ')', ';', '"', "'", '[', ']', '=', '<', '>', ',']) assert.strictEqual(await p.locator('.arc-sym button[data-sym="' + c.replace(/(["'\\])/g, '\\$1') + '"]').count(), 1, 'símbolo ' + c);
+    await typeEnter(p, 'abrir(puerta)');
+    assert.match(await p.locator('#avLog').innerText(), /llave/);
+    await typeEnter(p, 'volar(');
+    assert.match(await p.locator('#avLog').innerText(), /Falta/);
+    await typeEnter(p, 'abri(puerta)');
+    assert.match(await p.locator('#avLog').innerText(), /¿Querías decir abrir/);
+    await p.click('#avHelp'); await p.click('#avHelp'); await p.click('#avHelp');
+    assert.match(await p.locator('#avLog').innerText(), /Prueba: tomar\("llave"\)/);
+    const xp0 = await p.evaluate(() => state.xp);
+    await typeEnter(p, 'tomar("llave")');
+    await typeEnter(p, 'abrir(puerta)');
+    await typeEnter(p, 'ir("afuera")');
+    await p.waitForSelector('#mgResults');
+    assert.ok(await p.evaluate(() => state.xp) > xp0);
+    assert.strictEqual(await p.evaluate(() => state.arcade.adv.done.e1 >= 1), true);
+    assert.ok((await p.locator('#mgLearned').innerText()).includes('Lo que practicaste'));
+    assert.ok(await noOverflow(p));
+    const xp1 = await p.evaluate(() => state.xp);
+    await p.click('#mgAgain');
+    for (const c of ['tomar("llave")', 'abrir(puerta)', 'ir("afuera")']) await typeEnter(p, c);
+    await p.waitForSelector('#mgResults');
+    assert.ok(await p.evaluate(() => state.xp) - xp1 <= 3, 'repetir da casi nada');
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('aventura: bucle for e if en el episodio final, pausa, salir y reducido', T, async () => {
+  const app = await openApp({ viewport: { width: 375, height: 667 } });
+  try {
+    const p = app.page;
+    await p.clock.install();
+    await p.evaluate(() => { state.settings.motion = true; });
+    await p.evaluate(() => startMiniGame('aventura', { episode: 'e5' }));
+    await p.waitForSelector('#avLog');
+    await typeEnter(p, 'tomar("llave")');
+    await p.click('#mgPause');
+    assert.strictEqual(await p.locator('.arc-in').isDisabled(), true);
+    await p.click('#arcResume');
+    await typeEnter(p, 'for(const c of cofres){ if(tieneLlave) abrir(c) }');
+    assert.match(await p.locator('#avLog').innerText(), /cofre 3 se abre/);
+    await typeEnter(p, 'abrir(salida)');
+    await typeEnter(p, 'ir("fuera")');
+    await p.waitForSelector('#mgResults');
+    await p.click('#mgAgain');
+    await p.evaluate(() => { window.__g = miniGame; });
+    await p.keyboard.press('Escape');
+    await p.click('#arcQuitYes');
+    assert.deepStrictEqual(await p.evaluate(() => [miniGame, window.__g.dead]), [null, true]);
+    assert.deepStrictEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('arcade 2: insignias, tope diario compartido de evidencia y tarjetas de ayuda', T, async () => {
+  const app = await openApp({ ux: true });
+  try {
+    const p = app.page;
+    const n = await p.evaluate(() => ['cafe25', 'cafe3', 'caferec', 'fab4', 'fab12', 'rit5', 'rit20', 'ritS', 'adv1', 'adv5', 'arcade7'].filter((id) => BADGES.some((b) => b.id === id && b.desc && b.emoji && typeof b.check === 'function')).length);
+    assert.strictEqual(n, 11);
+    // las insignias reaccionan a los registros
+    const earned = await p.evaluate(() => { const s = { log: { mini: { cafe: { served: 30 }, aventura: { done: 5 } } } }; return ['cafe25', 'adv5', 'adv1'].every((id) => BADGES.find((b) => b.id === id).check(s)) && !BADGES.find((b) => b.id === 'fab4').check(s); });
+    assert.strictEqual(earned, true);
+    for (const id of ['cafe', 'fabrica', 'ritmo', 'aventura']) assert.ok(await p.evaluate((i) => !!HELP[i] && HELP[i].text.length >= 2 && HELP[i].visual.length >= 3, id), 'ayuda ' + id);
+    await p.clock.install();
+    await p.evaluate(() => { const t = document.getElementById('tourOverlay'); if (t) t.remove(); state.settings.tourDone = true; });
+    await p.evaluate(() => startMiniGame('aventura', { episode: 'e1' }));
+    await p.waitForSelector('#coachCard');
+    assert.match(await p.locator('#coachCard').innerText(), /Aventura de texto/);
+    assert.strictEqual(await p.locator('#avLog').count(), 0, 'no empieza hasta cerrar la tarjeta');
+    await p.click('[data-coach-ok]');
+    await p.waitForSelector('#avLog');
+    // evidencia compartida: con el tope ya alcanzado no se registra más
+    await p.evaluate(() => { state.arcade.ev = 12; });
+    const before = await p.evaluate(() => JSON.stringify(state.concepts));
+    for (const c of ['tomar("llave")', 'abrir(puerta)', 'ir("afuera")']) await typeEnter(p, c);
+    await p.waitForSelector('#mgResults');
+    assert.strictEqual(await p.evaluate(() => JSON.stringify(state.concepts)), before);
+    assert.strictEqual((await p.evaluate(() => arcadeToday())).ev, 12);
+  } finally { await app.close(); }
+});

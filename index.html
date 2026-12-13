@@ -986,6 +986,36 @@ button.chip{min-width:44px;min-height:44px;justify-content:center}
 .fb-m{padding:2px 8px;border-radius:10px;background:var(--surface);border:2px solid var(--line-2,var(--line));font-size:1.05rem}
 .fb-prog{width:100%;height:10px;border-radius:6px;background:var(--surface-3);overflow:hidden}
 .fb-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--mint))}
+/* Ritmo de código */
+.rt-stage{display:flex;flex-direction:column;gap:8px}
+.rt-beat{display:flex;gap:10px;justify-content:center}
+.rt-beat i{width:16px;height:16px;border-radius:50%;background:var(--surface-3);border:2px solid var(--line-2,var(--line))}
+.rt-beat i.on{background:var(--amber);border-color:var(--amber)}
+.rt-track{position:relative;height:220px;overflow:hidden;border-radius:var(--r-md,14px);border:2px solid var(--line);background:linear-gradient(180deg,var(--surface-2),color-mix(in srgb,var(--violet) 14%,var(--surface-2)))}
+.rt-line{position:absolute;left:0;right:0;top:80%;height:4px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.rt-judge{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-weight:900;font-size:1.05rem;min-height:1.4em;pointer-events:none}
+.rt-j-perfect{color:var(--amber)}.rt-j-good{color:var(--ok)}.rt-j-miss{color:var(--bad)}
+.rt-tok{position:absolute;max-width:62%;padding:3px 10px;border-radius:10px;background:var(--surface);border:2px solid var(--line-2,var(--line));font:700 14px/1.3 var(--mono,monospace);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;will-change:top}
+.rt-lane0{left:6px}.rt-lane1{left:20%}.rt-lane2{left:36%}
+.rt-cur{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 35%,transparent)}
+.rt-hit{background:var(--ok);color:#06222b;border-color:var(--ok)}
+.rt-miss{opacity:.45;text-decoration:line-through}
+.rt-hide{display:none}
+.rt-code{margin:0;min-height:5.2em;padding:8px 10px;border-radius:10px;background:var(--surface-2);font:600 13px/1.4 var(--mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+/* Aventura de texto */
+.av-stage{display:flex;flex-direction:column;gap:8px;min-width:0}
+.av-bitbox{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--mint) 12%,var(--surface))}
+.av-bitsvg{flex:0 0 auto;line-height:0}
+.av-say{margin:0;font-size:.92rem;line-height:1.35;overflow-wrap:anywhere}
+.av-art{margin:0;padding:8px 10px;border-radius:12px;background:var(--surface-2);border:2px solid var(--line);font:600 15px/1.35 var(--mono,monospace);overflow:hidden;white-space:pre;text-align:center;min-height:5.2em}
+.av-goal{margin:0;font-size:.9rem}
+.av-log{height:170px;overflow-y:auto;padding:8px 10px;border-radius:12px;background:var(--surface);border:2px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.av-l{margin:0;font-size:.9rem;line-height:1.35;overflow-wrap:anywhere}
+.av-cmd code{font-family:var(--mono,monospace);color:var(--cyan);font-weight:700}
+.av-ok{color:var(--text)}.av-info{color:var(--dim,#9aa)}.av-bad{color:var(--amber);font-weight:700}
+.av-bit.av-l{color:var(--mint);font-weight:700}
+.av-actions .btn{min-height:44px;flex:1 1 130px}
+.av-cmds{margin:0}.av-cmds code{display:inline-block;margin:2px;padding:1px 6px;background:var(--surface-3);border-radius:6px;font-family:var(--mono,monospace)}
 .bonus-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 var(--sp-4,16px);padding:12px 14px;border-radius:14px;background:var(--surface-2,#222);border:1px solid var(--amber,#ffc857)}
 .bonus-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .bonus-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -8106,6 +8136,481 @@ const FAB_GOALS = [
   hints:['const meta = { robot: 5, granja: 4, mina: 3 }; es un objeto.', 'for (const m in meta) recorre los nombres; meta[m] da el número.', 'Compra m si tengo(m) < meta[m] y alcanzan los bits.'],
   solutionCode:'const meta={mina:6,granja:4,robot:4};\nwhile(true){\n  for(const m in meta){\n    if(tengo(m)<meta[m]&&bits>=costo(m)) comprar(m);\n  }\n  producir();\n}', learn:'Un objeto guarda datos con nombre; meta[m] busca el valor de la clave m.'})
 ];
+
+/* =====================================================================
+   3. RITMO DE CÓDIGO
+   ===================================================================== */
+/* Canciones: tempo (bpm) y líneas de código real. Cada token es lo que se teclea (separados por espacios). */
+const RITMO_SONGS = [
+ {id:'r01', title:'Variables al ritmo', lang:'js', bpm:60, concept:'core.variables', lines:[
+  ['let nombre = "Ana";', 'let crea una variable y = le da un valor.'],
+  ['let edad = 12;', 'Un número se guarda sin comillas.'],
+  ['const PI = 3.14;', 'const crea una variable que no cambia.'],
+  ['edad = edad + 1;', 'Sube la edad en uno: se calcula y se vuelve a guardar.'],
+  ['let activo = true;', 'true y false son los booleanos.'],
+  ['console.log(nombre);', 'console.log muestra el valor en la consola.']]},
+ {id:'r02', title:'Funciones flecha', lang:'js', bpm:64, concept:'js.arrow', lines:[
+  ['const doble = n => n * 2;', 'Una función flecha recibe n y devuelve su doble.'],
+  ['const suma = (a,b) => a + b;', 'Con varios datos van entre paréntesis.'],
+  ['const hola = () => "hola";', 'Sin datos, los paréntesis van vacíos.'],
+  ['const nada = () => {};', 'Las llaves vacías son un cuerpo sin órdenes.'],
+  ['console.log(doble(4));', 'Llamas a la función y muestras lo que devuelve: 8.']]},
+ {id:'r03', title:'Si esto, entonces aquello', lang:'js', bpm:62, concept:'core.condicionales', lines:[
+  ['let edad = 15;', 'Guardamos un dato para decidir con él.'],
+  ['let mayor = edad >= 18;', 'Comparar da un booleano: true o false.'],
+  ['if (edad>=18) {', 'if abre una decisión: lo de dentro solo si es verdad.'],
+  ['console.log("adulto");', 'Esto se muestra si la condición es verdadera.'],
+  ['} else {', 'else es el camino cuando la condición es falsa.'],
+  ['console.log("menor");', 'Esto se muestra si no se cumple.'],
+  ['}', 'La llave cierra el bloque.']]},
+ {id:'r04', title:'Bucle sin fin (casi)', lang:'js', bpm:66, concept:'core.bucles', lines:[
+  ['let suma = 0;', 'Un acumulador empieza en cero.'],
+  ['for (let i=0;i<3;i++) {', 'for repite: i va de 0 a 2.'],
+  ['suma = suma + i;', 'En cada vuelta se suma i al acumulador.'],
+  ['}', 'Fin del cuerpo del bucle.'],
+  ['console.log(suma);', 'Al terminar se muestra la suma: 3.']]},
+ {id:'r05', title:'Listas y objetos', lang:'js', bpm:68, concept:'core.arrays', lines:[
+  ['const lista = [1,2,3];', 'Los corchetes crean una lista.'],
+  ['lista.push(4);', 'push añade un elemento al final.'],
+  ['const caja = {ancho:10};', 'Las llaves con nombre: valor crean un objeto.'],
+  ['caja.ancho = 20;', 'Cambias una propiedad con el punto.'],
+  ['console.log(lista[0]);', 'lista[0] es el primer elemento: se cuenta desde 0.'],
+  ['console.log(lista.length);', 'length dice cuántos elementos hay.']]},
+ {id:'r06', title:'Funciones con function', lang:'js', bpm:64, concept:'core.funciones', lines:[
+  ['function sumar(a,b) {', 'function crea una función con nombre y datos.'],
+  ['return a + b;', 'return devuelve el resultado.'],
+  ['}', 'La llave cierra la función.'],
+  ['let total = sumar(2,3);', 'Llamas a la función y guardas lo que devuelve.'],
+  ['let doble = sumar(total,total);', 'Puedes usar el resultado como dato de otra llamada.'],
+  ['console.log(total);', 'Se muestra 5.']]},
+ {id:'r07', title:'Etiquetas HTML', lang:'html', bpm:62, concept:'html.etiquetas', lines:[
+  ['<div class="caja">', 'Una etiqueta abre un bloque; class le pone nombre para el CSS.'],
+  ['<h1>Hola</h1>', 'h1 es el título principal.'],
+  ['<p>Texto</p>', 'p es un párrafo.'],
+  ['<img src="a.png" alt="foto">', 'img muestra una imagen; src dice cuál y alt la describe.'],
+  ['<a href="#">Ir</a>', 'a crea un enlace.'],
+  ['<ul>', 'ul abre una lista.'],
+  ['<li>Uno</li>', 'li es un elemento de la lista.'],
+  ['</ul>', 'Cierra la lista.'],
+  ['</div>', 'Cierra el bloque que abrió <div>.']]},
+ {id:'r08', title:'Estilos CSS', lang:'css', bpm:66, concept:'css.selectores', lines:[
+  ['.caja {', 'El punto selecciona los elementos con esa clase.'],
+  ['color: red;', 'color cambia el color del texto.'],
+  ['margin: 10px;', 'margin separa la caja de lo de alrededor.'],
+  ['padding: 8px;', 'padding da aire por dentro.'],
+  ['border: 1px solid blue;', 'border dibuja un borde: grosor, estilo y color.'],
+  ['font-size: 20px;', 'font-size cambia el tamaño de la letra.'],
+  ['}', 'Cierra las reglas de .caja.']]},
+ {id:'r09', title:'Consulta SQL', lang:'sql', bpm:64, concept:'data.select', lines:[
+  ['SELECT nombre, edad', 'SELECT elige las columnas que quieres ver.'],
+  ['FROM alumnos', 'FROM dice de qué tabla.'],
+  ['WHERE edad > 10', 'WHERE filtra las filas que cumplen la condición.'],
+  ['AND edad < 15', 'AND añade otra condición que también debe cumplirse.'],
+  ['ORDER BY nombre;', 'ORDER BY ordena el resultado; el ; termina la consulta.']]},
+ {id:'r10', title:'Python en calma', lang:'py', bpm:60, concept:'py.variables', lines:[
+  ['nombre = "Ana"', 'En Python no hace falta let ni ;.'],
+  ['edad = 12', 'Un número entero.'],
+  ['print(nombre)', 'print muestra algo en pantalla.'],
+  ['if edad > 10:', 'if con dos puntos abre la decisión.'],
+  ['    print("grande")', 'La sangría (espacios) marca lo que va dentro del if.'],
+  ['for i in range(3):', 'for repite: i vale 0, 1 y 2.'],
+  ['    print(i)', 'Dentro del for, con sangría.']]},
+ {id:'r11', title:'Clic en el botón', lang:'js', bpm:72, concept:'js.eventos', lines:[
+  ['const btn = document.querySelector("button");', 'Busca el primer botón de la página.'],
+  ['function hola() {', 'Crea la función que se ejecutará al hacer clic.'],
+  ['alert("Hola");', 'Muestra una ventanita con el mensaje.'],
+  ['}', 'Cierra la función.'],
+  ['btn.addEventListener("click",hola);', 'Cuando hagan clic en btn, se ejecuta hola.']]}
+];
+const RITMO_BEATS_PER_TOKEN = 2, RITMO_LEAD_BEATS = 4, RITMO_PERFECT_MS = 250, RITMO_GOOD_MS = 600;
+function ritmoTokens(song){
+  const out = [];
+  song.lines.forEach((ln, li) => {
+    const toks = ln[0].trim().split(/\s+/);
+    toks.forEach((t, ti) => out.push({text:t, line:li, idx:ti, lineEnd:ti === toks.length - 1, why:ln[1], code:ln[0].trim()}));
+  });
+  return out;
+}
+/* Tiempo (ms desde el inicio) en que cada token debe cruzar la línea. Un pequeño respiro tras cada línea. */
+function ritmoSchedule(song){
+  const beat = 60000 / song.bpm, toks = ritmoTokens(song);
+  let b = RITMO_LEAD_BEATS;
+  toks.forEach(t => { t.time = Math.round(b * beat); b += RITMO_BEATS_PER_TOKEN + (t.lineEnd ? 1 : 0); });
+  return toks;
+}
+/* d = ahora - tiempo del token. 'early' no cuenta (aún no es el compás), null = ya pasó. */
+function ritmoJudge(d){
+  const a = Math.abs(d);
+  if(a <= RITMO_PERFECT_MS) return 'perfect';
+  if(a <= RITMO_GOOD_MS) return 'good';
+  return d < 0 ? 'early' : 'late';
+}
+const ritmoMult = streak => Math.min(4, 1 + Math.floor(streak / 5));
+function ritmoPoints(kind, streak){ return Math.round((kind === 'perfect' ? 100 : 60) * ritmoMult(streak)); }
+function ritmoGrade(perfect, good, total){
+  const acc = total ? (perfect + 0.6 * good) / total : 0;
+  const g = acc >= 0.95 ? 'S' : acc >= 0.8 ? 'A' : acc >= 0.55 ? 'B' : 'C';
+  return {acc:acc, grade:g, stars:{S:3, A:2, B:1, C:0}[g]};
+}
+function ritmoValid(song){
+  const code = song.lines.map(l => l[0]).join('\n');
+  if(song.lang === 'js'){ try{ new Function(code); }catch(e){ return 'js: ' + e.message; } }
+  else if(song.lang === 'html'){
+    const st = [], re = /<(\/?)([a-zA-Z0-9]+)[^>]*>/g; let m;
+    while((m = re.exec(code))){ const v = /^(img|br|input|hr|meta|link)$/i.test(m[2]); if(v) continue; if(m[1]){ if(st.pop() !== m[2].toLowerCase()) return 'html: etiqueta sin cerrar ' + m[2]; } else st.push(m[2].toLowerCase()); }
+    if(st.length) return 'html: sin cerrar ' + st.join(',');
+  }
+  else if(song.lang === 'css'){ if((code.match(/\{/g) || []).length !== (code.match(/\}/g) || []).length) return 'css: llaves'; if(!/^[^\n]*\{\n(?:[a-z-]+: [^;\n]+;\n)+\}$/.test(code.replace(/^\./, '.'))) return 'css: forma'; }
+  else if(song.lang === 'sql'){ if(!/^SELECT [\s\S]+\nFROM [\s\S]+;$/.test(code)) return 'sql: forma'; }
+  else if(song.lang === 'py'){ if(/;|\{|\}|\b(let|const|var)\b/.test(code)) return 'py: sintaxis de otro lenguaje'; if(!/^(\s*)(for|if)\b.*:$/m.test(code)) return 'py: sin bloque'; }
+  else return 'lenguaje desconocido';
+  return '';
+}
+
+/* =====================================================================
+   4. AVENTURA DE TEXTO: analizador y motor puros (sin eval, sin DOM)
+   ===================================================================== */
+const ADV_MAX_SRC = 200, ADV_MAX_TOK = 140, ADV_MAX_DEPTH = 12, ADV_MAX_STEPS = 400;
+function advNorm(s){ return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase(); }
+function advTokenize(src){
+  src = String(src == null ? '' : src);
+  if(src.length > ADV_MAX_SRC) return {error:'Ese comando es demasiado largo. Prueba con uno más corto.'};
+  const toks = []; let i = 0;
+  const idStart = /[A-Za-z_$À-ɏ]/, idPart = /[A-Za-z0-9_$À-ɏ]/;
+  while(i < src.length){
+    const c = src[i];
+    if(/\s/.test(c)){ i++; continue; }
+    if(c === '"' || c === "'"){
+      let j = i + 1, out = '';
+      while(j < src.length && src[j] !== c){ if(src[j] === '\\' && j + 1 < src.length){ out += src[j+1]; j += 2; } else out += src[j++]; }
+      if(j >= src.length) return {error:'Falta cerrar las comillas ' + c + '.'};
+      toks.push({k:'str', v:out, p:i}); i = j + 1; continue;
+    }
+    if(/[0-9]/.test(c)){ let j = i; while(j < src.length && /[0-9.]/.test(src[j])) j++; const n = parseFloat(src.slice(i, j)); if(!isFinite(n)) return {error:'No entiendo ese número.'}; toks.push({k:'num', v:n, p:i}); i = j; continue; }
+    if(idStart.test(c)){ let j = i; while(j < src.length && idPart.test(src[j])) j++; toks.push({k:'id', v:src.slice(i, j), p:i}); i = j; continue; }
+    const three = src.substr(i, 3), two = src.substr(i, 2);
+    if(three === '===' || three === '!=='){ toks.push({k:'op', v:three, p:i}); i += 3; continue; }
+    if(['==', '!=', '<=', '>=', '&&', '||'].indexOf(two) >= 0){ toks.push({k:'op', v:two, p:i}); i += 2; continue; }
+    if('(){}[],;.!=<>+'.indexOf(c) >= 0){ toks.push({k:'op', v:c, p:i}); i++; continue; }
+    return {error:'No reconozco el carácter «' + c + '». Usa letras, números, comillas y ( ) { } [ ] , ;'};
+  }
+  if(toks.length > ADV_MAX_TOK) return {error:'Ese comando es demasiado largo. Prueba con uno más corto.'};
+  return {toks:toks};
+}
+/* Devuelve {ast} o {error}. Programa = lista de sentencias. */
+function advParse(src){
+  const tk = advTokenize(src);
+  if(tk.error) return {error:tk.error};
+  const T = tk.toks; let pos = 0, depth = 0;
+  const fail = msg => { const e = new Error(msg); e.adv = true; throw e; };
+  const peek = () => T[pos] || null;
+  const isOp = v => { const t = peek(); return !!t && t.k === 'op' && t.v === v; };
+  const isId = v => { const t = peek(); return !!t && t.k === 'id' && t.v === v; };
+  const eatOp = v => { if(isOp(v)){ pos++; return true; } return false; };
+  const needOp = (v, msg) => { if(!eatOp(v)) fail(msg || ('Falta «' + v + '».')); };
+  const nest = fn => { if(++depth > ADV_MAX_DEPTH) fail('Demasiado anidado: simplifica el comando.'); const r = fn(); depth--; return r; };
+  function stmt(){
+    return nest(() => {
+      const t = peek();
+      if(!t) fail('Falta una orden.');
+      if(isOp('{')){ pos++; const body = []; while(!isOp('}')){ if(!peek()) fail('Falta cerrar la llave «}».'); body.push(stmt()); } pos++; return {t:'block', body:body}; }
+      if(t.k === 'id' && (t.v === 'let' || t.v === 'const')){
+        pos++; const n = peek();
+        if(!n || n.k !== 'id') fail('Después de ' + t.v + ' va el nombre de la variable: let libro = "atlas"');
+        pos++; needOp('=', 'Falta el «=» para dar un valor: let ' + n.v + ' = "algo"');
+        const e = expr(); eatOp(';'); return {t:'let', name:n.v, e:e};
+      }
+      if(t.k === 'id' && t.v === 'if'){
+        pos++; needOp('(', 'Después de if va la condición entre paréntesis: if(tieneLlave) ...');
+        const c = expr(); needOp(')', 'Falta cerrar el paréntesis «)» de la condición.');
+        const a = stmt(); let b = null;
+        if(isId('else')){ pos++; b = stmt(); }
+        return {t:'if', c:c, a:a, b:b};
+      }
+      if(t.k === 'id' && t.v === 'for'){
+        pos++; needOp('(', 'Después de for va el paréntesis: for(const c of cofres) ...');
+        const kw = peek(); if(!kw || kw.k !== 'id' || (kw.v !== 'const' && kw.v !== 'let')) fail('Dentro del for empieza con const: for(const c of cofres)');
+        pos++; const n = peek(); if(!n || n.k !== 'id') fail('Falta el nombre de la variable: for(const c of cofres)');
+        pos++; if(!isId('of')) fail('Falta la palabra «of»: for(const c of cofres)');
+        pos++; const list = expr(); needOp(')', 'Falta cerrar el paréntesis «)» del for.');
+        return {t:'for', name:n.v, list:list, body:stmt()};
+      }
+      if(t.k === 'id' && T[pos+1] && T[pos+1].k === 'op' && T[pos+1].v === '=' && !(T[pos+2] && T[pos+2].k === 'op' && T[pos+2].v === '=')){
+        pos += 2; const e = expr(); eatOp(';'); return {t:'assign', name:t.v, e:e};
+      }
+      const e = expr(); eatOp(';');
+      if(e.t !== 'call') fail('Eso no es una orden. Las órdenes se escriben como funciones: abrir(puerta)');
+      return {t:'expr', e:e};
+    });
+  }
+  function expr(){ return nest(or); }
+  function or(){ let l = and(); while(isOp('||')){ pos++; l = {t:'bin', op:'||', l:l, r:and()}; } return l; }
+  function and(){ let l = eq(); while(isOp('&&')){ pos++; l = {t:'bin', op:'&&', l:l, r:eq()}; } return l; }
+  function eq(){ let l = rel(); while(peek() && peek().k === 'op' && ['==', '!=', '===', '!=='].indexOf(peek().v) >= 0){ const op = peek().v; pos++; l = {t:'bin', op:op, l:l, r:rel()}; } return l; }
+  function rel(){ let l = add(); while(peek() && peek().k === 'op' && ['<', '>', '<=', '>='].indexOf(peek().v) >= 0){ const op = peek().v; pos++; l = {t:'bin', op:op, l:l, r:add()}; } return l; }
+  function add(){ let l = unary(); while(isOp('+')){ pos++; l = {t:'bin', op:'+', l:l, r:unary()}; } return l; }
+  function unary(){ if(isOp('!')){ pos++; return {t:'not', e:unary()}; } return postfix(); }
+  function postfix(){
+    let e = primary();
+    for(;;){
+      if(isOp('(')){
+        if(e.t !== 'id') fail('Solo se pueden llamar órdenes con su nombre, como abrir(puerta).');
+        pos++; const args = [];
+        if(!isOp(')')){ do { args.push(expr()); } while(eatOp(',')); }
+        needOp(')', 'Falta cerrar el paréntesis «)».');
+        e = {t:'call', name:e.v, args:args};
+      } else if(isOp('.')){
+        pos++; const n = peek(); if(!n || n.k !== 'id') fail('Después del punto va un nombre, como lista.length');
+        pos++; e = {t:'member', o:e, name:n.v};
+      } else if(isOp('[')){
+        pos++; const i = expr(); needOp(']', 'Falta cerrar el corchete «]».'); e = {t:'index', o:e, i:i};
+      } else break;
+    }
+    return e;
+  }
+  function primary(){
+    const t = peek();
+    if(!t) fail('Falta algo: el comando termina antes de tiempo.');
+    if(t.k === 'str'){ pos++; return {t:'str', v:t.v}; }
+    if(t.k === 'num'){ pos++; return {t:'num', v:t.v}; }
+    if(t.k === 'id'){ pos++; if(t.v === 'true' || t.v === 'false') return {t:'bool', v:t.v === 'true'}; return {t:'id', v:t.v}; }
+    if(isOp('(')){ pos++; const e = expr(); needOp(')', 'Falta cerrar el paréntesis «)».'); return e; }
+    if(isOp('[')){ pos++; const items = []; if(!isOp(']')){ do { items.push(expr()); } while(eatOp(',')); } needOp(']', 'Falta cerrar el corchete «]».'); return {t:'arr', items:items}; }
+    fail('No entiendo «' + (t.v === ';' ? ';' : t.v) + '» ahí.');
+  }
+  try{
+    const body = [];
+    while(pos < T.length){ if(eatOp(';')) continue; body.push(stmt()); }
+    if(!body.length) return {error:'Escribe una orden, por ejemplo ver()'};
+    return {ast:body};
+  }catch(e){
+    if(e && e.adv) return {error:e.message};
+    return {error:'No he podido entender ese comando.'};
+  }
+}
+const ADV_VERBS = {ver:[0, 0], mirar:[1, 1], tomar:[1, 1], abrir:[1, 1], usar:[1, 1], ir:[1, 1], hablar:[1, 1], inventario:[0, 0], ayuda:[0, 0], comandos:[0, 0]};
+const ADV_VERB_HELP = ['ver()', 'mirar(x)', 'tomar("x")', 'abrir(x)', 'usar(x)', 'ir("lugar")', 'hablar(x)', 'inventario()', 'ayuda()'];
+const advCap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const advHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function advNew(ep){ return {room:ep.start, inv:(ep.inv || []).slice(), flags:{}, vars:{}, taken:{}, helps:0, used:{}, moves:0, steps:0}; }
+function advClone(st){ return {room:st.room, inv:st.inv.slice(), flags:Object.assign({}, st.flags), vars:Object.assign({}, st.vars), taken:Object.assign({}, st.taken), helps:st.helps, used:Object.assign({}, st.used), moves:st.moves, steps:0}; }
+function advRoomItems(ep, st){ return (ep.rooms[st.room].items || []).filter(i => !st.taken[st.room + ':' + i] && st.inv.indexOf(i) < 0); }
+function advWords(ep){
+  const w = {};
+  Object.keys(ep.rooms).forEach(r => { w[advNorm(r)] = 1; const R = ep.rooms[r]; Object.keys(R.things || {}).forEach(k => { w[advNorm(k)] = 1; }); (R.items || []).forEach(k => { w[advNorm(k)] = 1; }); Object.keys(R.exits || {}).forEach(k => { w[advNorm(k)] = 1; }); });
+  Object.keys(ep.items || {}).forEach(k => { w[advNorm(k)] = 1; });
+  w.bit = 1;
+  return w;
+}
+function advDescribe(ep, st){
+  const R = ep.rooms[st.room], things = Object.keys(R.things || {}), items = advRoomItems(ep, st), exits = Object.keys(R.exits || {});
+  const lines = [R.desc];
+  if(things.length) lines.push('Ves: ' + things.join(', ') + '.');
+  if(items.length) lines.push('Puedes tomar: ' + items.join(', ') + '.');
+  if(exits.length) lines.push('Salidas: ' + exits.join(', ') + '.');
+  return lines.join(' ');
+}
+/* Ejecuta una línea de comandos sobre el estado (se clona). Devuelve {st, out:[{k,t}], err}. */
+function advExec(ep, stIn, src){
+  const st = advClone(stIn), out = [], words = advWords(ep);
+  const say = (k, t) => out.push({k:k, t:t});
+  const parsed = advParse(src);
+  if(parsed.error){ say('bad', parsed.error); return {st:stIn, out:out, err:parsed.error}; }
+  const fail = msg => { const e = new Error(msg); e.adv = true; throw e; };
+  const tick = () => { if(++st.steps > ADV_MAX_STEPS) fail('Eso son demasiados pasos de una vez. Prueba con menos.'); };
+  const listVar = name => {
+    if(advHas(ep.lists || {}, name)) return ep.lists[name].slice();
+    if(name === 'objetos') return Object.keys(ep.rooms[st.room].things || {}).concat(advRoomItems(ep, st));
+    if(name === 'inventario') return st.inv.slice();
+    return undefined;
+  };
+  const lookupId = name => {
+    if(advHas(st.vars, '$' + name)) return st.vars['$' + name];
+    if(/^tiene[A-Z]/.test(name)){ const it = name.slice(5); const id = Object.keys(ep.items || {}).find(k => advNorm(k) === advNorm(it)); if(id) return st.inv.indexOf(id) >= 0; }
+    if((ep.flags || []).indexOf(name) >= 0) return !!st.flags[name];
+    const l = listVar(name); if(l !== undefined) return l;
+    if(name === 'enHabitacion') return st.room;
+    if(advHas(words, advNorm(name))) return name;
+    fail('No conozco «' + name + '». Escribe ver() para ver lo que hay.');
+  };
+  const ev = e => {
+    tick();
+    switch(e.t){
+      case 'str': return e.v;
+      case 'num': return e.v;
+      case 'bool': return e.v;
+      case 'id': return lookupId(e.v);
+      case 'arr': return e.items.map(ev);
+      case 'not': return !ev(e.e);
+      case 'member': { const o = ev(e.o); if(e.name === 'length' && (Array.isArray(o) || typeof o === 'string')) return o.length; fail('Eso no tiene «' + e.name + '». Prueba con .length en una lista.'); break; }
+      case 'index': { const o = ev(e.o), i = ev(e.i); if(!Array.isArray(o)) fail('Los corchetes [n] solo sirven con listas.'); if(typeof i !== 'number' || i % 1 !== 0) fail('El número de posición debe ser entero.'); return o[i]; }
+      case 'bin': {
+        if(e.op === '&&'){ const l = ev(e.l); return l ? ev(e.r) : l; }
+        if(e.op === '||'){ const l = ev(e.l); return l ? l : ev(e.r); }
+        const l = ev(e.l), r = ev(e.r);
+        switch(e.op){
+          case '==': case '===': return typeof l === 'string' && typeof r === 'string' ? advNorm(l) === advNorm(r) : l === r;
+          case '!=': case '!==': return typeof l === 'string' && typeof r === 'string' ? advNorm(l) !== advNorm(r) : l !== r;
+          case '<': return l < r; case '>': return l > r; case '<=': return l <= r; case '>=': return l >= r;
+          case '+': if(typeof l === 'number' && typeof r === 'number') return l + r; if((typeof l === 'string' || typeof l === 'number') && (typeof r === 'string' || typeof r === 'number')) return String(l) + String(r); fail('Con + solo se pueden unir textos o sumar números.');
+        }
+        break;
+      }
+      case 'call': return call(e);
+    }
+    fail('No entiendo esa expresión.');
+  };
+  const nameArg = (v, verb) => { if(typeof v !== 'string') fail(verb + ' necesita el nombre de algo: ' + verb + '("llave") o ' + verb + '(puerta).'); return advNorm(v); };
+  const findThing = (R, n) => Object.keys(R.things || {}).find(k => advNorm(k) === n);
+  const findRule = (verb, n) => (ep.rules || []).find(r => r.v === verb && advNorm(r.o) === n && (!r.room || r.room === st.room));
+  const invFind = n => st.inv.find(i => advNorm(i) === n);
+  const itemName = id => (ep.items && ep.items[id] && ep.items[id].name) || id;
+  function call(e){
+    const verb = e.name;
+    if(!advHas(ADV_VERBS, verb)){
+      const known = Object.keys(ADV_VERBS), near = known.find(k => advNorm(k) === advNorm(verb) || (k.length > 3 && advNorm(verb).indexOf(advNorm(k).slice(0, 3)) === 0));
+      fail('No conozco la orden «' + verb + '».' + (near ? ' ¿Querías decir ' + near + '(...)?' : ' Escribe comandos() para ver las órdenes.'));
+    }
+    const ar = ADV_VERBS[verb];
+    if(e.args.length < ar[0] || e.args.length > ar[1]) fail(verb + (ar[0] === 0 ? ' no necesita datos: ' + verb + '()' : ' necesita 1 dato: ' + verb + '("algo")') + '.');
+    st.used.call = true;
+    const R = ep.rooms[st.room];
+    if(verb === 'ver'){ say('ok', advDescribe(ep, st)); return true; }
+    if(verb === 'inventario'){ say('info', st.inv.length ? 'Llevas: ' + st.inv.map(itemName).join(', ') + '.' : 'No llevas nada todavía.'); return st.inv.slice(); }
+    if(verb === 'comandos'){ say('info', 'Órdenes: ' + ADV_VERB_HELP.join(' · ')); return true; }
+    if(verb === 'ayuda'){ const h = ep.hints[Math.min(st.helps, ep.hints.length - 1)]; st.helps++; say('bit', 'Bit: ' + h + (st.helps < ep.hints.length ? ' (Escribe ayuda() otra vez si quieres una pista más clara.)' : '')); return true; }
+    const arg = ev(e.args[0]); const n = nameArg(arg, verb);
+    if(verb === 'mirar'){
+      const th = findThing(R, n);
+      if(th){ say('info', R.things[th]); return true; }
+      const id = Object.keys(ep.items || {}).find(k => advNorm(k) === n);
+      if(id && (st.inv.indexOf(id) >= 0 || advRoomItems(ep, st).indexOf(id) >= 0)){ say('info', ep.items[id].look); return true; }
+      say('bad', 'No veo «' + arg + '» aquí. Escribe ver().'); return false;
+    }
+    if(verb === 'tomar'){
+      const id = advRoomItems(ep, st).find(i => advNorm(i) === n);
+      if(id){ st.taken[st.room + ':' + id] = 1; st.inv.push(id); say('ok', '🎒 Has tomado: ' + itemName(id) + '.'); return true; }
+      if(invFind(n)){ say('info', 'Ya llevas ' + arg + '.'); return false; }
+      if(findThing(R, n)){ say('bad', 'No puedes tomar «' + arg + '»: es demasiado grande o está fijo.'); return false; }
+      say('bad', 'No veo «' + arg + '» aquí para tomar. Escribe ver().'); return false;
+    }
+    if(verb === 'ir'){
+      const exit = Object.keys(R.exits || {}).find(k => advNorm(k) === n);
+      if(!exit){ say('bad', 'No hay camino a «' + arg + '». ' + (Object.keys(R.exits || {}).length ? 'Salidas: ' + Object.keys(R.exits).join(', ') + '.' : 'Aquí no hay salidas todavía.')); return false; }
+      const X = R.exits[exit];
+      if(X.needFlag && !st.flags[X.needFlag]){ say('bad', X.fail || 'Algo te cierra el paso.'); return false; }
+      st.room = X.to || exit; st.moves++; say('ok', '➡️ ' + ep.rooms[st.room].name + '. ' + advDescribe(ep, st)); return true;
+    }
+    /* abrir, usar, hablar: reglas del episodio */
+    const th = findThing(R, n), inInv = invFind(n);
+    const rule = findRule(verb, n);
+    if(!th && !inInv){ say('bad', 'No veo «' + arg + '» aquí. Escribe ver().'); return false; }
+    if(!rule){
+      if(verb === 'hablar'){ say('bit', n === 'bit' ? 'Bit: ' + (ep.bitSays || '¡Estoy contigo!') : '«' + arg + '» no contesta.'); return true; }
+      say('info', 'Con «' + arg + '» no pasa nada con ' + verb + '().'); return false;
+    }
+    if(rule.set && st.flags[rule.set] && !rule.repeat){ say('info', rule.already || 'Eso ya está hecho.'); return false; }
+    const missing = (rule.req || []).filter(i => st.inv.indexOf(i) < 0);
+    if(missing.length){ say('bad', rule.fail || ('Te falta: ' + missing.map(itemName).join(', ') + '.')); return false; }
+    if(rule.reqFlag && !st.flags[rule.reqFlag]){ say('bad', rule.fail || 'Todavía no se puede.'); return false; }
+    if(rule.set) st.flags[rule.set] = true;
+    if(rule.give && st.inv.indexOf(rule.give) < 0) st.inv.push(rule.give);
+    (rule.remove || []).forEach(i => { const k = st.inv.indexOf(i); if(k >= 0) st.inv.splice(k, 1); });
+    say('ok', rule.msg + (rule.give ? ' 🎒 Recibes: ' + itemName(rule.give) + '.' : ''));
+    return true;
+  }
+  const run = node => {
+    tick();
+    switch(node.t){
+      case 'block': node.body.forEach(run); break;
+      case 'let': st.vars['$' + node.name] = ev(node.e); st.used.let = true; break;
+      case 'assign': if(!advHas(st.vars, '$' + node.name)) fail('«' + node.name + '» todavía no existe: créala con let ' + node.name + ' = ...'); st.vars['$' + node.name] = ev(node.e); break;
+      case 'if': st.used.if = true; if(ev(node.c)) run(node.a); else if(node.b) run(node.b); break;
+      case 'for': { const l = ev(node.list); if(!Array.isArray(l)) fail('for...of necesita una lista, como cofres.'); st.used.for = true; const key = '$' + node.name, had = advHas(st.vars, key), old = st.vars[key]; l.forEach(v => { st.vars[key] = v; run(node.body); }); if(had) st.vars[key] = old; else delete st.vars[key]; break; }
+      case 'expr': ev(node.e); break;
+    }
+  };
+  try{ parsed.ast.forEach(run); }
+  catch(e){
+    if(e && e.adv){ say('bad', e.message); return {st:advClone(Object.assign({}, st, {steps:0})), out:out, err:e.message, partial:true}; }
+    say('bad', 'Algo no ha salido bien con ese comando.'); return {st:stIn, out:out, err:'interno'};
+  }
+  return {st:st, out:out, err:null};
+}
+function advWon(ep, st){
+  const w = ep.win || {};
+  if(w.flag && !st.flags[w.flag]) return false;
+  if(w.room && st.room !== w.room) return false;
+  if(w.inv && !w.inv.every(i => st.inv.indexOf(i) >= 0)) return false;
+  if(!w.flag && !w.room && !w.inv) return false;
+  return (ep.needs || []).every(n => st.used[n]);
+}
+
+/* ---------- Episodios ---------- */
+const ADV_EPISODES = [
+ {id:'e1', title:'La puerta cerrada', concept:'core.funciones', needs:[], start:'sotano', reward:{xp:25, gems:1},
+  intro:'Bit y tú despertáis en un sótano. ¡Hay que salir! Aquí las órdenes se escriben como funciones: el nombre de la acción y, entre paréntesis, con qué. Prueba con ver().',
+  goal:'Sal del sótano.', bitSays:'¡Estoy contigo! Escribe ver() para mirar alrededor.',
+  rooms:{
+   sotano:{name:'Sótano', desc:'Un sótano húmedo. Una puerta de madera cierra la salida y hay una mesa con algo brillante.',
+    art:'  ┌──────────┐\n  │ 🚪   🪑 🔑│\n  │          │\n  │   🤖     │\n  └──────────┘',
+    things:{puerta:'Una puerta de madera con una cerradura. Parece necesitar una llave.', mesa:'Una mesa vieja. Sobre ella brilla una llave.'}, items:['llave'],
+    exits:{afuera:{needFlag:'puertaAbierta', fail:'La puerta está cerrada con llave.'}}},
+   afuera:{name:'El jardín', desc:'¡Aire fresco! Has salido al jardín. Bit salta de alegría.', art:'  🌳  ☀️  🌳\n  🌷 🤖 🌷\n  ~~~~~~~~~~~', things:{}, items:[], exits:{}}},
+  items:{llave:{name:'🔑 Llave', look:'Una llave pequeña de hierro.'}},
+  flags:['puertaAbierta'],
+  rules:[{v:'abrir', o:'puerta', room:'sotano', req:['llave'], set:'puertaAbierta', msg:'¡Clic! La llave gira y la puerta se abre.', fail:'Está cerrada con llave. Necesitas una llave: mira la mesa.', already:'La puerta ya está abierta.'}],
+  win:{room:'afuera'}, solution:['tomar("llave")', 'abrir(puerta)', 'ir("afuera")'],
+  hints:['Mira alrededor con ver(). Algo brilla sobre la mesa.', 'Primero toma la llave con tomar("llave"). Los textos van entre comillas.', 'Prueba: tomar("llave"), luego abrir(puerta) y por último ir("afuera").'],
+  learned:{code:'abrir(puerta)', why:'Una orden es una llamada a función: nombre + paréntesis. Lo de dentro (un texto entre comillas o un nombre) es el dato.'}},
+ {id:'e2', title:'El cofre del faro', concept:'core.condicionales', needs:['if'], start:'faro', reward:{xp:30, gems:1},
+  intro:'Un faro antiguo guarda un cofre con un mapa. Esta vez puedes decidir con if: si tienes la llave, abre el cofre.',
+  goal:'Consigue el mapa del cofre usando un if.', bitSays:'Un if es como preguntar: ¿tienes la llave? Si sí, haz esto.',
+  rooms:{faro:{name:'Faro', desc:'La sala del faro huele a sal. Un cofre de hierro descansa junto a un estante.',
+    art:'      🔦\n     ┌─┐\n   ┌─┴─┴─┐\n   │📦  🗝️│\n   └─────┘',
+    things:{cofre:'Un cofre de hierro con cerradura.', estante:'Un estante con polvo.'}, items:['llave'], exits:{}}},
+  items:{llave:{name:'🗝️ Llave', look:'Una llave de latón.'}, mapa:{name:'🗺️ Mapa', look:'Un mapa con una X marcada.'}},
+  flags:['cofreAbierto'],
+  rules:[{v:'abrir', o:'cofre', req:['llave'], set:'cofreAbierto', give:'mapa', msg:'El cofre se abre con un crujido.', fail:'El cofre está cerrado con llave.', already:'El cofre ya está abierto.'}],
+  win:{inv:['mapa']}, solution:['tomar("llave")', 'if(tieneLlave) abrir(cofre)'],
+  hints:['Hay una llave en la sala: tomar("llave").', 'Después usa if(tieneLlave) para decidir. tieneLlave es verdadero cuando llevas la llave.', 'Solución: tomar("llave") y luego if(tieneLlave) abrir(cofre)'],
+  learned:{code:'if(tieneLlave) abrir(cofre)', why:'if ejecuta la orden solo cuando la condición es verdadera. tieneLlave vale true si llevas la llave.'}},
+ {id:'e3', title:'La biblioteca de las variables', concept:'core.variables', needs:['let'], start:'biblioteca', reward:{xp:30, gems:1},
+  intro:'En la biblioteca hay tres libros que Bit necesita. Para no repetir nombres, guarda uno en una variable con let y úsala.',
+  goal:'Toma los tres libros usando una variable (let).', bitSays:'Una variable es una cajita con nombre: let libro = "atlas"',
+  rooms:{biblioteca:{name:'Biblioteca', desc:'Estanterías hasta el techo. Tres libros asoman: un atlas, un diario y un cuento.',
+    art:'  📚📚📚📚📚\n  📚 📕📗📘 📚\n  📚  🤖   📚',
+    things:{estanteria:'Estantes llenos de libros viejos.', cartel:'Un cartel: «let libro = "atlas"; tomar(libro)». ¡Y luego cambia el valor!'}, items:['atlas', 'diario', 'cuento'], exits:{}}},
+  items:{atlas:{name:'📕 Atlas', look:'Un atlas del mundo.'}, diario:{name:'📗 Diario', look:'El diario de un explorador.'}, cuento:{name:'📘 Cuento', look:'Un cuento con dragones.'}},
+  flags:[], rules:[],
+  win:{inv:['atlas', 'diario', 'cuento']}, solution:['let libro = "atlas"', 'tomar(libro)', 'libro = "diario"', 'tomar(libro)', 'libro = "cuento"', 'tomar(libro)'],
+  hints:['Lee el cartel con mirar(cartel). Una variable guarda un nombre.', 'Escribe let libro = "atlas" y luego tomar(libro).', 'Después cambia el valor: libro = "diario" y vuelve a tomar(libro). Repite con "cuento".'],
+  learned:{code:'let libro = "atlas"', why:'let crea una variable: una caja con nombre. Puedes usar su valor en cualquier orden y cambiarlo con libro = "otro".'}},
+ {id:'e4', title:'Los tres cofres', concept:'core.bucles', needs:['for'], start:'cueva', reward:{xp:35, gems:2},
+  intro:'Una cueva con tres cofres. Abrirlos uno a uno cansa. Hay una lista llamada cofres y un bucle for...of que la recorre.',
+  goal:'Abre los tres cofres con un bucle.', bitSays:'cofres es una lista. for(const c of cofres) hace algo con cada cofre.',
+  rooms:{cueva:{name:'Cueva', desc:'Una cueva brillante con tres cofres de colores.', art:'  ⛰️⛰️⛰️⛰️⛰️\n  📦  📦  📦\n    🤖',
+    things:{cofre1:'Un cofre rojo.', cofre2:'Un cofre azul.', cofre3:'Un cofre verde.'}, items:[], exits:{}}},
+  items:{pieza1:{name:'🔴 Pieza 1', look:'Una pieza roja.'}, pieza2:{name:'🔵 Pieza 2', look:'Una pieza azul.'}, pieza3:{name:'🟢 Pieza 3', look:'Una pieza verde.'}},
+  lists:{cofres:['cofre1', 'cofre2', 'cofre3']}, flags:['c1', 'c2', 'c3'],
+  rules:[1, 2, 3].map(n => ({v:'abrir', o:'cofre' + n, set:'c' + n, give:'pieza' + n, msg:'¡El cofre ' + n + ' se abre!', already:'Ese cofre ya está abierto.'})),
+  win:{inv:['pieza1', 'pieza2', 'pieza3']}, solution:['for(const c of cofres) abrir(c)'],
+  hints:['Hay una lista llamada cofres con los tres cofres.', 'for(const c of cofres) repite una orden para cada elemento c de la lista.', 'Solución: for(const c of cofres) abrir(c)'],
+  learned:{code:'for(const c of cofres) abrir(c)', why:'for...of recorre una lista: c vale cada elemento, uno por uno, y la orden se repite para todos.'}},
+ {id:'e5', title:'La cueva del tesoro', concept:'core.arrays', needs:['for', 'if'], start:'tesoro', reward:{xp:40, gems:2},
+  intro:'¡Última aventura! Tres cofres cerrados y una salida sellada. Combina todo: toma la llave, recorre los cofres y abre solo si tienes la llave.',
+  goal:'Abre los cofres con for e if y escapa por la salida.', bitSays:'Combina: for(const c of cofres){ if(tieneLlave) abrir(c) }',
+  rooms:{tesoro:{name:'Cueva del tesoro', desc:'Monedas, cofres cerrados y una gran puerta de piedra: la salida.', art:'  🪙 💎 🪙 💎 🪙\n  📦  📦  📦\n  🗝️  🤖  🚪',
+    things:{cofre1:'Un cofre con candado.', cofre2:'Otro cofre con candado.', cofre3:'El tercer cofre, también cerrado.', salida:'Una puerta de piedra con tres huecos para gemas.'}, items:['llave'], exits:{fuera:{needFlag:'salidaAbierta', fail:'La salida sigue sellada.'}}},
+   fuera:{name:'¡Libres!', desc:'La luz del sol os recibe. ¡Lo habéis conseguido!', art:'  ☀️  🌈  ☀️\n  🌳 🤖 🌳', things:{}, items:[], exits:{}}},
+  items:{llave:{name:'🗝️ Llave', look:'Abre los candados.'}, gema1:{name:'💎 Gema 1', look:'Una gema.'}, gema2:{name:'💎 Gema 2', look:'Una gema.'}, gema3:{name:'💎 Gema 3', look:'Una gema.'}},
+  lists:{cofres:['cofre1', 'cofre2', 'cofre3']}, flags:['c1', 'c2', 'c3', 'salidaAbierta'],
+  rules:[1, 2, 3].map(n => ({v:'abrir', o:'cofre' + n, req:['llave'], set:'c' + n, give:'gema' + n, msg:'¡Clic! El cofre ' + n + ' se abre.', fail:'Está cerrado con candado: necesitas la llave.', already:'Ese cofre ya está abierto.'}))
+   .concat([{v:'abrir', o:'salida', req:['gema1', 'gema2', 'gema3'], set:'salidaAbierta', msg:'Las gemas encajan y la puerta de piedra se abre.', fail:'Faltan gemas: están dentro de los cofres.', already:'La salida ya está abierta.'}]),
+  win:{room:'fuera'}, solution:['tomar("llave")', 'for(const c of cofres){ if(tieneLlave) abrir(c) }', 'abrir(salida)', 'ir("fuera")'],
+  hints:['Primero necesitas la llave y luego abrir los cofres: mira con ver().', 'Recorre cofres con for y abre dentro con if(tieneLlave).', 'Solución: tomar("llave"), for(const c of cofres){ if(tieneLlave) abrir(c) }, abrir(salida), ir("fuera")'],
+  learned:{code:'for(const c of cofres){ if(tieneLlave) abrir(c) }', why:'Puedes combinar un bucle y una condición: el bucle repite y el if decide en cada vuelta.'}}
+];
 /* Arcade 2: Café Code, Fábrica de bits, Ritmo de código y Aventura de texto. Todo se teclea a mano.
    Usa el kit del Arcade (52-arcade.js): overlay de minijuegos, pausa, salir con confirmación, pantalla final amable,
    topes diarios compartidos de XP y de evidencia CQR (state.arcade). Los resultados los decide siempre el hilo principal:
@@ -8556,6 +9061,251 @@ function fabScreen(g, which){
 K.register('fabrica', {icon:'🏭', name:'Fábrica de bits', desc:'Escribe programas que automatizan una fábrica: bucles, condiciones, funciones y listas. Con modo libre.', ready:()=>FAB_GOALS.length>=10, run:runFabrica,
   bestText:()=>{ const n = Object.keys(fabState().done).length; return n ? '🏭 '+n+'/'+FAB_GOALS.length : ''; }});
 
+/* =====================================================================
+   3. RITMO DE CÓDIGO
+   ===================================================================== */
+function ritState(){
+  const a = arcState(), r = objOf(a, 'rit');
+  objOf(r, 'stars'); Object.keys(r.stars).forEach(k => { r.stars[k] = intOf(r.stars[k], 0, 0, 3); });
+  return r;
+}
+const RIT_FALL = 3200, RIT_HIT_Y = 0.8;
+function runRitmo(g){
+  if(g.opts.song){ const sg = RITMO_SONGS.find(x => x.id === g.opts.song); if(sg){ ritPlay(g, sg); return; } }
+  ritList(g);
+}
+function ritList(g){
+  stopLoop(g); g.over = false; g.onPause = null;
+  const r = ritState(), done = RITMO_SONGS.filter(x => r.stars[x.id] > 0).length;
+  setStat(g, '🎵 '+done+'/'+RITMO_SONGS.length+' canciones'); setBar(g, done/RITMO_SONGS.length);
+  g.body.innerHTML = '<div class="arc-bats" id="ritList"><p class="dim arc-lead">Elige una canción de código. Teclea cada pieza y pulsa Enter justo cuando cruce la línea. Fallar solo rompe la racha.</p>'+
+    RITMO_SONGS.map((sg, i) => { const st = r.stars[sg.id] || 0, n = ritmoTokens(sg).length;
+      return '<button type="button" class="mission mg-card arc-bat" data-song="'+sg.id+'"><span class="m-ic">'+(i+1)+'</span><span class="m-body"><span class="m-title">'+esc(sg.title)+'</span><span class="m-desc">'+esc(sg.lang.toUpperCase()+' · '+sg.bpm+' bpm · '+n+' piezas')+'</span></span><span class="m-reward" aria-label="'+st+' estrellas">'+starsTxt(st)+'</span><span class="m-go">→</span></button>'; }).join('')+'</div>';
+  g.body.querySelector('#ritList').onclick = e => { const b = e.target.closest('.arc-bat'); if(!b) return; sfx('click'); ritPlay(g, RITMO_SONGS.find(x => x.id === b.dataset.song)); };
+}
+function ritPlay(g, song){
+  stopLoop(g); g.over = false;
+  const toks = ritmoSchedule(song), beatMs = 60000/song.bpm, lastT = toks[toks.length-1].time;
+  const R = g.r = {song:song, now:0, toks:toks, i:0, streak:0, best:0, score:0, perfect:0, good:0, miss:0, wrongN:0, beat:-1, shown:[], rf:0, missed:[], lineDone:[], whyMs:0, flashMs:0, hits:{}};
+  g.body.innerHTML = '<div class="arc-stage rt-stage"><div class="arc-btop"><button type="button" class="btn btn-ghost btn-sm" id="rtBack">← Canciones</button><b class="arc-btitle">'+esc(song.title)+'</b><span class="pill">'+esc(song.lang.toUpperCase())+'</span></div>'+
+    '<div class="rt-beat" id="rtBeat" role="img" aria-label="Metrónomo: cuatro tiempos"><i></i><i></i><i></i><i></i></div>'+
+    '<div class="rt-track" id="rtTrack" role="img" aria-label="Pista: las piezas de código caen hacia la línea"><div class="rt-line" id="rtLine"></div><div class="rt-judge" id="rtJudge" role="status" aria-live="polite"></div></div></div>'+
+    '<pre class="rt-code" id="rtCode" aria-label="Tu código hasta ahora"></pre>'+
+    '<div class="arc-why" id="arcWhy" role="status" aria-live="polite"></div><div class="arc-msg" id="arcMsg" role="status" aria-live="polite"></div>';
+  const q = id => g.body.querySelector(id);
+  const track = q('#rtTrack'), judgeEl = q('#rtJudge'), codeEl = q('#rtCode'), whyEl = q('#arcWhy'), msg = q('#arcMsg'), beatEl = q('#rtBeat');
+  q('#rtBack').onclick = () => { stopLoop(g); ritList(g); };
+  const typer = mountTyper(g, g.body, {label:'Escribe la pieza de código', placeholder:'Escribe la pieza y pulsa Enter', maxlength:50, onSubmit:submit, onInput:onInput});
+  setSyms(typer);
+  let trackH = track.clientHeight || 200;
+  toks.forEach(t => { const el = document.createElement('span'); el.className = 'rt-tok rt-lane'+(t.idx % 3)+' rt-hide'; el.textContent = t.text; track.appendChild(el); t.el = el; });
+  const status = () => setStat(g, R.score+' pts · ×'+ritmoMult(R.streak)+(R.streak >= 2 ? ' · racha '+R.streak : ''));
+  const target = () => R.toks[R.i] || null;
+  const showJudge = (txt, cls) => { judgeEl.textContent = txt; judgeEl.className = 'rt-judge '+cls; R.flashMs = 700; };
+  function place(t){
+    const p = 1 - (t.time - R.now)/RIT_FALL;
+    t.el.style.top = (Math.max(-0.1, p) * RIT_HIT_Y * trackH - 14)+'px';
+  }
+  function redraw(){
+    codeEl.textContent = R.lineDone.slice(-5).join('\n');
+  }
+  function lineProgress(){
+    const lines = {};
+    R.toks.forEach(t => { (lines[t.line] = lines[t.line] || []).push(t); });
+    const out = [];
+    Object.keys(lines).forEach(k => {
+      const arr = lines[k];
+      if(arr.every(t => t.res)) out.push(arr.map(t => t.res === 'miss' ? '░'.repeat(Math.min(6, t.text.length)) : t.text).join(' '));
+    });
+    R.lineDone = out;
+  }
+  function resolve(t, kind){
+    t.res = kind; R.i++;
+    t.el.classList.add(kind === 'miss' ? 'rt-miss' : 'rt-hit'); t.dead = reduced() ? 80 : 300;
+    if(t.lineEnd){
+      lineProgress(); redraw();
+      if(kind !== 'miss'){ whyEl.innerHTML = '<b>Qué hace</b> <code>'+esc(t.code)+'</code> → '+esc(t.why); R.whyMs = 6500; }
+    }
+    status();
+  }
+  function onInput(v){
+    msg.textContent = '';
+    const t = target(); if(!t) return;
+    const typed = String(v).trim(), k = typed && t.text.indexOf(typed) === 0 ? typed.length : 0;
+    t.el.innerHTML = k ? '<b class="arc-ok">'+esc(t.text.slice(0, k))+'</b>'+esc(t.text.slice(k)) : esc(t.text);
+  }
+  function miss(t){
+    R.miss++; R.streak = 0; sfx('bad');
+    R.missed.push({code:t.code, why:t.why, typed:''});
+    showJudge('Fallo', 'rt-j-miss'); resolve(t, 'miss');
+    const nt = target(); if(nt){ const v = typer.value().trim(); if(v && nt.text.indexOf(v) !== 0) typer.clear(); else onInput(v); }
+    else typer.clear();
+  }
+  function submit(v){
+    const t = target(); if(!t) return;
+    const typed = String(v).trim();
+    if(!typed) return;
+    if(typed !== t.text){
+      R.streak = 0; R.wrongN++; sfx('bad'); status();
+      const k = commonPrefix(typed, t.text);
+      msg.textContent = '✗ Casi: en el carácter '+(k+1)+' iba «'+(t.text.charAt(k) || '↵')+'». Pieza: '+t.text;
+      return;
+    }
+    const kind = ritmoJudge(R.now - t.time);
+    if(kind === 'early'){ msg.textContent = '⏳ Muy bien escrito, pero aún no es el compás: espera a que cruce la línea y pulsa Enter.'; return; }
+    if(kind === 'late'){ return; }
+    const pts = ritmoPoints(kind, R.streak);
+    R.streak++; R.best = Math.max(R.best, R.streak); R.score += pts;
+    if(kind === 'perfect') R.perfect++; else R.good++;
+    arcEvidenceOnce();
+    sfx(kind === 'perfect' ? 'ok' : 'pop');
+    typer.clear(); typer.focus();
+    showJudge(kind === 'perfect' ? '✨ ¡Perfecto! +'+pts : '👍 Bien +'+pts, kind === 'perfect' ? 'rt-j-perfect' : 'rt-j-good');
+    resolve(t, kind);
+  }
+  let ev = false;
+  function arcEvidenceOnce(){ if(!ev && R.perfect + R.good >= 8){ ev = true; arcEvidence(g, song.concept, 1); } }
+  function finish(){
+    if(g.over) return;
+    const total = toks.length, gr = ritmoGrade(R.perfect, R.good, total), hits = R.perfect + R.good;
+    const rs = ritState(), prev = rs.stars[song.id] || 0, first = !(song.id in rs.stars);
+    if(gr.stars > prev || first) rs.stars[song.id] = Math.max(prev, gr.stars);
+    const improved = gr.stars > prev || first;
+    const xp = Math.min(40, (improved ? Math.floor(hits/2) + gr.stars*4 : Math.floor(hits/4)));
+    const seen = {}, rows = R.missed.filter(m => !seen[m.code] && (seen[m.code] = 1));
+    song.lines.forEach(ln => { if(rows.length < 5 && !seen[ln[0]]){ seen[ln[0]] = 1; rows.push({code:ln[0].trim(), why:ln[1], typed:''}); } });
+    const nDone = RITMO_SONGS.filter(x => (ritState().stars[x.id] || 0) > 0).length;
+    const idx = RITMO_SONGS.indexOf(song), next = RITMO_SONGS[idx+1];
+    arcadeResults(g, {win:gr.stars >= 2, score:R.score, xp, gems:gr.grade === 'S' ? 1 : 0,
+      title: gr.stars >= 2 ? '¡Qué ritmo! +%XP% XP' : '¡Buena canción! +%XP% XP',
+      big: 'Nota '+gr.grade+' · '+Math.round(gr.acc*100)+' %',
+      detail: R.perfect+' perfectas · '+R.good+' buenas · '+R.miss+(R.miss === 1 ? ' fallo' : ' fallos')+' · mejor racha ×'+R.best+(improved ? '' : ' · sin mejorar tu nota, XP reducido')+'.',
+      learned:rows, okText:'', againLabel:'Otra vez', again:() => ritPlay(g, song),
+      extra:next ? {label:'Siguiente canción →', fn:() => ritPlay(g, next)} : {label:'Todas las canciones', fn:() => ritList(g)},
+      rec:{maxStreak:v => Math.max(v||0, R.best), songs:() => nDone, S:v => (v||0)+(gr.grade === 'S' ? 1 : 0)}});
+  }
+  g.onPause = () => {};
+  tickLoop(g, dt => {
+    R.now += dt;
+    const b = Math.floor(R.now / beatMs);
+    if(b !== R.beat){ R.beat = b; const k = ((b % 4) + 4) % 4; beatEl.querySelectorAll('i').forEach((el, n) => el.classList.toggle('on', n === k)); if(state.settings.sound && b >= 0) beep([k === 0 ? 880 : 620], .03); }
+    if(R.flashMs > 0){ R.flashMs -= dt; if(R.flashMs <= 0){ judgeEl.textContent = ''; judgeEl.className = 'rt-judge'; } }
+    if(R.whyMs > 0){ R.whyMs -= dt; if(R.whyMs <= 0) whyEl.innerHTML = ''; }
+    // fallos: la pieza ya pasó la ventana
+    let t;
+    while((t = target()) && R.now - t.time > RITMO_GOOD_MS) miss(t);
+    if(!(++R.rf % (reduced() ? 4 : 1))){
+      trackH = track.clientHeight || trackH;
+      toks.forEach(tk => {
+        if(tk.dead != null){ tk.dead -= dt*(reduced() ? 4 : 1); if(tk.dead <= 0 && tk.el.parentNode){ tk.el.classList.add('rt-hide'); } return; }
+        const vis = tk.time - R.now < RIT_FALL && R.now - tk.time < RITMO_GOOD_MS + 100;
+        if(vis){ tk.el.classList.remove('rt-hide'); place(tk); } else if(!tk.el.classList.contains('rt-hide') && tk.res == null) tk.el.classList.add('rt-hide');
+      });
+      const cur = target();
+      toks.forEach(tk => tk.el.classList.toggle('rt-cur', tk === cur));
+    }
+    setBar(g, R.now / (lastT + RITMO_GOOD_MS + beatMs));
+    if(R.now > lastT + RITMO_GOOD_MS + beatMs) finish();
+  });
+  status(); redraw(); typer.focus();
+}
+K.register('ritmo', {icon:'🎵', name:'Ritmo de código', desc:'Las piezas de código caen al compás: escríbelas y pulsa Enter justo en la línea. 11 canciones.', ready:()=>RITMO_SONGS.length>=8, run:runRitmo,
+  bestText:()=>{ const n = RITMO_SONGS.filter(x => (ritState().stars[x.id] || 0) > 0).length; return n ? '🎵 '+n+'/'+RITMO_SONGS.length : ''; }});
+
+/* =====================================================================
+   4. AVENTURA DE TEXTO
+   ===================================================================== */
+function advState(){
+  const a = arcState(), v = objOf(a, 'adv');
+  objOf(v, 'done'); Object.keys(v.done).forEach(k => { v.done[k] = intOf(v.done[k], 1, 1, 9999); });
+  return v;
+}
+const advUnlocked = i => i === 0 || !!advState().done[ADV_EPISODES[i-1].id];
+function runAventura(g){
+  if(g.opts.episode){ const i = ADV_EPISODES.findIndex(e => e.id === g.opts.episode); if(i >= 0){ advPlay(g, i); return; } }
+  advList(g);
+}
+function advList(g){
+  stopLoop(g); g.over = false; g.onPause = null;
+  if(g.editor){ try{ g.editor.destroy(); }catch(e){} g.editor = null; }
+  const d = advState().done, n = Object.keys(d).length;
+  setStat(g, '🗝️ '+n+'/'+ADV_EPISODES.length+' episodios'); setBar(g, n/ADV_EPISODES.length);
+  g.body.innerHTML = '<div class="arc-bats" id="advList"><p class="dim arc-lead">Una historia con Bit en '+ADV_EPISODES.length+' episodios. Te mueves y actúas escribiendo órdenes de código. Cada episodio dura 1–3 minutos.</p>'+
+    ADV_EPISODES.map((ep, i) => { const ok = advUnlocked(i), done = !!d[ep.id];
+      return '<button type="button" class="mission mg-card arc-bat'+(ok ? '' : ' mg-locked')+'" data-i="'+i+'" data-ep="'+ep.id+'"'+(ok ? '' : ' disabled')+'><span class="m-ic">'+(i+1)+'</span><span class="m-body"><span class="m-title">'+esc(ep.title)+'</span><span class="m-desc">'+esc(ep.goal)+'</span></span><span class="m-reward">'+(done ? '✅' : '')+'</span><span class="m-go">'+(ok ? '→' : '🔒')+'</span></button>'; }).join('')+'</div>';
+  g.body.querySelector('#advList').onclick = e => { const b = e.target.closest('.arc-bat'); if(!b || b.disabled) return; sfx('click'); advPlay(g, +b.dataset.i); };
+}
+function advPlay(g, idx){
+  stopLoop(g); g.over = false; g.onPause = null;
+  const ep = ADV_EPISODES[idx];
+  let st = advNew(ep), cmds = 0, hist = [], hi = 0;
+  const R = g.r = {ep:ep, get st(){ return st; }, cmds:0, good:[]};
+  setStat(g, 'Episodio '+(idx+1)+'/'+ADV_EPISODES.length); setBar(g, 0);
+  g.body.innerHTML = '<div class="arc-stage av-stage"><div class="arc-btop"><button type="button" class="btn btn-ghost btn-sm" id="avBack">← Episodios</button><b class="arc-btitle">'+(idx+1)+'. '+esc(ep.title)+'</b></div>'+
+    '<div class="av-bitbox"><span class="av-bitsvg" aria-hidden="true">'+mascotSVG('happy', 44, true)+'</span><p class="av-say"><b>Bit:</b> '+esc(ep.intro)+'</p></div>'+
+    '<pre class="av-art" id="avArt" role="img" aria-label="Escena"></pre>'+
+    '<p class="av-goal"><b>🎯 Objetivo:</b> '+esc(ep.goal)+'</p>'+
+    '<div class="av-log" id="avLog" role="log" aria-live="polite" aria-label="Lo que ocurre"></div></div>'+
+    '<div class="arc-msg" id="arcMsg" role="status" aria-live="polite"></div>';
+  const q = id => g.body.querySelector(id);
+  const logEl = q('#avLog'), artEl = q('#avArt');
+  const typer = mountTyper(g, g.body, {label:'Escribe un comando', placeholder:'Escribe un comando, por ejemplo ver()', maxlength:ADV_MAX_SRC, onSubmit:submit, onInput:()=>{}});
+  typer.symbols(['(){}[];"\'=<>,!']);
+  const inp = typer.inp;
+  const bar = document.createElement('div'); bar.className = 'row mg-actions av-actions';
+  bar.innerHTML = '<button type="button" class="btn" id="avHelp">💡 ayuda()</button><button type="button" class="btn btn-ghost" id="avCmds">📖 Órdenes</button>';
+  g.body.appendChild(bar);
+  const details = document.createElement('p'); details.className = 'tiny dim av-cmds'; details.hidden = true;
+  details.innerHTML = ADV_VERB_HELP.map(c => '<code>'+esc(c)+'</code>').join(' ')+' · También: <code>if(tieneLlave) ...</code> <code>for(const c of lista) ...</code> <code>let x = "algo"</code>';
+  g.body.appendChild(details);
+  q('#avBack').onclick = () => advList(g);
+  q('#avHelp').onclick = () => { submit('ayuda()'); typer.focus(); };
+  q('#avCmds').onclick = () => { details.hidden = !details.hidden; sfx('click'); };
+  inp.addEventListener('keydown', e => {
+    if(e.key === 'ArrowUp' && hist.length){ e.preventDefault(); hi = Math.max(0, hi - 1); inp.value = hist[hi]; }
+    else if(e.key === 'ArrowDown' && hist.length){ e.preventDefault(); hi = Math.min(hist.length, hi + 1); inp.value = hist[hi] || ''; }
+  });
+  g.onPause = () => {};
+  const drawArt = () => { artEl.textContent = ep.rooms[st.room].art; };
+  const add = (k, t) => { const p = document.createElement('p'); p.className = 'av-l av-'+k; if(k === 'cmd') p.innerHTML = '<code>'+esc(t)+'</code>'; else p.textContent = t; logEl.appendChild(p); while(logEl.children.length > 14) logEl.removeChild(logEl.firstChild); logEl.scrollTop = logEl.scrollHeight; };
+  add('ok', ep.rooms[st.room].name+'. '+advDescribe(ep, st));
+  drawArt();
+  function submit(v){
+    const src = String(v).trim();
+    if(!src || g.over) return;
+    hist.push(src); hi = hist.length; if(hist.length > 30) hist.shift();
+    typer.clear();
+    cmds++; R.cmds = cmds;
+    add('cmd', '> '+src);
+    const r = advExec(ep, st, src);
+    st = r.st;
+    r.out.forEach(o => add(o.k, o.t));
+    if(r.err) sfx('bad'); else { sfx('click'); R.good.push(src); }
+    drawArt();
+    if(advWon(ep, st)) win();
+    else if(ep.win && ep.win.inv && !r.err){ const have = ep.win.inv.filter(i => st.inv.indexOf(i) >= 0).length; setBar(g, have/ep.win.inv.length); }
+    typer.focus();
+  }
+  function win(){
+    if(g.over) return;
+    const rs = advState(), first = !rs.done[ep.id];
+    rs.done[ep.id] = Math.min(9999, (rs.done[ep.id] || 0) + 1);
+    const xp = first ? ep.reward.xp : 3, gems = first ? ep.reward.gems : 0;
+    if(first) arcEvidence(g, ep.concept, 2);
+    const n = Object.keys(rs.done).length, next = ADV_EPISODES[idx+1];
+    const used = []; R.good.forEach(c => { if(used.length < 3 && used.indexOf(c) < 0 && c.length <= 60) used.push(c); });
+    arcadeResults(g, {win:true, score:Math.max(10, 200 - cmds*5), best:n, xp, gems,
+      title:'¡Episodio superado! +%XP% XP', big:'🗝️ '+ep.title,
+      detail:'Lo resolviste en '+cmds+(cmds === 1 ? ' comando' : ' comandos')+(first ? '' : ' · ya lo habías superado: XP reducido')+'. Lo que aprendiste: '+ep.learned.why,
+      learned:[{code:ep.learned.code, why:ep.learned.why}], okText:'', againLabel:'Jugarlo otra vez', again:() => advPlay(g, idx),
+      extra:next ? {label:'Siguiente episodio →', fn:() => advPlay(g, idx+1)} : {label:'Todos los episodios', fn:() => advList(g)},
+      rec:{done:() => n}});
+  }
+  typer.focus();
+}
+K.register('aventura', {icon:'🗝️', name:'Aventura de texto', desc:'Escapa con Bit escribiendo órdenes de código: abrir(puerta), if, for y variables. 5 episodios.', ready:()=>ADV_EPISODES.length>=4, run:runAventura,
+  bestText:()=>{ const n = Object.keys(advState().done).length; return n ? '🗝️ '+n+'/'+ADV_EPISODES.length : ''; }});
+
 /* ---------- Insignias del Arcade 2 ---------- */
 (function(){
   const rec = (s, k) => (s.log && s.log.mini && s.log.mini[k]) || {};
@@ -8564,7 +9314,13 @@ K.register('fabrica', {icon:'🏭', name:'Fábrica de bits', desc:'Escribe progr
    ['cafe3','🌟','Café de tres estrellas','Cierra un día de Café Code con ⭐⭐⭐.',s=>(rec(s,'cafe').best3||0)>=1],
    ['caferec','📘','Chef de recetas','Guarda 3 recetas (funciones tuyas) en Café Code.',s=>(rec(s,'cafe').recipes||0)>=3],
    ['fab4','🏭','Fábrica en marcha','Completa 4 retos de la Fábrica de bits.',s=>(rec(s,'fabrica').done||0)>=4],
-   ['fab12','🤖','Ingeniero de bits','Completa los 12 retos de la Fábrica de bits.',s=>(rec(s,'fabrica').done||0)>=12]
+   ['fab12','🤖','Ingeniero de bits','Completa los 12 retos de la Fábrica de bits.',s=>(rec(s,'fabrica').done||0)>=12],
+   ['rit5','🎵','Banda de código','Consigue estrellas en 5 canciones de Ritmo de código.',s=>(rec(s,'ritmo').songs||0)>=5],
+   ['rit20','🥁','Racha ×20','Encadena 20 piezas seguidas en Ritmo de código.',s=>(rec(s,'ritmo').maxStreak||0)>=20],
+   ['ritS','🎼','Nota S','Consigue una nota S en una canción.',s=>(rec(s,'ritmo').S||0)>=1],
+   ['adv1','🗝️','Aventurero','Supera el primer episodio de la Aventura de texto.',s=>(rec(s,'aventura').done||0)>=1],
+   ['adv5','🏔️','Maestro del escape','Supera todos los episodios de la Aventura de texto.',s=>(rec(s,'aventura').done||0)>=5],
+   ['arcade7','🕹️','Arcade total','Juega una partida de cada uno de los 7 juegos del Arcade.',s=>['comandorush','batalla','bitrunner','cafe','fabrica','ritmo','aventura'].every(k=>(rec(s,k).plays||0)>=1)]
   ].forEach(a=>BADGES.push({id:a[0],emoji:a[1],icon:a[1],name:a[2],desc:a[3],check:a[4]}));
 })();
 })();

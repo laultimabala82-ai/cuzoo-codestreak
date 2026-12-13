@@ -38,3 +38,33 @@
 .fb-m{padding:2px 8px;border-radius:10px;background:var(--surface);border:2px solid var(--line-2,var(--line));font-size:1.05rem}
 .fb-prog{width:100%;height:10px;border-radius:6px;background:var(--surface-3);overflow:hidden}
 .fb-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--mint))}
+/* Ritmo de código */
+.rt-stage{display:flex;flex-direction:column;gap:8px}
+.rt-beat{display:flex;gap:10px;justify-content:center}
+.rt-beat i{width:16px;height:16px;border-radius:50%;background:var(--surface-3);border:2px solid var(--line-2,var(--line))}
+.rt-beat i.on{background:var(--amber);border-color:var(--amber)}
+.rt-track{position:relative;height:220px;overflow:hidden;border-radius:var(--r-md,14px);border:2px solid var(--line);background:linear-gradient(180deg,var(--surface-2),color-mix(in srgb,var(--violet) 14%,var(--surface-2)))}
+.rt-line{position:absolute;left:0;right:0;top:80%;height:4px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.rt-judge{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-weight:900;font-size:1.05rem;min-height:1.4em;pointer-events:none}
+.rt-j-perfect{color:var(--amber)}.rt-j-good{color:var(--ok)}.rt-j-miss{color:var(--bad)}
+.rt-tok{position:absolute;max-width:62%;padding:3px 10px;border-radius:10px;background:var(--surface);border:2px solid var(--line-2,var(--line));font:700 14px/1.3 var(--mono,monospace);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;will-change:top}
+.rt-lane0{left:6px}.rt-lane1{left:20%}.rt-lane2{left:36%}
+.rt-cur{border-color:var(--cyan);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 35%,transparent)}
+.rt-hit{background:var(--ok);color:#06222b;border-color:var(--ok)}
+.rt-miss{opacity:.45;text-decoration:line-through}
+.rt-hide{display:none}
+.rt-code{margin:0;min-height:5.2em;padding:8px 10px;border-radius:10px;background:var(--surface-2);font:600 13px/1.4 var(--mono,monospace);white-space:pre-wrap;overflow-wrap:anywhere}
+/* Aventura de texto */
+.av-stage{display:flex;flex-direction:column;gap:8px;min-width:0}
+.av-bitbox{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--mint) 12%,var(--surface))}
+.av-bitsvg{flex:0 0 auto;line-height:0}
+.av-say{margin:0;font-size:.92rem;line-height:1.35;overflow-wrap:anywhere}
+.av-art{margin:0;padding:8px 10px;border-radius:12px;background:var(--surface-2);border:2px solid var(--line);font:600 15px/1.35 var(--mono,monospace);overflow:hidden;white-space:pre;text-align:center;min-height:5.2em}
+.av-goal{margin:0;font-size:.9rem}
+.av-log{height:170px;overflow-y:auto;padding:8px 10px;border-radius:12px;background:var(--surface);border:2px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.av-l{margin:0;font-size:.9rem;line-height:1.35;overflow-wrap:anywhere}
+.av-cmd code{font-family:var(--mono,monospace);color:var(--cyan);font-weight:700}
+.av-ok{color:var(--text)}.av-info{color:var(--dim,#9aa)}.av-bad{color:var(--amber);font-weight:700}
+.av-bit.av-l{color:var(--mint);font-weight:700}
+.av-actions .btn{min-height:44px;flex:1 1 130px}
+.av-cmds{margin:0}.av-cmds code{display:inline-block;margin:2px;padding:1px 6px;background:var(--surface-3);border-radius:6px;font-family:var(--mono,monospace)}

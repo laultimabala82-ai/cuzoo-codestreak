@@ -448,6 +448,251 @@ function fabScreen(g, which){
 K.register('fabrica', {icon:'🏭', name:'Fábrica de bits', desc:'Escribe programas que automatizan una fábrica: bucles, condiciones, funciones y listas. Con modo libre.', ready:()=>FAB_GOALS.length>=10, run:runFabrica,
   bestText:()=>{ const n = Object.keys(fabState().done).length; return n ? '🏭 '+n+'/'+FAB_GOALS.length : ''; }});
 
+/* =====================================================================
+   3. RITMO DE CÓDIGO
+   ===================================================================== */
+function ritState(){
+  const a = arcState(), r = objOf(a, 'rit');
+  objOf(r, 'stars'); Object.keys(r.stars).forEach(k => { r.stars[k] = intOf(r.stars[k], 0, 0, 3); });
+  return r;
+}
+const RIT_FALL = 3200, RIT_HIT_Y = 0.8;
+function runRitmo(g){
+  if(g.opts.song){ const sg = RITMO_SONGS.find(x => x.id === g.opts.song); if(sg){ ritPlay(g, sg); return; } }
+  ritList(g);
+}
+function ritList(g){
+  stopLoop(g); g.over = false; g.onPause = null;
+  const r = ritState(), done = RITMO_SONGS.filter(x => r.stars[x.id] > 0).length;
+  setStat(g, '🎵 '+done+'/'+RITMO_SONGS.length+' canciones'); setBar(g, done/RITMO_SONGS.length);
+  g.body.innerHTML = '<div class="arc-bats" id="ritList"><p class="dim arc-lead">Elige una canción de código. Teclea cada pieza y pulsa Enter justo cuando cruce la línea. Fallar solo rompe la racha.</p>'+
+    RITMO_SONGS.map((sg, i) => { const st = r.stars[sg.id] || 0, n = ritmoTokens(sg).length;
+      return '<button type="button" class="mission mg-card arc-bat" data-song="'+sg.id+'"><span class="m-ic">'+(i+1)+'</span><span class="m-body"><span class="m-title">'+esc(sg.title)+'</span><span class="m-desc">'+esc(sg.lang.toUpperCase()+' · '+sg.bpm+' bpm · '+n+' piezas')+'</span></span><span class="m-reward" aria-label="'+st+' estrellas">'+starsTxt(st)+'</span><span class="m-go">→</span></button>'; }).join('')+'</div>';
+  g.body.querySelector('#ritList').onclick = e => { const b = e.target.closest('.arc-bat'); if(!b) return; sfx('click'); ritPlay(g, RITMO_SONGS.find(x => x.id === b.dataset.song)); };
+}
+function ritPlay(g, song){
+  stopLoop(g); g.over = false;
+  const toks = ritmoSchedule(song), beatMs = 60000/song.bpm, lastT = toks[toks.length-1].time;
+  const R = g.r = {song:song, now:0, toks:toks, i:0, streak:0, best:0, score:0, perfect:0, good:0, miss:0, wrongN:0, beat:-1, shown:[], rf:0, missed:[], lineDone:[], whyMs:0, flashMs:0, hits:{}};
+  g.body.innerHTML = '<div class="arc-stage rt-stage"><div class="arc-btop"><button type="button" class="btn btn-ghost btn-sm" id="rtBack">← Canciones</button><b class="arc-btitle">'+esc(song.title)+'</b><span class="pill">'+esc(song.lang.toUpperCase())+'</span></div>'+
+    '<div class="rt-beat" id="rtBeat" role="img" aria-label="Metrónomo: cuatro tiempos"><i></i><i></i><i></i><i></i></div>'+
+    '<div class="rt-track" id="rtTrack" role="img" aria-label="Pista: las piezas de código caen hacia la línea"><div class="rt-line" id="rtLine"></div><div class="rt-judge" id="rtJudge" role="status" aria-live="polite"></div></div></div>'+
+    '<pre class="rt-code" id="rtCode" aria-label="Tu código hasta ahora"></pre>'+
+    '<div class="arc-why" id="arcWhy" role="status" aria-live="polite"></div><div class="arc-msg" id="arcMsg" role="status" aria-live="polite"></div>';
+  const q = id => g.body.querySelector(id);
+  const track = q('#rtTrack'), judgeEl = q('#rtJudge'), codeEl = q('#rtCode'), whyEl = q('#arcWhy'), msg = q('#arcMsg'), beatEl = q('#rtBeat');
+  q('#rtBack').onclick = () => { stopLoop(g); ritList(g); };
+  const typer = mountTyper(g, g.body, {label:'Escribe la pieza de código', placeholder:'Escribe la pieza y pulsa Enter', maxlength:50, onSubmit:submit, onInput:onInput});
+  setSyms(typer);
+  let trackH = track.clientHeight || 200;
+  toks.forEach(t => { const el = document.createElement('span'); el.className = 'rt-tok rt-lane'+(t.idx % 3)+' rt-hide'; el.textContent = t.text; track.appendChild(el); t.el = el; });
+  const status = () => setStat(g, R.score+' pts · ×'+ritmoMult(R.streak)+(R.streak >= 2 ? ' · racha '+R.streak : ''));
+  const target = () => R.toks[R.i] || null;
+  const showJudge = (txt, cls) => { judgeEl.textContent = txt; judgeEl.className = 'rt-judge '+cls; R.flashMs = 700; };
+  function place(t){
+    const p = 1 - (t.time - R.now)/RIT_FALL;
+    t.el.style.top = (Math.max(-0.1, p) * RIT_HIT_Y * trackH - 14)+'px';
+  }
+  function redraw(){
+    codeEl.textContent = R.lineDone.slice(-5).join('\n');
+  }
+  function lineProgress(){
+    const lines = {};
+    R.toks.forEach(t => { (lines[t.line] = lines[t.line] || []).push(t); });
+    const out = [];
+    Object.keys(lines).forEach(k => {
+      const arr = lines[k];
+      if(arr.every(t => t.res)) out.push(arr.map(t => t.res === 'miss' ? '░'.repeat(Math.min(6, t.text.length)) : t.text).join(' '));
+    });
+    R.lineDone = out;
+  }
+  function resolve(t, kind){
+    t.res = kind; R.i++;
+    t.el.classList.add(kind === 'miss' ? 'rt-miss' : 'rt-hit'); t.dead = reduced() ? 80 : 300;
+    if(t.lineEnd){
+      lineProgress(); redraw();
+      if(kind !== 'miss'){ whyEl.innerHTML = '<b>Qué hace</b> <code>'+esc(t.code)+'</code> → '+esc(t.why); R.whyMs = 6500; }
+    }
+    status();
+  }
+  function onInput(v){
+    msg.textContent = '';
+    const t = target(); if(!t) return;
+    const typed = String(v).trim(), k = typed && t.text.indexOf(typed) === 0 ? typed.length : 0;
+    t.el.innerHTML = k ? '<b class="arc-ok">'+esc(t.text.slice(0, k))+'</b>'+esc(t.text.slice(k)) : esc(t.text);
+  }
+  function miss(t){
+    R.miss++; R.streak = 0; sfx('bad');
+    R.missed.push({code:t.code, why:t.why, typed:''});
+    showJudge('Fallo', 'rt-j-miss'); resolve(t, 'miss');
+    const nt = target(); if(nt){ const v = typer.value().trim(); if(v && nt.text.indexOf(v) !== 0) typer.clear(); else onInput(v); }
+    else typer.clear();
+  }
+  function submit(v){
+    const t = target(); if(!t) return;
+    const typed = String(v).trim();
+    if(!typed) return;
+    if(typed !== t.text){
+      R.streak = 0; R.wrongN++; sfx('bad'); status();
+      const k = commonPrefix(typed, t.text);
+      msg.textContent = '✗ Casi: en el carácter '+(k+1)+' iba «'+(t.text.charAt(k) || '↵')+'». Pieza: '+t.text;
+      return;
+    }
+    const kind = ritmoJudge(R.now - t.time);
+    if(kind === 'early'){ msg.textContent = '⏳ Muy bien escrito, pero aún no es el compás: espera a que cruce la línea y pulsa Enter.'; return; }
+    if(kind === 'late'){ return; }
+    const pts = ritmoPoints(kind, R.streak);
+    R.streak++; R.best = Math.max(R.best, R.streak); R.score += pts;
+    if(kind === 'perfect') R.perfect++; else R.good++;
+    arcEvidenceOnce();
+    sfx(kind === 'perfect' ? 'ok' : 'pop');
+    typer.clear(); typer.focus();
+    showJudge(kind === 'perfect' ? '✨ ¡Perfecto! +'+pts : '👍 Bien +'+pts, kind === 'perfect' ? 'rt-j-perfect' : 'rt-j-good');
+    resolve(t, kind);
+  }
+  let ev = false;
+  function arcEvidenceOnce(){ if(!ev && R.perfect + R.good >= 8){ ev = true; arcEvidence(g, song.concept, 1); } }
+  function finish(){
+    if(g.over) return;
+    const total = toks.length, gr = ritmoGrade(R.perfect, R.good, total), hits = R.perfect + R.good;
+    const rs = ritState(), prev = rs.stars[song.id] || 0, first = !(song.id in rs.stars);
+    if(gr.stars > prev || first) rs.stars[song.id] = Math.max(prev, gr.stars);
+    const improved = gr.stars > prev || first;
+    const xp = Math.min(40, (improved ? Math.floor(hits/2) + gr.stars*4 : Math.floor(hits/4)));
+    const seen = {}, rows = R.missed.filter(m => !seen[m.code] && (seen[m.code] = 1));
+    song.lines.forEach(ln => { if(rows.length < 5 && !seen[ln[0]]){ seen[ln[0]] = 1; rows.push({code:ln[0].trim(), why:ln[1], typed:''}); } });
+    const nDone = RITMO_SONGS.filter(x => (ritState().stars[x.id] || 0) > 0).length;
+    const idx = RITMO_SONGS.indexOf(song), next = RITMO_SONGS[idx+1];
+    arcadeResults(g, {win:gr.stars >= 2, score:R.score, xp, gems:gr.grade === 'S' ? 1 : 0,
+      title: gr.stars >= 2 ? '¡Qué ritmo! +%XP% XP' : '¡Buena canción! +%XP% XP',
+      big: 'Nota '+gr.grade+' · '+Math.round(gr.acc*100)+' %',
+      detail: R.perfect+' perfectas · '+R.good+' buenas · '+R.miss+(R.miss === 1 ? ' fallo' : ' fallos')+' · mejor racha ×'+R.best+(improved ? '' : ' · sin mejorar tu nota, XP reducido')+'.',
+      learned:rows, okText:'', againLabel:'Otra vez', again:() => ritPlay(g, song),
+      extra:next ? {label:'Siguiente canción →', fn:() => ritPlay(g, next)} : {label:'Todas las canciones', fn:() => ritList(g)},
+      rec:{maxStreak:v => Math.max(v||0, R.best), songs:() => nDone, S:v => (v||0)+(gr.grade === 'S' ? 1 : 0)}});
+  }
+  g.onPause = () => {};
+  tickLoop(g, dt => {
+    R.now += dt;
+    const b = Math.floor(R.now / beatMs);
+    if(b !== R.beat){ R.beat = b; const k = ((b % 4) + 4) % 4; beatEl.querySelectorAll('i').forEach((el, n) => el.classList.toggle('on', n === k)); if(state.settings.sound && b >= 0) beep([k === 0 ? 880 : 620], .03); }
+    if(R.flashMs > 0){ R.flashMs -= dt; if(R.flashMs <= 0){ judgeEl.textContent = ''; judgeEl.className = 'rt-judge'; } }
+    if(R.whyMs > 0){ R.whyMs -= dt; if(R.whyMs <= 0) whyEl.innerHTML = ''; }
+    // fallos: la pieza ya pasó la ventana
+    let t;
+    while((t = target()) && R.now - t.time > RITMO_GOOD_MS) miss(t);
+    if(!(++R.rf % (reduced() ? 4 : 1))){
+      trackH = track.clientHeight || trackH;
+      toks.forEach(tk => {
+        if(tk.dead != null){ tk.dead -= dt*(reduced() ? 4 : 1); if(tk.dead <= 0 && tk.el.parentNode){ tk.el.classList.add('rt-hide'); } return; }
+        const vis = tk.time - R.now < RIT_FALL && R.now - tk.time < RITMO_GOOD_MS + 100;
+        if(vis){ tk.el.classList.remove('rt-hide'); place(tk); } else if(!tk.el.classList.contains('rt-hide') && tk.res == null) tk.el.classList.add('rt-hide');
+      });
+      const cur = target();
+      toks.forEach(tk => tk.el.classList.toggle('rt-cur', tk === cur));
+    }
+    setBar(g, R.now / (lastT + RITMO_GOOD_MS + beatMs));
+    if(R.now > lastT + RITMO_GOOD_MS + beatMs) finish();
+  });
+  status(); redraw(); typer.focus();
+}
+K.register('ritmo', {icon:'🎵', name:'Ritmo de código', desc:'Las piezas de código caen al compás: escríbelas y pulsa Enter justo en la línea. 11 canciones.', ready:()=>RITMO_SONGS.length>=8, run:runRitmo,
+  bestText:()=>{ const n = RITMO_SONGS.filter(x => (ritState().stars[x.id] || 0) > 0).length; return n ? '🎵 '+n+'/'+RITMO_SONGS.length : ''; }});
+
+/* =====================================================================
+   4. AVENTURA DE TEXTO
+   ===================================================================== */
+function advState(){
+  const a = arcState(), v = objOf(a, 'adv');
+  objOf(v, 'done'); Object.keys(v.done).forEach(k => { v.done[k] = intOf(v.done[k], 1, 1, 9999); });
+  return v;
+}
+const advUnlocked = i => i === 0 || !!advState().done[ADV_EPISODES[i-1].id];
+function runAventura(g){
+  if(g.opts.episode){ const i = ADV_EPISODES.findIndex(e => e.id === g.opts.episode); if(i >= 0){ advPlay(g, i); return; } }
+  advList(g);
+}
+function advList(g){
+  stopLoop(g); g.over = false; g.onPause = null;
+  if(g.editor){ try{ g.editor.destroy(); }catch(e){} g.editor = null; }
+  const d = advState().done, n = Object.keys(d).length;
+  setStat(g, '🗝️ '+n+'/'+ADV_EPISODES.length+' episodios'); setBar(g, n/ADV_EPISODES.length);
+  g.body.innerHTML = '<div class="arc-bats" id="advList"><p class="dim arc-lead">Una historia con Bit en '+ADV_EPISODES.length+' episodios. Te mueves y actúas escribiendo órdenes de código. Cada episodio dura 1–3 minutos.</p>'+
+    ADV_EPISODES.map((ep, i) => { const ok = advUnlocked(i), done = !!d[ep.id];
+      return '<button type="button" class="mission mg-card arc-bat'+(ok ? '' : ' mg-locked')+'" data-i="'+i+'" data-ep="'+ep.id+'"'+(ok ? '' : ' disabled')+'><span class="m-ic">'+(i+1)+'</span><span class="m-body"><span class="m-title">'+esc(ep.title)+'</span><span class="m-desc">'+esc(ep.goal)+'</span></span><span class="m-reward">'+(done ? '✅' : '')+'</span><span class="m-go">'+(ok ? '→' : '🔒')+'</span></button>'; }).join('')+'</div>';
+  g.body.querySelector('#advList').onclick = e => { const b = e.target.closest('.arc-bat'); if(!b || b.disabled) return; sfx('click'); advPlay(g, +b.dataset.i); };
+}
+function advPlay(g, idx){
+  stopLoop(g); g.over = false; g.onPause = null;
+  const ep = ADV_EPISODES[idx];
+  let st = advNew(ep), cmds = 0, hist = [], hi = 0;
+  const R = g.r = {ep:ep, get st(){ return st; }, cmds:0, good:[]};
+  setStat(g, 'Episodio '+(idx+1)+'/'+ADV_EPISODES.length); setBar(g, 0);
+  g.body.innerHTML = '<div class="arc-stage av-stage"><div class="arc-btop"><button type="button" class="btn btn-ghost btn-sm" id="avBack">← Episodios</button><b class="arc-btitle">'+(idx+1)+'. '+esc(ep.title)+'</b></div>'+
+    '<div class="av-bitbox"><span class="av-bitsvg" aria-hidden="true">'+mascotSVG('happy', 44, true)+'</span><p class="av-say"><b>Bit:</b> '+esc(ep.intro)+'</p></div>'+
+    '<pre class="av-art" id="avArt" role="img" aria-label="Escena"></pre>'+
+    '<p class="av-goal"><b>🎯 Objetivo:</b> '+esc(ep.goal)+'</p>'+
+    '<div class="av-log" id="avLog" role="log" aria-live="polite" aria-label="Lo que ocurre"></div></div>'+
+    '<div class="arc-msg" id="arcMsg" role="status" aria-live="polite"></div>';
+  const q = id => g.body.querySelector(id);
+  const logEl = q('#avLog'), artEl = q('#avArt');
+  const typer = mountTyper(g, g.body, {label:'Escribe un comando', placeholder:'Escribe un comando, por ejemplo ver()', maxlength:ADV_MAX_SRC, onSubmit:submit, onInput:()=>{}});
+  typer.symbols(['(){}[];"\'=<>,!']);
+  const inp = typer.inp;
+  const bar = document.createElement('div'); bar.className = 'row mg-actions av-actions';
+  bar.innerHTML = '<button type="button" class="btn" id="avHelp">💡 ayuda()</button><button type="button" class="btn btn-ghost" id="avCmds">📖 Órdenes</button>';
+  g.body.appendChild(bar);
+  const details = document.createElement('p'); details.className = 'tiny dim av-cmds'; details.hidden = true;
+  details.innerHTML = ADV_VERB_HELP.map(c => '<code>'+esc(c)+'</code>').join(' ')+' · También: <code>if(tieneLlave) ...</code> <code>for(const c of lista) ...</code> <code>let x = "algo"</code>';
+  g.body.appendChild(details);
+  q('#avBack').onclick = () => advList(g);
+  q('#avHelp').onclick = () => { submit('ayuda()'); typer.focus(); };
+  q('#avCmds').onclick = () => { details.hidden = !details.hidden; sfx('click'); };
+  inp.addEventListener('keydown', e => {
+    if(e.key === 'ArrowUp' && hist.length){ e.preventDefault(); hi = Math.max(0, hi - 1); inp.value = hist[hi]; }
+    else if(e.key === 'ArrowDown' && hist.length){ e.preventDefault(); hi = Math.min(hist.length, hi + 1); inp.value = hist[hi] || ''; }
+  });
+  g.onPause = () => {};
+  const drawArt = () => { artEl.textContent = ep.rooms[st.room].art; };
+  const add = (k, t) => { const p = document.createElement('p'); p.className = 'av-l av-'+k; if(k === 'cmd') p.innerHTML = '<code>'+esc(t)+'</code>'; else p.textContent = t; logEl.appendChild(p); while(logEl.children.length > 14) logEl.removeChild(logEl.firstChild); logEl.scrollTop = logEl.scrollHeight; };
+  add('ok', ep.rooms[st.room].name+'. '+advDescribe(ep, st));
+  drawArt();
+  function submit(v){
+    const src = String(v).trim();
+    if(!src || g.over) return;
+    hist.push(src); hi = hist.length; if(hist.length > 30) hist.shift();
+    typer.clear();
+    cmds++; R.cmds = cmds;
+    add('cmd', '> '+src);
+    const r = advExec(ep, st, src);
+    st = r.st;
+    r.out.forEach(o => add(o.k, o.t));
+    if(r.err) sfx('bad'); else { sfx('click'); R.good.push(src); }
+    drawArt();
+    if(advWon(ep, st)) win();
+    else if(ep.win && ep.win.inv && !r.err){ const have = ep.win.inv.filter(i => st.inv.indexOf(i) >= 0).length; setBar(g, have/ep.win.inv.length); }
+    typer.focus();
+  }
+  function win(){
+    if(g.over) return;
+    const rs = advState(), first = !rs.done[ep.id];
+    rs.done[ep.id] = Math.min(9999, (rs.done[ep.id] || 0) + 1);
+    const xp = first ? ep.reward.xp : 3, gems = first ? ep.reward.gems : 0;
+    if(first) arcEvidence(g, ep.concept, 2);
+    const n = Object.keys(rs.done).length, next = ADV_EPISODES[idx+1];
+    const used = []; R.good.forEach(c => { if(used.length < 3 && used.indexOf(c) < 0 && c.length <= 60) used.push(c); });
+    arcadeResults(g, {win:true, score:Math.max(10, 200 - cmds*5), best:n, xp, gems,
+      title:'¡Episodio superado! +%XP% XP', big:'🗝️ '+ep.title,
+      detail:'Lo resolviste en '+cmds+(cmds === 1 ? ' comando' : ' comandos')+(first ? '' : ' · ya lo habías superado: XP reducido')+'. Lo que aprendiste: '+ep.learned.why,
+      learned:[{code:ep.learned.code, why:ep.learned.why}], okText:'', againLabel:'Jugarlo otra vez', again:() => advPlay(g, idx),
+      extra:next ? {label:'Siguiente episodio →', fn:() => advPlay(g, idx+1)} : {label:'Todos los episodios', fn:() => advList(g)},
+      rec:{done:() => n}});
+  }
+  typer.focus();
+}
+K.register('aventura', {icon:'🗝️', name:'Aventura de texto', desc:'Escapa con Bit escribiendo órdenes de código: abrir(puerta), if, for y variables. 5 episodios.', ready:()=>ADV_EPISODES.length>=4, run:runAventura,
+  bestText:()=>{ const n = Object.keys(advState().done).length; return n ? '🗝️ '+n+'/'+ADV_EPISODES.length : ''; }});
+
 /* ---------- Insignias del Arcade 2 ---------- */
 (function(){
   const rec = (s, k) => (s.log && s.log.mini && s.log.mini[k]) || {};
@@ -456,7 +701,13 @@ K.register('fabrica', {icon:'🏭', name:'Fábrica de bits', desc:'Escribe progr
    ['cafe3','🌟','Café de tres estrellas','Cierra un día de Café Code con ⭐⭐⭐.',s=>(rec(s,'cafe').best3||0)>=1],
    ['caferec','📘','Chef de recetas','Guarda 3 recetas (funciones tuyas) en Café Code.',s=>(rec(s,'cafe').recipes||0)>=3],
    ['fab4','🏭','Fábrica en marcha','Completa 4 retos de la Fábrica de bits.',s=>(rec(s,'fabrica').done||0)>=4],
-   ['fab12','🤖','Ingeniero de bits','Completa los 12 retos de la Fábrica de bits.',s=>(rec(s,'fabrica').done||0)>=12]
+   ['fab12','🤖','Ingeniero de bits','Completa los 12 retos de la Fábrica de bits.',s=>(rec(s,'fabrica').done||0)>=12],
+   ['rit5','🎵','Banda de código','Consigue estrellas en 5 canciones de Ritmo de código.',s=>(rec(s,'ritmo').songs||0)>=5],
+   ['rit20','🥁','Racha ×20','Encadena 20 piezas seguidas en Ritmo de código.',s=>(rec(s,'ritmo').maxStreak||0)>=20],
+   ['ritS','🎼','Nota S','Consigue una nota S en una canción.',s=>(rec(s,'ritmo').S||0)>=1],
+   ['adv1','🗝️','Aventurero','Supera el primer episodio de la Aventura de texto.',s=>(rec(s,'aventura').done||0)>=1],
+   ['adv5','🏔️','Maestro del escape','Supera todos los episodios de la Aventura de texto.',s=>(rec(s,'aventura').done||0)>=5],
+   ['arcade7','🕹️','Arcade total','Juega una partida de cada uno de los 7 juegos del Arcade.',s=>['comandorush','batalla','bitrunner','cafe','fabrica','ritmo','aventura'].every(k=>(rec(s,k).plays||0)>=1)]
   ].forEach(a=>BADGES.push({id:a[0],emoji:a[1],icon:a[1],name:a[2],desc:a[3],check:a[4]}));
 })();
 })();

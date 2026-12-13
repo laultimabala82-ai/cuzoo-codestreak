@@ -203,3 +203,147 @@ test('fábrica: bucles infinitos acotados, errores y comprobaciones de requisito
   const stars = fabPlay(g, g.solutionCode).j.stars;
   assert.strictEqual(stars, 3);
 });
+
+/* ---------------- Ritmo de código ---------------- */
+const rsrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'js', '53-arcade2-data.js'), 'utf8') +
+  '\n;this.__r={RITMO_SONGS,ritmoTokens,ritmoSchedule,ritmoJudge,ritmoPoints,ritmoGrade,ritmoValid,ritmoMult};';
+const rctx = vm.createContext({});
+vm.runInContext(rsrc, rctx);
+const RX = rctx.__r;
+
+test('ritmo: >= 8 canciones con tempo razonable y código válido', () => {
+  const S = RX.RITMO_SONGS;
+  assert.ok(S.length >= 8);
+  assert.strictEqual(new Set(S.map((s) => s.id)).size, S.length);
+  for (const s of S) {
+    assert.ok(s.bpm >= 50 && s.bpm <= 100, s.id + ' bpm');
+    assert.strictEqual(RX.ritmoValid(s), '', s.id + ': ' + RX.ritmoValid(s));
+    assert.ok(/^[a-z]+\.[a-z-]+$/.test(s.concept));
+    const toks = RX.ritmoTokens(s);
+    assert.ok(toks.length >= 10 && toks.length <= 40, s.id + ' tokens ' + toks.length);
+    for (const t of toks) { assert.ok(t.text.length >= 1 && t.text.length <= 40, s.id + ' token ' + t.text); assert.ok(t.why.length >= 8); }
+    // los tokens reconstruyen cada línea (código real, sin inventar)
+    s.lines.forEach((ln, li) => assert.strictEqual(toks.filter((t) => t.line === li).map((t) => t.text).join(' '), ln[0].trim().split(/\s+/).join(' ')));
+    const sched = RX.ritmoSchedule(s);
+    const secs = sched[sched.length - 1].time / 1000;
+    assert.ok(secs >= 20 && secs <= 150, s.id + ' duración ' + secs);
+    for (let i = 1; i < sched.length; i++) assert.ok(sched[i].time - sched[i - 1].time >= 60000 / s.bpm * 2 - 2, 'separación mínima');
+  }
+  assert.ok(['js', 'html', 'css', 'sql', 'py'].every((l) => S.some((s) => s.lang === l)));
+});
+
+test('ritmo: ventanas perfect/good, multiplicador y nota', () => {
+  assert.strictEqual(RX.ritmoJudge(0), 'perfect'); assert.strictEqual(RX.ritmoJudge(-250), 'perfect');
+  assert.strictEqual(RX.ritmoJudge(400), 'good'); assert.strictEqual(RX.ritmoJudge(-600), 'good');
+  assert.strictEqual(RX.ritmoJudge(-601), 'early'); assert.strictEqual(RX.ritmoJudge(601), 'late');
+  assert.strictEqual(RX.ritmoPoints('perfect', 0), 100); assert.strictEqual(RX.ritmoPoints('good', 0), 60);
+  assert.strictEqual(RX.ritmoPoints('perfect', 5), 200); assert.strictEqual(RX.ritmoMult(100), 4);
+  assert.strictEqual(RX.ritmoGrade(20, 0, 20).grade, 'S'); assert.strictEqual(RX.ritmoGrade(0, 0, 20).grade, 'C');
+  assert.strictEqual(RX.ritmoGrade(10, 10, 20).stars, 2);
+});
+
+test('ritmo: el validador detecta código roto', () => {
+  assert.notStrictEqual(RX.ritmoValid({ lang: 'js', lines: [['let = ;', 'x']] }), '');
+  assert.notStrictEqual(RX.ritmoValid({ lang: 'html', lines: [['<div>', 'x']] }), '');
+  assert.notStrictEqual(RX.ritmoValid({ lang: 'py', lines: [['let x = 1;', 'x']] }), '');
+});
+
+/* ---------------- Aventura de texto ---------------- */
+const asrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'js', '53-arcade2-data.js'), 'utf8') +
+  '\n;this.__a={ADV_EPISODES,advParse,advTokenize,advExec,advNew,advWon,advNorm,advDescribe,ADV_MAX_SRC};';
+const actx = vm.createContext({});
+vm.runInContext(asrc, actx);
+const AX = actx.__a;
+const J = (o) => JSON.parse(JSON.stringify(o));
+const play = (ep, cmds, st) => { let s = st || AX.advNew(ep); const log = []; for (const c of cmds) { const r = AX.advExec(ep, s, c); s = r.st; log.push(r); } return { st: s, log }; };
+
+test('aventura: el analizador entiende llamadas, argumentos, if, for, let, listas y bloques', () => {
+  const ok = (src) => { const r = AX.advParse(src); assert.ok(r.ast, src + ' -> ' + r.error); return J(r.ast); };
+  assert.strictEqual(ok('abrir(puerta)')[0].e.args[0].t, 'id');
+  assert.strictEqual(ok("tomar('llave');")[0].e.args[0].v, 'llave');
+  assert.strictEqual(ok('tomar("llave")')[0].e.name, 'tomar');
+  const iff = ok('if(tieneLlave) abrir(cofre)')[0];
+  assert.strictEqual(iff.t, 'if'); assert.strictEqual(iff.a.t, 'expr');
+  assert.strictEqual(ok('if(!tieneLlave && luz) tomar("llave"); else ver()')[0].b.t, 'expr');
+  const f = ok('for(const c of cofres) abrir(c)')[0];
+  assert.strictEqual(f.t, 'for'); assert.strictEqual(f.name, 'c');
+  assert.strictEqual(ok('for (let x of ["a","b"]) { mirar(x); abrir(x) }')[0].body.body.length, 2);
+  const l = ok('let x = "a"; tomar(x)');
+  assert.strictEqual(l.length, 2); assert.strictEqual(l[0].t, 'let');
+  assert.strictEqual(ok('let lista = [1, "dos", true]')[0].e.items.length, 3);
+  assert.strictEqual(ok('mirar(lista[0])')[0].e.args[0].t, 'index');
+  assert.strictEqual(ok('if(cofres.length > 2) ver()')[0].c.op, '>');
+  assert.strictEqual(ok('x = x + 1').length, 0 + 1);
+  assert.strictEqual(ok('ver();;ver()').length, 2);
+});
+
+test('aventura: errores amables y nada de eval ni acceso a objetos del navegador', () => {
+  const bad = ['abrir(', 'abrir(puerta', 'if tieneLlave abrir(x)', 'for(const c cofres) ver()', 'let = 3', 'let x 3', '"hola', 'abrir(puerta) )', '', '   ', 'if(x) ', 'for(const c of ) ver()', '@@', '`x`', 'x.y.z', 'ver() ver() }'];
+  for (const b of bad) { const r = AX.advParse(b); assert.ok(r.error && !r.ast, JSON.stringify(b)); assert.ok(r.error.length > 5 && r.error.length < 160); }
+  assert.ok(AX.advParse('a'.repeat(300)).error);
+  assert.ok(AX.advParse('('.repeat(40) + 'x' + ')'.repeat(40)).error, 'anidación limitada');
+  // ejecutar texto peligroso solo da mensajes, no efectos
+  const ep = AX.ADV_EPISODES[0];
+  for (const evil of ['alert(1)', 'constructor("x")', 'window.location', '__proto__', 'this', 'eval("1")', 'fetch("http://x")', 'document.cookie', 'toString()', 'abrir(constructor)', 'abrir(__proto__)', 'let a = constructor', 'mirar(hasOwnProperty)']) {
+    const r = AX.advExec(ep, AX.advNew(ep), evil);
+    assert.ok(r.err || r.out.some((o) => o.k !== 'ok'), evil);
+    const pick = (x) => J({ room: x.room, inv: x.inv, flags: x.flags, vars: x.vars, taken: x.taken });
+    assert.deepStrictEqual(pick(r.st), pick(AX.advNew(ep)), evil + ' no cambia el estado');
+  }
+  assert.strictEqual(typeof globalThis.__pwned, 'undefined');
+  const long = 'for(const c of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]) { for(const d of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]) { for(const e of [1,2,3,4,5,6,7,8,9,10]) ver() } }';
+  const r = AX.advExec(ep, AX.advNew(ep), long.slice(0, 190));
+  assert.ok(r.err && /pasos|largo|anidado/.test(r.err));
+});
+
+test('aventura: >= 4 episodios con solución que gana, y sin ganar con entrada vacía o incompleta', () => {
+  const E = AX.ADV_EPISODES;
+  assert.ok(E.length >= 4);
+  assert.strictEqual(new Set(E.map((e) => e.id)).size, E.length);
+  for (const ep of E) {
+    assert.ok(ep.hints.length === 3 && ep.learned.code && ep.learned.why && ep.intro && ep.goal, ep.id);
+    assert.ok(/^core\.[a-z-]+$/.test(ep.concept));
+    for (const k of Object.keys(ep.rooms)) { const art = ep.rooms[k].art.split('\n'); assert.ok(art.length <= 6 && Math.max(...art.map((l) => [...l].length)) <= 30, ep.id + ' arte ' + k); }
+    const full = play(ep, ep.solution);
+    full.log.forEach((r, i) => assert.strictEqual(r.err, null, ep.id + ' paso ' + i + ': ' + ep.solution[i] + ' -> ' + r.err));
+    assert.ok(AX.advWon(ep, full.st), ep.id + ' solución');
+    assert.ok(!AX.advWon(ep, AX.advNew(ep)), ep.id + ' sin hacer nada');
+    assert.ok(!AX.advWon(ep, play(ep, ['']).st), ep.id + ' vacío');
+    for (let k = 0; k < ep.solution.length; k++) assert.ok(!AX.advWon(ep, play(ep, ep.solution.filter((_, i) => i !== k)).st), ep.id + ' sin el paso ' + k);
+    // las pistas no regalan ganar: tres ayuda() no resuelven nada
+    assert.ok(!AX.advWon(ep, play(ep, ['ayuda()', 'ayuda()', 'ayuda()']).st));
+    ep.solution.forEach((c) => assert.ok(c.length <= AX.ADV_MAX_SRC));
+  }
+});
+
+test('aventura: los conceptos obligatorios (if, for, let) no se saltan', () => {
+  const E = AX.ADV_EPISODES, by = (id) => E.find((e) => e.id === id);
+  const e2 = by('e2'); assert.ok(!AX.advWon(e2, play(e2, ['tomar("llave")', 'abrir(cofre)']).st), 'sin if no vale');
+  const e4 = by('e4'); assert.ok(!AX.advWon(e4, play(e4, ['abrir(cofre1)', 'abrir(cofre2)', 'abrir(cofre3)']).st), 'sin for no vale');
+  const e3 = by('e3'); assert.ok(!AX.advWon(e3, play(e3, ['tomar("atlas")', 'tomar("diario")', 'tomar("cuento")']).st), 'sin let no vale');
+  const e5 = by('e5');
+  assert.ok(!AX.advWon(e5, play(e5, ['tomar("llave")', 'abrir(cofre1)', 'abrir(cofre2)', 'abrir(cofre3)', 'abrir(salida)', 'ir("fuera")']).st));
+  assert.ok(AX.advWon(e5, play(e5, ['tomar("llave")', 'for(const c of cofres) { if(tieneLlave) abrir(c) }', 'abrir(salida)', 'ir("fuera")']).st));
+});
+
+test('aventura: el motor reacciona con amabilidad (sin llave, objeto ausente, ayuda en 3 niveles, variables)', () => {
+  const ep = AX.ADV_EPISODES[0];
+  let r = AX.advExec(ep, AX.advNew(ep), 'abrir(puerta)');
+  assert.match(r.out[0].t, /llave/); assert.ok(!r.st.flags.puertaAbierta);
+  r = AX.advExec(ep, AX.advNew(ep), 'tomar("martillo")'); assert.match(r.out[0].t, /No veo/);
+  r = AX.advExec(ep, AX.advNew(ep), 'ir("afuera")'); assert.match(r.out[0].t, /cerrada/);
+  r = AX.advExec(ep, AX.advNew(ep), 'abrir()'); assert.match(r.err, /necesita 1 dato/);
+  r = AX.advExec(ep, AX.advNew(ep), 'abri(puerta)'); assert.match(r.err, /¿Querías decir abrir/);
+  let s = AX.advNew(ep); const hs = [];
+  for (let i = 0; i < 4; i++) { const x = AX.advExec(ep, s, 'ayuda()'); s = x.st; hs.push(x.out[0].t); }
+  assert.notStrictEqual(hs[0], hs[1]); assert.notStrictEqual(hs[1], hs[2]); assert.strictEqual(hs[2], hs[3]);
+  assert.match(hs[2], /tomar\("llave"\)/);
+  const e3 = AX.ADV_EPISODES.find((e) => e.id === 'e3');
+  const p = play(e3, ['let libro = "atlas"', 'libro = "diario"', 'tomar(libro)']);
+  assert.deepStrictEqual(J(p.st.inv), ['diario']);
+  assert.match(AX.advExec(e3, AX.advNew(e3), 'libro = "x"').err, /todavía no existe/);
+  assert.match(AX.advExec(e3, AX.advNew(e3), 'tomar(libroX)').err, /No conozco/);
+  const e4 = AX.ADV_EPISODES.find((e) => e.id === 'e4');
+  const p4 = play(e4, ['let n = cofres.length', 'mirar(cofres[1])']);
+  assert.match(p4.log[1].out[0].t, /azul/);
+});
