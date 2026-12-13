@@ -213,6 +213,7 @@ function load(){
       if(typeof habitState==='function') habitState(); else if(!state.habit||typeof state.habit!=='object'||Array.isArray(state.habit)) state.habit={plan:null,pledge:null,remind:false,lastWelcome:null};
       if(typeof metricsState==='function') metricsState(); else if(!state.metrics||typeof state.metrics!=='object'||Array.isArray(state.metrics)) state.metrics={sessions:{},signals:{},suggested:{},cqr:{}};
       if(typeof hiperState==='function') hiperState(); else state.hiper=freshState().hiper;
+      if(typeof wsState==='function') wsState();
       state.schema = 7;
       if(fromPrev||corrupt) save();
     }catch(e){ state = freshState(); }

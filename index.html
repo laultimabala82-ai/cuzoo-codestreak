@@ -1016,6 +1016,35 @@ button.chip{min-width:44px;min-height:44px;justify-content:center}
 .av-bit.av-l{color:var(--mint);font-weight:700}
 .av-actions .btn{min-height:44px;flex:1 1 130px}
 .av-cmds{margin:0}.av-cmds code{display:inline-block;margin:2px;padding:1px 6px;background:var(--surface-3);border-radius:6px;font-family:var(--mono,monospace)}
+/* Taller de juegos */
+.ws-sheet{width:100%;max-width:1100px;margin:0 auto;padding:var(--sp-3)}
+.ws-head{gap:8px}.ws-name{flex:1;min-width:0;font:inherit;font-weight:700;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:inherit}
+.ws-home h3{margin:var(--sp-4) 0 var(--sp-2)}
+.ws-tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.ws-proj{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:6px}
+.ws-pname{flex:1;min-width:120px;font-weight:700;overflow-wrap:anywhere}.ws-pact{display:flex;gap:4px;flex-wrap:wrap}
+.ws-pic{font-size:22px}.ws-rename{flex:1;min-width:120px;font:inherit;padding:6px 8px;border-radius:8px;border:2px solid var(--cyan);background:var(--surface);color:inherit}
+.ws-bar{gap:8px;margin:8px 0;align-items:center}.ws-live{display:inline-flex;gap:6px;align-items:center;font-size:.85rem}
+.ws-live input{width:20px;height:20px}
+.ws-tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.ws-tabs [role=tab]{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.ws-tabs [aria-selected=true]{background:var(--surface-3);border-color:var(--cyan)}
+.ws-p{display:none}
+.ws-root[data-tab=code] .ws-p-code,.ws-root[data-tab=play] .ws-p-play,.ws-root[data-tab=guide] .ws-p-guide{display:block}
+.ws-stage{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1020;height:calc(100dvh - 230px);min-height:360px;max-height:640px}
+.ws-frame{width:100%;height:100%;border:0;display:block}
+.ws-empty{padding:var(--sp-4);text-align:center}
+.ws-err{border:2px solid var(--rose);border-radius:12px;padding:8px 12px;margin-bottom:8px;background:var(--surface)}.ws-err p{margin:4px 0}
+.ws-chal{list-style:none;padding:0;margin:0 0 8px}.ws-chal li{padding:6px 0}.ws-chal .done{opacity:.75}
+.ws-steps{padding-left:20px}.ws-steps li{margin-bottom:12px}.ws-snip{margin:6px 0;padding:8px;border-radius:8px;background:var(--bg-2);overflow:auto;font-size:.8rem}
+.ws-api dt{margin-top:8px}.ws-api dd{margin:2px 0 0 0;font-size:.9rem}
+@media (min-width:900px){
+  .ws-body{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .ws-p-code,.ws-p-play{display:block}.ws-root[data-tab=guide] .ws-p-play{display:none}.ws-root[data-tab=guide] .ws-p-guide{display:block;grid-column:2}
+  .ws-root[data-tab=guide] .ws-body{grid-template-columns:1fr 1fr}
+  .ws-tabs [data-t=play]{display:none}
+}
+@media (max-width:420px){.ws-sheet{padding:var(--sp-2)}.ws-proj{padding:6px}.ws-pact .btn{min-width:44px;min-height:44px}.ws-stage{height:calc(100dvh - 200px);min-height:340px}}
 .bonus-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 var(--sp-4,16px);padding:12px 14px;border-radius:14px;background:var(--surface-2,#222);border:1px solid var(--amber,#ffc857)}
 .bonus-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .bonus-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -1342,6 +1371,7 @@ html[data-hf="on"] .btn-primary{box-shadow:0 3px 0 var(--ink),0 0 0 2px var(--hf
       <div class="row" style="margin-bottom:var(--sp-5);gap:var(--sp-2)">
         <button class="btn btn-primary" id="btnContinue">▶ Continuar aventura</button>
         <button class="btn btn-ghost btn-sm" id="btnQuick">⚡ Reto rápido</button>
+        <button class="btn btn-ghost btn-sm" id="btnWorkshop" type="button">🛠️ Taller</button>
         <button class="btn btn-ghost btn-sm" id="btnHiper" type="button" aria-pressed="false">🎯 Hiperfoco</button>
         <span class="pill" id="pillDue">0 repasos</span>
       </div>
@@ -1385,6 +1415,14 @@ html[data-hf="on"] .btn-primary{box-shadow:0 3px 0 var(--ink),0 0 0 2px var(--hf
           <div class="card-title">🕹️ Arcade <span class="pill">teclea código</span></div>
           <p class="tiny dim" style="margin-bottom:var(--sp-3)">Partidas de 1–2 minutos donde escribes comandos y código a mano. Combos, récords y cero puzles.</p>
           <div id="arcadeList"></div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <div class="card">
+          <div class="card-title">🛠️ Taller de juegos <span class="pill">avanzado</span></div>
+          <p class="tiny dim" style="margin-bottom:var(--sp-3)">Un lienzo en blanco: tú programas el personaje, los botones y la física. Carreras, plataformas y más.</p>
+          <div id="workshopList"></div>
         </div>
       </div>
 
@@ -1792,6 +1830,7 @@ function load(){
       if(typeof habitState==='function') habitState(); else if(!state.habit||typeof state.habit!=='object'||Array.isArray(state.habit)) state.habit={plan:null,pledge:null,remind:false,lastWelcome:null};
       if(typeof metricsState==='function') metricsState(); else if(!state.metrics||typeof state.metrics!=='object'||Array.isArray(state.metrics)) state.metrics={sessions:{},signals:{},suggested:{},cqr:{}};
       if(typeof hiperState==='function') hiperState(); else state.hiper=freshState().hiper;
+      if(typeof wsState==='function') wsState();
       state.schema = 7;
       if(fromPrev||corrupt) save();
     }catch(e){ state = freshState(); }
@@ -9365,6 +9404,587 @@ K.register('aventura', {icon:'🗝️', name:'Aventura de texto', desc:'Escapa c
    ['arcade7','🕹️','Arcade total','Juega una partida de cada uno de los 7 juegos del Arcade.',s=>['comandorush','batalla','bitrunner','cafe','fabrica','ritmo','aventura'].every(k=>(rec(s,k).plays||0)>=1)]
   ].forEach(a=>BADGES.push({id:a[0],emoji:a[1],icon:a[1],name:a[2],desc:a[3],check:a[4]}));
 })();
+})();
+/* ============================================================
+   TALLER DE JUEGOS - datos: API explicada, plantillas casi vacías y retos amistosos.
+   Las comprobaciones de los retos leen el informe que manda el iframe (rep) y el código (src):
+   NUNCA se fían como prueba (el código del jugador puede falsificarlo), por eso valen poco y tienen tope.
+   ============================================================ */
+const WS_API = [
+  ['game.sprite(forma, x, y)', 'Crea algo en pantalla y lo devuelve. forma = un emoji ("🚗"), "rect" o "circle". x e y son el centro. Pantalla: 360 × 420.'],
+  ['sprite.x  sprite.y', 'Dónde está. Cámbialos para mover. También: vx y vy (velocidad en píxeles por segundo), w y h (tamaño), color, angle, hidden.'],
+  ['sprite.falls = true', 'Hace que la gravedad lo afecte. Con sprite.bounce (0 a 1) rebota y con sprite.friction frena solo.'],
+  ['sprite.onGround', 'true si está apoyado en el suelo o en una plataforma (ideal para saltar solo una vez).'],
+  ['sprite.remove()', 'Lo borra del juego.'],
+  ['game.onKey("up", fn, mantener)', 'Llama a fn al pulsar la tecla. Con mantener = true se repite mientras la tengas pulsada. Teclas: "up" "down" "left" "right" "space" "a"…'],
+  ['game.isDown("left")', 'true si esa tecla está pulsada ahora. Útil dentro de game.onTick.'],
+  ['game.addButton("Turbo", fn, mantener)', 'Crea TU botón en pantalla (también sirve en el móvil). Tú decides qué hace.'],
+  ['game.onTick(fn)', 'fn se ejecuta en cada fotograma (60 veces por segundo). Recibe dt, el tiempo desde el anterior.'],
+  ['game.every(segundos, fn)', 'Repite fn cada cierto tiempo. Sirve para que aparezcan obstáculos.'],
+  ['game.gravity = 900', 'Fuerza hacia abajo (negativa = hacia arriba). game.floor = 380 pone un suelo en esa altura.'],
+  ['game.collide(a, b, fn)', 'Si a y b se tocan, llama a fn(a, b). a y b pueden ser un sprite o una lista de sprites. a.standOn(b) lo apoya sobre b.'],
+  ['game.score', 'Tus puntos (se muestran arriba). Súmalos con game.score += 1.'],
+  ['game.say("¡Hola!", 2)', 'Muestra un mensaje en pantalla unos segundos. game.over("Fin") termina el juego.'],
+  ['game.sound(440, 120)', 'Pita: frecuencia (más alto = más agudo) y duración en milisegundos.'],
+  ['game.camera.follow(sprite)', 'La cámara sigue a un sprite. También puedes mover game.camera.x y game.camera.y.'],
+  ['game.background = "#123"', 'Color del fondo. game.width y game.height son el tamaño de la pantalla.'],
+  ['random(a, b)', 'Número entero al azar entre a y b (random(5) va de 0 a 5).']
+];
+const WS_STEPS_COMMON = 'Haz un paso, pulsa ▶ Probar y mira qué cambia. Equivocarte aquí no cuesta nada.';
+
+const WS_TEMPLATES = [
+  {id:'carrera', icon:'🏎️', name:'Carrera de autos', desc:'Vista desde arriba. Tú programas el auto, los controles y el turbo.',
+   code:'// 🏎️ CARRERA DE AUTOS - vista desde arriba\n// El circuito está vacío: tú creas todo, paso a paso.\n\ngame.background = "#2b2f3a";\n\n// PASO 1: crea tu auto\n\n\n// PASO 2: haz que acelere con ↑\n\n\n// PASO 3: gira con ← y →\n\n\n// PASO 4: añade un botón de turbo\n\n\n// PASO 5: una función loca (gravedad invertida, auto gigante...)\n\n\ngame.onTick(() => {\n  // aquí va lo que pasa en cada fotograma\n});\n',
+   steps:[
+     {t:'Paso 1: crea tu personaje', d:'Un sprite es cualquier cosa que se ve. Elige el emoji que quieras.', code:'const auto = game.sprite("🚗", 180, 340);\nauto.friction = 0.8;   // frena un poco solo'},
+     {t:'Paso 2: acelera con ↑', d:'onKey llama a tu función al pulsar. El true final la repite mientras mantienes la tecla.', code:'game.onKey("up", () => { auto.vy -= 25; }, true);'},
+     {t:'Paso 3: gira con ← y →', d:'Cambia la velocidad horizontal vx.', code:'game.onKey("left", () => { auto.vx -= 25; }, true);\ngame.onKey("right", () => { auto.vx += 25; }, true);'},
+     {t:'Paso 4: un botón de turbo', d:'addButton crea el botón que TÚ quieras. Dentro de la función haces lo que se te ocurra.', code:'game.addButton("🔥 Turbo", () => {\n  auto.vy -= 300;\n  game.sound(220, 200);\n});'},
+     {t:'Paso 5: función loca', d:'La gravedad puede ser negativa. ¿Qué pasa si la cambias con un botón?', code:'auto.falls = true;\ngame.addButton("🙃 Gravedad loca", () => { game.gravity = -game.gravity || -400; });'}
+   ],
+   challenges:[
+     {id:'car1', text:'Crea tu auto (un sprite en pantalla)', ok:r=>r.n>=1},
+     {id:'car2', text:'Haz que el auto acelere con ↑', ok:r=>(r.keys||[]).includes('up') && (r.fired.up||0)>0},
+     {id:'car3', text:'Añade un botón de turbo y púlsalo', ok:r=>(r.buttons||[]).length>=1 && (r.btnFired||0)>0},
+     {id:'car4', text:'Función loca: gravedad invertida', ok:r=>r.gravity<0}
+   ]},
+  {id:'plataformas', icon:'🧗', name:'Plataformas', desc:'Salta entre plataformas. Gravedad, salto y monedas los defines tú.',
+   code:'// 🧗 PLATAFORMAS - vista de lado\n// Nada tiene gravedad ni sabe saltar todavía: ¡lo programas tú!\n\ngame.background = "#1c2a4a";\n\n// PASO 1: crea tu personaje\n\n\n// PASO 2: activa la gravedad y un suelo\n\n\n// PASO 3: salta con espacio (solo si está apoyado)\n\n\n// PASO 4: crea una plataforma y haz que se pueda pisar\n\n\n// PASO 5: una moneda que suma puntos al tocarla\n\n\ngame.onTick(() => {\n  // mover izquierda y derecha, etc.\n});\n',
+   steps:[
+     {t:'Paso 1: crea tu personaje', d:'Un emoji con tamaño propio.', code:'const yo = game.sprite("🧍", 60, 300);\nyo.falls = true;'},
+     {t:'Paso 2: gravedad y suelo', d:'game.gravity tira hacia abajo y game.floor es la altura del suelo.', code:'game.gravity = 900;\ngame.floor = 400;'},
+     {t:'Paso 3: salta', d:'onGround evita saltar en el aire. Prueba a quitarlo para tener salto infinito.', code:'game.onKey("space", () => { if (yo.onGround) yo.vy = -420; });\ngame.onTick(() => {\n  yo.vx = 0;\n  if (game.isDown("left")) yo.vx = -140;\n  if (game.isDown("right")) yo.vx = 140;\n});'},
+     {t:'Paso 4: una plataforma', d:'standOn apoya al personaje encima si cae sobre ella.', code:'const plat = game.sprite("rect", 220, 320, {w:120, h:16, color:"#7ac70c"});\ngame.collide(yo, plat, () => yo.standOn(plat));'},
+     {t:'Paso 5: una moneda', d:'collide llama a tu función cuando se tocan.', code:'const moneda = game.sprite("🪙", 220, 285);\ngame.collide(yo, moneda, () => { game.score += 1; game.sound(880, 80); moneda.remove(); });'}
+   ],
+   challenges:[
+     {id:'pla1', text:'Crea a tu personaje', ok:r=>r.n>=1},
+     {id:'pla2', text:'Activa la gravedad (game.gravity) y haz que algo caiga', ok:r=>r.gravity>0 && (r.falls||0)>=1},
+     {id:'pla3', text:'Haz que salte con la barra espaciadora', ok:r=>(r.keys||[]).includes('space') && (r.fired.space||0)>0},
+     {id:'pla4', text:'Toca algo con game.collide (plataforma o moneda)', ok:r=>(r.hits||0)>0},
+     {id:'pla5', text:'Consigue 3 puntos', ok:r=>r.score>=3}
+   ]},
+  {id:'esquiva', icon:'🚀', name:'Esquiva y dispara', desc:'Una nave, enemigos que caen y tus propios disparos.',
+   code:'// 🚀 ESQUIVA Y DISPARA\n// Arriba caen rocas. Tú decides cómo se mueve la nave y cómo dispara.\n\ngame.background = "#0b1020";\n\n// PASO 1: crea tu nave abajo en el centro\n\n\n// PASO 2: muévela con ← y →\n\n\n// PASO 3: haz que aparezcan rocas cada segundo (game.every)\n\n\n// PASO 4: un botón de disparo\n\n\n// PASO 5: si una roca toca la nave, termina el juego\n\n\ngame.onTick(() => {\n  // revisa aquí qué rocas salieron de la pantalla\n});\n',
+   steps:[
+     {t:'Paso 1: crea tu nave', d:'Abajo y al centro: la pantalla mide 360 × 420.', code:'const nave = game.sprite("🚀", 180, 380);'},
+     {t:'Paso 2: muévela', d:'isDown revisa la tecla en cada fotograma.', code:'game.onTick(() => {\n  nave.vx = 0;\n  if (game.isDown("left")) nave.vx = -200;\n  if (game.isDown("right")) nave.vx = 200;\n});'},
+     {t:'Paso 3: rocas que caen', d:'every repite su función. random da una posición distinta cada vez.', code:'const rocas = [];\ngame.every(1, () => {\n  const r = game.sprite("🪨", random(20, 340), -20);\n  r.vy = random(80, 200);\n  rocas.push(r);\n});'},
+     {t:'Paso 4: botón de disparo', d:'Cada disparo es un sprite que sube.', code:'const balas = [];\ngame.addButton("💥 Disparar", () => {\n  const b = game.sprite("rect", nave.x, nave.y - 24, {w:6, h:16, color:"#ffd04d"});\n  b.vy = -400;\n  balas.push(b);\n  game.sound(660, 60);\n});'},
+     {t:'Paso 5: choques', d:'Bala contra roca suma puntos. Roca contra nave termina el juego.', code:'game.collide(balas, rocas, (b, r) => { b.remove(); r.remove(); game.score += 1; });\ngame.collide(nave, rocas, () => game.over("¡Te alcanzó una roca! Puntos: " + game.score));'}
+   ],
+   challenges:[
+     {id:'esq1', text:'Crea tu nave', ok:r=>r.n>=1},
+     {id:'esq2', text:'Muévela con el teclado o con tus botones', ok:r=>(r.ticks||0)>30 && (((r.fired.left||0)+(r.fired.right||0)+(r.btnFired||0)>0) || (r.down||0)>0)},
+     {id:'esq3', text:'Haz que aparezcan enemigos solos (game.every)', ok:r=>(r.timers||0)>=1 && r.n>=2},
+     {id:'esq4', text:'Añade un botón de disparo y púlsalo', ok:r=>(r.buttons||[]).length>=1 && (r.btnFired||0)>0},
+     {id:'esq5', text:'Consigue 5 puntos', ok:r=>r.score>=5}
+   ]},
+  {id:'blanco', icon:'⬜', name:'Lienzo en blanco', desc:'Nada de nada. Inventa el juego que quieras.',
+   code:'// ⬜ LIENZO EN BLANCO\n// Aquí no hay nada. Mira la guía 📖 y crea lo que imagines.\n// Idea: un sprite, una tecla que lo mueva y un botón que haga algo loco.\n\n',
+   steps:[
+     {t:'Paso 1: crea tu personaje', d:'Un emoji sirve de personaje.', code:'const yo = game.sprite("🐸", 180, 210);'},
+     {t:'Paso 2: muévelo con una tecla', d:'Tú eliges la tecla y cuánto se mueve.', code:'game.onKey("right", () => { yo.x += 20; });'},
+     {t:'Paso 3: un botón inventado por ti', d:'Puede hacer cualquier cosa: teletransportar, crecer, cambiar el fondo…', code:'game.addButton("✨ Magia", () => { yo.w *= 1.3; yo.h *= 1.3; game.background = "#" + random(100, 999); });'}
+   ],
+   challenges:[
+     {id:'bla1', text:'Crea un sprite', ok:r=>r.n>=1},
+     {id:'bla2', text:'Muévelo con una tecla que elijas', ok:r=>Object.values(r.fired||{}).some(v=>v>0)},
+     {id:'bla3', text:'Inventa un botón y púlsalo', ok:r=>(r.buttons||[]).length>=1 && (r.btnFired||0)>0}
+   ]}
+];
+
+/* Motor que corre DENTRO del iframe (se serializa con toString). Nunca toca la página: sin allow-same-origin. */
+function wsRuntime(CFG, OFF){
+  const W = 360, H = 420;
+  const cv = document.getElementById('c'), cx = cv.getContext('2d'), bar = document.getElementById('bar'), errBox = document.getElementById('err');
+  const NORM = {arrowup:'up', arrowdown:'down', arrowleft:'left', arrowright:'right', ' ':'space', spacebar:'space', 'arriba':'up', 'abajo':'down', 'izquierda':'left', 'derecha':'right', 'espacio':'space'};
+  const nk = k => { k = String(k).toLowerCase(); return NORM[k] || k; };
+  const down = {}, keyFns = [], ticks = [], cols = [], timers = [], sprites = [];
+  const R = {n:0, buttons:[], keys:[], fired:{}, btnFired:0, ticks:0, score:0, gravity:0, falls:0, hits:0, timers:0, sounds:0, down:0};
+  let dead = false, last = 0, over = null, say = null, ac = null, t0 = 0;
+  const post = (o) => { try { if (parent !== window) parent.postMessage(Object.assign({cq:CFG.nonce}, o), '*'); } catch (e) {} };
+  const fail = (e) => {
+    if (dead) return; dead = true;
+    const m = /:(\d+):\d+/.exec(String(e && e.stack || ''));
+    const line = m ? Math.max(1, +m[1] - OFF) : 0;
+    const name = String(e && e.name || 'Error'), msg = String(e && e.message || e);
+    errBox.textContent = '⚠ ' + (line ? 'Línea ' + line + ': ' : '') + name + ': ' + msg;
+    post({t:'err', name, msg, line});
+  };
+  const need = (ok, msg) => { if (!ok) { const e = new Error(msg); e.name = 'Taller'; throw e; } };
+  const safe = (fn, a, b) => { if (dead) return; try { fn(a, b); } catch (e) { fail(e); } };
+  window.onerror = (msg, src, line, col, err) => {
+    if (dead) return true; dead = true;
+    const nm = err && err.name || (/^(?:Uncaught )?(\w*Error)/.exec(msg) || [])[1] || 'Error';
+    const text = String(err && err.message || msg).replace(/^Uncaught \w*Error: /, '');
+    const ln = Math.max(1, (+line || 0) - OFF);
+    errBox.textContent = '⚠ Línea ' + ln + ': ' + nm + ': ' + text;
+    post({t:'err', name:nm, msg:text, line:ln});
+    return true;
+  };
+  class Sprite {
+    constructor(shape, x, y, o) {
+      this.shape = String(shape == null ? 'rect' : shape);
+      const emo = this.shape !== 'rect' && this.shape !== 'circle';
+      this.x = +x || 0; this.y = +y || 0; this.vx = 0; this.vy = 0; this.w = emo ? 36 : 40; this.h = emo ? 36 : 40;
+      this.color = '#38e0ff'; this.falls = false; this.bounce = 0; this.friction = 0; this.angle = 0; this.hidden = false; this.onGround = false; this.removed = false;
+      if (typeof o === 'number') { this.w = this.h = o; } else if (o && typeof o === 'object') { for (const k of ['w','h','color','falls','bounce','friction','angle','vx','vy','hidden']) if (k in o) this[k] = o[k]; }
+    }
+    remove() { this.removed = true; }
+    touches(o) { return !!o && !o.removed && Math.abs(this.x - o.x) < (this.w + o.w) / 2 && Math.abs(this.y - o.y) < (this.h + o.h) / 2; }
+    standOn(o) { if (this.vy >= 0 && this.y <= o.y) { this.y = o.y - o.h / 2 - this.h / 2; this.vy = 0; this.onGround = true; } }
+  }
+  const game = {
+    width: W, height: H, gravity: 0, floor: null, score: 0, background: '#0b1020', sprites,
+    camera: {x: 0, y: 0, target: null, follow(s) { this.target = s || null; }},
+    sprite(shape, x, y, o) { const s = new Sprite(shape, x, y, o); sprites.push(s); return s; },
+    onKey(key, fn, hold) { need(key != null && typeof fn === 'function', 'game.onKey necesita una tecla y una función: game.onKey("up", () => { ... })'); keyFns.push({k:nk(key), fn, hold:!!hold}); if (!R.keys.includes(nk(key))) R.keys.push(nk(key)); },
+    isDown(key) { return !!down[nk(key)]; },
+    addButton(label, fn, hold) {
+      need(typeof fn === 'function', 'game.addButton necesita un texto y una función: game.addButton("Turbo", () => { ... })');
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = String(label); b.setAttribute('aria-label', String(label));
+      let held = 0;
+      const fire = () => { R.btnFired++; safe(fn); };
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); fire(); if (hold) held = 1; });
+      const up = () => { held = 0; };
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, up));
+      b.addEventListener('click', (e) => { if (e.detail === 0) fire(); });   // teclado: Enter o espacio
+      b.tick = () => { if (held) fire(); };
+      bar.appendChild(b); R.buttons.push(String(label)); btns.push(b);
+    },
+    onTick(fn) { need(typeof fn === 'function', 'game.onTick necesita una función'); ticks.push(fn); },
+    every(sec, fn) { need(+sec > 0 && typeof fn === 'function', 'game.every(segundos, función)'); timers.push({t:+sec, left:+sec, fn}); R.timers = timers.length; },
+    collide(a, b, fn) { need(a && b && typeof fn === 'function', 'game.collide(a, b, función)'); cols.push({a, b, fn}); },
+    say(text, secs) { say = {text: String(text), left: +secs || 2}; },
+    over(text) { over = String(text == null ? 'Fin del juego' : text); },
+    stop() { dead = true; },
+    sound(f, ms) {
+      try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = Math.min(4000, Math.max(40, +f || 440)); g.gain.value = 0.05; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + Math.min(1, Math.max(0.02, (+ms || 120) / 1000))); } catch (e) {}
+      R.sounds++;
+    },
+    random: (a, b) => { if (b === undefined) { b = a; a = 0; } a = Math.ceil(+a || 0); b = Math.floor(+b || 0); return a + Math.floor(Math.random() * (b - a + 1)); }
+  };
+  const btns = [];
+  window.game = game; window.random = game.random;
+  const list = x => Array.isArray(x) ? x : [x];
+  const step = (dt) => {
+    R.ticks++;
+    for (const k in down) if (down[k]) for (const h of keyFns) if (h.hold && h.k === k) { R.fired[k] = (R.fired[k] || 0) + 1; safe(h.fn); }
+    btns.forEach(b => b.tick());
+    ticks.forEach(fn => safe(fn, dt));
+    for (const t of timers) { t.left -= dt; if (t.left <= 0) { t.left += t.t; safe(t.fn); } }
+    const g = +game.gravity || 0;
+    for (const s of sprites) {
+      if (s.removed) continue;
+      s.onGround = false;
+      if (s.falls) s.vy += g * dt;
+      if (s.friction > 0) { const f = Math.max(0, 1 - s.friction * dt); s.vx *= f; s.vy *= s.falls ? 1 : f; }
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      if (s.falls && game.floor != null && s.y + s.h / 2 > game.floor) { s.y = game.floor - s.h / 2; s.vy = Math.abs(s.vy) > 60 && s.bounce > 0 ? -s.vy * s.bounce : 0; s.onGround = true; }
+    }
+    for (const c of cols) for (const a of list(c.a)) for (const b of list(c.b)) {
+      if (a && b && a !== b && !a.removed && !b.removed && a.touches(b)) { R.hits++; safe(c.fn, a, b); }
+    }
+    for (let i = sprites.length - 1; i >= 0; i--) if (sprites[i].removed || Math.abs(sprites[i].x) > 5000 || Math.abs(sprites[i].y) > 5000) sprites.splice(i, 1);
+    if (sprites.length > 400) sprites.splice(0, sprites.length - 400);   // tope: un bucle que crea sprites sin parar no cuelga la página
+    const c = game.camera;
+    if (c.target && !c.target.removed) { c.x = c.target.x - W / 2; c.y = c.target.y - H / 2; }
+    if (say) { say.left -= dt; if (say.left <= 0) say = null; }
+    if (over !== null) dead = true;
+  };
+  const draw = () => {
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.fillStyle = String(game.background); cx.fillRect(0, 0, W, H);
+    cx.save(); cx.translate(-Math.round(+game.camera.x || 0), -Math.round(+game.camera.y || 0));
+    if (game.floor != null) { cx.fillStyle = 'rgba(255,255,255,.12)'; cx.fillRect(-5000, game.floor, 10000, 5000); }
+    for (const s of sprites) {
+      if (s.hidden) continue;
+      cx.save(); cx.translate(s.x, s.y); if (s.angle) cx.rotate(s.angle * Math.PI / 180);
+      if (s.shape === 'rect') { cx.fillStyle = String(s.color); cx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h); }
+      else if (s.shape === 'circle') { cx.fillStyle = String(s.color); cx.beginPath(); cx.ellipse(0, 0, s.w / 2, s.h / 2, 0, 0, 7); cx.fill(); }
+      else { cx.font = Math.round(s.h) + 'px serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#fff'; cx.fillText(s.shape, 0, 2); }
+      cx.restore();
+    }
+    cx.restore();
+    cx.font = 'bold 18px sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.fillStyle = '#fff'; cx.fillText('⭐ ' + game.score, 10, 8);
+    if (say || over !== null) {
+      cx.textAlign = 'center'; cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(0, H / 2 - 30, W, 60);
+      cx.fillStyle = '#fff'; cx.fillText(String(over !== null ? over : say.text).slice(0, 40), W / 2, H / 2 - 10);
+    }
+  };
+  const loop = (now) => {
+    if (!last) last = now;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!dead) { step(dt); }
+    draw();
+    if (!dead || over !== null) requestAnimationFrame(loop);
+  };
+  const keyEv = (e, v) => {
+    if (e.target && e.target.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+    const k = nk(e.key);
+    if (['up', 'down', 'left', 'right', 'space'].includes(k)) e.preventDefault();
+    if (v && !down[k]) { R.down++; for (const h of keyFns) if (!h.hold && h.k === k) { R.fired[k] = (R.fired[k] || 0) + 1; safe(h.fn); } }
+    down[k] = v;
+  };
+  addEventListener('keydown', e => keyEv(e, true));
+  addEventListener('keyup', e => keyEv(e, false));
+  addEventListener('blur', () => { for (const k in down) down[k] = false; });
+  cv.addEventListener('pointerdown', () => cv.focus());
+  setInterval(() => {
+    R.n = sprites.length; R.score = +game.score || 0; R.gravity = +game.gravity || 0; R.falls = sprites.filter(s => s.falls).length;
+    post({t:'rep', rep:R, dead});
+  }, 250);
+  addEventListener('load', () => { requestAnimationFrame(loop); post({t:'ready'}); });
+}
+/* ============================================================
+   TALLER DE JUEGOS: lienzo en blanco donde el jugador PROGRAMA todo (personaje, controles, física).
+   El juego corre en un iframe sandbox="allow-scripts" (sin allow-same-origin, sin red por CSP): no ve cookies,
+   localStorage ni la página. Lo que el iframe cuenta (informe) es solo una pista: los retos amistosos valen poco,
+   tienen tope diario propio, usan el tope del arcade y dan evidencia CQR mínima. Fallar nunca resta.
+   ============================================================ */
+(function(){
+const MAX_PROJ = 12, MAX_CODE = 20000, MAX_NAME = 40, XP_EACH = 10, XP_DAY = 40, EV_DAY = 3, UNLOCK = 100, CONCEPT = 'core.funciones';
+const tplById = id => WS_TEMPLATES.find(t=>t.id===id);
+const cqrNow = () => { try{ return computeCQR(); }catch(e){ return 1; } };
+const uid = () => 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30) || 'juego';
+
+function wsState(){
+  let w = state.workshop; if(!isObj(w)) w = state.workshop = {};
+  w.preview = w.preview === true;
+  const seen = {};
+  w.projects = (Array.isArray(w.projects)?w.projects:[]).filter(p=>isObj(p) && typeof p.code === 'string').slice(0, MAX_PROJ);
+  w.projects.forEach(p=>{   // en el sitio: la pantalla abierta conserva su referencia al proyecto
+    let id = String(p.id||'').replace(/[^\w-]/g,'').slice(0,24) || uid(); while(seen[id]) id = uid(); seen[id] = 1;
+    p.id = id; p.name = String(p.name||'').slice(0,MAX_NAME) || 'Mi juego'; p.tpl = tplById(p.tpl) ? p.tpl : 'blanco'; p.code = p.code.slice(0,MAX_CODE); p.at = numOr(p.at);
+  });
+  const known = {}; WS_TEMPLATES.forEach(t=>t.challenges.forEach(c=>{ known[c.id] = 1; }));
+  const done = {}; if(isObj(w.done)) Object.keys(w.done).forEach(k=>{ if(known[k] && w.done[k] === true) done[k] = true; });
+  w.done = done;
+  const t = todayStr();
+  if(w.day !== t){ w.day = t; w.xp = 0; w.ev = 0; }
+  w.xp = Math.max(0, Math.floor(+w.xp||0)); w.ev = Math.max(0, Math.floor(+w.ev||0));
+  return w;
+}
+window.wsState = wsState;
+const unlocked = () => cqrNow() >= UNLOCK || wsState().preview;
+window.workshopUnlocked = unlocked;
+
+/* ---------- Documento del juego (sandbox y exportación usan el mismo) ---------- */
+const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:";
+const IFR_CSS = 'html,body{margin:0;height:100%}body{background:#0b1020;color:#fff;display:flex;flex-direction:column;align-items:center;overflow:auto;user-select:none;-webkit-user-select:none}' +
+  'canvas{display:block;height:auto;width:min(100%,calc(62vh*360/420));aspect-ratio:360/420;background:#0b1020;touch-action:none}canvas:focus-visible{outline:2px solid #ffd04d}' +
+  '#bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px;justify-content:center}#bar button{min-height:48px;min-width:64px;font:700 16px sans-serif;border-radius:12px;border:2px solid #5b61a8;background:#2c2f62;color:#fff;padding:0 14px;touch-action:manipulation}' +
+  '#bar button:active{background:#5b61a8}#bar button:focus-visible{outline:3px solid #ffd04d}#err{color:#ffb4c2;font:12px monospace;white-space:pre-wrap;margin:0;padding:4px 8px}';
+function wsDoc(code, nonce, name, exportSrc){
+  const safe = String(code).replace(/<\/script/gi, '<\\/script');
+  const head = '<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta http-equiv="Content-Security-Policy" content="'+CSP+'"><title>'+esc(name||'Juego')+'</title><style>'+IFR_CSS+'</style></head><body>' +
+    '<canvas id="c" width="360" height="420" tabindex="0" role="img" aria-label="Pantalla del juego"></canvas><div id="bar" role="group" aria-label="Botones del juego"></div><pre id="err" role="alert"></pre>' +
+    (exportSrc ? '<script type="application/json" id="cq-game-src">'+JSON.stringify(exportSrc).replace(/</g,'\\u003c')+'<\/script>' : '');
+  const rt = n => '<script>('+wsRuntime+')('+JSON.stringify({nonce})+','+n+');<\/script>';
+  const off = (head + rt(0)).split('\n').length - 1;   // líneas antes del script del jugador: para mostrar su número de línea real
+  return head + rt(off) + '<script>' + safe + '<\/script></body></html>';
+}
+window.wsDoc = wsDoc;
+
+/* ---------- Errores en español claro ---------- */
+function wsFriendly(name, msg){
+  let m;
+  if(name === 'Taller') return msg;
+  if(name === 'SyntaxError'){
+    if(/already been declared/.test(msg)) return 'Ya creaste algo con ese nombre. Usa otro nombre distinto.';
+    return 'Hay un error de escritura: falta o sobra algún símbolo, como ( ) { } , o unas comillas. Mira la línea indicada y la anterior.';
+  }
+  if((m = /^(.+?) is not defined/.exec(msg))) return 'No sé qué es «'+m[1]+'». ¿Lo escribiste igual que cuando lo creaste? Recuerda crearlo antes con const o let.';
+  if(/Cannot read propert|undefined|null/.test(msg) && name === 'TypeError') return 'Intentas usar algo que todavía no existe (undefined). Revisa que lo hayas creado antes, por ejemplo con game.sprite(...).';
+  if(/is not a function/.test(msg)) return 'Intentas usar como función algo que no lo es. Revisa el nombre y los paréntesis.';
+  if(/Assignment to constant/.test(msg)) return 'Esa variable es const y no se puede cambiar. Créala con let si quieres modificarla.';
+  if(/Maximum call stack/.test(msg)) return 'Una función se llama a sí misma sin parar. Revisa que tenga una forma de terminar.';
+  return 'Algo salió mal. Lee el detalle técnico y revisa esa línea.';
+}
+window.wsFriendly = wsFriendly;
+
+/* ---------- Recompensas amistosas ---------- */
+function wsReward(ch){
+  const w = wsState();
+  if(w.done[ch.id]) return;
+  w.done[ch.id] = true;
+  const K = window.ARC_KIT;
+  let xp = 0;
+  if(K) xp = K.arcGrantXP(Math.min(XP_EACH, Math.max(0, XP_DAY - w.xp)));   // arcGrantXP respeta el tope diario del arcade
+  w.xp += xp;
+  if(cqrNow() >= UNLOCK && K && w.ev < EV_DAY){   // vista previa: sin CQR
+    const a = K.arcState();
+    if(a.ev < 12){ a.ev++; w.ev++; try{ recordEvidence(CONCEPT, 'prod', true, 1); }catch(e){} }
+  }
+  save();
+  toast('🎯 Reto superado: '+ch.text+(xp ? ' · +'+xp+' XP' : ' (tope diario: hoy sin XP)'), 'ok', 3200);
+  sfx('win');
+}
+
+/* ---------- Pantalla ---------- */
+let S = null;   // sesión abierta
+const q = (sel) => S.root.querySelector(sel);
+
+function openWorkshop(){
+  if(!unlocked()){ lockedSheet(); return; }
+  if(S) return;
+  const o = document.createElement('div');
+  o.id = 'workshop'; o.className = 'mg-overlay ws-overlay'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-label','Taller de juegos');
+  document.body.appendChild(o);
+  S = {root:o, prevFocus:document.activeElement, ed:null, proj:null, ifr:null, nonce:'', rep:null, live:null, saveT:0, errT:0};
+  S.onMsg = e=>onMsg(e);
+  S.onKey = e=>{ if(e.key==='Escape' && !(e.target && e.target.closest && e.target.closest('.ed'))){ e.preventDefault(); closeWorkshop(); } };
+  window.addEventListener('message', S.onMsg);
+  o.addEventListener('keydown', S.onKey);
+  home();
+}
+function closeWorkshop(){
+  if(!S) return;
+  flushSave(); stopGame();
+  if(S.ed){ try{ S.ed.destroy(); }catch(e){} }
+  window.removeEventListener('message', S.onMsg);
+  clearTimeout(S.saveT); clearTimeout(S.live);
+  S.root.remove();
+  const f = S.prevFocus; S = null;
+  if(f && f.focus){ try{ f.focus(); }catch(e){} }
+  renderWorkshopCard();
+}
+window.openWorkshop = openWorkshop; window.closeWorkshop = closeWorkshop;
+
+function lockedSheet(){
+  const c = Math.round(cqrNow());
+  openSheet('<h3 id="sheetTitle">🔒 Taller de juegos</h3>'+
+    '<p>Aquí no hay botones ni personajes hechos: tú programas el personaje, los controles y hasta la física. Es una isla avanzada, mejor cuando ya dominas lo básico.</p>'+
+    '<p><b>Se abre con CQR '+UNLOCK+'.</b> Ahora tienes <b>'+c+'</b>. Sigue avanzando en el mapa y se abrirá sola.</p>'+
+    '<p class="tiny dim">¿Tienes curiosidad? Puedes entrar con una vista previa: todo funciona, pero los retos de aquí no suman CQR hasta que llegues a '+UNLOCK+'.</p>'+
+    '<div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn btn-primary" id="wsPrev" data-autofocus>👀 Probar la vista previa</button><button type="button" class="btn" id="wsNo">Ahora no</button></div>');
+  $('#wsNo').onclick = closeSheet;
+  $('#wsPrev').onclick = ()=>{ wsState().preview = true; save(); closeSheet(); renderWorkshopCard(); openWorkshop(); };
+}
+
+function home(){
+  if(!S) return;
+  stopGame(); if(S.ed){ try{ S.ed.destroy(); }catch(e){} S.ed = null; }
+  S.proj = null;
+  const w = wsState();
+  S.root.innerHTML = '<div class="mg-sheet ws-sheet"><div class="mg-head"><b class="mg-title" id="wsTitle" tabindex="-1">🛠️ Taller de juegos</b>'+
+    '<button type="button" class="btn btn-ghost mg-quit" id="wsClose" aria-label="Cerrar el taller">✕</button></div>'+
+    '<div class="ws-home"><p class="dim">Empieza desde una plantilla casi vacía o con un lienzo en blanco. Todo lo programas tú.'+(w.preview && cqrNow()<UNLOCK ? ' <span class="pill">vista previa</span>' : '')+'</p>'+
+    '<h3>Plantillas</h3><div class="ws-tpls" id="wsTpls"></div>'+
+    '<h3>Mis proyectos <span class="pill" id="wsCount"></span></h3><div id="wsProjs" class="ws-projs"></div>'+
+    '<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn" id="wsImpBtn">📥 Importar juego (.html)</button>'+
+    '<input type="file" id="wsImport" accept=".html,text/html" hidden aria-label="Importar un juego del Taller"></div></div></div>';
+  q('#wsClose').onclick = closeWorkshop;
+  const tp = q('#wsTpls');
+  WS_TEMPLATES.forEach(t=>{
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mission ws-tpl'; b.dataset.tpl = t.id;
+    b.innerHTML = '<span class="m-ic">'+t.icon+'</span><span class="m-body"><span class="m-title">'+esc(t.name)+'</span><span class="m-desc">'+esc(t.desc)+'</span></span><span class="m-go">→</span>';
+    b.onclick = ()=>{ sfx('click'); newProject(t.id); };
+    tp.appendChild(b);
+  });
+  renderProjects();
+  q('#wsImpBtn').onclick = ()=>q('#wsImport').click();
+  q('#wsImport').onchange = e=>{ const f = e.target.files && e.target.files[0]; if(f) importFile(f); e.target.value = ''; };
+  q('#wsTitle').focus();
+}
+
+function renderProjects(){
+  const w = wsState(), box = q('#wsProjs');
+  q('#wsCount').textContent = w.projects.length+'/'+MAX_PROJ;
+  box.innerHTML = w.projects.length ? '' : '<p class="tiny dim">Aún no tienes proyectos. Abre una plantilla y se guardará aquí sola.</p>';
+  w.projects.forEach(p=>{
+    const t = tplById(p.tpl), row = document.createElement('div'); row.className = 'ws-proj'; row.dataset.id = p.id;
+    row.innerHTML = '<span class="ws-pic" aria-hidden="true">'+t.icon+'</span><span class="ws-pname" id="wsn-'+esc(p.id)+'">'+esc(p.name)+'</span>'+
+      '<span class="ws-pact" role="group" aria-label="Acciones de '+esc(p.name)+'">'+
+      '<button type="button" class="btn btn-sm" data-a="open">Abrir</button><button type="button" class="btn btn-sm btn-ghost" data-a="ren" aria-label="Renombrar '+esc(p.name)+'">✏️</button>'+
+      '<button type="button" class="btn btn-sm btn-ghost" data-a="exp" aria-label="Exportar '+esc(p.name)+' como .html">⬇️</button>'+
+      '<button type="button" class="btn btn-sm btn-ghost" data-a="del" aria-label="Eliminar '+esc(p.name)+'">🗑️</button></span>';
+    row.querySelector('[data-a=open]').onclick = ()=>openProject(p.id);
+    row.querySelector('[data-a=exp]').onclick = ()=>exportProject(p);
+    const del = row.querySelector('[data-a=del]');
+    del.onclick = ()=>{
+      if(del.dataset.sure){ w.projects.splice(w.projects.indexOf(p), 1); save(); renderProjects(); toast('Proyecto eliminado','info'); return; }
+      del.dataset.sure = '1'; del.textContent = '¿Seguro?'; del.classList.remove('btn-ghost');
+      setTimeout(()=>{ if(del.isConnected){ delete del.dataset.sure; del.textContent = '🗑️'; del.classList.add('btn-ghost'); } }, 3500);
+    };
+    row.querySelector('[data-a=ren]').onclick = ()=>{
+      const sp = row.querySelector('.ws-pname'), inp = document.createElement('input');
+      inp.type = 'text'; inp.className = 'ws-rename'; inp.value = p.name; inp.maxLength = MAX_NAME; inp.setAttribute('aria-label','Nuevo nombre');
+      sp.replaceWith(inp); inp.focus(); inp.select();
+      const done = ()=>{ p.name = inp.value.trim().slice(0,MAX_NAME) || p.name; save(); renderProjects(); };
+      inp.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); done(); } else if(e.key==='Escape'){ e.stopPropagation(); renderProjects(); } };
+      inp.onblur = done;
+    };
+    box.appendChild(row);
+  });
+}
+
+function newProject(tplId, fromImport){
+  const w = wsState(), t = tplById(tplId) || tplById('blanco');
+  if(w.projects.length >= MAX_PROJ){ toast('Ya tienes '+MAX_PROJ+' proyectos. Elimina alguno para crear otro.','info',3500); return null; }
+  const p = fromImport || {id:uid(), name:t.name, tpl:t.id, code:t.code, at:Date.now()};
+  w.projects.push(p); save();
+  if(!fromImport) openProject(p.id);
+  return p;
+}
+
+/* ---------- Editor ---------- */
+function openProject(id){
+  const w = wsState(), p = w.projects.find(x=>x.id===id); if(!p || !S) return;
+  S.proj = p; S.rep = null;
+  const t = tplById(p.tpl);
+  S.root.innerHTML = '<div class="mg-sheet ws-sheet ws-root" data-tab="code"><div class="mg-head ws-head">'+
+    '<button type="button" class="btn btn-sm" id="wsBack">← Proyectos</button>'+
+    '<input type="text" id="wsName" class="ws-name" maxlength="'+MAX_NAME+'" aria-label="Nombre del proyecto">'+
+    '<button type="button" class="btn btn-ghost mg-quit" id="wsClose" aria-label="Cerrar el taller">✕</button></div>'+
+    '<div class="ws-bar row"><button type="button" class="btn btn-primary" id="wsRun">▶ Probar</button>'+
+    '<button type="button" class="btn" id="wsStop">⏹ Parar</button>'+
+    '<label class="ws-live"><input type="checkbox" id="wsLive" checked> Reiniciar al escribir</label>'+
+    '<button type="button" class="btn btn-sm btn-ghost" id="wsExp" aria-label="Exportar como .html">⬇️ Exportar</button></div>'+
+    '<div class="ws-tabs" role="tablist" aria-label="Secciones del taller">'+
+    '<button type="button" role="tab" id="wsT-code" data-t="code" aria-controls="wsP-code" aria-selected="true">✏️ Código</button>'+
+    '<button type="button" role="tab" id="wsT-play" data-t="play" aria-controls="wsP-play" aria-selected="false">▶ Juego</button>'+
+    '<button type="button" role="tab" id="wsT-guide" data-t="guide" aria-controls="wsP-guide" aria-selected="false">📖 Guía y retos <span class="pill" id="wsProg"></span></button></div>'+
+    '<div class="ws-body">'+
+    '<div class="ws-p ws-p-code" id="wsP-code" role="tabpanel" aria-labelledby="wsT-code"><div id="wsEd"></div></div>'+
+    '<div class="ws-p ws-p-play" id="wsP-play" role="tabpanel" aria-labelledby="wsT-play"><div id="wsErr" class="ws-err" role="alert" hidden></div>'+
+    '<div id="wsStage" class="ws-stage"><p class="dim ws-empty">Pulsa «▶ Probar» para ver tu juego. Toca la pantalla del juego para usar el teclado.</p></div></div>'+
+    '<div class="ws-p ws-p-guide" id="wsP-guide" role="tabpanel" aria-labelledby="wsT-guide"></div></div></div>';
+  q('#wsName').value = p.name;
+  q('#wsName').onchange = e=>{ p.name = e.target.value.trim().slice(0,MAX_NAME) || p.name; e.target.value = p.name; save(); };
+  q('#wsBack').onclick = ()=>{ flushSave(); home(); };
+  q('#wsClose').onclick = closeWorkshop;
+  q('#wsRun').onclick = ()=>runGame(true);
+  q('#wsStop').onclick = ()=>{ stopGame(); showTab('code'); };
+  q('#wsExp').onclick = ()=>exportProject(p);
+  q('.ws-tabs').querySelectorAll('[data-t]').forEach(b=>{
+    b.onclick = ()=>showTab(b.dataset.t);
+    b.onkeydown = e=>{
+      const ts = [...q('.ws-tabs').querySelectorAll('[data-t]')], i = ts.indexOf(b);
+      if(e.key==='ArrowRight' || e.key==='ArrowLeft'){ e.preventDefault(); const n = ts[(i+(e.key==='ArrowRight'?1:ts.length-1))%ts.length]; n.focus(); showTab(n.dataset.t); }
+    };
+  });
+  S.ed = mountEditor(q('#wsEd'), {lang:'js', minLines:14, onChange:v=>{ p.code = v.slice(0,MAX_CODE); p.at = Date.now(); queueSave(); if(S.running && q('#wsLive').checked){ clearTimeout(S.live); S.live = setTimeout(()=>runGame(false), 900); } }});
+  S.ed.setValue(p.code);
+  renderGuide(t);
+  showTab('code');
+  q('#wsRun').focus();
+}
+function showTab(tab){
+  const r = q('.ws-root'); if(!r) return;
+  r.dataset.tab = tab;
+  r.querySelectorAll('[data-t]').forEach(b=>{ b.setAttribute('aria-selected', String(b.dataset.t===tab)); b.tabIndex = b.dataset.t===tab ? 0 : -1; });
+}
+function queueSave(){ clearTimeout(S.saveT); S.saveT = setTimeout(flushSave, 500); }
+function flushSave(){ if(!S) return; clearTimeout(S.saveT); if(S.proj) save(); }
+
+function renderGuide(t){
+  const w = wsState(), box = q('#wsP-guide');
+  const n = t.challenges.filter(c=>w.done[c.id]).length;
+  q('#wsProg').textContent = n+'/'+t.challenges.length;
+  box.innerHTML = '<h3>🎯 Pruebas amistosas</h3><p class="tiny dim">Retos pequeños y opcionales: +'+XP_EACH+' XP la primera vez. Si no te salen, no pasa nada: nunca restan.</p>'+
+    '<ul class="ws-chal" id="wsChal">'+t.challenges.map(c=>'<li data-id="'+c.id+'"'+(w.done[c.id]?' class="done"':'')+'><span aria-hidden="true">'+(w.done[c.id]?'✅':'⬜')+'</span> '+esc(c.text)+(w.done[c.id]?' <span class="sr-only">(hecho)</span>':'')+'</li>').join('')+'</ul>'+
+    '<h3>🪜 Paso a paso</h3><p class="tiny dim">'+esc(WS_STEPS_COMMON)+'</p><ol class="ws-steps">'+t.steps.map((s,i)=>
+      '<li><b>'+esc(s.t)+'</b><p>'+esc(s.d)+'</p><pre class="ws-snip"><code>'+esc(s.code)+'</code></pre><button type="button" class="btn btn-sm" data-ins="'+i+'" aria-label="Insertar el ejemplo del '+esc(s.t)+' en tu código">⤵ Insertar ejemplo</button></li>').join('')+'</ol>'+
+    '<h3>📋 Chuleta de la API</h3><dl class="ws-api">'+WS_API.map(a=>'<dt><code>'+esc(a[0])+'</code></dt><dd>'+esc(a[1])+'</dd>').join('')+'</dl>';
+  box.querySelectorAll('[data-ins]').forEach(b=>{
+    b.onclick = ()=>{ const s = t.steps[+b.dataset.ins]; S.ed.setValue((S.ed.getValue().replace(/\s*$/,'')+'\n\n'+s.code+'\n')); S.proj.code = S.ed.getValue().slice(0,MAX_CODE); queueSave(); showTab('code'); toast('Ejemplo insertado en tu código','info'); };
+  });
+}
+
+/* ---------- Ejecutar / parar ---------- */
+function runGame(userClick){
+  if(!S || !S.proj) return;
+  stopGame(true);
+  const nonce = Array.from(crypto.getRandomValues(new Uint32Array(4))).map(n=>n.toString(36)).join('');
+  S.nonce = nonce; S.rep = null; S.running = true; S.focusIt = !!userClick;
+  const ifr = document.createElement('iframe');
+  ifr.setAttribute('sandbox', 'allow-scripts'); ifr.title = 'Tu juego'; ifr.className = 'ws-frame';
+  ifr.srcdoc = wsDoc(S.proj.code, nonce, S.proj.name);
+  const st = q('#wsStage'); st.innerHTML = ''; st.appendChild(ifr); S.ifr = ifr;
+  showErr(null);
+  if(userClick && matchMedia('(max-width: 899px)').matches) showTab('play');
+}
+function stopGame(keepErr){
+  if(!S) return;
+  clearTimeout(S.live);
+  S.running = false;
+  if(S.ifr){ S.ifr.remove(); S.ifr = null; }
+  S.nonce = '';
+  if(!keepErr && S.root.querySelector('#wsErr')) showErr(null);
+  const st = S.root.querySelector('#wsStage'); if(st && !st.firstChild) st.innerHTML = '<p class="dim ws-empty">Juego detenido. Pulsa «▶ Probar» para empezar de nuevo.</p>';
+}
+function showErr(e){
+  const box = S.root.querySelector('#wsErr'); if(!box) return;
+  if(!e){ box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  box.innerHTML = '<b>😅 Uy, algo no salió como esperabas'+(e.line ? ' (línea '+e.line+')' : '')+'</b><p>'+esc(wsFriendly(e.name, e.msg))+'</p><p class="tiny dim">Detalle técnico: '+esc(e.name+': '+e.msg)+'</p>';
+}
+function onMsg(e){
+  if(!S || !S.ifr || e.source !== S.ifr.contentWindow) return;
+  const d = e.data;
+  if(!isObj(d) || d.cq !== S.nonce || !S.nonce) return;
+  if(d.t === 'ready'){ if(S.focusIt){ try{ S.ifr.focus(); }catch(x){} S.focusIt = false; } }
+  else if(d.t === 'err'){ showErr({name:String(d.name).slice(0,40), msg:String(d.msg).slice(0,300), line:Math.floor(+d.line)||0}); }
+  else if(d.t === 'rep' && isObj(d.rep)){
+    S.rep = d.rep;
+    const t = tplById(S.proj.tpl), w = wsState();
+    let any = false;
+    t.challenges.forEach(c=>{ if(!w.done[c.id]){ let ok = false; try{ ok = !!c.ok(d.rep); }catch(x){} if(ok){ wsReward(c); any = true; } } });
+    if(any) renderGuide(t);
+  }
+}
+window.wsReport = () => S ? S.rep : null;
+window.wsReward = wsReward;
+
+/* ---------- Exportar / importar ---------- */
+function exportProject(p){
+  const html = wsDoc(p.code, '', p.name, {cqWorkshop:1, name:p.name, tpl:p.tpl, code:p.code});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], {type:'text/html'}));
+  a.download = slug(p.name)+'.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  toast('Juego exportado: '+a.download, 'ok');
+}
+function importFile(f){
+  if(f.size > 200000){ toast('Ese archivo es demasiado grande para ser un juego del Taller.','info',3500); return; }
+  f.text().then(txt=>{
+    let src = null;
+    try{
+      const el = new DOMParser().parseFromString(txt, 'text/html').getElementById('cq-game-src');
+      src = el && JSON.parse(el.textContent);
+    }catch(e){ src = null; }
+    if(!isObj(src) || src.cqWorkshop !== 1 || typeof src.code !== 'string'){ toast('Este archivo no es un juego del Taller de juegos.','info',3500); return; }
+    const p = newProject(src.tpl, {id:uid(), name:String(src.name||'Juego importado').slice(0,MAX_NAME) || 'Juego importado', tpl:tplById(src.tpl)?src.tpl:'blanco', code:src.code.slice(0,MAX_CODE), at:Date.now()});
+    if(p && S && S.root.querySelector('#wsProjs')){ renderProjects(); toast('Juego importado: '+p.name,'ok'); }
+  }).catch(()=>toast('No pude leer ese archivo.','info'));
+}
+
+/* ---------- Entradas: pestaña Jugar y mapa ---------- */
+function renderWorkshopCard(){
+  const box = document.getElementById('workshopList'); if(!box) return;
+  const ok = unlocked(), n = wsState().projects.length;
+  box.innerHTML = '';
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'mission mg-card ws-card'+(ok?'':' mg-locked'); b.id = 'wsOpen';
+  b.innerHTML = '<span class="m-ic">🛠️</span><span class="m-body"><span class="m-title">Taller de juegos</span>'+
+    '<span class="m-desc">'+(ok ? 'Programa tu propio juego: personaje, botones y física. Plantillas casi vacías.' : '🔒 Se abre con CQR '+UNLOCK+' (ahora '+Math.round(cqrNow())+'). Puedes ver una vista previa.')+'</span></span>'+
+    '<span class="m-reward">'+(n ? n+(n===1?' proyecto':' proyectos') : '')+'</span><span class="m-go">'+(ok?'→':'🔒')+'</span>';
+  b.onclick = ()=>{ sfx('click'); openWorkshop(); };
+  box.appendChild(b);
+}
+window.renderWorkshopCard = renderWorkshopCard;
+(function(){
+  const prev = window.renderMiniCards;
+  window.renderMiniCards = function(){ if(prev) prev.apply(this, arguments); renderWorkshopCard(); };
+})();
+const mb = document.getElementById('btnWorkshop');
+if(mb) mb.onclick = ()=>{ sfx('click'); openWorkshop(); };
+renderWorkshopCard();
 })();
 /* ============================================================
    MOTIVACION SANA: dificultad adaptativa, Hora extra, cofres, descanso.

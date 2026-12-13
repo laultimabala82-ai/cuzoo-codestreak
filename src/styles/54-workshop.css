@@ -1,0 +1,29 @@
+/* Taller de juegos */
+.ws-sheet{width:100%;max-width:1100px;margin:0 auto;padding:var(--sp-3)}
+.ws-head{gap:8px}.ws-name{flex:1;min-width:0;font:inherit;font-weight:700;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:inherit}
+.ws-home h3{margin:var(--sp-4) 0 var(--sp-2)}
+.ws-tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.ws-proj{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:6px}
+.ws-pname{flex:1;min-width:120px;font-weight:700;overflow-wrap:anywhere}.ws-pact{display:flex;gap:4px;flex-wrap:wrap}
+.ws-pic{font-size:22px}.ws-rename{flex:1;min-width:120px;font:inherit;padding:6px 8px;border-radius:8px;border:2px solid var(--cyan);background:var(--surface);color:inherit}
+.ws-bar{gap:8px;margin:8px 0;align-items:center}.ws-live{display:inline-flex;gap:6px;align-items:center;font-size:.85rem}
+.ws-live input{width:20px;height:20px}
+.ws-tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.ws-tabs [role=tab]{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.ws-tabs [aria-selected=true]{background:var(--surface-3);border-color:var(--cyan)}
+.ws-p{display:none}
+.ws-root[data-tab=code] .ws-p-code,.ws-root[data-tab=play] .ws-p-play,.ws-root[data-tab=guide] .ws-p-guide{display:block}
+.ws-stage{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#0b1020;height:calc(100dvh - 230px);min-height:360px;max-height:640px}
+.ws-frame{width:100%;height:100%;border:0;display:block}
+.ws-empty{padding:var(--sp-4);text-align:center}
+.ws-err{border:2px solid var(--rose);border-radius:12px;padding:8px 12px;margin-bottom:8px;background:var(--surface)}.ws-err p{margin:4px 0}
+.ws-chal{list-style:none;padding:0;margin:0 0 8px}.ws-chal li{padding:6px 0}.ws-chal .done{opacity:.75}
+.ws-steps{padding-left:20px}.ws-steps li{margin-bottom:12px}.ws-snip{margin:6px 0;padding:8px;border-radius:8px;background:var(--bg-2);overflow:auto;font-size:.8rem}
+.ws-api dt{margin-top:8px}.ws-api dd{margin:2px 0 0 0;font-size:.9rem}
+@media (min-width:900px){
+  .ws-body{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .ws-p-code,.ws-p-play{display:block}.ws-root[data-tab=guide] .ws-p-play{display:none}.ws-root[data-tab=guide] .ws-p-guide{display:block;grid-column:2}
+  .ws-root[data-tab=guide] .ws-body{grid-template-columns:1fr 1fr}
+  .ws-tabs [data-t=play]{display:none}
+}
+@media (max-width:420px){.ws-sheet{padding:var(--sp-2)}.ws-proj{padding:6px}.ws-pact .btn{min-width:44px;min-height:44px}.ws-stage{height:calc(100dvh - 200px);min-height:340px}}
