@@ -14,9 +14,12 @@ for (const m of ['<!--@STYLE-->\n', '<!--@SCRIPT-->\n']) {
   if (!template.includes(m)) throw new Error('Falta el marcador ' + m.trim() + ' en src/template.html');
 }
 // Reemplazo con función para que "$" en el código no se interprete como patrón.
+// Quita comentarios de CSS y líneas que son solo comentario en JS (ahorra ~35 KB; el tope es 1.6 MB).
+const lean = (css, js) => [css.replace(/\/\*[\s\S]*?\*\//g, ''), js.replace(/^[ \t]*(\/\*.*\*\/|\/\/.*)[ \t]*\r?\n/gm, '')];
+const [css, js] = lean(concat('src/styles', '.css'), concat('src/js', '.js'));
 const html = template
-  .replace('<!--@STYLE-->\n', () => concat('src/styles', '.css'))
-  .replace('<!--@SCRIPT-->\n', () => concat('src/js', '.js'));
+  .replace('<!--@STYLE-->\n', () => css)
+  .replace('<!--@SCRIPT-->\n', () => js);
 writeFileSync(join(root, 'index.html'), html);
 
 const hash = createHash('sha256').update(html).digest('hex').slice(0, 8);

@@ -246,7 +246,7 @@ test('cero: volumen, explicación previa en cada reto y términos del diccionari
   } finally { await app.close(); }
 });
 
-test('cero: se juegan los 13 niveles con la UI real, dan estrellas y no tocan el CQR', { timeout: 420000 }, async () => {
+test('cero: se juegan todos los niveles con la UI real, dan estrellas y no tocan el CQR', { timeout: 420000 }, async () => {
   const app = await openApp();
   try {
     const { page } = app;
