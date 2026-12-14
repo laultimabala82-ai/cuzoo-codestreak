@@ -90,7 +90,7 @@ class Agents(unittest.TestCase):
 class Commands(unittest.TestCase):
     def test_commands_have_description_and_real_paths(self):
         files = sorted((ROOT / "commands").glob("*.md"))
-        self.assertEqual({f.stem for f in files}, {"boot", "init", "project", "review", "idea", "team", "report", "state", "company", "standup", "live"})
+        self.assertEqual({f.stem for f in files}, {"boot", "init", "project", "review", "idea", "team", "report", "state", "company", "standup", "live", "office"})
         for f in files:
             meta, body = frontmatter(f)
             self.assertTrue(meta["description"], f.name)

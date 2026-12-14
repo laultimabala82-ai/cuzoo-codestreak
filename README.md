@@ -9,3 +9,6 @@ Empresa virtual de 128 empleados (HEPHA, CREW, ENTERTAINMENT), cada uno un agent
 ```
 (La rama se indica con `#` mientras el trabajo no esté en `main`.)
 Después, en tu carpeta de trabajo: `/cuzoo:init` y `/cuzoo:boot`. Detalles, costo y límites en [`cuzoo/README.md`](cuzoo/README.md).
+
+## CUZOO OFFICE (pixel-art)
+Oficina interactiva que visualiza el registro real de CUZOO: `cd cuzoo-office && python3 server.py` y abre http://127.0.0.1:8780/. Detalles y comandos de prueba en `cuzoo-office/CLAUDE.md`; estado en `cuzoo-office/PROGRESS.md`.

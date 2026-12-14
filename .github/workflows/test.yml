@@ -10,3 +10,8 @@ jobs:
           python-version: "3.12"
       - run: python3 cuzoo/tools/validate.py
       - run: python3 -m unittest discover -s cuzoo/tools -p "test_*.py" -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node --test cuzoo-office/test/*.test.mjs
+      - run: python3 -m unittest discover -s cuzoo-office/test -p "test_*.py" -t cuzoo-office -v

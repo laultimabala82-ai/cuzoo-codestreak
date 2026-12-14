@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CUZOO OFFICE</title>
+<link rel="stylesheet" href="office.css">
+</head><body>
+<canvas id="cv" aria-label="Oficina CUZOO"></canvas>
+<header id="bar">
+  <div id="logo">CUZOO<b>OFFICE</b></div>
+  <button id="back" title="Volver (Esc)" aria-label="Volver">←</button>
+  <nav id="crumbs" aria-label="Ubicación"></nav>
+  <div id="searchbox"><input id="q" placeholder="Buscar empleado, sala, proyecto, tarea…  ( / )" autocomplete="off" aria-label="Búsqueda global"><ul id="results" hidden></ul></div>
+  <div id="clock"><button id="mode" title="Alternar reloj real / simulado (s)">REAL</button><span id="time"></span>
+    <label id="hourbox" hidden>hora <input id="hour" type="range" min="0" max="24" step="0.25" value="9" aria-label="Hora simulada"></label>
+    <select id="speed" hidden aria-label="Velocidad simulada"><option value="60">×60</option><option value="600" selected>×600</option><option value="3600">×3600</option></select></div>
+  <div id="sync" role="status"></div>
+  <button id="ovbtn" title="Resumen (i)">Resumen</button>
+</header>
+<aside id="rail" aria-label="Plantas y divisiones"></aside>
+<section id="overview" hidden aria-label="Resumen"></section>
+<section id="card" hidden aria-label="Ficha del empleado"></section>
+<div id="tip" hidden></div>
+<div id="legend"></div>
+<div id="fatal" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body></html>
