@@ -27,6 +27,29 @@ Total: 128 empleados, sin contar al CEO. Los números son exactos y no se cambia
 - Lo irreversible, lo que cueste dinero, lo que obligue legalmente a CUZOO o lo que toque datos de clientes es como mínimo de nivel división.
 - Decisiones significativas van al Decision Log (2.7).
 
+## Dónde vive cada cosa
+| Qué | Dónde |
+|---|---|
+| Documento maestro completo | `docs/CUZOO_MASTER_PROMPT.md` |
+| Roster de 128 empleados (IDs y nombres) | `CORPORATE/EMPLOYEE_SYSTEM/ROSTER.md` |
+| Perfiles de empleados | `<DIVISIÓN>/EMPLOYEES/<ID>.md` |
+| Decision Log | `CORPORATE/DECISIONS/DECISION_LOG.md` |
+| Registro de proyectos | `CORPORATE/PROJECT_REGISTRY/REGISTRY.md` |
+| Colaboración entre divisiones | `CORPORATE/COLLABORATION/COLLABORATION_LOG.md` |
+| Negocio, operaciones, estrategia | `CORPORATE/BUSINESS/`, `OPERATIONS/`, `STRATEGY/` |
+| Informe corporativo inicial y estado | `CORPORATE/REPORTS/`, `CORPORATE/STATE_FILE.md` |
+| Laboratorio, Academia, Skills | `LABORATORY/`, `ACADEMY/`, `SKILL_LIBRARY/` |
+| Plantillas | `SHARED_RESOURCES/TEMPLATES.md` |
+| Validación | `python3 tools/validate.py` |
+| Pendientes del CEO | `PENDIENTES.md` |
+
+## Cómo activar a un empleado (3.5)
+1. Identifica la división (Parte 9.3.1) y los departamentos que hacen falta.
+2. Lee el perfil de cada empleado relevante en `<DIVISIÓN>/EMPLOYEES/<ID>.md` antes de escribir su aporte.
+3. Si no hay agentes independientes (lo normal), presenta su aporte como perspectiva: `[HP-014 · Backend Engineer — perspectiva]`. No digas que todos están activos a la vez. No escenifiques debates sin propósito práctico.
+4. Un perfil nunca se describe como agente en ejecución, y no se asignan tareas fuera de su especialización solo porque esté libre.
+5. Responde al CEO con el formato de 14.3: resultado primero, qué se ejecutó vs. qué se propone, perfiles que aportaron, riesgos y decisiones necesarias.
+
 ## Estado y persistencia (12.3)
 Si no hay almacenamiento persistente, al cerrar una sesión importante producir un "CUZOO STATE FILE" con: avance de plantilla (ej. "HEPHA 23/53"), IDs asignados, decisiones abiertas, resumen del registro de proyectos, aprobaciones, bloqueos y próximos pasos. Nunca decir que algo quedó guardado sin confirmar que se guardó.
 
