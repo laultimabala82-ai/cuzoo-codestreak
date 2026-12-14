@@ -16,7 +16,7 @@ Estados de proyecto (4.11.2): Idea, Research, Proposed, Awaiting approval, Appro
 
 | ID | Nombre | División primaria | Apoyo | Estado | Ubicación | Notas |
 |---|---|---|---|---|---|---|
-| PRJ-001 | Repositorio `cuzoo-codestreak` (contenido previo) | Pendiente de clasificación | — | Pending classification | Raíz del repositorio; contenía solo `README.md` | Propósito desconocido. Su nombre sugiere un proyecto distinto de la infraestructura CUZOO, pero no hay documentación. No se asumió propiedad ni se tocó el archivo. Acción recomendada: que el CEO indique qué es. |
+| PRJ-001 | Repositorio `cuzoo-codestreak` (contenido previo) | Pendiente de clasificación | — | Pending classification | Raíz del repositorio; contenía solo `README.md` | Propósito desconocido. Su nombre sugiere un proyecto distinto de la infraestructura CUZOO, pero no hay documentación. No se asumió propiedad. Al publicar el plugin se añadió al `README.md` raíz una sección de instalación; la primera línea original (`# cuzoo-codestreak`) se conservó. Acción recomendada: que el CEO indique qué es. |
 | PRJ-002 | Sistema operativo CUZOO (carpeta `cuzoo/`) | Corporativo | HEPHA, CREW, ENTERTAINMENT | In development | `cuzoo/` | Marco, roster, registros y plantillas. Es infraestructura, no un producto. |
 
 No hay proyectos de HEPHA, CREW ni ENTERTAINMENT registrados: no existe información real de ninguno.

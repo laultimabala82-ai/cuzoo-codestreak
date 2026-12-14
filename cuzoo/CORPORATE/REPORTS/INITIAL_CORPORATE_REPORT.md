@@ -11,7 +11,7 @@ CUZOO: 3 divisiones (HEPHA, CREW, ENTERTAINMENT), 128 empleados sin contar al CE
 - Perfiles: **128 de 128 completos** según `tools/validate.py` (HEPHA 53/53, CREW 47/47, ENTERTAINMENT 28/28). El validador comprueba estructura, nombre, ID, línea de estado y personalidades no idénticas.
 - Revisión de calidad hecha por muestreo (no lectura de los 128): perfiles específicos de rol; frases repetidas solo en avisos obligatorios sobre herramientas.
 - Nombres y cargos asignados por el orquestador: **pendientes de revisión del CEO** (DEC-002).
-- Orquestación: perfiles como perspectiva de rol; 23 cargos con subagente real definido (DEC-005), **sin probar**.
+- Orquestación: **128 agentes reales** (uno por empleado) empaquetados en el plugin `cuzoo` (DEC-005, DEC-006). Probados en el CLI de Claude Code en la nube: carga correcta (128 agentes, 13 skills, hook), un consultor ejecutado como subagente, `/cuzoo:init` y `/cuzoo:team`. **No probados en el equipo del CEO.**
 
 ## C. Divisiones
 | División | Plantilla | Departamentos | Consultores | Gerente |
@@ -40,7 +40,7 @@ Procedimiento documentado. 0 colaboraciones registradas.
 Estructura y reglas creadas. **Sin datos** financieros, comerciales ni estratégicos reales. OPERATIONS tiene un registro de tareas del propio montaje del sistema.
 
 ## I. Base técnica
-Carpeta `cuzoo/` autocontenida (copiable a una carpeta local). Documento maestro incluido. Herramientas: `tools/validate.py` (ejecutado, pasa), `tools/gen_agents.py` (ejecutado, genera 23 subagentes). Persistencia: repositorio git con push verificado a la rama `claude/peaceful-edison-iohyqh`. Respaldo adicional: no verificado.
+Plugin `cuzoo` (carpeta `cuzoo/`) con marketplace en la raíz del repo; instalable desde GitHub o ruta local. Documento maestro incluido. Herramientas: `tools/validate.py`, `tools/build.py` (genera 128 agentes y 5 skills), `tools/init_workspace.py` y `tools/test_plugin.py` (16 pruebas, pasan). Costo medido por `claude plugin details`: ~12.500 tokens fijos por sesión. Persistencia: repositorio git con push verificado a la rama `claude/peaceful-edison-iohyqh`. Respaldo adicional: no verificado.
 
 ## J. Estado de implementación
 | Componente | Estado | Evidencia o motivo |
@@ -54,21 +54,21 @@ Carpeta `cuzoo/` autocontenida (copiable a una carpeta local). Documento maestro
 | Biblioteca de Skills | Partially completed | Inventario sin evaluar ni instalar |
 | Colaboración | Partially completed | Procedimiento sin registros |
 | BUSINESS / OPERATIONS / STRATEGY | Partially completed | Sin datos reales |
-| Subagentes reales y comandos `/cuzoo-*` | Partially completed | Definidos, no probados en sesión local |
+| Plugin: 128 agentes, 5 skills, 8 comandos, hook | Completed | `claude plugin validate` pasa; instalado y ejecutado en el CLI de la nube. Falta confirmar en el equipo del CEO |
 | Backup fuera de git | Not started | No hay otro respaldo |
 | Evaluación de seguridad de Skills externos | Not started | |
 
 ## K. Limitaciones
-- Los perfiles son descripciones de rol, no agentes autónomos. Solo 23 cargos tienen subagente definido.
+- Un agente es un subagente que existe mientras trabaja, no un proceso permanente. Los perfiles siguen siendo la fuente de verdad.
 - La sesión en la nube es temporal; lo no subido a git se pierde.
-- No se probaron los comandos ni subagentes, ni la carga de `CLAUDE.md` anidados en una carpeta local.
+- No se probó la instalación en el equipo del CEO. El plugin cuesta ~12.500 tokens fijos por sesión y falta una licencia para publicarlo en el directorio oficial.
 - Sin datos reales de negocio, clientes ni mercado.
 - Varios conectores (datos, marketing) requieren autenticación y no estuvieron disponibles.
 
 ## L. Recomendaciones (en orden de prioridad)
 1. Revisar y aprobar o cambiar nombres y cargos (DEC-002) antes de depender de ellos.
-2. Copiar `cuzoo/` a la carpeta local, abrir Claude Code ahí y correr `/cuzoo-boot` para probar comandos y subagentes (TSK-005).
+2. Instalar el plugin (`/plugin marketplace add laultimabala82-ai/cuzoo-codestreak`, luego `/plugin install cuzoo@cuzoo`), correr `/cuzoo:init` y `/cuzoo:boot` en una carpeta propia (TSK-005).
 3. Indicar qué es PRJ-001 (TSK-006).
-4. Registrar el primer proyecto real con `/cuzoo-project`.
+4. Registrar el primer proyecto real con `/cuzoo:project`.
 5. Cuando haya más Skills, evaluar y mejorar el plan (`PENDIENTES.md`).
 6. Si se quiere usar BUSINESS, entregar datos financieros reales.

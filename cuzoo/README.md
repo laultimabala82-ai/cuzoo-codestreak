@@ -1,37 +1,44 @@
-# CUZOO — sistema operativo listo para trasladar
+# CUZOO — plugin de Claude Code
 
-Esta carpeta contiene el sistema CUZOO completo para usar con Claude Code en una carpeta local.
+Una empresa virtual de **128 empleados** en tres divisiones (HEPHA, CREW, ENTERTAINMENT), con gobierno, registros y comandos. Cada empleado es un agente de Claude Code.
 
-## Contenido
+## Instalación (2 comandos, sin copiar archivos)
 ```
-cuzoo/
-  CLAUDE.md                     Reglas siempre activas e índice
-  PENDIENTES.md                 Notas del CEO (mejorar el plan cuando haya más Skills)
-  docs/CUZOO_MASTER_PROMPT.md   Documento maestro completo (fuente de verdad)
-  CORPORATE/                    Gobierno, roster, decisiones, registro de proyectos,
-                                colaboración, negocio, operaciones, estrategia, informes, estado
-  HEPHA/  CREW/  ENTERTAINMENT/ CLAUDE.md de cada división + EMPLOYEES/<ID>.md
-  LABORATORY/  ACADEMY/         Investigación y memoria institucional
-  SKILL_LIBRARY/                Inventario de Skills (estado: Discovered)
-  SHARED_RESOURCES/             Plantillas
-  tools/validate.py             Validación de plantilla, IDs y perfiles
-  tools/gen_agents.py           Regenera los subagentes desde el roster
-  .claude/commands/             /cuzoo-boot, -project, -review, -idea, -report, -state
-  .claude/agents/               23 subagentes: gerentes, consultores y líderes
+/plugin marketplace add laultimabala82-ai/cuzoo-codestreak
+/plugin install cuzoo@cuzoo
 ```
+Reinicia Claude Code, abre **tu propia carpeta de trabajo** y ejecuta `/cuzoo:init`: crea `./CUZOO` con el estado vivo de la empresa (registro de proyectos, decisiones, tareas, finanzas). Después `/cuzoo:boot`.
 
-## Cómo trasladarlo a una carpeta
-1. Copia la carpeta `cuzoo/` completa a tu equipo.
-2. Abre Claude Code dentro de ella (`cd cuzoo` y luego `claude`).
-3. Claude Code carga el `CLAUDE.md` de la raíz; los de cada división se cargan al trabajar en esa subcarpeta.
-4. Comprueba el sistema con `python3 tools/validate.py`.
-5. En la primera sesión local, pide la auditoría de capacidades (Parte 12.1): lo que existe en el entorno nuevo puede ser distinto del de la nube.
+Actualizar el plugin no pisa tu workspace: el plugin guarda las definiciones y `./CUZOO` guarda el estado. Versiona `./CUZOO` con git.
 
-## Qué NO existe (honestidad)
-- Los perfiles son documentos de rol. Solo 23 cargos (gerentes, consultores, líderes) tienen subagente definido, y esos subagentes y los comandos `/cuzoo-*` **no se han probado**: se cargan únicamente al abrir Claude Code dentro de `cuzoo/`.
-- No hay proyectos de producción registrados, experimentos, lecciones aprendidas ni datos financieros.
-- Los Skills están descubiertos, no evaluados ni instalados para CUZOO.
-- Los nombres y cargos de los empleados los asignó el orquestador y esperan revisión del CEO (DEC-002).
+## Qué incluye
+| Parte | Cantidad | Para qué |
+|---|---|---|
+| Agentes (`agents/`) | 128 | Un agente por empleado: `cuzoo:hp-014-elena-vasilescu`. Cada uno lleva su perfil completo. Los 6 consultores son de solo lectura (revisión independiente) |
+| Comandos (`commands/`) | 8 | `/cuzoo:init`, `boot`, `team`, `project`, `review`, `idea`, `report`, `state` |
+| Skills (`skills/`) | 5 | Reglas de cada área: core, corporate, hepha, crew, entertainment |
+| Hook de sesión | 1 | Un plugin no carga su `CLAUDE.md` solo; el hook inyecta las reglas centrales y las rutas |
 
-## Persistencia
-Esta carpeta es parte de un repositorio git. Los cambios sobreviven solo si se hace commit y push. En la nube, el contenido se clona de nuevo al iniciar la sesión: lo no subido se pierde.
+Uso típico: `/cuzoo:team Diseñar la identidad visual de un cliente` elige a los empleados adecuados y los lanza.
+
+## Costo
+`claude plugin details cuzoo` mide **~12.500 tokens fijos por sesión**, casi todo por las descripciones de los 128 agentes. Si es mucho para ti, dilo y se acorta cada descripción.
+
+## Desarrollo
+Las partes generadas (`agents/`, `skills/`) salen de roster, perfiles y `CLAUDE.md`; no se editan a mano.
+```
+python3 tools/build.py          # regenera agentes y skills
+python3 tools/validate.py       # valida roster y 128 perfiles
+python3 -m unittest discover -s tools -p "test_*.py"   # 16 pruebas
+claude plugin validate .        # validación oficial
+```
+Para probarlo sin instalar: `claude --plugin-dir ./cuzoo`.
+
+## Qué NO es ni existe (honestidad)
+- Un agente es un subagente que existe mientras trabaja; no es un proceso permanente ni una persona.
+- Los nombres y cargos los asignó el orquestador y esperan revisión del CEO (DEC-002).
+- No hay proyectos de producción, experimentos, lecciones aprendidas ni datos financieros. Los Skills están descubiertos, no evaluados.
+- Probado en el CLI de Claude Code en la nube (instalación, un consultor, `/cuzoo:init`, `/cuzoo:team`). No probado en otros equipos.
+- Sin licencia todavía: es decisión del propietario.
+
+Documento maestro: `docs/CUZOO_MASTER_PROMPT.md`. Reglas centrales: `CLAUDE.md`. Pendientes: `PENDIENTES.md`.

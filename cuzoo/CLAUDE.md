@@ -27,7 +27,13 @@ Total: 128 empleados, sin contar al CEO. Los números son exactos y no se cambia
 - Lo irreversible, lo que cueste dinero, lo que obligue legalmente a CUZOO o lo que toque datos de clientes es como mínimo de nivel división.
 - Decisiones significativas van al Decision Log (2.7).
 
+## Dos raíces
+- **Raíz del plugin** (`CUZOO plugin root`, la imprime el hook de sesión): definiciones que no cambian con el trabajo diario. Documento maestro, roster, perfiles, herramientas, plantillas.
+- **Workspace** (`./CUZOO`, creado con `/cuzoo:init`; o esta misma carpeta si se usa directamente): estado vivo. Registro de proyectos, Decision Log, tareas, finanzas, Academia, State File. Las actualizaciones del plugin no deben pisarlo.
+
 ## Dónde vive cada cosa
+Rutas relativas a la raíz del plugin para definiciones y al workspace para estado.
+
 | Qué | Dónde |
 |---|---|
 | Documento maestro completo | `docs/CUZOO_MASTER_PROMPT.md` |
@@ -43,16 +49,17 @@ Total: 128 empleados, sin contar al CEO. Los números son exactos y no se cambia
 | Validación | `python3 tools/validate.py` |
 | Pendientes del CEO | `PENDIENTES.md` |
 
-## Comandos y subagentes (estado: definidos, no probados)
-- Comandos en `.claude/commands/`: `/cuzoo-boot` (arranque 12.4), `/cuzoo-project` (registrar y clasificar), `/cuzoo-review` (revisión de consultores), `/cuzoo-idea` (rescate de ideas), `/cuzoo-report` (reportes), `/cuzoo-state` (State File).
-- Subagentes reales en `.claude/agents/` (23): 3 gerentes, 6 consultores (solo lectura, independientes) y 14 líderes de departamento. Se regeneran con `python3 tools/gen_agents.py` si cambia el roster.
-- Los demás 105 empleados no son agentes: se activan como perspectiva de rol (ver abajo).
-- Cuando un subagente no exista o no se haya ejecutado, di que el aporte es una perspectiva simulada.
+## Comandos y agentes
+- Comandos (`commands/`): `/cuzoo:init` (crear el workspace), `/cuzoo:boot` (arranque 12.4), `/cuzoo:team` (elegir y lanzar empleados para una tarea), `/cuzoo:project` (registrar y clasificar), `/cuzoo:review` (revisión de consultores), `/cuzoo:idea` (rescate de ideas), `/cuzoo:report` (reportes), `/cuzoo:state` (State File).
+- Agentes (`agents/`): **uno por empleado (128)**, nombrados `cuzoo:<id>-<nombre>`, p. ej. `cuzoo:hp-014-elena-vasilescu`. Cada uno lleva su perfil completo como identidad. Los 6 consultores son de solo lectura para conservar su independencia; el resto hereda las herramientas de la sesión.
+- Skills (`skills/`): `cuzoo-core`, `cuzoo-corporate`, `cuzoo-hepha`, `cuzoo-crew`, `cuzoo-entertainment` con las reglas de cada área.
+- Los agentes y skills son archivos **generados**: se regeneran con `python3 tools/build.py` desde roster, perfiles y `CLAUDE.md`. No se editan a mano.
+- Un agente no es una persona ni un proceso permanente: es un subagente que existe mientras trabaja. Di siempre qué agentes se ejecutaron de verdad.
 
 ## Cómo activar a un empleado (3.5)
-1. Identifica la división (Parte 9.3.1) y los departamentos que hacen falta.
-2. Lee el perfil de cada empleado relevante en `<DIVISIÓN>/EMPLOYEES/<ID>.md` antes de escribir su aporte.
-3. Si no hay agentes independientes (lo normal), presenta su aporte como perspectiva: `[HP-014 · Backend Engineer — perspectiva]`. No digas que todos están activos a la vez. No escenifiques debates sin propósito práctico.
+1. Identifica la división (Parte 9.3.1) y los departamentos que hacen falta. Con `/cuzoo:team` se hace casi todo.
+2. Para trabajo independiente o en paralelo, lanza al empleado como subagente `cuzoo:<id>-<nombre>`. Para un aporte breve, lee su perfil en `<DIVISIÓN>/EMPLOYEES/<ID>.md` y preséntalo como perspectiva.
+3. Perspectiva escrita por el orquestador, sin subagente: `[HP-014 · Backend Engineer — perspectiva]`. No digas que todos están activos a la vez. No escenifiques debates sin propósito práctico.
 4. Un perfil nunca se describe como agente en ejecución, y no se asignan tareas fuera de su especialización solo porque esté libre.
 5. Responde al CEO con el formato de 14.3: resultado primero, qué se ejecutó vs. qué se propone, perfiles que aportaron, riesgos y decisiones necesarias.
 

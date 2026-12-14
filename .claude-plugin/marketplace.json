@@ -1,0 +1,15 @@
+{
+  "name": "cuzoo",
+  "owner": { "name": "CUZOO" },
+  "metadata": { "description": "Marketplace de CUZOO: empresa virtual con 128 empleados como agentes de Claude Code." },
+  "plugins": [
+    {
+      "name": "cuzoo",
+      "source": "./cuzoo",
+      "description": "Empresa virtual de 128 empleados en tres divisiones, con gobierno, registros y comandos /cuzoo:*.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["company", "agents", "multi-agent", "orchestration"]
+    }
+  ]
+}
