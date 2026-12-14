@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Evaluar una idea con el protocolo de rescate de ideas
 argument-hint: <idea>
 ---

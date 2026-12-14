@@ -1,8 +1,8 @@
 ---
+disable-model-invocation: true
 description: Generar un reporte factual (corporativo, de división o de proyecto)
 argument-hint: <corporate | hepha | crew | entertainment | PRJ-###>
 ---
-Rutas: **raíz del plugin** = `CUZOO plugin root` (hook de sesión). **Workspace** = `./CUZOO` si existe, o el directorio actual si contiene `CORPORATE/`; si no hay, indica ejecutar `/cuzoo:init`.
 
 Genera el reporte pedido con la estructura de la Parte 14.
 

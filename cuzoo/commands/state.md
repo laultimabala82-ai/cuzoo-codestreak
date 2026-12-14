@@ -1,7 +1,7 @@
 ---
+disable-model-invocation: true
 description: Actualizar el State File al cerrar una sesión
 ---
-Rutas: **raíz del plugin** = `CUZOO plugin root` (hook de sesión). **Workspace** = `./CUZOO` si existe, o el directorio actual si contiene `CORPORATE/`; si no hay, indica ejecutar `/cuzoo:init`.
 
 Actualiza `CORPORATE/STATE_FILE.md` del workspace según la Parte 12.3, con datos reales y solo de lo que verificaste.
 

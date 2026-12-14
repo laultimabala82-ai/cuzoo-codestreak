@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Crear el workspace de CUZOO (registros y estado de la empresa) en la carpeta actual
 argument-hint: [carpeta destino, por omisión ./CUZOO]
 ---

@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Revisión independiente por los dos consultores de una división
 argument-hint: <hepha | crew | entertainment> <qué se revisa>
 ---

@@ -1,7 +1,7 @@
 ---
+disable-model-invocation: true
 description: Arranque de CUZOO (auditoría de capacidades, validación y reporte inicial)
 ---
-Rutas: **raíz del plugin** = `CUZOO plugin root` (la imprime el hook de sesión; empleados, reglas y herramientas). **Workspace** = `./CUZOO` si existe, o el directorio actual si contiene `CORPORATE/`; si no hay, indica ejecutar `/cuzoo:init`.
 
 Ejecuta la secuencia de arranque de la Parte 12.4 del documento maestro (`docs/CUZOO_MASTER_PROMPT.md` en la raíz del plugin):
 

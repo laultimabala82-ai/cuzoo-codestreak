@@ -1,8 +1,8 @@
 ---
 name: cuzoo-corporate
-description: "Gobierno y sistemas compartidos de CUZOO: registro de proyectos, Decision Log, Laboratorio, Academia, Skills, colaboración, BUSINESS/OPERATIONS/STRATEGY. Úsalo para decisiones, registros e informes corporativos."
+description: "CUZOO corporativo: registro de proyectos, decisiones, Laboratorio, Academia, Skills, finanzas."
 ---
-Rutas relativas a la raíz del plugin CUZOO (`CUZOO plugin root`, la imprime el hook de sesión).
+Rutas relativas a la raíz del plugin (ver contexto de sesión).
 
 # CUZOO CORPORATE — gobierno e infraestructura compartida
 

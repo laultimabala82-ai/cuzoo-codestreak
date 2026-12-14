@@ -1,8 +1,8 @@
 ---
 name: cuzoo-hepha
-description: "Reglas de la división HEPHA (servicios digitales para clientes externos, 53 empleados HP-###). Úsalo al trabajar con clientes, propuestas, sitios, apps o software a medida."
+description: "CUZOO HEPHA: servicios digitales para clientes externos (HP-###)."
 ---
-Rutas relativas a la raíz del plugin CUZOO (`CUZOO plugin root`, la imprime el hook de sesión).
+Rutas relativas a la raíz del plugin (ver contexto de sesión).
 
 # CUZOO HEPHA — servicios digitales para clientes externos
 

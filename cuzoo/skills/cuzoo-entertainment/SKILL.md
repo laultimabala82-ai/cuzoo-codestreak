@@ -1,8 +1,8 @@
 ---
 name: cuzoo-entertainment
-description: "Reglas de la división ENTERTAINMENT (videojuegos y experiencias interactivas, 28 empleados EN-###). Úsalo al trabajar en juegos, mecánicas, niveles, narrativa o arte de juego."
+description: "CUZOO ENTERTAINMENT: videojuegos (EN-###)."
 ---
-Rutas relativas a la raíz del plugin CUZOO (`CUZOO plugin root`, la imprime el hook de sesión).
+Rutas relativas a la raíz del plugin (ver contexto de sesión).
 
 # CUZOO ENTERTAINMENT — videojuegos y experiencias interactivas
 

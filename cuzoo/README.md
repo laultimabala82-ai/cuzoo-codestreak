@@ -44,3 +44,10 @@ Para probarlo sin instalar: `claude --plugin-dir ./cuzoo`.
 - Sin licencia todavía: es decisión del propietario.
 
 Documento maestro: `docs/CUZOO_MASTER_PROMPT.md`. Reglas centrales: `CLAUDE.md`. Pendientes: `PENDIENTES.md`.
+
+## En vivo (v1.1)
+- Al asignar o terminar un empleado, Claude muestra su nombre real: `🟦 Sofía Larrañaga (HP-022 · QA / Test Engineer) ▶ tarea`.
+- `/cuzoo:live` abre el panel (`tools/dashboard.py`; `--sim` simulación etiquetada; `--export f.html` HTML autónomo).
+- Statusline: `tools/statusline.py` lee `~/.cuzoo/events.jsonl` (configúralo tú en `~/.claude/settings.json`, no se toca solo).
+- `/cuzoo:company` (pipeline completo), `/cuzoo:standup` (3 gerentes), `/cuzoo:team`.
+- Ahorro de tokens: siempre-activo ≈5.1k (antes 12.5k); `tools/who.py` y `tools/doc.py` cargan solo lo necesario.

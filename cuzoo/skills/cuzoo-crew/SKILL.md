@@ -1,8 +1,8 @@
 ---
 name: cuzoo-crew
-description: "Reglas de la división CREW (productos propios de CUZOO, incluida música y audio, 47 empleados CR-###). Úsalo al trabajar en productos propios, plataformas o música."
+description: "CUZOO CREW: productos propios y música (CR-###)."
 ---
-Rutas relativas a la raíz del plugin CUZOO (`CUZOO plugin root`, la imprime el hook de sesión).
+Rutas relativas a la raíz del plugin (ver contexto de sesión).
 
 # CUZOO CREW — productos propios de CUZOO
 

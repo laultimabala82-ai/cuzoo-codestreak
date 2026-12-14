@@ -1,8 +1,8 @@
 ---
 name: cuzoo-core
-description: "Reglas centrales de CUZOO (honestidad, gobierno, proporcionalidad, estado). Úsalo ante cualquier tarea de la empresa CUZOO o cuando dudes de cómo operar."
+description: "Reglas centrales de CUZOO (honestidad, gobierno, modos, estado). Cargar antes de trabajo de la empresa."
 ---
-Rutas relativas a la raíz del plugin CUZOO (`CUZOO plugin root`, la imprime el hook de sesión).
+Rutas relativas a la raíz del plugin (ver contexto de sesión).
 
 # CUZOO — instrucciones del proyecto
 

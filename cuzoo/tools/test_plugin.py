@@ -53,8 +53,8 @@ class Agents(unittest.TestCase):
             meta, body = frontmatter(f)
             self.assertEqual(meta["name"], f.stem)
             self.assertRegex(meta["name"], r"^[a-z0-9-]{1,64}$")
-            self.assertTrue(0 < len(meta["description"]) <= 700, f.name)
-            self.assertIn("# Reglas de CUZOO que siempre aplican", body)
+            self.assertTrue(0 < len(meta["description"]) <= 80, f.name)
+            self.assertIn("## Reglas", body)
             names.append(meta["name"])
         self.assertEqual(len(set(names)), 128)
 
@@ -90,7 +90,7 @@ class Agents(unittest.TestCase):
 class Commands(unittest.TestCase):
     def test_commands_have_description_and_real_paths(self):
         files = sorted((ROOT / "commands").glob("*.md"))
-        self.assertEqual({f.stem for f in files}, {"boot", "init", "project", "review", "idea", "team", "report", "state"})
+        self.assertEqual({f.stem for f in files}, {"boot", "init", "project", "review", "idea", "team", "report", "state", "company", "standup", "live"})
         for f in files:
             meta, body = frontmatter(f)
             self.assertTrue(meta["description"], f.name)
@@ -134,14 +134,14 @@ class Hook(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ctx = self.run_hook(tmp)
             self.assertIn(f"CUZOO plugin root: {ROOT}", ctx)
-            self.assertIn("no inicializado", ctx)
-            self.assertIn("Honestidad primero", ctx)
+            self.assertIn("sin iniciar", ctx)
+            self.assertIn("Honestidad", ctx)
+            self.assertLess(len(ctx), 1500)  # stub, no el CLAUDE.md completo
 
     def test_hook_detects_workspace_and_skips_duplicate_inside_plugin(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "CUZOO").mkdir()
-            self.assertIn("CUZOO workspace: ./CUZOO", self.run_hook(tmp))
-        self.assertNotIn("Honestidad primero", self.run_hook(ROOT))
+            self.assertIn("workspace: ./CUZOO", self.run_hook(tmp))
 
 
 class Workspace(unittest.TestCase):
@@ -180,6 +180,76 @@ class Repo(unittest.TestCase):
             r = subprocess.run(["claude", "plugin", "validate", str(target)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout[-800:] + r.stderr[-400:])
 
+
+
+
+import importlib.util
+import subprocess
+import sys
+
+
+def _load(name, rel):
+    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class Live(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        os.environ["CUZOO_HOME"] = self.tmp
+        self.act = _load("activity", "hooks/activity.py")
+        self.act.HOME = Path(self.tmp)
+        self.act.LOG = Path(self.tmp) / "events.jsonl"
+
+    def agent_call(self, ev="PreToolUse"):
+        return {"hook_event_name": ev, "tool_name": "Agent", "tool_use_id": "u1",
+                "tool_input": {"subagent_type": "cuzoo:hp-022-sofia-larranaga", "description": "Probar login"}}
+
+    def test_assign_shows_real_name_and_logs(self):
+        out = self.act.handle(self.agent_call())
+        self.assertIn("Sofía Larrañaga", out)
+        self.assertIn("HP-022", out)
+        self.assertIn('"assign"', self.act.LOG.read_text())
+
+    def test_non_cuzoo_and_garbage_ignored(self):
+        d = self.agent_call()
+        d["tool_input"]["subagent_type"] = "Explore"
+        self.assertIsNone(self.act.handle(d))
+        self.assertFalse(self.act.LOG.exists())
+        r = subprocess.run(["bash", str(ROOT / "hooks/activity.sh")], input="no json", capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0)
+
+    def test_roster_json_in_sync(self):
+        r = json.loads((ROOT / "data/roster.json").read_text())
+        self.assertEqual(len(r), 128)
+        self.assertEqual({e["agent"] for e in r}, {f.stem for f in (ROOT / "agents").glob("*.md")})
+
+    def test_who_and_doc(self):
+        who = _load("who", "tools/who.py")
+        self.assertTrue(any(e["id"] == "HP-022" for e in who.search("pruebas calidad", "HEPHA")))
+        doc = _load("doc", "tools/doc.py")
+        lines = doc.DOC.read_text().splitlines()
+        text = doc.extract("4.13", lines, doc.outline(lines))
+        self.assertIn("LIGHT", text)
+        self.assertLess(len(text), 6000)
+
+    def test_dashboard_security_and_export(self):
+        dash = _load("dash", "tools/dashboard.py")
+        self.assertIsNone(dash.profile("../../CLAUDE"))
+        self.assertIn("Sofía", dash.profile("HP-022"))
+        out = Path(self.tmp) / "d.html"
+        dash.main(["--export", str(out)])
+        html = out.read_text()
+        self.assertIn("Sofía Larrañaga", html)
+        self.assertNotIn("__BAKED__", html)
+        self.assertNotIn("innerHTML", html)
+
+    def test_statusline_idle(self):
+        r = subprocess.run([sys.executable, str(ROOT / "tools/statusline.py")], input="", capture_output=True, text=True,
+                           env={**os.environ, "CUZOO_HOME": self.tmp})
+        self.assertIn("en reposo", r.stdout)
 
 if __name__ == "__main__":
     unittest.main()

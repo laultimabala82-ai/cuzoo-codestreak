@@ -18,3 +18,8 @@ Campos: ID, tema, división de origen, responsables, propuesta, evidencia, riesg
 - Music Production (CREW) no tiene cargo de líder en el documento. Se asignó la coordinación a Composer and Arranger (CR-004), por ser el cargo que define la dirección creativa musical. Es una convención de coordinación, no una promoción.
 - Los consultores reportan sus hallazgos al gerente de su división y, en asuntos significativos, al CEO. No están subordinados a líderes de departamento (2.5).
 - IDs: el gerente de cada división tiene el 001, los consultores el 002 y 003, y los departamentos siguen en el orden de 3.1.
+
+## DEC-007 — Actividad en vivo y optimización de tokens (v1.1.0)
+- **Fecha:** 2026-12-14 · **Estado:** Aprobado (instrucción del CEO) · **Nivel:** Corporativo
+- **Decisión:** hooks registran en `~/.cuzoo/events.jsonl` quién trabaja (con nombre real) y lo muestran al asignar/terminar; panel local `tools/dashboard.py` (127.0.0.1, `--sim` etiquetado, `--export`); statusline; contexto reducido: descripciones de agentes mínimas, perfiles recortados a 6 secciones, stub de sesión de ~170 tokens, comandos solo manuales, `who.py`/`doc.py` para carga bajo demanda.
+- **Medido:** siempre-activo 12 500 → ~5 100 tokens; hook de sesión ~2 600 → ~170; por agente al invocar ~1.5–2k → ~1k.

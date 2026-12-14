@@ -1,8 +1,8 @@
 ---
+disable-model-invocation: true
 description: Registrar y clasificar un proyecto nuevo y proponer su plan inicial
 argument-hint: <descripción del proyecto>
 ---
-Rutas: **raíz del plugin** = `CUZOO plugin root` (la imprime el hook de sesión). **Workspace** = `./CUZOO` si existe, o el directorio actual si contiene `CORPORATE/`; si no hay, indica ejecutar `/cuzoo:init`.
 
 Aplica la Parte 9.3 al proyecto descrito abajo.
 
