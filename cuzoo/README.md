@@ -15,6 +15,9 @@ cuzoo/
   SKILL_LIBRARY/                Inventario de Skills (estado: Discovered)
   SHARED_RESOURCES/             Plantillas
   tools/validate.py             Validación de plantilla, IDs y perfiles
+  tools/gen_agents.py           Regenera los subagentes desde el roster
+  .claude/commands/             /cuzoo-boot, -project, -review, -idea, -report, -state
+  .claude/agents/               23 subagentes: gerentes, consultores y líderes
 ```
 
 ## Cómo trasladarlo a una carpeta
@@ -25,7 +28,7 @@ cuzoo/
 5. En la primera sesión local, pide la auditoría de capacidades (Parte 12.1): lo que existe en el entorno nuevo puede ser distinto del de la nube.
 
 ## Qué NO existe (honestidad)
-- Los perfiles son documentos de rol, no agentes en ejecución.
+- Los perfiles son documentos de rol. Solo 23 cargos (gerentes, consultores, líderes) tienen subagente definido, y esos subagentes y los comandos `/cuzoo-*` **no se han probado**: se cargan únicamente al abrir Claude Code dentro de `cuzoo/`.
 - No hay proyectos de producción registrados, experimentos, lecciones aprendidas ni datos financieros.
 - Los Skills están descubiertos, no evaluados ni instalados para CUZOO.
 - Los nombres y cargos de los empleados los asignó el orquestador y esperan revisión del CEO (DEC-002).

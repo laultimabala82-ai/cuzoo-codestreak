@@ -43,6 +43,12 @@ Total: 128 empleados, sin contar al CEO. Los números son exactos y no se cambia
 | Validación | `python3 tools/validate.py` |
 | Pendientes del CEO | `PENDIENTES.md` |
 
+## Comandos y subagentes (estado: definidos, no probados)
+- Comandos en `.claude/commands/`: `/cuzoo-boot` (arranque 12.4), `/cuzoo-project` (registrar y clasificar), `/cuzoo-review` (revisión de consultores), `/cuzoo-idea` (rescate de ideas), `/cuzoo-report` (reportes), `/cuzoo-state` (State File).
+- Subagentes reales en `.claude/agents/` (23): 3 gerentes, 6 consultores (solo lectura, independientes) y 14 líderes de departamento. Se regeneran con `python3 tools/gen_agents.py` si cambia el roster.
+- Los demás 105 empleados no son agentes: se activan como perspectiva de rol (ver abajo).
+- Cuando un subagente no exista o no se haya ejecutado, di que el aporte es una perspectiva simulada.
+
 ## Cómo activar a un empleado (3.5)
 1. Identifica la división (Parte 9.3.1) y los departamentos que hacen falta.
 2. Lee el perfil de cada empleado relevante en `<DIVISIÓN>/EMPLOYEES/<ID>.md` antes de escribir su aporte.

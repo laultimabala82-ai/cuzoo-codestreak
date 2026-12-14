@@ -1,0 +1,11 @@
+---
+description: Actualizar el State File al cerrar una sesión
+---
+Actualiza `CORPORATE/STATE_FILE.md` según la Parte 12.3, con datos reales y solo de lo que verificaste.
+
+1. Corre `python3 tools/validate.py` y anota los conteos.
+2. Lee `REGISTRY.md`, `DECISION_LOG.md`, `OPERATIONS.md` y `PENDIENTES.md`.
+3. Reescribe el State File: avance de la plantilla, IDs asignados, decisiones abiertas, resumen del registro de proyectos, fecha del último reporte, elementos aprobados, bloqueados y próximos pasos.
+4. Di si el cambio quedó guardado en disco. Si la carpeta es un repositorio git, indica si falta hacer commit y push; no afirmes persistencia que no verificaste.
+
+$ARGUMENTS
