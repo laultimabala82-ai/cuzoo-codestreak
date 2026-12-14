@@ -4,9 +4,11 @@ Una empresa virtual de **128 empleados** en tres divisiones (HEPHA, CREW, ENTERT
 
 ## Instalación (2 comandos, sin copiar archivos)
 ```
-/plugin marketplace add laultimabala82-ai/cuzoo-codestreak
+/plugin marketplace add laultimabala82-ai/cuzoo-codestreak#claude/peaceful-edison-iohyqh
 /plugin install cuzoo@cuzoo
 ```
+La rama va con `#` porque el trabajo todavía no está en `main`: sin ella la instalación **falla** (probado: `main` no tiene el marketplace). Cuando se fusione en `main`, basta `laultimabala82-ai/cuzoo-codestreak`.
+
 Reinicia Claude Code, abre **tu propia carpeta de trabajo** y ejecuta `/cuzoo:init`: crea `./CUZOO` con el estado vivo de la empresa (registro de proyectos, decisiones, tareas, finanzas). Después `/cuzoo:boot`.
 
 Actualizar el plugin no pisa tu workspace: el plugin guarda las definiciones y `./CUZOO` guarda el estado. Versiona `./CUZOO` con git.
