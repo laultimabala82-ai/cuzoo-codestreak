@@ -75,7 +75,15 @@ function focusedPath(goal){
     return out;
   };
   const p100=pick(feeders, true);
-  if(goal!=='cqr300') return p100;
+  if(goal!=='cqr300'){
+    /* El hito CQR 100 pide dos proyectos del Laboratorio (isla «lab», al final del mapa). Sin esto, al llegar a 99 la ruta
+       mandaba a recorrer media docena de islas antes de llegar a ellos (el simulador V10 medía ~1000 retos de rodeo). */
+    const seen100={}; p100.forEach(id=>{ seen100[id]=1; });
+    const ls=trackLevels('lab'); let last=-1;
+    ls.forEach((l,i)=>{ if((l.steps||[]).some(st=>/^v8-e-hito-(web|juego)-proj$/.test(st.ref||''))) last=i; });
+    ls.slice(0,last+1).forEach(l=>{ if(!seen100[l.id] && !_levelMastered(cs(l))) p100.push(l.id); });
+    return p100;
+  }
   const seen={}; p100.forEach(id=>{ seen[id]=1; });
   const out=p100.slice();
   pick(feeders.concat(PATH_REST_ORDER.filter(t=>feeders.indexOf(t)<0 && TRACKS[t])), false).forEach(id=>{ if(!seen[id]){ seen[id]=1; out.push(id); } });

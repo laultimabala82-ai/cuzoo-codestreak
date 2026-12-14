@@ -54,11 +54,11 @@ test('placement: focusedPath cqr100 solo trae pistas que alimentan el Constructo
   try {
     const r = await app.page.evaluate(() => {
       const p100 = focusedPath('cqr100'), p300 = focusedPath('cqr300');
-      return { p100: p100.map(id => levelById(id).track), n100: p100.length, p300: p300.map(id => levelById(id).track), n300: p300.length, dup: new Set(p300).size !== p300.length, starts: p300.slice(0, p100.length).join() === p100.join() };
+      return { p100: p100.map(id => levelById(id).track), n100: p100.length, p300: p300.map(id => levelById(id).track), n300: p300.length, dup: new Set(p300).size !== p300.length, starts: p300.slice(0, p100.filter(id => levelById(id).track !== 'lab').length).join() === p100.filter(id => levelById(id).track !== 'lab').join() };
     });
     assert.ok(r.n100 > 0);
-    r.p100.forEach(t => assert.ok(!NON_FEEDER.includes(t), 'pista fuera del núcleo: ' + t));
-    assert.ok(r.n300 > r.n100 && !r.dup && r.starts);
+    r.p100.forEach(t => assert.ok(t === 'lab' || !NON_FEEDER.includes(t), 'pista fuera del núcleo: ' + t));   // lab: los proyectos del hito 100 (V10)
+    assert.ok(r.n300 >= r.n100 && !r.dup && r.starts);
     assert.ok(r.p300.some(t => NON_FEEDER.includes(t)));
   } finally { await app.close(); }
 });

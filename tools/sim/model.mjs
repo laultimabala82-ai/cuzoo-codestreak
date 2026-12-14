@@ -14,11 +14,12 @@ export const A = {
   adhdSkim:       [0.55, 0.35, 0.75],   // fracción del tiempo de lectura que ahorra quien se salta el texto (TDAH)
   pShowBase:      [0.80, 0.65, 0.92],   // prob. de abrir la app un día con motivación máxima
   lifeSkip:       [0.10, 0.05, 0.20],   // prob. de día perdido por vida
-  mDecay:         [0.012, 0.006, 0.02], // erosión diaria de la motivación (la novedad se gasta)
+  mDecay:         [0.030, 0.015, 0.05], // erosión diaria de la motivación (la novedad se gasta)
   mLevel:         [0.018, 0.008, 0.03], // subida de motivación por nivel completado (sensación de avance)
   mEarlyBoost:    [1.6, 1.0, 2.2],      // multiplicador de la subida en los primeros 8 niveles
   mGoal:          [0.012, 0.0, 0.03],   // subida por cumplir la meta diaria
-  mBored:         [0.035, 0.015, 0.06], // caída por sesión terminada por aburrimiento
+  blockPlan:      [20, 15, 30],         // minutos que el jugador espera aguantar de un tirón (la app propone bloques de 20 min: 63-blocks.js)
+  mBored:         [0.06, 0.025, 0.10], // caída por sesión terminada por aburrimiento
   mFrustr:        [0.030, 0.012, 0.05], // caída por atasco (reto sin salida) o racha de fallos
   mStreak:        [0.0025, 0.0, 0.006], // subida diaria por racha (máx 14 días)
   arcadeRelief:   [0.55, 0.25, 0.85],   // cuánto repone la atención un descanso arcade
@@ -130,7 +131,7 @@ export function simulate(cfg) {
           left -= sMin; minToday += sMin; out.sessionsLen.push(sMin);
           if (stuckEnd) { M = clamp(M - P.mFrustr * Math.min(2, nStuck), 0, 1); negF += P.mFrustr; if (!replay && pos > 0) { // abandonó a mitad: repetirá el nivel
               while (pos > 0 && seq[pos - 1].lvl === seq[pos].lvl) pos--; replay = true; } }
-          else if (boredEnd && sMin < span * 0.9) { M = clamp(M - P.mBored, 0, 1); negB += P.mBored; out.bored++; }
+          else if (boredEnd && sMin < Math.min(left + sMin, P.blockPlan) * 0.85) { const pen = P.mBored * (1 - sMin / Math.min(left + sMin, P.blockPlan)); M = clamp(M - pen, 0, 1); negB += pen; out.bored++; }
           else M = clamp(M + 0.004 * playedFun / Math.max(1, nb) * (P.arcadeFun), 0, 1);
           // otra sesión el mismo día: más probable si es TDAH con sesiones cortas (diseño) y le sobra tiempo
           if (left <= 3 || R() > (ad ? (uHF ? 0.8 : 0.55) : 0.35)) break;
@@ -141,8 +142,8 @@ export function simulate(cfg) {
       // abandono definitivo
       if (M < 0.07 && R() < 0.5) {
         dropped = true; dropAt[i] = d;
-        const tot = negB + negF + negO * 0.4; const r = R() * tot;
-        cause[i] = r < negB ? 'bored' : r < negB + negF ? 'unwilling' : 'life';
+        const tot = negB + negF + negO; const r = R() * tot;   // la erosión por novedad (negO) se reparte mitad «poca gana» mitad «vida/otros»
+        cause[i] = r < negB ? 'bored' : r < negB + negF + negO * 0.5 ? 'unwilling' : 'life';
         out.drop[cause[i]]++;
         negB *= 0.5; negF *= 0.5;
       }
@@ -163,11 +164,13 @@ export function simulate(cfg) {
   res.cqr100Adhd = {}; res.cqr100NonAdhd = {};
   [3, 5].forEach((w) => { res.cqr100Adhd['w' + w] = frac((i) => hit100[i] >= 0 && hit100[i] < w * 7, 1); res.cqr100NonAdhd['w' + w] = frac((i) => hit100[i] >= 0 && hit100[i] < w * 7, 0); });
   res.cqr300Adhd = frac((i) => hit300[i] >= 0 && hit300[i] < 35, 1);
-  // retención: activo en la ventana ±1 día alrededor del día N (en un día cualquiera de uso poco frecuente) y «sigue enganchado» = no ha abandonado y vuelve en [N-1,N+3]
-  const ret = (D, ad) => frac((i) => { for (let k = D - 1; k <= Math.min(days, D + 3); k++) if (act[i][k]) return true; return false; }, ad);
+  // retención: retención sin límite: activo el día D o después (hasta el día 42)
+  const ret = (D, ad) => frac((i) => { for (let k = D; k <= days; k++) if (act[i][k]) return true; return false; }, ad);   // retención «sin límite»: activo el día D o después
   res.retention = { d1: ret(1), d7: ret(7), d30: days >= 30 ? ret(30) : null };
   res.retentionAdhd = { d1: ret(1, 1), d7: ret(7, 1), d30: days >= 30 ? ret(30, 1) : null };
   res.retentionNon = { d1: ret(1, 0), d7: ret(7, 0), d30: days >= 30 ? ret(30, 0) : null };
+  const retDay = (D, w, ad) => frac((i) => { for (let k = Math.max(1, D - w); k <= Math.min(days, D + w); k++) if (act[i][k]) return true; return false; }, ad);
+  res.retentionDay = { d1: retDay(1, 0), d7: retDay(7, 1), d30: days >= 30 ? retDay(30, 2) : null }; res.retentionDayAdhd = { d1: retDay(1, 0, 1), d7: retDay(7, 1, 1), d30: days >= 30 ? retDay(30, 2, 1) : null };
   const dropped = out.drop.bored + out.drop.unwilling + out.drop.life;
   res.drop = { total: dropped / N, bored: out.drop.bored / N, unwilling: out.drop.unwilling / N, life: out.drop.life / N };
   res.minutesPerActiveDay = out.minutes / Math.max(1, act.reduce((s, a) => s + a.reduce((x, y) => x + y, 0), 0));
