@@ -170,6 +170,11 @@ function _slotHTML(){
     if(ex) h += '<div class="example-result"><b>👀 Ejemplo de resultado:</b> '+ex+'</div>';
     const rec = (HELP[type]||{}).recipe;
     if(rec) h += '<details class="steps-help"'+(c.firstTime&&!c.coachOpen?' open':'')+'><summary>📝 Paso a paso</summary><ol>'+rec.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></details>';
+    /* Retos con editor: la ayuda se pliega a una línea para que el editor y «Probar» se vean sin desplazarse.
+       Abierta solo la primera vez y en pantallas altas; si no, el jugador la despliega tocando la línea. */
+    if(c.open===undefined) c.open = !!c.firstTime && window.innerHeight >= 760;
+    const sum = c.coachOpen ? '💡 Cómo se juega y qué hacer' : '🎯 '+(todo || 'Ayuda del reto');
+    h = '<details class="ux-fold"'+(c.open?' open':'')+'><summary><span class="uf-t">'+esc(sum)+'</span><span class="uf-c" aria-hidden="true">▾</span></summary><div class="uf-b">'+h+'</div></details>';
   }
   return h;
 }
@@ -202,12 +207,13 @@ function uxBeatShown(beat){
   body.parentNode.insertBefore(slot, body);
   uxRenderSlot();
 }
+document.addEventListener('toggle', e=>{ if(uxCur && e.target.classList && e.target.classList.contains('ux-fold')) uxCur.open = e.target.open; }, true);
 document.addEventListener('click', e=>{
   const ok = e.target.closest && e.target.closest('[data-coach-ok]');
   if(ok){
     const type = ok.dataset.coachOk;
     helpMarkSeen(type); sfx('click');
-    if(uxCur && uxCur.type===type){ uxCur.coachOpen = false; uxRenderSlot(); }
+    if(uxCur && uxCur.type===type){ uxCur.coachOpen = false; uxCur.open = false; uxRenderSlot(); }
     const mini = ok.closest('[data-mini-help]'); if(mini) mini.dispatchEvent(new CustomEvent('coachclose',{bubbles:true}));
     const ar = ok.closest('#arenaHelp'); if(ar){ ar.innerHTML=''; }
     return;
@@ -215,7 +221,7 @@ document.addEventListener('click', e=>{
   const hb = e.target.closest && e.target.closest('#rHelp');
   if(hb && uxCur){
     sfx('click');
-    uxCur.coachOpen = !uxCur.coachOpen;
+    uxCur.coachOpen = !uxCur.coachOpen; if(uxCur.coachOpen) uxCur.open = true;
     uxRenderSlot();
     if(uxCur.coachOpen){ const c=document.getElementById('coachCard'); if(c){ c.setAttribute('tabindex','-1'); try{ c.focus({preventScroll:false}); }catch(_){} } }
   }

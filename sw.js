@@ -1,5 +1,5 @@
 /* CodeQuest · Service worker — red primero, caché como respaldo */
-const CACHE = 'codequest-v7-ff4ee3ca';
+const CACHE = 'codequest-v7-9a971f44';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-maskable.svg'];
 
 self.addEventListener('install', event => {

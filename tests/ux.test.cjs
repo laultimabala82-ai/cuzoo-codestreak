@@ -325,10 +325,12 @@ test('retos de código: Qué tengo que hacer, Ejemplo de resultado y Paso a paso
     await page.locator('#tourSkip').click();
     await page.evaluate(() => { state.help.seen = { example: true, q: true, predict: true, fill: true, webcode: true, world: true }; });
     await page.evaluate(() => runSession([Object.assign({}, ACTIVITIES['cz-var-code'])], { title: 't' }));
-    await page.waitForSelector('.todo-line');
+    await page.waitForSelector('.todo-line', { state: 'attached' });
     assert.ok(/Qué tengo que hacer:.*variable llamada color/.test(await page.locator('.todo-line').textContent()));
     assert.ok(/Ejemplo de resultado:.*color.*"rojo"/.test(await page.locator('.example-result').textContent()));
     assert.strictEqual(await page.locator('.steps-help').getAttribute('open'), null, 'con la tarjeta abierta el paso a paso espera cerrado');
+    assert.strictEqual(await page.locator('.ux-fold').getAttribute('open'), null, 'en pantalla baja la ayuda empieza plegada a una línea');
+    await page.locator('.ux-fold > summary').click();
     await page.locator('#coachCard .coach-ok').click();
     assert.strictEqual(await page.locator('.steps-help').getAttribute('open'), '', 'abierto la primera vez, al entender la tarjeta');
     assert.ok((await page.locator('.steps-help li').count()) >= 4);
@@ -337,10 +339,10 @@ test('retos de código: Qué tengo que hacer, Ejemplo de resultado y Paso a paso
     assert.deepStrictEqual(d, ['Escribe doble(n) que duplique n.', 'Haz que tu código cumpla esto: una función que duplica.', 'Haz esto']);
     // webcode y world también
     await page.evaluate(() => { const w = Object.values(ACTIVITIES).find((a) => a.type === 'webcode'); runSession([Object.assign({}, w)], { title: 't' }); });
-    await page.waitForSelector('.todo-line');
+    await page.waitForSelector('.todo-line', { state: 'attached' });
     assert.ok(await page.locator('.example-result').count() === 1 && await page.locator('.steps-help').count() === 1);
     await page.evaluate(() => { const w = Object.values(ACTIVITIES).find((a) => a.type === 'world'); runSession([Object.assign({}, w)], { title: 't' }); });
-    await page.waitForSelector('.todo-line');
+    await page.waitForSelector('.todo-line', { state: 'attached' });
     assert.ok(/Bit debe llegar/.test(await page.locator('.example-result').textContent()));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     // todos los code/webcode/world del juego tienen un prompt que se lee como instrucción o recibe prefijo

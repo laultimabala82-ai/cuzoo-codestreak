@@ -1318,6 +1318,73 @@ html[data-hf="on"] .btn-primary{box-shadow:0 3px 0 var(--ink),0 0 0 2px var(--hf
 @media (prefers-reduced-motion:reduce){.hf-r-fg{transition:none}}
 [data-motion="off"] .hf-r-fg{transition:none}
 @media (max-width:480px){.hf-dock{bottom:calc(70px + var(--safe-b,0px))}.hf-r-txt small{display:none}}
+/* ============================================================
+   PULIDO V9: ayuda plegable, accesos rápidos (Arcade / Taller / Hiperfoco),
+   tarjetas y nodos más vivos. Va al final: solo afina, no redefine la paleta.
+   ============================================================ */
+/* Ayuda del reto plegable: una línea; el editor y «Probar» quedan a la vista */
+.ux-fold{border:var(--outline) solid var(--ink);border-radius:var(--r,14px);background:var(--surface-2);box-shadow:var(--flat-sm);overflow:hidden}
+.ux-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;font-weight:900;font-size:var(--fs-sm,13px);background:color-mix(in srgb,var(--mint) 16%,var(--surface))}
+.ux-fold>summary::-webkit-details-marker{display:none}
+.ux-fold .uf-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ux-fold .uf-c{flex:0 0 auto;transition:transform .2s var(--ease)}
+.ux-fold[open]>summary .uf-c{transform:rotate(180deg)}
+.ux-fold>summary:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}
+.ux-fold .uf-b{display:flex;flex-direction:column;gap:10px;padding:10px}
+.ux-fold .uf-b>*{box-shadow:none}
+/* Pantallas bajas (móvil 360x640 / 375x667): editor compacto, símbolos en una sola fila deslizable */
+@media (max-height:760px){
+  .play-head{margin-bottom:6px}
+  .ux-slot{margin-bottom:8px}
+  .play-shell .q-stem{font-size:var(--fs-lg,18px);line-height:1.3;margin-bottom:8px}
+  .ed-ta,.ed-hl{min-height:calc(5 * 1.5em + 24px)!important}
+  .ed-box{max-height:34dvh}
+  .ed-symbols{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+  .ed-symbols button{flex:0 0 auto;min-width:44px}
+  .ed-hint{display:none}
+  .code-actions{position:sticky;bottom:0;z-index:2;padding:8px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+}
+
+/* Accesos rápidos del mapa */
+.quick-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2,8px);margin:0 0 var(--sp-5,20px)}
+.qtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:84px;padding:10px 6px;text-align:center;color:var(--text);
+  border:var(--outline) solid var(--ink);border-radius:var(--r,14px);box-shadow:var(--flat);transition:transform .14s var(--ease),box-shadow .14s,filter .15s}
+.qtile .qt-ic{font-size:28px;line-height:1.1}
+.qtile b{font-size:var(--fs-md,15px);font-weight:900}
+.qtile small{font-size:var(--fs-xs,12px);color:var(--text-2);line-height:1.2}
+.qt-arcade{background:color-mix(in srgb,var(--violet) 30%,var(--surface))}
+.qt-ws{background:color-mix(in srgb,var(--amber) 26%,var(--surface))}
+.qt-hf{background:color-mix(in srgb,var(--cyan) 24%,var(--surface))}
+.qtile:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.qtile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.qtile:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.qtile.hf-on{box-shadow:var(--flat),0 0 0 3px var(--hf-accent,var(--mint))}
+#btnHiper.hf-on{color:var(--text)}
+
+/* Tarjetas y misiones: contorno grueso como el resto, con relieve al pasar */
+.mission{border:var(--outline) solid var(--ink);box-shadow:var(--flat-sm);min-height:56px;transition:transform .14s var(--ease),background .14s,box-shadow .14s}
+.mission:hover:not(.done){transform:translateY(-2px);box-shadow:var(--flat)}
+.mission:active:not(.done){transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.mission .m-go{width:36px;height:36px;border-radius:10px}
+.mission.done{opacity:.7}
+.map-hero{border-radius:calc(var(--r,14px) + 4px)}
+.map-node{transition:transform .16s var(--ease),box-shadow .16s,border-color .2s}
+.map-node:hover:not(.locked){transform:translateY(-3px) scale(1.06)}
+.map-node:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.island-head{border-radius:calc(var(--r,14px) + 2px);min-height:56px}
+.btn{transition:transform .12s var(--ease),box-shadow .12s,filter .15s}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.btn-sm{padding-inline:16px}
+.nav button{min-height:56px}
+
+@media (max-width:380px){
+  .qtile{min-height:76px}.qtile small{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .qtile,.mission,.map-node,.btn,.ux-fold .uf-c{transition:none}
+  .qtile:hover,.mission:hover:not(.done),.map-node:hover:not(.locked){transform:none}
+}
+[data-motion="off"] .qtile,[data-motion="off"] .mission,[data-motion="off"] .map-node{transition:none}
 </style>
 </head>
 
@@ -1371,9 +1438,12 @@ html[data-hf="on"] .btn-primary{box-shadow:0 3px 0 var(--ink),0 0 0 2px var(--hf
       <div class="row" style="margin-bottom:var(--sp-5);gap:var(--sp-2)">
         <button class="btn btn-primary" id="btnContinue">▶ Continuar aventura</button>
         <button class="btn btn-ghost btn-sm" id="btnQuick">⚡ Reto rápido</button>
-        <button class="btn btn-ghost btn-sm" id="btnWorkshop" type="button">🛠️ Taller</button>
-        <button class="btn btn-ghost btn-sm" id="btnHiper" type="button" aria-pressed="false">🎯 Hiperfoco</button>
         <span class="pill" id="pillDue">0 repasos</span>
+      </div>
+      <div class="quick-tiles" aria-label="Más formas de aprender">
+        <button class="qtile qt-arcade" id="btnArcade" type="button"><span class="qt-ic" aria-hidden="true">🕹️</span><b>Arcade</b><small>Juegos rápidos</small></button>
+        <button class="qtile qt-ws" id="btnWorkshop" type="button"><span class="qt-ic" aria-hidden="true">🛠️</span><b>Taller</b><small>Crea tu juego</small></button>
+        <button class="qtile qt-hf" id="btnHiper" type="button" aria-pressed="false"><span class="qt-ic" aria-hidden="true">🎯</span><b>Hiperfoco</b><small>Sin distracciones</small></button>
       </div>
       <div class="block-today" id="blockToday" aria-label="Tiempo de hoy"></div>
 
@@ -2895,6 +2965,7 @@ $('#mapIslands').addEventListener('keydown', e=>{
   if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('island-head')){ e.preventDefault(); e.target.click(); }
 });
 $('#btnContinue').addEventListener('click', ()=>{ const n=nextLevel(); if(n) startLevel(n.level.id); else toast('🏆 ¡Te has completado todas las islas!','big'); });
+$('#btnArcade').addEventListener('click', ()=>{ go('play'); const a=document.getElementById('arcadeList'); if(a) a.scrollIntoView({block:'start'}); });
 $('#btnQuick').addEventListener('click', ()=>{
   const due = dueCards();
   if(due.length) runSession(due.slice(0,5).map(reviewBeat), {title:'Reto rápido', onEnd:()=>go('play')});
@@ -6028,6 +6099,11 @@ function _slotHTML(){
     if(ex) h += '<div class="example-result"><b>👀 Ejemplo de resultado:</b> '+ex+'</div>';
     const rec = (HELP[type]||{}).recipe;
     if(rec) h += '<details class="steps-help"'+(c.firstTime&&!c.coachOpen?' open':'')+'><summary>📝 Paso a paso</summary><ol>'+rec.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></details>';
+    /* Retos con editor: la ayuda se pliega a una línea para que el editor y «Probar» se vean sin desplazarse.
+       Abierta solo la primera vez y en pantallas altas; si no, el jugador la despliega tocando la línea. */
+    if(c.open===undefined) c.open = !!c.firstTime && window.innerHeight >= 760;
+    const sum = c.coachOpen ? '💡 Cómo se juega y qué hacer' : '🎯 '+(todo || 'Ayuda del reto');
+    h = '<details class="ux-fold"'+(c.open?' open':'')+'><summary><span class="uf-t">'+esc(sum)+'</span><span class="uf-c" aria-hidden="true">▾</span></summary><div class="uf-b">'+h+'</div></details>';
   }
   return h;
 }
@@ -6060,12 +6136,13 @@ function uxBeatShown(beat){
   body.parentNode.insertBefore(slot, body);
   uxRenderSlot();
 }
+document.addEventListener('toggle', e=>{ if(uxCur && e.target.classList && e.target.classList.contains('ux-fold')) uxCur.open = e.target.open; }, true);
 document.addEventListener('click', e=>{
   const ok = e.target.closest && e.target.closest('[data-coach-ok]');
   if(ok){
     const type = ok.dataset.coachOk;
     helpMarkSeen(type); sfx('click');
-    if(uxCur && uxCur.type===type){ uxCur.coachOpen = false; uxRenderSlot(); }
+    if(uxCur && uxCur.type===type){ uxCur.coachOpen = false; uxCur.open = false; uxRenderSlot(); }
     const mini = ok.closest('[data-mini-help]'); if(mini) mini.dispatchEvent(new CustomEvent('coachclose',{bubbles:true}));
     const ar = ok.closest('#arenaHelp'); if(ar){ ar.innerHTML=''; }
     return;
@@ -6073,7 +6150,7 @@ document.addEventListener('click', e=>{
   const hb = e.target.closest && e.target.closest('#rHelp');
   if(hb && uxCur){
     sfx('click');
-    uxCur.coachOpen = !uxCur.coachOpen;
+    uxCur.coachOpen = !uxCur.coachOpen; if(uxCur.coachOpen) uxCur.open = true;
     uxRenderSlot();
     if(uxCur.coachOpen){ const c=document.getElementById('coachCard'); if(c){ c.setAttribute('tabindex','-1'); try{ c.focus({preventScroll:false}); }catch(_){} } }
   }

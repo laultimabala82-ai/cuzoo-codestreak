@@ -182,6 +182,7 @@ $('#mapIslands').addEventListener('keydown', e=>{
   if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('island-head')){ e.preventDefault(); e.target.click(); }
 });
 $('#btnContinue').addEventListener('click', ()=>{ const n=nextLevel(); if(n) startLevel(n.level.id); else toast('🏆 ¡Te has completado todas las islas!','big'); });
+$('#btnArcade').addEventListener('click', ()=>{ go('play'); const a=document.getElementById('arcadeList'); if(a) a.scrollIntoView({block:'start'}); });
 $('#btnQuick').addEventListener('click', ()=>{
   const due = dueCards();
   if(due.length) runSession(due.slice(0,5).map(reviewBeat), {title:'Reto rápido', onEnd:()=>go('play')});
