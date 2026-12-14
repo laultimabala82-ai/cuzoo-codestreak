@@ -1,0 +1,4 @@
+1 motivated1 days 7 beats 211 issues 7 cqr 1.0 349s
+1 fast0 days 9 beats 390 issues 9 cqr 1.0 677s
+1 struggling1 days 7 beats 117 issues 0 cqr 1.0 921s
+1 returning0 days 6 beats 157 issues 6 cqr 1.0 1194s

@@ -1,0 +1,2156 @@
+TAP version 13
+# Subtest: code: solución correcta a la primera
+ok 1 - code: solución correcta a la primera
+  ---
+  duration_ms: 1434.28238
+  type: 'test'
+  ...
+# Subtest: code: vacío no cuenta intento
+ok 2 - code: vacío no cuenta intento
+  ---
+  duration_ms: 1149.917564
+  type: 'test'
+  ...
+# Subtest: code: timeout con mensaje y editor editable
+ok 3 - code: timeout con mensaje y editor editable
+  ---
+  duration_ms: 2531.508918
+  type: 'test'
+  ...
+# Subtest: code: caso oculto no filtra want; 3 fallos ofrecen solución (ok:false)
+ok 4 - code: caso oculto no filtra want; 3 fallos ofrecen solución (ok:false)
+  ---
+  duration_ms: 1460.484795
+  type: 'test'
+  ...
+# Subtest: code: pista 3 veces -> hints 3 y no es perfecto
+ok 5 - code: pista 3 veces -> hints 3 y no es perfecto
+  ---
+  duration_ms: 1499.166281
+  type: 'test'
+  ...
+# Subtest: webcode: h1 y color:red pasan los checks; vista previa presente
+ok 6 - webcode: h1 y color:red pasan los checks; vista previa presente
+  ---
+  duration_ms: 1243.98655
+  type: 'test'
+  ...
+# Subtest: bug: línea equivocada no gasta el intento de arreglo
+ok 7 - bug: línea equivocada no gasta el intento de arreglo
+  ---
+  duration_ms: 1625.020738
+  type: 'test'
+  ...
+# Subtest: bug: flujo correcto firstTry y muestra why; fix errónea permite reintento
+ok 8 - bug: flujo correcto firstTry y muestra why; fix errónea permite reintento
+  ---
+  duration_ms: 1189.949806
+  type: 'test'
+  ...
+# Subtest: bug: todo a la primera -> firstTry
+ok 9 - bug: todo a la primera -> firstTry
+  ---
+  duration_ms: 1412.459175
+  type: 'test'
+  ...
+# Subtest: fill: vacío o espacios no cuenta intento
+ok 10 - fill: vacío o espacios no cuenta intento
+  ---
+  duration_ms: 1176.514052
+  type: 'test'
+  ...
+# Subtest: fill: aceptada por texto pero falla el test -> falla
+ok 11 - fill: aceptada por texto pero falla el test -> falla
+  ---
+  duration_ms: 909.392897
+  type: 'test'
+  ...
+# Subtest: fill: éxito con tests, pista y doble clic -> un solo done
+ok 12 - fill: éxito con tests, pista y doble clic -> un solo done
+  ---
+  duration_ms: 1808.13412
+  type: 'test'
+  ...
+# Subtest: example: la pregunta exige revelar todas las notas
+ok 13 - example: la pregunta exige revelar todas las notas
+  ---
+  duration_ms: 1595.875895
+  type: 'test'
+  ...
+# Subtest: example: respuesta errónea -> ok false tras Continuar
+ok 14 - example: respuesta errónea -> ok false tras Continuar
+  ---
+  duration_ms: 1311.714706
+  type: 'test'
+  ...
+# Subtest: predict: correcta -> ok/firstTry y salida real
+ok 15 - predict: correcta -> ok/firstTry y salida real
+  ---
+  duration_ms: 1138.425458
+  type: 'test'
+  ...
+# Subtest: predict: errónea -> firstTry false y explica
+ok 16 - predict: errónea -> firstTry false y explica
+  ---
+  duration_ms: 1101.129698
+  type: 'test'
+  ...
+# Subtest: trace: celda errónea se marca y no avanza hasta corregir
+ok 17 - trace: celda errónea se marca y no avanza hasta corregir
+  ---
+  duration_ms: 1514.562942
+  type: 'test'
+  ...
+# Subtest: trace: sin errores -> ok/firstTry; soporta __line
+ok 18 - trace: sin errores -> ok/firstTry; soporta __line
+  ---
+  duration_ms: 1188.92852
+  type: 'test'
+  ...
+# Subtest: arcade data: pool de comandos >=150, sin duplicados, con significado
+ok 19 - arcade data: pool de comandos >=150, sin duplicados, con significado
+  ---
+  duration_ms: 1.5808
+  type: 'test'
+  ...
+# Subtest: arcade data: los snippets JS parsean y los demás lenguajes cumplen su forma
+ok 20 - arcade data: los snippets JS parsean y los demás lenguajes cumplen su forma
+  ---
+  duration_ms: 0.989054
+  type: 'test'
+  ...
+# Subtest: arcade: normalización al teclear (mayúsculas importan, espacios de los lados no)
+ok 21 - arcade: normalización al teclear (mayúsculas importan, espacios de los lados no)
+  ---
+  duration_ms: 0.169592
+  type: 'test'
+  ...
+# Subtest: bit runner: obstáculos por tramos, accept lists
+ok 22 - bit runner: obstáculos por tramos, accept lists
+  ---
+  duration_ms: 1.388394
+  type: 'test'
+  ...
+# Subtest: batallas: >=12, solución gana, programa vacío pierde, 3 pistas
+ok 23 - batallas: >=12, solución gana, programa vacío pierde, 3 pistas
+  ---
+  duration_ms: 69.054522
+  type: 'test'
+  ...
+# Subtest: batallas: acciones inválidas o forjadas no ganan; el resultado sale de la repetición
+ok 24 - batallas: acciones inválidas o forjadas no ganan; el resultado sale de la repetición
+  ---
+  duration_ms: 1.429099
+  type: 'test'
+  ...
+# Subtest: arcade: tarjetas en Jugar, bloqueo si falta contenido
+ok 25 - arcade: tarjetas en Jugar, bloqueo si falta contenido
+  ---
+  duration_ms: 505.647836
+  type: 'test'
+  ...
+# Subtest: rush: teclear mata, fallar no mata, fin por vidas con XP >= 0, sin desbordes
+ok 26 - rush: teclear mata, fallar no mata, fin por vidas con XP >= 0, sin desbordes
+  ---
+  duration_ms: 5132.0317
+  type: 'test'
+  ...
+# Subtest: rush: pausa detiene todo, salir limpia temporizadores
+ok 27 - rush: pausa detiene todo, salir limpia temporizadores
+  ---
+  duration_ms: 1527.090191
+  type: 'test'
+  ...
+# Subtest: rush: movimiento reducido funciona sin sacudidas
+ok 28 - rush: movimiento reducido funciona sin sacudidas
+  ---
+  duration_ms: 4998.860111
+  type: 'test'
+  ...
+# Subtest: cqr: la evidencia del arcade respeta el tope diario
+ok 29 - cqr: la evidencia del arcade respeta el tope diario
+  ---
+  duration_ms: 3698.939344
+  type: 'test'
+  ...
+# Subtest: runner: comando correcto supera, fallos y tiempo terminan con amabilidad
+ok 30 - runner: comando correcto supera, fallos y tiempo terminan con amabilidad
+  ---
+  duration_ms: 2275.749724
+  type: 'test'
+  ...
+# Subtest: batalla: victoria da estrellas una sola vez; errores y bucles infinitos no rompen
+ok 31 - batalla: victoria da estrellas una sola vez; errores y bucles infinitos no rompen
+  ---
+  duration_ms: 1600.970521
+  type: 'test'
+  ...
+# Subtest: batalla: código que intenta falsificar el resultado no gana
+ok 32 - batalla: código que intenta falsificar el resultado no gana
+  ---
+  duration_ms: 565.289786
+  type: 'test'
+  ...
+# Subtest: arcade: tarjeta Cómo se juega sale antes de empezar (UX activo)
+ok 33 - arcade: tarjeta Cómo se juega sale antes de empezar (UX activo)
+  ---
+  duration_ms: 556.906568
+  type: 'test'
+  ...
+# Subtest: arcade: insignias registradas
+ok 34 - arcade: insignias registradas
+  ---
+  duration_ms: 317.519898
+  type: 'test'
+  ...
+# Subtest: café: datos de pedidos válidos (niveles, textos, soluciones)
+ok 35 - café: datos de pedidos válidos (niveles, textos, soluciones)
+  ---
+  duration_ms: 1.491147
+  type: 'test'
+  ...
+# Subtest: café: cada pedido se resuelve con su solución de referencia y no con una entrada vacía
+ok 36 - café: cada pedido se resuelve con su solución de referencia y no con una entrada vacía
+  ---
+  duration_ms: 103.312989
+  type: 'test'
+  ...
+# Subtest: café: normalización de llamadas y atajos que no valen
+ok 37 - café: normalización de llamadas y atajos que no valen
+  ---
+  duration_ms: 0.147509
+  type: 'test'
+  ...
+# Subtest: café: variantes válidas de cuentas, funciones y bucles; trampas rechazadas
+ok 38 - café: variantes válidas de cuentas, funciones y bucles; trampas rechazadas
+  ---
+  duration_ms: 1010.692344
+  type: 'test'
+  ...
+# Subtest: café: elección de pedidos por día, recetas y estrellas
+ok 39 - café: elección de pedidos por día, recetas y estrellas
+  ---
+  duration_ms: 6.1921
+  type: 'test'
+  ...
+# Subtest: fábrica: >= 10 retos bien formados, con 3 pistas y solución
+ok 40 - fábrica: >= 10 retos bien formados, con 3 pistas y solución
+  ---
+  duration_ms: 0.448954
+  type: 'test'
+  ...
+# Subtest: fábrica: la solución de cada reto gana y la entrada vacía no
+ok 41 - fábrica: la solución de cada reto gana y la entrada vacía no
+  ---
+  duration_ms: 52.548676
+  type: 'test'
+  ...
+# Subtest: fábrica: la economía es pura y determinista; reglas de compra y tiempo
+ok 42 - fábrica: la economía es pura y determinista; reglas de compra y tiempo
+  ---
+  duration_ms: 0.346393
+  type: 'test'
+  ...
+# Subtest: fábrica: acciones falsificadas o en bruto no dan ventaja (el hilo principal repite la economía)
+ok 43 - fábrica: acciones falsificadas o en bruto no dan ventaja (el hilo principal repite la economía)
+  ---
+  duration_ms: 3.0118
+  type: 'test'
+  ...
+# Subtest: fábrica: bucles infinitos acotados, errores y comprobaciones de requisitos
+ok 44 - fábrica: bucles infinitos acotados, errores y comprobaciones de requisitos
+  ---
+  duration_ms: 12.937441
+  type: 'test'
+  ...
+# Subtest: ritmo: >= 8 canciones con tempo razonable y código válido
+ok 45 - ritmo: >= 8 canciones con tempo razonable y código válido
+  ---
+  duration_ms: 1.455142
+  type: 'test'
+  ...
+# Subtest: ritmo: ventanas perfect/good, multiplicador y nota
+ok 46 - ritmo: ventanas perfect/good, multiplicador y nota
+  ---
+  duration_ms: 0.144951
+  type: 'test'
+  ...
+# Subtest: ritmo: el validador detecta código roto
+ok 47 - ritmo: el validador detecta código roto
+  ---
+  duration_ms: 0.107874
+  type: 'test'
+  ...
+# Subtest: aventura: el analizador entiende llamadas, argumentos, if, for, let, listas y bloques
+ok 48 - aventura: el analizador entiende llamadas, argumentos, if, for, let, listas y bloques
+  ---
+  duration_ms: 1.225326
+  type: 'test'
+  ...
+# Subtest: aventura: errores amables y nada de eval ni acceso a objetos del navegador
+ok 49 - aventura: errores amables y nada de eval ni acceso a objetos del navegador
+  ---
+  duration_ms: 2.274527
+  type: 'test'
+  ...
+# Subtest: aventura: >= 4 episodios con solución que gana, y sin ganar con entrada vacía o incompleta
+ok 50 - aventura: >= 4 episodios con solución que gana, y sin ganar con entrada vacía o incompleta
+  ---
+  duration_ms: 2.814143
+  type: 'test'
+  ...
+# Subtest: aventura: los conceptos obligatorios (if, for, let) no se saltan
+ok 51 - aventura: los conceptos obligatorios (if, for, let) no se saltan
+  ---
+  duration_ms: 0.430651
+  type: 'test'
+  ...
+# Subtest: aventura: el motor reacciona con amabilidad (sin llave, objeto ausente, ayuda en 3 niveles, variables)
+ok 52 - aventura: el motor reacciona con amabilidad (sin llave, objeto ausente, ayuda en 3 niveles, variables)
+  ---
+  duration_ms: 0.436162
+  type: 'test'
+  ...
+# Subtest: café: tarjeta en Jugar, atender, fallar amablemente, premio y sin desbordes
+ok 53 - café: tarjeta en Jugar, atender, fallar amablemente, premio y sin desbordes
+  ---
+  duration_ms: 8537.270682
+  type: 'test'
+  ...
+# Subtest: café: expresiones, funciones (receta) y bucles se validan ejecutando; el cliente con prisa usa la receta
+ok 54 - café: expresiones, funciones (receta) y bucles se validan ejecutando; el cliente con prisa usa la receta
+  ---
+  duration_ms: 1308.651283
+  type: 'test'
+  ...
+# Subtest: café: pausa congela, salir limpia temporizadores, movimiento reducido
+ok 55 - café: pausa congela, salir limpia temporizadores, movimiento reducido
+  ---
+  duration_ms: 1800.794244
+  type: 'test'
+  ...
+# Subtest: café: tienda guarda mejoras, migración tolerante de state.arcade y XP con tope
+ok 56 - café: tienda guarda mejoras, migración tolerante de state.arcade y XP con tope
+  ---
+  duration_ms: 8617.466628
+  type: 'test'
+  ...
+# Subtest: fábrica: tarjeta, comando rápido, error amable, victoria con XP una sola vez, sin desbordes
+ok 57 - fábrica: tarjeta, comando rápido, error amable, victoria con XP una sola vez, sin desbordes
+  ---
+  duration_ms: 1521.972218
+  type: 'test'
+  ...
+# Subtest: fábrica: reto con bucle falla sin bucle y gana con él (movimiento reducido)
+ok 58 - fábrica: reto con bucle falla sin bucle y gana con él (movimiento reducido)
+  ---
+  duration_ms: 1257.637804
+  type: 'test'
+  ...
+# Subtest: fábrica: un worker tramposo no puede falsificar el resultado (replay en el hilo principal)
+ok 59 - fábrica: un worker tramposo no puede falsificar el resultado (replay en el hilo principal)
+  ---
+  duration_ms: 457.633591
+  type: 'test'
+  ...
+# Subtest: fábrica libre: producción en reposo, tope de ganancias sin conexión, pausa y salir
+ok 60 - fábrica libre: producción en reposo, tope de ganancias sin conexión, pausa y salir
+  ---
+  duration_ms: 1944.328934
+  type: 'test'
+  ...
+# Subtest: ritmo: tarjeta, pieza correcta en el compás suma, incorrecta no mata, temprano espera, 375 sin desbordes
+ok 61 - ritmo: tarjeta, pieza correcta en el compás suma, incorrecta no mata, temprano espera, 375 sin desbordes
+  ---
+  duration_ms: 1151.336361
+  type: 'test'
+  ...
+# Subtest: ritmo: canción perfecta da nota S, XP con tope, evidencia y badges; fallar solo rompe la racha
+ok 62 - ritmo: canción perfecta da nota S, XP con tope, evidencia y badges; fallar solo rompe la racha
+  ---
+  duration_ms: 9530.504422
+  type: 'test'
+  ...
+# Subtest: ritmo: pausa congela el compás, salir limpia, reducido y sonido silenciado
+ok 63 - ritmo: pausa congela el compás, salir limpia, reducido y sonido silenciado
+  ---
+  duration_ms: 1715.702553
+  type: 'test'
+  ...
+# Subtest: aventura: episodio 1 se resuelve tecleando, errores amables, ayuda en 3 niveles, XP una vez, 375 sin desbordes
+ok 64 - aventura: episodio 1 se resuelve tecleando, errores amables, ayuda en 3 niveles, XP una vez, 375 sin desbordes
+  ---
+  duration_ms: 1196.542885
+  type: 'test'
+  ...
+# Subtest: aventura: bucle for e if en el episodio final, pausa, salir y reducido
+ok 65 - aventura: bucle for e if en el episodio final, pausa, salir y reducido
+  ---
+  duration_ms: 914.555066
+  type: 'test'
+  ...
+# Subtest: arcade 2: insignias, tope diario compartido de evidencia y tarjetas de ayuda
+ok 66 - arcade 2: insignias, tope diario compartido de evidencia y tarjetas de ayuda
+  ---
+  duration_ms: 909.205504
+  type: 'test'
+  ...
+# Subtest: un beat registrado se renderiza en el runner y done() alimenta progreso y SM-2
+ok 67 - un beat registrado se renderiza en el runner y done() alimenta progreso y SM-2
+  ---
+  duration_ms: 530.427003
+  type: 'test'
+  ...
+# Subtest: addActivities/addQuestions rechazan ids duplicados
+ok 68 - addActivities/addQuestions rechazan ids duplicados
+  ---
+  duration_ms: 312.418632
+  type: 'test'
+  ...
+# Subtest: addTrack añade una isla y es idempotente; pasos se filtran por rung
+ok 69 - addTrack añade una isla y es idempotente; pasos se filtran por rung
+  ---
+  duration_ms: 440.678893
+  type: 'test'
+  ...
+# Subtest: el repaso mezcla actividades vencidas
+ok 70 - el repaso mezcla actividades vencidas
+  ---
+  duration_ms: 386.74916
+  type: 'test'
+  ...
+# Subtest: blocks: 3 bloques de 20 min suman 60 y la Hora extra salta una sola vez
+ok 71 - blocks: 3 bloques de 20 min suman 60 y la Hora extra salta una sola vez
+  ---
+  duration_ms: 2039.853159
+  type: 'test'
+  ...
+# Subtest: blocks: con Modo Intensivo la meta es 180 y la Hora extra salta a los 180, no a los 60
+ok 72 - blocks: con Modo Intensivo la meta es 180 y la Hora extra salta a los 180, no a los 60
+  ---
+  duration_ms: 953.971025
+  type: 'test'
+  ...
+# Subtest: blocks: ajuste intensive tolerante en partidas viejas
+ok 73 - blocks: ajuste intensive tolerante en partidas viejas
+  ---
+  duration_ms: 349.047018
+  type: 'test'
+  ...
+# Subtest: blocks: a 180 min seguidos warn, a 240 stop; la UI sigue usable y Escape cierra el aviso
+ok 74 - blocks: a 180 min seguidos warn, a 240 stop; la UI sigue usable y Escape cierra el aviso
+  ---
+  duration_ms: 449.219435
+  type: 'test'
+  ...
+# Subtest: blocks: la medianoche reinicia el contador y los bloques del dia
+ok 75 - blocks: la medianoche reinicia el contador y los bloques del dia
+  ---
+  duration_ms: 492.228838
+  type: 'test'
+  ...
+# Subtest: blocks: el mapa muestra "Hoy: X/60 min" y no desborda a 375px
+ok 76 - blocks: el mapa muestra "Hoy: X/60 min" y no desborda a 375px
+  ---
+  duration_ms: 526.644141
+  type: 'test'
+  ...
+# Subtest: blocks: el descanso activo es solo texto, rota, se puede saltar y ofrece Otro bloque / Terminar
+ok 77 - blocks: el descanso activo es solo texto, rota, se puede saltar y ofrece Otro bloque / Terminar
+  ---
+  duration_ms: 1713.087896
+  type: 'test'
+  ...
+# Subtest: boss: todas correctas derrota al jefe, ok y firstTry
+ok 78 - boss: todas correctas derrota al jefe, ok y firstTry
+  ---
+  duration_ms: 1846.852044
+  type: 'test'
+  ...
+# Subtest: boss: 3 fallos = derrota, la derrota no toca el XP
+ok 79 - boss: 3 fallos = derrota, la derrota no toca el XP
+  ---
+  duration_ms: 1611.635821
+  type: 'test'
+  ...
+# Subtest: boss: la barra baja exactamente dmg por acierto y fallo no la toca
+ok 80 - boss: la barra baja exactamente dmg por acierto y fallo no la toca
+  ---
+  duration_ms: 1382.511163
+  type: 'test'
+  ...
+# Subtest: boss: termina antes si hp llega a 0 y no pasa de 0
+ok 81 - boss: termina antes si hp llega a 0 y no pasa de 0
+  ---
+  duration_ms: 1061.231943
+  type: 'test'
+  ...
+# Subtest: boss: ronda con ref inexistente se omite; rondas agotadas = derrota
+ok 82 - boss: ronda con ref inexistente se omite; rondas agotadas = derrota
+  ---
+  duration_ms: 896.537316
+  type: 'test'
+  ...
+# Subtest: jugada completa del primer nivel nuevo (n7-core-vars)
+ok 83 - jugada completa del primer nivel nuevo (n7-core-vars)
+  ---
+  duration_ms: 3506.671649
+  type: 'test'
+  ...
+# Subtest: jugada completa del primer nivel nuevo de py y data (paquete B)
+ok 84 - jugada completa del primer nivel nuevo de py y data (paquete B)
+  ---
+  duration_ms: 6595.850268
+  type: 'test'
+  ...
+# Subtest: jugada completa del primer nivel nuevo de html y api (paquete C)
+ok 85 - jugada completa del primer nivel nuevo de html y api (paquete C)
+  ---
+  duration_ms: 7292.028788
+  type: 'test'
+  ...
+# Subtest: jugada completa del primer nivel nuevo de dbg y algo (paquete D)
+ok 86 - jugada completa del primer nivel nuevo de dbg y algo (paquete D)
+  ---
+  duration_ms: 8037.124411
+  type: 'test'
+  ...
+# Subtest: minimos por concepto del CQR en los rangos ENFORCED
+ok 87 - minimos por concepto del CQR en los rangos ENFORCED
+  ---
+  duration_ms: 449.007127
+  type: 'test'
+  ...
+# Subtest: informe de recuento por concepto (informativo)
+ok 88 - informe de recuento por concepto (informativo)
+  ---
+  duration_ms: 440.746121
+  type: 'test'
+  ...
+# Subtest: niveles v8-a: escalera ejemplo→código y tamaño 6-12 beats
+ok 89 - niveles v8-a: escalera ejemplo→código y tamaño 6-12 beats
+  ---
+  duration_ms: 359.195569
+  type: 'test'
+  ...
+# Subtest: jugada completa por la UI de todos los niveles v8-a
+ok 90 - jugada completa por la UI de todos los niveles v8-a
+  ---
+  duration_ms: 46470.041271
+  type: 'test'
+  ...
+# Subtest: niveles v8-b: escalera, tamano 6-12 beats y orden dentro de la isla
+ok 91 - niveles v8-b: escalera, tamano 6-12 beats y orden dentro de la isla
+  ---
+  duration_ms: 307.038069
+  type: 'test'
+  ...
+# Subtest: jugada completa por la UI de un nivel v8-b de JS y uno de HTML
+ok 92 - jugada completa por la UI de un nivel v8-b de JS y uno de HTML
+  ---
+  duration_ms: 8004.093028
+  type: 'test'
+  ...
+# Subtest: niveles v8-c: escalera, tamano 6-12 beats, produccion y orden dentro de la isla
+ok 93 - niveles v8-c: escalera, tamano 6-12 beats, produccion y orden dentro de la isla
+  ---
+  duration_ms: 305.884194
+  type: 'test'
+  ...
+# Subtest: jugada completa por la UI de un nivel v8-c de depuracion
+ok 94 - jugada completa por la UI de un nivel v8-c de depuracion
+  ---
+  duration_ms: 3193.821995
+  type: 'test'
+  ...
+# CQR con los 40 conceptos al 0.72: sin hito 99, con hito 100 112
+# Subtest: hito Constructor: los 40 conceptos del nucleo son alcanzables y su dominio da CQR >= 100
+ok 95 - hito Constructor: los 40 conceptos del nucleo son alcanzables y su dominio da CQR >= 100
+  ---
+  duration_ms: 322.366144
+  type: 'test'
+  ...
+# Subtest: niveles v8-d: escalera, tamano 6-12 beats, >=2 de produccion y orden dentro de la isla
+ok 96 - niveles v8-d: escalera, tamano 6-12 beats, >=2 de produccion y orden dentro de la isla
+  ---
+  duration_ms: 418.297995
+  type: 'test'
+  ...
+# Subtest: jugada completa por la UI de un nivel v8-d de JavaScript
+ok 97 - jugada completa por la UI de un nivel v8-d de JavaScript
+  ---
+  duration_ms: 2793.234664
+  type: 'test'
+  ...
+# Subtest: total de items >= 1200
+ok 98 - total de items >= 1200
+  ---
+  duration_ms: 380.859097
+  type: 'test'
+  ...
+# Subtest: niveles v8-e: escalera, tamano 6-12 beats, >=2 de produccion y orden dentro de la isla
+ok 99 - niveles v8-e: escalera, tamano 6-12 beats, >=2 de produccion y orden dentro de la isla
+  ---
+  duration_ms: 325.760541
+  type: 'test'
+  ...
+# Subtest: jugada completa por la UI de un nivel v8-e (dbg)
+ok 100 - jugada completa por la UI de un nivel v8-e (dbg)
+  ---
+  duration_ms: 2978.069509
+  type: 'test'
+  ...
+# Subtest: proyectos del hito: partes validas, flujo del proyecto web y hito 100 con ambos
+ok 101 - proyectos del hito: partes validas, flujo del proyecto web y hito 100 con ambos
+  ---
+  duration_ms: 1449.131039
+  type: 'test'
+  ...
+# Subtest: validador global de contenido: sin fallos
+ok 102 - validador global de contenido: sin fallos
+  ---
+  duration_ms: 8563.277197
+  type: 'test'
+  ...
+# Subtest: volumen y escalera del paquete A (core y js)
+ok 103 - volumen y escalera del paquete A (core y js)
+  ---
+  duration_ms: 427.429828
+  type: 'test'
+  ...
+# Subtest: volumen y escalera del paquete B (py y data)
+ok 104 - volumen y escalera del paquete B (py y data)
+  ---
+  duration_ms: 409.030491
+  type: 'test'
+  ...
+# Subtest: volumen y escalera del paquete C (html, css y api)
+ok 105 - volumen y escalera del paquete C (html, css y api)
+  ---
+  duration_ms: 359.093527
+  type: 'test'
+  ...
+# Subtest: volumen y escalera del paquete D (oop, dbg y algo)
+ok 106 - volumen y escalera del paquete D (oop, dbg y algo)
+  ---
+  duration_ms: 359.80998
+  type: 'test'
+  ...
+# Subtest: volumen del paquete E (world y lab) y 13 pistas (12 + cero)
+ok 107 - volumen del paquete E (world y lab) y 13 pistas (12 + cero)
+  ---
+  duration_ms: 387.469974
+  type: 'test'
+  ...
+# Subtest: estado vacio -> CQR 1
+ok 108 - estado vacio -> CQR 1
+  ---
+  duration_ms: 367.921997
+  type: 'test'
+  ...
+# Subtest: 160 conceptos, 40 de nucleo con w 2.8, nombres y pistas validas
+ok 109 - 160 conceptos, 40 de nucleo con w 2.8, nombres y pistas validas
+  ---
+  duration_ms: 430.430416
+  type: 'test'
+  ...
+# Subtest: nucleo dominado: con hito >=100, sin hito exactamente 99
+ok 110 - nucleo dominado: con hito >=100, sin hito exactamente 99
+  ---
+  duration_ms: 407.25515
+  type: 'test'
+  ...
+# Subtest: 30 dias sin repasar baja, nunca por debajo del 70%
+ok 111 - 30 dias sin repasar baja, nunca por debajo del 70%
+  ---
+  duration_ms: 403.718422
+  type: 'test'
+  ...
+# Subtest: evidencia: producir dificil sube mas que reconocer facil
+ok 112 - evidencia: producir dificil sube mas que reconocer facil
+  ---
+  duration_ms: 342.355298
+  type: 'test'
+  ...
+# Subtest: bandas y bordes
+ok 113 - bandas y bordes
+  ---
+  duration_ms: 389.131142
+  type: 'test'
+  ...
+# Subtest: hitos: techo mientras falta, verifyHito y checkHitos con proyectos
+ok 114 - hitos: techo mientras falta, verifyHito y checkHitos con proyectos
+  ---
+  duration_ms: 383.235681
+  type: 'test'
+  ...
+# Subtest: nextMilestone: sin datos etaHours null
+ok 115 - nextMilestone: sin datos etaHours null
+  ---
+  duration_ms: 381.193308
+  type: 'test'
+  ...
+# Subtest: migracion desde un guardado sin concepts/cqr no lanza
+ok 116 - migracion desde un guardado sin concepts/cqr no lanza
+  ---
+  duration_ms: 400.316477
+  type: 'test'
+  ...
+# Subtest: todo enunciado y actividad mapea a un concepto valido de su pista
+ok 117 - todo enunciado y actividad mapea a un concepto valido de su pista
+  ---
+  duration_ms: 401.667246
+  type: 'test'
+  ...
+# Subtest: jugar niveles reales sube CQR y actualiza el HUD
+ok 118 - jugar niveles reales sube CQR y actualiza el HUD
+  ---
+  duration_ms: 1783.719797
+  type: 'test'
+  ...
+# Subtest: editor: autoindent, autocierre, Tab, barra, getValue
+ok 119 - editor: autoindent, autocierre, Tab, barra, getValue
+  ---
+  duration_ms: 877.479332
+  type: 'test'
+  ...
+# Subtest: editor: vacío, pegado grande, escape de HTML, destroy
+ok 120 - editor: vacío, pegado grande, escape de HTML, destroy
+  ---
+  duration_ms: 785.286982
+  type: 'test'
+  ...
+# Subtest: editor: línea larga mantiene cursor visible y capas alineadas
+ok 121 - editor: línea larga mantiene cursor visible y capas alineadas
+  ---
+  duration_ms: 1034.983278
+  type: 'test'
+  ...
+# Subtest: editor: Esc y Tab / Shift+Tab salen del editor
+ok 122 - editor: Esc y Tab / Shift+Tab salen del editor
+  ---
+  duration_ms: 428.671976
+  type: 'test'
+  ...
+# Subtest: editor: teclado virtual (visualViewport) y destroy
+ok 123 - editor: teclado virtual (visualViewport) y destroy
+  ---
+  duration_ms: 725.298563
+  type: 'test'
+  ...
+# Subtest: editor: beforeinput (IME) autoindent, autocierre y overtype
+ok 124 - editor: beforeinput (IME) autoindent, autocierre y overtype
+  ---
+  duration_ms: 466.729255
+  type: 'test'
+  ...
+# Subtest: editor: deshacer recorre las ediciones programáticas
+ok 125 - editor: deshacer recorre las ediciones programáticas
+  ---
+  duration_ms: 501.910879
+  type: 'test'
+  ...
+# Subtest: editor: onChange exactamente una vez por edición
+ok 126 - editor: onChange exactamente una vez por edición
+  ---
+  duration_ms: 438.035885
+  type: 'test'
+  ...
+# Subtest: engagement: 3 fallos bajan rung 3->2, 4 aciertos a la primera suben 3->4, limites
+ok 127 - engagement: 3 fallos bajan rung 3->2, 4 aciertos a la primera suben 3->4, limites
+  ---
+  duration_ms: 550.20884
+  type: 'test'
+  ...
+# Subtest: engagement: rollChest 70/25/5 con Math.random sembrado
+ok 128 - engagement: rollChest 70/25/5 con Math.random sembrado
+  ---
+  duration_ms: 1269.854971
+  type: 'test'
+  ...
+# Subtest: engagement: pity fuerza >= medium tras 3 nodos sin cofre y max 12 al dia
+ok 129 - engagement: pity fuerza >= medium tras 3 nodos sin cofre y max 12 al dia
+  ---
+  duration_ms: 392.989589
+  type: 'test'
+  ...
+# Subtest: engagement: con hora extra addXP(100) suma 125
+ok 130 - engagement: con hora extra addXP(100) suma 125
+  ---
+  duration_ms: 354.489605
+  type: 'test'
+  ...
+# Subtest: engagement: medianoche reinicia bonus sin duplicar cofres
+ok 131 - engagement: medianoche reinicia bonus sin duplicar cofres
+  ---
+  duration_ms: 458.181579
+  type: 'test'
+  ...
+# Subtest: engagement: descanso aparece una vez a los 50 min, no a los 51, Escape cierra
+ok 132 - engagement: descanso aparece una vez a los 50 min, no a los 51, Escape cierra
+  ---
+  duration_ms: 23057.914121
+  type: 'test'
+  ...
+# Subtest: contenido: todas las preguntas y actividades tienen explicación útil (>= 25 caracteres)
+ok 133 - contenido: todas las preguntas y actividades tienen explicación útil (>= 25 caracteres)
+  ---
+  duration_ms: 425.219416
+  type: 'test'
+  ...
+# Subtest: ui q: acierto = panel compacto; fallo = panel completo con la respuesta
+ok 134 - ui q: acierto = panel compacto; fallo = panel completo con la respuesta
+  ---
+  duration_ms: 1470.888296
+  type: 'test'
+  ...
+# Subtest: ui predict y example: acierto y fallo muestran explicación (y el motivo de la elegida)
+ok 135 - ui predict y example: acierto y fallo muestran explicación (y el motivo de la elegida)
+  ---
+  duration_ms: 2174.290913
+  type: 'test'
+  ...
+# Subtest: ui bug y fill: el panel aparece al terminar
+ok 136 - ui bug y fill: el panel aparece al terminar
+  ---
+  duration_ms: 1343.238164
+  type: 'test'
+  ...
+# Subtest: ui trace y parsons: el panel aparece al resolver
+ok 137 - ui trace y parsons: el panel aparece al resolver
+  ---
+  duration_ms: 1577.36044
+  type: 'test'
+  ...
+# Subtest: ui boss: cada ronda muestra su panel dentro del jefe
+ok 138 - ui boss: cada ronda muestra su panel dentro del jefe
+  ---
+  duration_ms: 1102.734503
+  type: 'test'
+  ...
+# Subtest: ui minijuego: el fin de partida muestra "Lo que aprendiste" con el fallo
+ok 139 - ui minijuego: el fin de partida muestra "Lo que aprendiste" con el fallo
+  ---
+  duration_ms: 3225.836012
+  type: 'test'
+  ...
+# Subtest: ui arena: fallo muestra explicación y el final lista "Lo que aprendiste"
+ok 140 - ui arena: fallo muestra explicación y el final lista "Lo que aprendiste"
+  ---
+  duration_ms: 20071.019225
+  type: 'test'
+  ...
+# Subtest: ui colocación: acierto y fallo muestran el panel y "Entendido"
+ok 141 - ui colocación: acierto y fallo muestran el panel y "Entendido"
+  ---
+  duration_ms: 1254.61125
+  type: 'test'
+  ...
+# Subtest: ui Revisar mis errores: lista el fallo, practica de nuevo y Escape no pierde nada
+ok 142 - ui Revisar mis errores: lista el fallo, practica de nuevo y Escape no pierde nada
+  ---
+  duration_ms: 2532.300734
+  type: 'test'
+  ...
+# Subtest: ui sin speechSynthesis: no hay botón de voz y nada se rompe; con él, aparece
+ok 143 - ui sin speechSynthesis: no hay botón de voz y nada se rompe; con él, aparece
+  ---
+  duration_ms: 1603.619607
+  type: 'test'
+  ...
+# Subtest: games: bugblitz termina por tiempo y da XP
+ok 144 - games: bugblitz termina por tiempo y da XP
+  ---
+  duration_ms: 3557.196587
+  type: 'test'
+  ...
+# Subtest: games: towers termina con 3 fallos, XP no negativo
+ok 145 - games: towers termina con 3 fallos, XP no negativo
+  ---
+  duration_ms: 797.429898
+  type: 'test'
+  ...
+# Subtest: games: syntaxsprint 10 huecos y record
+ok 146 - games: syntaxsprint 10 huecos y record
+  ---
+  duration_ms: 1304.343893
+  type: 'test'
+  ...
+# Subtest: games: con menos de 8 actividades la tarjeta esta deshabilitada
+ok 147 - games: con menos de 8 actividades la tarjeta esta deshabilitada
+  ---
+  duration_ms: 502.508747
+  type: 'test'
+  ...
+# Subtest: games: movimiento reducido funciona sin animaciones
+ok 148 - games: movimiento reducido funciona sin animaciones
+  ---
+  duration_ms: 721.386902
+  type: 'test'
+  ...
+# Subtest: parsons: tras 3 fallos aparece Ver solución y se puede seguir
+ok 149 - parsons: tras 3 fallos aparece Ver solución y se puede seguir
+  ---
+  duration_ms: 2197.28656
+  type: 'test'
+  ...
+# Subtest: bug: tras 3 fallos aparece Ver solución y se puede seguir
+ok 150 - bug: tras 3 fallos aparece Ver solución y se puede seguir
+  ---
+  duration_ms: 1363.217449
+  type: 'test'
+  ...
+# Subtest: trace: tras 3 fallos aparece Ver los valores y se avanza
+ok 151 - trace: tras 3 fallos aparece Ver los valores y se avanza
+  ---
+  duration_ms: 1887.327872
+  type: 'test'
+  ...
+# Subtest: estado habit por defecto y migracion tolerante
+ok 152 - estado habit por defecto y migracion tolerante
+  ---
+  duration_ms: 885.051482
+  type: 'test'
+  ...
+# Subtest: planHabit limpia entradas basura
+ok 153 - planHabit limpia entradas basura
+  ---
+  duration_ms: 479.944566
+  type: 'test'
+  ...
+# Subtest: chip del mapa sin culpa
+ok 154 - chip del mapa sin culpa
+  ---
+  duration_ms: 399.26568
+  type: 'test'
+  ...
+# Subtest: denegado: no lanza y la UI muestra alternativa
+ok 155 - denegado: no lanza y la UI muestra alternativa
+  ---
+  duration_ms: 460.410571
+  type: 'test'
+  ...
+# Subtest: Notification indefinido: unsupported
+ok 156 - Notification indefinido: unsupported
+  ---
+  duration_ms: 468.106551
+  type: 'test'
+  ...
+# Subtest: granted: el temporizador dispara una vez al dia a la hora
+ok 157 - granted: el temporizador dispara una vez al dia a la hora
+  ---
+  duration_ms: 5120.893164
+  type: 'test'
+  ...
+# Subtest: welcomeBack sin culpa, bonus y reclamo unico
+ok 158 - welcomeBack sin culpa, bonus y reclamo unico
+  ---
+  duration_ms: 520.130021
+  type: 'test'
+  ...
+# Subtest: sheet de bienvenida al volver tras dias y Escape cierra
+not ok 159 - sheet de bienvenida al volver tras dias y Escape cierra
+  ---
+  duration_ms: 5628.502368
+  type: 'test'
+  location: '/home/user/codequest/tests/habit.test.cjs:115:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.waitForSelector: Timeout 5000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('#habitWelcome') to be visible[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/home/user/codequest/tests/habit.test.cjs:121:18)
+  ...
+# Subtest: .ics valido semanal y diario
+ok 160 - .ics valido semanal y diario
+  ---
+  duration_ms: 592.335318
+  type: 'test'
+  ...
+# Subtest: pledge guarda, recorta, rechaza vacio y arma texto
+ok 161 - pledge guarda, recorta, rechaza vacio y arma texto
+  ---
+  duration_ms: 501.080949
+  type: 'test'
+  ...
+# Subtest: pledge usa navigator.share o copia al portapapeles
+ok 162 - pledge usa navigator.share o copia al portapapeles
+  ---
+  duration_ms: 569.461198
+  type: 'test'
+  ...
+# Subtest: Ajustes: tarjeta Habito sin desbordamiento a 375px
+ok 163 - Ajustes: tarjeta Habito sin desbordamiento a 375px
+  ---
+  duration_ms: 551.056419
+  type: 'test'
+  ...
+# Subtest: hiperfoco: interruptor, interés y persistencia (migración segura)
+ok 164 - hiperfoco: interruptor, interés y persistencia (migración segura)
+  ---
+  duration_ms: 2278.101415
+  type: 'test'
+  ...
+# Subtest: hiperfoco: encadena retos y juegos (nunca >2 preguntas seguidas), 3 s auto y cancelar
+ok 165 - hiperfoco: encadena retos y juegos (nunca >2 preguntas seguidas), 3 s auto y cancelar
+  ---
+  duration_ms: 1503.195208
+  type: 'test'
+  ...
+# Subtest: hiperfoco: libreta de pensamientos en 1 toque, persiste y se revisa
+ok 166 - hiperfoco: libreta de pensamientos en 1 toque, persiste y se revisa
+  ---
+  duration_ms: 1863.362219
+  type: 'test'
+  ...
+# Subtest: hiperfoco: avisos diferidos a pausas, nunca a mitad de reto ni modales
+ok 167 - hiperfoco: avisos diferidos a pausas, nunca a mitad de reto ni modales
+  ---
+  duration_ms: 1585.075988
+  type: 'test'
+  ...
+# Subtest: ruta CQR 100: tras las islas núcleo el siguiente nodo es del Laboratorio y cubre los dos proyectos del hito
+ok 168 - ruta CQR 100: tras las islas núcleo el siguiente nodo es del Laboratorio y cubre los dos proyectos del hito
+  ---
+  duration_ms: 315.630891
+  type: 'test'
+  ...
+# Subtest: recorrido completo sin errores de consola (mobile)
+ok 169 - recorrido completo sin errores de consola (mobile)
+  ---
+  duration_ms: 5832.031672
+  type: 'test'
+  ...
+# Subtest: fadeLevel crece con el dominio
+ok 170 - fadeLevel crece con el dominio
+  ---
+  duration_ms: 477.405579
+  type: 'test'
+  ...
+# Subtest: el ejemplo oculta k pasos segun el dominio
+ok 171 - el ejemplo oculta k pasos segun el dominio
+  ---
+  duration_ms: 1588.017066
+  type: 'test'
+  ...
+# Subtest: ejemplo sin dominio no oculta nada (k=0)
+ok 172 - ejemplo sin dominio no oculta nada (k=0)
+  ---
+  duration_ms: 459.605418
+  type: 'test'
+  ...
+# Subtest: interleavedReview mezcla >=3 pistas y limita a ceil(n/2) por pista
+ok 173 - interleavedReview mezcla >=3 pistas y limita a ceil(n/2) por pista
+  ---
+  duration_ms: 364.849269
+  type: 'test'
+  ...
+# Subtest: interleavedReview prioriza lo mas olvidado y las tarjetas vencidas
+ok 174 - interleavedReview prioriza lo mas olvidado y las tarjetas vencidas
+  ---
+  duration_ms: 386.906215
+  type: 'test'
+  ...
+# Subtest: runReview usa el intercalado y respeta el tope de 5
+ok 175 - runReview usa el intercalado y respeta el tope de 5
+  ---
+  duration_ms: 414.897813
+  type: 'test'
+  ...
+# Subtest: portfolio y exportPortfolio: iframe sandbox sin errores y titulos escapados
+ok 176 - portfolio y exportPortfolio: iframe sandbox sin errores y titulos escapados
+  ---
+  duration_ms: 866.734052
+  type: 'test'
+  ...
+# Subtest: portafolio vacio exporta una pagina amable
+ok 177 - portafolio vacio exporta una pagina amable
+  ---
+  duration_ms: 441.425932
+  type: 'test'
+  ...
+# Subtest: proyecto terminado guarda su html y Perfil descarga el portafolio
+ok 178 - proyecto terminado guarda su html y Perfil descarga el portafolio
+  ---
+  duration_ms: 2711.148319
+  type: 'test'
+  ...
+# Subtest: 375px: Perfil sin desbordamiento horizontal con el portafolio
+ok 179 - 375px: Perfil sin desbordamiento horizontal con el portafolio
+  ---
+  duration_ms: 327.666345
+  type: 'test'
+  ...
+# Subtest: sesion de 12 min con razon bored = no cumplio la hora por aburrimiento
+ok 180 - sesion de 12 min con razon bored = no cumplio la hora por aburrimiento
+  ---
+  duration_ms: 468.269857
+  type: 'test'
+  ...
+# Subtest: trackSessionEnd valida y clasifica otros motivos
+ok 181 - trackSessionEnd valida y clasifica otros motivos
+  ---
+  duration_ms: 435.702907
+  type: 'test'
+  ...
+# Subtest: 4 respuestas rapidas erroneas seguidas suben el nivel y sugieren variedad una sola vez
+ok 182 - 4 respuestas rapidas erroneas seguidas suben el nivel y sugieren variedad una sola vez
+  ---
+  duration_ms: 2092.089711
+  type: 'test'
+  ...
+# Subtest: salidas rapidas cuentan en quickExits
+ok 183 - salidas rapidas cuentan en quickExits
+  ---
+  duration_ms: 404.106704
+  type: 'test'
+  ...
+# Subtest: exportMetrics no contiene datos personales
+ok 184 - exportMetrics no contiene datos personales
+  ---
+  duration_ms: 397.910249
+  type: 'test'
+  ...
+# Subtest: weeklyReport suma minutos, dias con meta y motivos
+ok 185 - weeklyReport suma minutos, dias con meta y motivos
+  ---
+  duration_ms: 437.489826
+  type: 'test'
+  ...
+# Subtest: cqrDelta usa las fotos diarias
+ok 186 - cqrDelta usa las fotos diarias
+  ---
+  duration_ms: 440.682269
+  type: 'test'
+  ...
+# Subtest: estado viejo o corrupto migra sin romper y recorta a 90 dias
+ok 187 - estado viejo o corrupto migra sin romper y recorta a 90 dias
+  ---
+  duration_ms: 979.928753
+  type: 'test'
+  ...
+# Subtest: la tarjeta de fin de sesion es descartable, opcional y no bloquea
+ok 188 - la tarjeta de fin de sesion es descartable, opcional y no bloquea
+  ---
+  duration_ms: 1345.133132
+  type: 'test'
+  ...
+# Subtest: Perfil: Tu semana y exportar descarga JSON; 375px sin desbordamiento
+ok 189 - Perfil: Tu semana y exportar descarga JSON; 375px sin desbordamiento
+  ---
+  duration_ms: 880.674698
+  type: 'test'
+  ...
+# Subtest: parsons: solución correcta -> ok firstTry
+ok 190 - parsons: solución correcta -> ok firstTry
+  ---
+  duration_ms: 1397.764152
+  type: 'test'
+  ...
+# Subtest: parsons: orden correcto con sangría errónea falla y marca la línea
+ok 191 - parsons: orden correcto con sangría errónea falla y marca la línea
+  ---
+  duration_ms: 1224.710854
+  type: 'test'
+  ...
+# Subtest: parsons: distractor en la solución falla; luego acierta -> firstTry false
+ok 192 - parsons: distractor en la solución falla; luego acierta -> firstTry false
+  ---
+  duration_ms: 1565.898253
+  type: 'test'
+  ...
+# Subtest: parsons: líneas con texto idéntico y Pista
+ok 193 - parsons: líneas con texto idéntico y Pista
+  ---
+  duration_ms: 1678.092405
+  type: 'test'
+  ...
+# Subtest: parsons: teclado reordena, sangra y devuelve
+ok 194 - parsons: teclado reordena, sangra y devuelve
+  ---
+  duration_ms: 977.782941
+  type: 'test'
+  ...
+# Subtest: parsons: pista marca hintsUsed
+ok 195 - parsons: pista marca hintsUsed
+  ---
+  duration_ms: 1398.989117
+  type: 'test'
+  ...
+# Subtest: placement: acertar el bloque de variables sube el dominio y salta esos nodos
+ok 196 - placement: acertar el bloque de variables sube el dominio y salta esos nodos
+  ---
+  duration_ms: 404.518906
+  type: 'test'
+  ...
+# Subtest: placement: la colocación no da más del 70 % de los puntos de la práctica real
+ok 197 - placement: la colocación no da más del 70 % de los puntos de la práctica real
+  ---
+  duration_ms: 403.121294
+  type: 'test'
+  ...
+# Subtest: placement: focusedPath cqr100 solo trae pistas que alimentan el Constructor
+ok 198 - placement: focusedPath cqr100 solo trae pistas que alimentan el Constructor
+  ---
+  duration_ms: 404.739435
+  type: 'test'
+  ...
+# Subtest: placement: runPlacement se puede omitir y repetir sin error
+ok 199 - placement: runPlacement se puede omitir y repetir sin error
+  ---
+  duration_ms: 1025.326838
+  type: 'test'
+  ...
+# Subtest: placement: la dificultad es adaptativa (sube con aciertos, baja con fallos)
+ok 200 - placement: la dificultad es adaptativa (sube con aciertos, baja con fallos)
+  ---
+  duration_ms: 367.561864
+  type: 'test'
+  ...
+# Subtest: placement: nextLevel devuelve un nodo de la ruta y nunca uno bloqueado
+ok 201 - placement: nextLevel devuelve un nodo de la ruta y nunca uno bloqueado
+  ---
+  duration_ms: 485.339829
+  type: 'test'
+  ...
+# Subtest: placement: con focus=false nextLevel vuelve al comportamiento anterior
+ok 202 - placement: con focus=false nextLevel vuelve al comportamiento anterior
+  ---
+  duration_ms: 407.595766
+  type: 'test'
+  ...
+# Subtest: placement: migrar un guardado antiguo sin placement no lanza
+ok 203 - placement: migrar un guardado antiguo sin placement no lanza
+  ---
+  duration_ms: 489.985232
+  type: 'test'
+  ...
+# Subtest: colocacion: nodos dominados cuentan como superados para desbloquear sin marcar progreso
+ok 204 - colocacion: nodos dominados cuentan como superados para desbloquear sin marcar progreso
+  ---
+  duration_ms: 437.780746
+  type: 'test'
+  ...
+# Subtest: colocacion: el primer nodo de la ruta es de la misma pista que otros saltados y esta desbloqueado
+ok 205 - colocacion: el primer nodo de la ruta es de la misma pista que otros saltados y esta desbloqueado
+  ---
+  duration_ms: 360.492101
+  type: 'test'
+  ...
+# Subtest: colocacion: los jefes no se saltan aunque sus conceptos esten dominados
+ok 206 - colocacion: los jefes no se saltan aunque sus conceptos esten dominados
+  ---
+  duration_ms: 334.00462
+  type: 'test'
+  ...
+# Subtest: greet usa los dias fuera reales y el bonus de bienvenida se reclama una sola vez
+ok 207 - greet usa los dias fuera reales y el bonus de bienvenida se reclama una sola vez
+  ---
+  duration_ms: 910.592841
+  type: 'test'
+  ...
+# Subtest: computeCQRPrecise es fraccionario y computeCQR sigue entero
+ok 208 - computeCQRPrecise es fraccionario y computeCQR sigue entero
+  ---
+  duration_ms: 338.772135
+  type: 'test'
+  ...
+# Subtest: HUD y Perfil muestran un decimal por debajo de 20 y el porcentaje hacia Constructor
+ok 209 - HUD y Perfil muestran un decimal por debajo de 20 y el porcentaje hacia Constructor
+  ---
+  duration_ms: 368.243594
+  type: 'test'
+  ...
+# Subtest: la pantalla de resultados muestra +N.N CQR y cada nivel mueve el numero
+ok 210 - la pantalla de resultados muestra +N.N CQR y cada nivel mueve el numero
+  ---
+  duration_ms: 859.150891
+  type: 'test'
+  ...
+# Subtest: tarjeta de variedad no tapa los controles del reto a 375x667 y se puede descartar
+ok 211 - tarjeta de variedad no tapa los controles del reto a 375x667 y se puede descartar
+  ---
+  duration_ms: 885.806804
+  type: 'test'
+  ...
+# Subtest: PWA: con el service worker registrado la app recarga sin conexión y el mapa se ve
+ok 212 - PWA: con el service worker registrado la app recarga sin conexión y el mapa se ve
+  ---
+  duration_ms: 895.215205
+  type: 'test'
+  ...
+# Subtest: manifest.json: name, icons existentes, start_url, scope y descripción V7/V8
+ok 213 - manifest.json: name, icons existentes, start_url, scope y descripción V7/V8
+  ---
+  duration_ms: 0.598935
+  type: 'test'
+  ...
+# Subtest: index.html pesa menos de 1.8 MB
+ok 214 - index.html pesa menos de 1.8 MB
+  ---
+  duration_ms: 0.194532
+  type: 'test'
+  ...
+# Subtest: index.html no carga recursos externos
+ok 215 - index.html no carga recursos externos
+  ---
+  duration_ms: 15.034583
+  type: 'test'
+  ...
+# Subtest: sw.js: CACHE con hash de build, activos y notificationclick; el hash cambia con index.html
+ok 216 - sw.js: CACHE con hash de build, activos y notificationclick; el hash cambia con index.html
+  ---
+  duration_ms: 7.58983
+  type: 'test'
+  ...
+# Subtest: rebalanceo: sin >2 preguntas/puzles seguidos y arcade al menos cada 4 pasos en todos los niveles
+ok 217 - rebalanceo: sin >2 preguntas/puzles seguidos y arcade al menos cada 4 pasos en todos los niveles
+  ---
+  duration_ms: 352.910003
+  type: 'test'
+  ...
+# Subtest: rebalanceo: el beat arcade se saltea sin afectar estrellas ni progreso
+ok 218 - rebalanceo: el beat arcade se saltea sin afectar estrellas ni progreso
+  ---
+  duration_ms: 912.598119
+  type: 'test'
+  ...
+# Subtest: rebalanceo: jugar la partida y salir devuelve al nivel
+ok 219 - rebalanceo: jugar la partida y salir devuelve al nivel
+  ---
+  duration_ms: 871.857374
+  type: 'test'
+  ...
+# Subtest: C1: la posición de la respuesta correcta varía en predict, bug y example, y todas puntúan bien
+ok 220 - C1: la posición de la respuesta correcta varía en predict, bug y example, y todas puntúan bien
+  ---
+  duration_ms: 1979.526485
+  type: 'test'
+  ...
+# Subtest: C1: el orden se mantiene fijo dentro de un mismo render
+ok 221 - C1: el orden se mantiene fijo dentro de un mismo render
+  ---
+  duration_ms: 452.507313
+  type: 'test'
+  ...
+# Subtest: C1: el jefe (reutiliza los renderers) califica bien con opciones barajadas
+ok 222 - C1: el jefe (reutiliza los renderers) califica bien con opciones barajadas
+  ---
+  duration_ms: 948.746478
+  type: 'test'
+  ...
+# Subtest: I1: Esc en el editor no cierra; Esc fuera pide confirmación; Esc cierra la confirmación
+ok 223 - I1: Esc en el editor no cierra; Esc fuera pide confirmación; Esc cierra la confirmación
+  ---
+  duration_ms: 1048.039958
+  type: 'test'
+  ...
+# Subtest: I1: Esc sigue cerrando una hoja normal (no runner)
+ok 224 - I1: Esc sigue cerrando una hoja normal (no runner)
+  ---
+  duration_ms: 348.959553
+  type: 'test'
+  ...
+# Subtest: I2: perder el jefe marca el nodo hecho pero no cuenta como victoria
+ok 225 - I2: perder el jefe marca el nodo hecho pero no cuenta como victoria
+  ---
+  duration_ms: 1447.678809
+  type: 'test'
+  ...
+# Subtest: I2: ganar el jefe cuenta; un save previo con estrellas se migra; sin estrellas no
+ok 226 - I2: ganar el jefe cuenta; un save previo con estrellas se migra; sin estrellas no
+  ---
+  duration_ms: 1176.276853
+  type: 'test'
+  ...
+# Subtest: I4: predict de Python/SQL muestra "Salida esperada" y no un error de JS
+ok 227 - I4: predict de Python/SQL muestra "Salida esperada" y no un error de JS
+  ---
+  duration_ms: 1232.058474
+  type: 'test'
+  ...
+# Subtest: I5: perfil nuevo sin pendientes; solo vistas, sin boss/project/example; el bloque no cuela nada nuevo
+ok 228 - I5: perfil nuevo sin pendientes; solo vistas, sin boss/project/example; el bloque no cuela nada nuevo
+  ---
+  duration_ms: 412.174155
+  type: 'test'
+  ...
+# Subtest: I5: la misión SM-2 de la pestaña Jugar refleja las tarjetas reales
+ok 229 - I5: la misión SM-2 de la pestaña Jugar refleja las tarjetas reales
+  ---
+  duration_ms: 571.32575
+  type: 'test'
+  ...
+# Subtest: I9: parsons acepta cualquier orden dentro de un grupo y rechaza intercambiar líneas dependientes
+ok 230 - I9: parsons acepta cualquier orden dentro de un grupo y rechaza intercambiar líneas dependientes
+  ---
+  duration_ms: 1384.169263
+  type: 'test'
+  ...
+# Subtest: I9: parsons sigue rechazando líneas dependientes intercambiadas
+ok 231 - I9: parsons sigue rechazando líneas dependientes intercambiadas
+  ---
+  duration_ms: 1100.098458
+  type: 'test'
+  ...
+# Subtest: I9: una línea fuera de su grupo no se acepta dentro de él
+ok 232 - I9: una línea fuera de su grupo no se acepta dentro de él
+  ---
+  duration_ms: 1066.382111
+  type: 'test'
+  ...
+# Subtest: fill: tras 3 comprobaciones fallidas aparece Ver solución y cuenta como no resuelto
+ok 233 - fill: tras 3 comprobaciones fallidas aparece Ver solución y cuenta como no resuelto
+  ---
+  duration_ms: 1336.381585
+  type: 'test'
+  ...
+# Subtest: fill: v8-e-pyfn-f2 y n7-pyv-fill aceptan alternativas razonables
+ok 234 - fill: v8-e-pyfn-f2 y n7-pyv-fill aceptan alternativas razonables
+  ---
+  duration_ms: 356.000518
+  type: 'test'
+  ...
+# Subtest: tono: sin "Derrota" ni "Fallaste" en la interfaz
+ok 235 - tono: sin "Derrota" ni "Fallaste" en la interfaz
+  ---
+  duration_ms: 343.761907
+  type: 'test'
+  ...
+# Subtest: I6: una pestaña inactiva no pisa el progreso guardado por otra
+not ok 236 - I6: una pestaña inactiva no pisa el progreso guardado por otra
+  ---
+  duration_ms: 3846.531907
+  type: 'test'
+  location: '/home/user/codequest/tests/review-b.test.cjs:17:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    B no debe sobrescribir
+    
+    0 !== 777
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 777
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/codequest/tests/review-b.test.cjs:29:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: I7: importar un archivo malicioso no ejecuta scripts, normaliza y no toca el prototipo
+ok 237 - I7: importar un archivo malicioso no ejecuta scripts, normaliza y no toca el prototipo
+  ---
+  duration_ms: 2449.301039
+  type: 'test'
+  ...
+# Subtest: I7: un guardado ya persistido con cargas maliciosas se sanea al arrancar
+ok 238 - I7: un guardado ya persistido con cargas maliciosas se sanea al arrancar
+  ---
+  duration_ms: 944.626523
+  type: 'test'
+  ...
+# Subtest: I8: una navegación 404 o 5xx no envenena la caché offline
+ok 239 - I8: una navegación 404 o 5xx no envenena la caché offline
+  ---
+  duration_ms: 969.065094
+  type: 'test'
+  ...
+# Subtest: M5: sin actividad (pestaña inactiva) ni el descanso de 50 min ni la guarda de 3 h aparecen; con actividad sí
+ok 240 - M5: sin actividad (pestaña inactiva) ni el descanso de 50 min ni la guarda de 3 h aparecen; con actividad sí
+  ---
+  duration_ms: 14604.587579
+  type: 'test'
+  ...
+# Subtest: M6: Descansar, Otro bloque y Terminar por hoy cierran el reto con confirmación antes de actuar
+ok 241 - M6: Descansar, Otro bloque y Terminar por hoy cierran el reto con confirmación antes de actuar
+  ---
+  duration_ms: 1347.001355
+  type: 'test'
+  ...
+# Subtest: M4: cqrDisplay es monótono al barrer 0-25 puntos
+ok 242 - M4: cqrDisplay es monótono al barrer 0-25 puntos
+  ---
+  duration_ms: 316.173231
+  type: 'test'
+  ...
+# Subtest: M8: JSON corrupto en codequest_v7 cae a codequest_v6 y conserva copia del original
+ok 243 - M8: JSON corrupto en codequest_v7 cae a codequest_v6 y conserva copia del original
+  ---
+  duration_ms: 321.687696
+  type: 'test'
+  ...
+# Subtest: M8: null en codequest_v7 cae a codequest_v6 y conserva copia del original
+ok 244 - M8: null en codequest_v7 cae a codequest_v6 y conserva copia del original
+  ---
+  duration_ms: 340.662541
+  type: 'test'
+  ...
+# Subtest: M8: array en codequest_v7 cae a codequest_v6 y conserva copia del original
+ok 245 - M8: array en codequest_v7 cae a codequest_v6 y conserva copia del original
+  ---
+  duration_ms: 335.447999
+  type: 'test'
+  ...
+# Subtest: M9: un reloj atrasado no reinicia el día ni repite la racha
+ok 246 - M9: un reloj atrasado no reinicia el día ni repite la racha
+  ---
+  duration_ms: 341.047112
+  type: 'test'
+  ...
+# Subtest: M7: los hitos de minutos (_m0.._m3) se reinician en el rollover
+ok 247 - M7: los hitos de minutos (_m0.._m3) se reinician en el rollover
+  ---
+  duration_ms: 329.189003
+  type: 'test'
+  ...
+# Subtest: M17: si localStorage no deja guardar, se avisa una sola vez y sin culpas
+ok 248 - M17: si localStorage no deja guardar, se avisa una sola vez y sin culpas
+  ---
+  duration_ms: 376.926617
+  type: 'test'
+  ...
+# Subtest: M13: repetir un proyecto con ayuda no borra el clean:true anterior
+ok 249 - M13: repetir un proyecto con ayuda no borra el clean:true anterior
+  ---
+  duration_ms: 363.5472
+  type: 'test'
+  ...
+# Subtest: M11: el mundo salta la animación con Reducir movimiento
+ok 250 - M11: el mundo salta la animación con Reducir movimiento
+  ---
+  duration_ms: 849.387715
+  type: 'test'
+  ...
+# Subtest: M14: \#play y \#map abren esa pestaña al arrancar
+ok 251 - M14: \#play y \#map abren esa pestaña al arrancar
+  ---
+  duration_ms: 557.398927
+  type: 'test'
+  ...
+# Subtest: M12: salir de la Arena a mitad de partida para los temporizadores y no pisa el fantasma ni repinta
+ok 252 - M12: salir de la Arena a mitad de partida para los temporizadores y no pisa el fantasma ni repinta
+  ---
+  duration_ms: 371.351159
+  type: 'test'
+  ...
+# Subtest: M3: sobrescribir Array.prototype.push no falsifica el resultado
+ok 253 - M3: sobrescribir Array.prototype.push no falsifica el resultado
+  ---
+  duration_ms: 303.587165
+  type: 'test'
+  ...
+# Subtest: M2: la CSP bloquea la red al código del jugador (worker y vista previa) y la app corre sin errores
+ok 254 - M2: la CSP bloquea la red al código del jugador (worker y vista previa) y la app corre sin errores
+  ---
+  duration_ms: 1639.366115
+  type: 'test'
+  ...
+# Subtest: M18: los enunciados del hito se parten en líneas de 160 caracteres como máximo y se muestran como párrafos
+ok 255 - M18: los enunciados del hito se parten en líneas de 160 caracteres como máximo y se muestran como párrafos
+  ---
+  duration_ms: 409.108832
+  type: 'test'
+  ...
+# Subtest: sandbox: runJS y runHTML
+ok 256 - sandbox: runJS y runHTML
+  ---
+  duration_ms: 1943.090616
+  type: 'test'
+  ...
+# Subtest: sandbox: ataques y endurecimiento
+ok 257 - sandbox: ataques y endurecimiento
+  ---
+  duration_ms: 1891.727393
+  type: 'test'
+  ...
+# Subtest: arranca sin errores en un iframe con sandbox sin allow-same-origin
+ok 258 - arranca sin errores en un iframe con sandbox sin allow-same-origin
+  ---
+  duration_ms: 1958.832958
+  type: 'test'
+  ...
+# Subtest: sandbox: NaN, Infinity y undefined se muestran tal cual en logs y en got
+ok 259 - sandbox: NaN, Infinity y undefined se muestran tal cual en logs y en got
+  ---
+  duration_ms: 454.010612
+  type: 'test'
+  ...
+# Subtest: fill: el mensaje de fallo muestra NaN y no null
+ok 260 - fill: el mensaje de fallo muestra NaN y no null
+  ---
+  duration_ms: 965.651311
+  type: 'test'
+  ...
+# Subtest: la tarjeta «¿Cómo estuvo?» no tapa JUGAR a 375x667
+ok 261 - la tarjeta «¿Cómo estuvo?» no tapa JUGAR a 375x667
+  ---
+  duration_ms: 528.858872
+  type: 'test'
+  ...
+# Subtest: mundo: la cuadrícula deja el editor dentro de la pantalla de 667 px
+ok 262 - mundo: la cuadrícula deja el editor dentro de la pantalla de 667 px
+  ---
+  duration_ms: 426.008777
+  type: 'test'
+  ...
+# Subtest: con un reto abierto Tab no sale al mapa de atrás (inert) y al cerrar se restaura
+ok 263 - con un reto abierto Tab no sale al mapa de atrás (inert) y al cerrar se restaura
+  ---
+  duration_ms: 591.371926
+  type: 'test'
+  ...
+# Subtest: la app arranca sin errores y con el contenido V6
+ok 264 - la app arranca sin errores y con el contenido V6
+  ---
+  duration_ms: 352.38457
+  type: 'test'
+  ...
+# Subtest: squadCode: 6 caracteres del alfabeto, estable tras recargar
+ok 265 - squadCode: 6 caracteres del alfabeto, estable tras recargar
+  ---
+  duration_ms: 488.477672
+  type: 'test'
+  ...
+# Subtest: ?squad=CODE se guarda y avisa
+ok 266 - ?squad=CODE se guarda y avisa
+  ---
+  duration_ms: 481.371145
+  type: 'test'
+  ...
+# Subtest: exportGhost sin partida devuelve vacio
+ok 267 - exportGhost sin partida devuelve vacio
+  ---
+  duration_ms: 335.351546
+  type: 'test'
+  ...
+# Subtest: round-trip entre dos paginas y sin duplicados
+ok 268 - round-trip entre dos paginas y sin duplicados
+  ---
+  duration_ms: 714.148754
+  type: 'test'
+  ...
+# Subtest: importGhost rechaza basura sin lanzar ni contaminar
+ok 269 - importGhost rechaza basura sin lanzar ni contaminar
+  ---
+  duration_ms: 319.973829
+  type: 'test'
+  ...
+# Subtest: maximo 12 fantasmas y liga con nombres escapados
+ok 270 - maximo 12 fantasmas y liga con nombres escapados
+  ---
+  duration_ms: 1070.828622
+  type: 'test'
+  ...
+# Subtest: weeklyLeague ordena por CQR y archiva fantasmas viejos
+ok 271 - weeklyLeague ordena por CQR y archiva fantasmas viejos
+  ---
+  duration_ms: 347.267805
+  type: 'test'
+  ...
+# Subtest: cohortInvite: .ics valido con CRLF y RRULE semanal
+ok 272 - cohortInvite: .ics valido con CRLF y RRULE semanal
+  ---
+  duration_ms: 342.401454
+  type: 'test'
+  ...
+# Subtest: panel de escuadron en Arena a 375px sin desbordar
+ok 273 - panel de escuadron en Arena a 375px sin desbordar
+  ---
+  duration_ms: 483.545199
+  type: 'test'
+  ...
+# Subtest: duelo contra fantasma reproduce las mismas preguntas
+ok 274 - duelo contra fantasma reproduce las mismas preguntas
+  ---
+  duration_ms: 15921.179385
+  type: 'test'
+  ...
+# Subtest: migra codequest_v6 a codequest_v7 rellenando campos nuevos
+ok 275 - migra codequest_v6 a codequest_v7 rellenando campos nuevos
+  ---
+  duration_ms: 473.324975
+  type: 'test'
+  ...
+# Subtest: JSON corrupto arranca limpio sin errores
+ok 276 - JSON corrupto arranca limpio sin errores
+  ---
+  duration_ms: 359.613409
+  type: 'test'
+  ...
+# Subtest: migra desde codestreak_v4 si no hay v6/v7
+ok 277 - migra desde codestreak_v4 si no hay v6/v7
+  ---
+  duration_ms: 361.887661
+  type: 'test'
+  ...
+# Subtest: localStorage que lanza al escribir no rompe la carga
+ok 278 - localStorage que lanza al escribir no rompe la carga
+  ---
+  duration_ms: 690.58794
+  type: 'test'
+  ...
+# Subtest: tutor: return
+ok 279 - tutor: return
+  ---
+  duration_ms: 1.760581
+  type: 'test'
+  ...
+# Subtest: tutor: off1
+ok 280 - tutor: off1
+  ---
+  duration_ms: 0.480169
+  type: 'test'
+  ...
+# Subtest: tutor: off1list
+ok 281 - tutor: off1list
+  ---
+  duration_ms: 0.582222
+  type: 'test'
+  ...
+# Subtest: tutor: undef
+ok 282 - tutor: undef
+  ---
+  duration_ms: 0.310739
+  type: 'test'
+  ...
+# Subtest: tutor: eq
+ok 283 - tutor: eq
+  ---
+  duration_ms: 0.333367
+  type: 'test'
+  ...
+# Subtest: tutor: brace
+ok 284 - tutor: brace
+  ---
+  duration_ms: 0.162382
+  type: 'test'
+  ...
+# Subtest: tutor: paren
+ok 285 - tutor: paren
+  ---
+  duration_ms: 0.167106
+  type: 'test'
+  ...
+# Subtest: tutor: loop
+ok 286 - tutor: loop
+  ---
+  duration_ms: 0.090447
+  type: 'test'
+  ...
+# Subtest: tutor: type
+ok 287 - tutor: type
+  ---
+  duration_ms: 0.336863
+  type: 'test'
+  ...
+# Subtest: tutor: type2
+ok 288 - tutor: type2
+  ---
+  duration_ms: 0.340422
+  type: 'test'
+  ...
+# Subtest: tutor: notcalled
+ok 289 - tutor: notcalled
+  ---
+  duration_ms: 0.369077
+  type: 'test'
+  ...
+# Subtest: tutor: null
+ok 290 - tutor: null
+  ---
+  duration_ms: 0.100198
+  type: 'test'
+  ...
+# Subtest: tutor: const
+ok 291 - tutor: const
+  ---
+  duration_ms: 0.059915
+  type: 'test'
+  ...
+# Subtest: tutor: notfn
+ok 292 - tutor: notfn
+  ---
+  duration_ms: 0.047168
+  type: 'test'
+  ...
+# Subtest: tutor: case
+ok 293 - tutor: case
+  ---
+  duration_ms: 0.077584
+  type: 'test'
+  ...
+# Subtest: tutor: space
+ok 294 - tutor: space
+  ---
+  duration_ms: 0.108476
+  type: 'test'
+  ...
+# Subtest: tutor: rev
+ok 295 - tutor: rev
+  ---
+  duration_ms: 0.168866
+  type: 'test'
+  ...
+# Subtest: tutor: strarr
+ok 296 - tutor: strarr
+  ---
+  duration_ms: 0.092383
+  type: 'test'
+  ...
+# Subtest: tutor: consolelog
+ok 297 - tutor: consolelog
+  ---
+  duration_ms: 0.113659
+  type: 'test'
+  ...
+# Subtest: tutor: código correcto -> null
+ok 298 - tutor: código correcto -> null
+  ---
+  duration_ms: 0.149778
+  type: 'test'
+  ...
+# Subtest: tutor: sin palabras de culpa en ningún texto
+ok 299 - tutor: sin palabras de culpa en ningún texto
+  ---
+  duration_ms: 3.156354
+  type: 'test'
+  ...
+# Subtest: tutor: pista genérica según peldaño
+ok 300 - tutor: pista genérica según peldaño
+  ---
+  duration_ms: 1.115111
+  type: 'test'
+  ...
+# Subtest: tutor: resultados ocultos no filtran el valor esperado
+ok 301 - tutor: resultados ocultos no filtran el valor esperado
+  ---
+  duration_ms: 0.289401
+  type: 'test'
+  ...
+# Subtest: tutor: errorNotes de la actividad tienen prioridad
+ok 302 - tutor: errorNotes de la actividad tienen prioridad
+  ---
+  duration_ms: 1.121041
+  type: 'test'
+  ...
+# Subtest: UI code: fallo muestra pista del tutor sin gastar pistas; éxito no
+ok 303 - UI code: fallo muestra pista del tutor sin gastar pistas; éxito no
+  ---
+  duration_ms: 1225.534544
+  type: 'test'
+  ...
+# Subtest: UI code: error de sintaxis también muestra tutor
+ok 304 - UI code: error de sintaxis también muestra tutor
+  ---
+  duration_ms: 944.413005
+  type: 'test'
+  ...
+# Subtest: mapa con 13 islas, historias una sola vez, sin desbordes (375x667)
+ok 305 - mapa con 13 islas, historias una sola vez, sin desbordes (375x667)
+  ---
+  duration_ms: 1192.812108
+  type: 'test'
+  ...
+# Subtest: jugar: accesos a Mundo vivo y Laboratorio (375x667)
+ok 306 - jugar: accesos a Mundo vivo y Laboratorio (375x667)
+  ---
+  duration_ms: 1273.83829
+  type: 'test'
+  ...
+# Subtest: mundo vivo: abrir primer nodo, resolver y volver al mapa con estrellas (375x667)
+ok 307 - mundo vivo: abrir primer nodo, resolver y volver al mapa con estrellas (375x667)
+  ---
+  duration_ms: 4625.868798
+  type: 'test'
+  ...
+# Subtest: mapa con 13 islas, historias una sola vez, sin desbordes (1280x800)
+ok 308 - mapa con 13 islas, historias una sola vez, sin desbordes (1280x800)
+  ---
+  duration_ms: 1376.166384
+  type: 'test'
+  ...
+# Subtest: jugar: accesos a Mundo vivo y Laboratorio (1280x800)
+ok 309 - jugar: accesos a Mundo vivo y Laboratorio (1280x800)
+  ---
+  duration_ms: 1308.448309
+  type: 'test'
+  ...
+# Subtest: mundo vivo: abrir primer nodo, resolver y volver al mapa con estrellas (1280x800)
+ok 310 - mundo vivo: abrir primer nodo, resolver y volver al mapa con estrellas (1280x800)
+  ---
+  duration_ms: 4516.341788
+  type: 'test'
+  ...
+# Subtest: renderProfile no lanza con una partida V6 migrada y con campos ausentes
+ok 311 - renderProfile no lanza con una partida V6 migrada y con campos ausentes
+  ---
+  duration_ms: 318.48404
+  type: 'test'
+  ...
+# Subtest: insignias nuevas: >= 12 con datos y se conceden con toast
+ok 312 - insignias nuevas: >= 12 con datos y se conceden con toast
+  ---
+  duration_ms: 378.765599
+  type: 'test'
+  ...
+# Subtest: bienvenida: perfil nuevo -> 5 pasos, accesible, Escape salta y no vuelve
+ok 313 - bienvenida: perfil nuevo -> 5 pasos, accesible, Escape salta y no vuelve
+  ---
+  duration_ms: 7214.783134
+  type: 'test'
+  ...
+# Subtest: bienvenida: no sale con progreso, se repite desde Ajustes y respeta movimiento reducido
+ok 314 - bienvenida: no sale con progreso, se repite desde Ajustes y respeta movimiento reducido
+  ---
+  duration_ms: 1426.18822
+  type: 'test'
+  ...
+# Subtest: cómo se juega: tarjeta la primera vez, Entendido la guarda, ❓ la reabre en línea
+ok 315 - cómo se juega: tarjeta la primera vez, Entendido la guarda, ❓ la reabre en línea
+  ---
+  duration_ms: 7604.805551
+  type: 'test'
+  ...
+# Subtest: cómo se juega: hay ayuda para todos los tipos, minijuegos y Arena; migración tolerante
+ok 316 - cómo se juega: hay ayuda para todos los tipos, minijuegos y Arena; migración tolerante
+  ---
+  duration_ms: 1526.958052
+  type: 'test'
+  ...
+# Subtest: cero: primera isla del mapa, recomendada a quien empieza, fuera del CQR
+ok 317 - cero: primera isla del mapa, recomendada a quien empieza, fuera del CQR
+  ---
+  duration_ms: 407.752015
+  type: 'test'
+  ...
+# Subtest: cero: volumen, explicación previa en cada reto y términos del diccionario válidos
+ok 318 - cero: volumen, explicación previa en cada reto y términos del diccionario válidos
+  ---
+  duration_ms: 411.006457
+  type: 'test'
+  ...
+# Subtest: cero: se juegan todos los niveles con la UI real, dan estrellas y no tocan el CQR
+ok 319 - cero: se juegan todos los niveles con la UI real, dan estrellas y no tocan el CQR
+  ---
+  duration_ms: 50050.400672
+  type: 'test'
+  ...
+# Subtest: diccionario: >= 50 términos, buscador, chips y accesible
+not ok 320 - diccionario: >= 50 términos, buscador, chips y accesible
+  ---
+  duration_ms: 749.589031
+  type: 'test'
+  location: '/home/user/codequest/tests/ux.test.cjs:274:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'btnGlossaryProfile'
+    - 'glSearch'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'glSearch'
+  actual: 'btnGlossaryProfile'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/codequest/tests/ux.test.cjs:295:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: retos de código: Qué tengo que hacer, Ejemplo de resultado y Paso a paso
+ok 321 - retos de código: Qué tengo que hacer, Ejemplo de resultado y Paso a paso
+  ---
+  duration_ms: 7224.386298
+  type: 'test'
+  ...
+# Subtest: Bit dice una línea amable tras un error
+ok 322 - Bit dice una línea amable tras un error
+  ---
+  duration_ms: 867.861695
+  type: 'test'
+  ...
+# Subtest: pestaña Jugar: cada tarjeta explica en una frase qué es
+ok 323 - pestaña Jugar: cada tarjeta explica en una frase qué es
+  ---
+  duration_ms: 324.382912
+  type: 'test'
+  ...
+# Subtest: contraste >= 4.5:1 en 8 textos clave, tema oscuro y claro
+ok 324 - contraste >= 4.5:1 en 8 textos clave, tema oscuro y claro
+  ---
+  duration_ms: 5275.594342
+  type: 'test'
+  ...
+# Subtest: ningún texto visible < 11px y botones >= 44x44 a 375x667 (mapa y reto)
+ok 325 - ningún texto visible < 11px y botones >= 44x44 a 375x667 (mapa y reto)
+  ---
+  duration_ms: 1989.733012
+  type: 'test'
+  ...
+# Subtest: mascotSVG: aria-label y SVG válido en los 5 estados
+ok 326 - mascotSVG: aria-label y SVG válido en los 5 estados
+  ---
+  duration_ms: 307.467551
+  type: 'test'
+  ...
+# Subtest: movimiento reducido: ningún .mascot anima; con movimiento normal sí
+ok 327 - movimiento reducido: ningún .mascot anima; con movimiento normal sí
+  ---
+  duration_ms: 366.118531
+  type: 'test'
+  ...
+# Subtest: mascotSay: globo aria-live, escapa texto y se descarta
+ok 328 - mascotSay: globo aria-live, escapa texto y se descarta
+  ---
+  duration_ms: 3828.388937
+  type: 'test'
+  ...
+# Subtest: SFX pop/chest/levelup existen, respetan silencio y no lanzan sin AudioContext
+ok 329 - SFX pop/chest/levelup existen, respetan silencio y no lanzan sin AudioContext
+  ---
+  duration_ms: 272.584962
+  type: 'test'
+  ...
+# Subtest: Mundo vivo usa la mascota en vez del emoji
+ok 330 - Mundo vivo usa la mascota en vez del emoji
+  ---
+  duration_ms: 338.354593
+  type: 'test'
+  ...
+# Subtest: taller: se abre, muestra plantillas y corre una plantilla
+ok 331 - taller: se abre, muestra plantillas y corre una plantilla
+  ---
+  duration_ms: 1391.034842
+  type: 'test'
+  ...
+# Subtest: taller: un botón definido por el jugador funciona y onKey también
+ok 332 - taller: un botón definido por el jugador funciona y onKey también
+  ---
+  duration_ms: 1791.153914
+  type: 'test'
+  ...
+# Subtest: taller: física (gravedad, suelo, mantener tecla) y errores en español con línea
+ok 333 - taller: física (gravedad, suelo, mantener tecla) y errores en español con línea
+  ---
+  duration_ms: 2120.677886
+  type: 'test'
+  ...
+# Subtest: taller: guardar, renombrar, exportar, eliminar e importar proyectos
+ok 334 - taller: guardar, renombrar, exportar, eliminar e importar proyectos
+  ---
+  duration_ms: 1284.805373
+  type: 'test'
+  ...
+# Subtest: taller: el sandbox no alcanza cookies, localStorage ni la página
+ok 335 - taller: el sandbox no alcanza cookies, localStorage ni la página
+  ---
+  duration_ms: 2297.697307
+  type: 'test'
+  ...
+# Subtest: taller: desbloqueo por CQR 100 o vista previa
+ok 336 - taller: desbloqueo por CQR 100 o vista previa
+  ---
+  duration_ms: 2692.006254
+  type: 'test'
+  ...
+# Subtest: taller: XP plano y pequeño, respeta topes y la evidencia CQR es mínima
+ok 337 - taller: XP plano y pequeño, respeta topes y la evidencia CQR es mínima
+  ---
+  duration_ms: 842.085867
+  type: 'test'
+  ...
+# Subtest: taller: en móvil 375 px los botones propios caben y son tocables, y hay teclado/etiquetas
+ok 338 - taller: en móvil 375 px los botones propios caben y son tocables, y hay teclado/etiquetas
+  ---
+  duration_ms: 1212.586364
+  type: 'test'
+  ...
+# Subtest: taller: bucle infinito no cuelga la app y muestra mensaje amable
+ok 339 - taller: bucle infinito no cuelga la app y muestra mensaje amable
+  ---
+  duration_ms: 1499.035188
+  type: 'test'
+  ...
+# Subtest: jugada completa del primer nivel world
+ok 340 - jugada completa del primer nivel world
+  ---
+  duration_ms: 2774.474862
+  type: 'test'
+  ...
+# Subtest: jugada completa de los proyectos lab (web y js) con descarga
+ok 341 - jugada completa de los proyectos lab (web y js) con descarga
+  ---
+  duration_ms: 3137.442347
+  type: 'test'
+  ...
+# Subtest: buildProjectHTML escapa el cierre de script
+ok 342 - buildProjectHTML escapa el cierre de script
+  ---
+  duration_ms: 346.045985
+  type: 'test'
+  ...
+# Subtest: world: cada nivel se resuelve con solutionCode y ninguno con código vacío
+ok 343 - world: cada nivel se resuelve con solutionCode y ninguno con código vacío
+  ---
+  duration_ms: 1382.422993
+  type: 'test'
+  ...
+# Subtest: world: rampa gradual de api y pista world registrada
+ok 344 - world: rampa gradual de api y pista world registrada
+  ---
+  duration_ms: 356.179559
+  type: 'test'
+  ...
+# Subtest: world: avanzar 4 veces llega a la meta
+ok 345 - world: avanzar 4 veces llega a la meta
+  ---
+  duration_ms: 318.007649
+  type: 'test'
+  ...
+# Subtest: world: pared, borde, gemas y sensores
+ok 346 - world: pared, borde, gemas y sensores
+  ---
+  duration_ms: 368.749708
+  type: 'test'
+  ...
+# Subtest: world: timeout y maxSteps
+ok 347 - world: timeout y maxSteps
+  ---
+  duration_ms: 1869.905428
+  type: 'test'
+  ...
+# Subtest: world: falsificar el resultado no da victoria
+ok 348 - world: falsificar el resultado no da victoria
+  ---
+  duration_ms: 391.125873
+  type: 'test'
+  ...
+# Subtest: world: UI ejecuta y muestra ¡Meta!
+ok 349 - world: UI ejecuta y muestra ¡Meta!
+  ---
+  duration_ms: 2074.902409
+  type: 'test'
+  ...
+# Subtest: world: fallos ofrecen solución y extra estrella
+ok 350 - world: fallos ofrecen solución y extra estrella
+  ---
+  duration_ms: 2282.688814
+  type: 'test'
+  ...
+1..350
+# tests 350
+# suites 0
+# pass 347
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 231184.98042

@@ -32,3 +32,17 @@ test('mundo: la cuadrícula deja el editor dentro de la pantalla de 667 px', { t
     assert.ok(top < 667 - 60, 'editor en y=' + top);
   } finally { await app.close(); }
 });
+
+test('con un reto abierto Tab no sale al mapa de atrás (inert) y al cerrar se restaura', { timeout: 40000 }, async () => {
+  const app = await openApp({ viewport: { width: 375, height: 667 } });
+  try {
+    const p = app.page;
+    await p.evaluate(() => startLevel('c1'));
+    await p.waitForSelector('#rOpts');
+    let out = 0;
+    for (let i = 0; i < 25; i++) { await p.keyboard.press('Tab'); if (!(await p.evaluate(() => { const a = document.activeElement; return a === document.body || !!a.closest('#overlay'); }))) out++; }
+    assert.strictEqual(out, 0, 'el foco salió ' + out + ' veces del reto');
+    await p.evaluate(() => quitRunner());
+    assert.strictEqual(await p.evaluate(() => document.querySelectorAll('[inert]').length), 0);
+  } finally { await app.close(); }
+});

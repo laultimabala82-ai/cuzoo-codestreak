@@ -1,0 +1,558 @@
+{
+ "tag": "base",
+ "bots": 36,
+ "sessions": 326,
+ "beats": 2190,
+ "personas": {
+  "motivated": {
+   "bots": 6,
+   "days": 55,
+   "beats": 476,
+   "simMin": 400,
+   "quits": 0,
+   "gaveUp": 2,
+   "levelsStarted": 140,
+   "cqrEnd": 1,
+   "xpEnd": 1572.17,
+   "levelsDone": 2.83,
+   "dCqrPerDay": 0,
+   "streakEnd": 0,
+   "reviewsDue": 5.69,
+   "firstJugarTop": 234,
+   "okBeats": 361,
+   "wrongBeats": 61
+  },
+  "adhd": {
+   "bots": 6,
+   "days": 43,
+   "beats": 277,
+   "simMin": 126,
+   "quits": 65,
+   "gaveUp": 11,
+   "levelsStarted": 159,
+   "cqrEnd": 1.13,
+   "xpEnd": 339.17,
+   "levelsDone": 0.67,
+   "dCqrPerDay": 0.05,
+   "streakEnd": 0,
+   "reviewsDue": 2.81,
+   "firstJugarTop": 388,
+   "okBeats": 179,
+   "wrongBeats": 69
+  },
+  "fast": {
+   "bots": 6,
+   "days": 49,
+   "beats": 361,
+   "simMin": 198,
+   "quits": 0,
+   "gaveUp": 0,
+   "levelsStarted": 111,
+   "cqrEnd": 3.17,
+   "xpEnd": 1806,
+   "levelsDone": 4,
+   "dCqrPerDay": 0,
+   "streakEnd": 0,
+   "reviewsDue": 5.16,
+   "firstJugarTop": 388,
+   "okBeats": 289,
+   "wrongBeats": 28
+  },
+  "struggling": {
+   "bots": 6,
+   "days": 43,
+   "beats": 273,
+   "simMin": 357,
+   "quits": 39,
+   "gaveUp": 27,
+   "levelsStarted": 111,
+   "cqrEnd": 1.65,
+   "xpEnd": 608.33,
+   "levelsDone": 0.67,
+   "dCqrPerDay": 0,
+   "streakEnd": 0,
+   "reviewsDue": 1.28,
+   "firstJugarTop": 388,
+   "okBeats": 107,
+   "wrongBeats": 99
+  },
+  "rusher": {
+   "bots": 6,
+   "days": 57,
+   "beats": 521,
+   "simMin": 99,
+   "quits": 32,
+   "gaveUp": 72,
+   "levelsStarted": 181,
+   "cqrEnd": 1,
+   "xpEnd": 530.83,
+   "levelsDone": 1.5,
+   "dCqrPerDay": 0,
+   "streakEnd": 0,
+   "reviewsDue": 3.6,
+   "firstJugarTop": 388,
+   "okBeats": 179,
+   "wrongBeats": 203
+  },
+  "returning": {
+   "bots": 6,
+   "days": 36,
+   "beats": 282,
+   "simMin": 229,
+   "quits": 0,
+   "gaveUp": 7,
+   "levelsStarted": 89,
+   "cqrEnd": 1,
+   "xpEnd": 1207.67,
+   "levelsDone": 2.67,
+   "dCqrPerDay": 0,
+   "streakEnd": 0,
+   "reviewsDue": 4.75,
+   "firstJugarTop": 388,
+   "okBeats": 193,
+   "wrongBeats": 53
+  }
+ },
+ "issues": [
+  {
+   "kind": "click-covered",
+   "sev": "high",
+   "n": 306,
+   "bots": 36,
+   "example": "#btnContinue tapado por mt-head <sessCard> en (188,439)",
+   "where": "motivated|cz-prog|fill:cz-prog-fill"
+  },
+  {
+   "kind": "runner-empty",
+   "sev": "med",
+   "n": 306,
+   "bots": 36,
+   "example": "sin beats jugables",
+   "where": "motivated|cz-prog|fill:cz-prog-fill"
+  },
+  {
+   "kind": "focus-escapes-modal",
+   "sev": "med",
+   "n": 27,
+   "bots": 27,
+   "example": "example outside=25/25",
+   "where": "motivated|cz-read|example:cz-read-ex"
+  },
+  {
+   "kind": "cqr-flat",
+   "sev": "med",
+   "n": 30,
+   "bots": 13,
+   "example": "día 7 22 beats y CQR +0.000",
+   "where": "motivated|free|predict:cz-screen-p1"
+  },
+  {
+   "kind": "beat-exception",
+   "sev": "high",
+   "n": 4,
+   "bots": 4,
+   "example": "bug:cz-read-bug locator.click: Timeout 9000ms exceeded.",
+   "where": "adhd|free|bug:cz-read-bug"
+  },
+  {
+   "kind": "hiperfoco-chain-dead",
+   "sev": "high",
+   "n": 21,
+   "bots": 3,
+   "example": "sin siguiente tras terminar un reto {\"nx\":null,\"ov\":\"overlay\",\"chain\":0,\"mg\":false}",
+   "where": "adhd|cz-prog|q:cz-q01"
+  },
+  {
+   "kind": "focus-escapes-modal",
+   "sev": "med",
+   "n": 3,
+   "bots": 3,
+   "example": "q outside=22/25",
+   "where": "returning|free|q:cz-q03"
+  },
+  {
+   "kind": "focus-escapes-modal",
+   "sev": "med",
+   "n": 3,
+   "bots": 3,
+   "example": "parsons outside=22/25",
+   "where": "fast|free|parsons:cz-read-pz"
+  },
+  {
+   "kind": "focus-escapes-modal",
+   "sev": "med",
+   "n": 2,
+   "bots": 2,
+   "example": "fill outside=22/25",
+   "where": "returning|free|fill:cz-read-fill"
+  },
+  {
+   "kind": "beat-exception",
+   "sev": "high",
+   "n": 4,
+   "bots": 1,
+   "example": "q:core_01 locator.click: Timeout 9000ms exceeded.",
+   "where": "adhd|free|q:core_01"
+  },
+  {
+   "kind": "beat-exception",
+   "sev": "high",
+   "n": 1,
+   "bots": 1,
+   "example": "example:cz-prog-ex locator.click: Timeout 9000ms exceeded.",
+   "where": "motivated|cz-prog|example:cz-prog-ex"
+  },
+  {
+   "kind": "cannot-leave-runner",
+   "sev": "high",
+   "n": 1,
+   "bots": 1,
+   "example": "tras ✕+Salir el overlay sigue abierto",
+   "where": "motivated|cz-prog|example:cz-prog-ex"
+  },
+  {
+   "kind": "focus-escapes-modal",
+   "sev": "med",
+   "n": 1,
+   "bots": 1,
+   "example": "predict outside=22/25",
+   "where": "returning|free|predict:cz-read-p1"
+  },
+  {
+   "kind": "focus-escapes-modal",
+   "sev": "med",
+   "n": 1,
+   "bots": 1,
+   "example": "bug outside=22/25",
+   "where": "returning|free|bug:cz-read-bug"
+  }
+ ],
+ "gaveUp": {
+  "parsons": 61,
+  "bug": 11,
+  "fill": 42,
+  "example": 1,
+  "q": 4
+ },
+ "byType": {
+  "example": {
+   "n": 311,
+   "ok": 182,
+   "wrong": 128,
+   "quit": 0,
+   "clicks": 1555,
+   "ms": 229605,
+   "words": 33761,
+   "clicksPerBeat": 5,
+   "msPerBeat": 738,
+   "wrongRate": 0.413
+  },
+  "q": {
+   "n": 580,
+   "ok": 349,
+   "wrong": 227,
+   "quit": 0,
+   "clicks": 1325,
+   "ms": 263609,
+   "words": 37171,
+   "clicksPerBeat": 2.28,
+   "msPerBeat": 454,
+   "wrongRate": 0.394
+  },
+  "predict": {
+   "n": 425,
+   "ok": 272,
+   "wrong": 153,
+   "quit": 0,
+   "clicks": 850,
+   "ms": 138668,
+   "words": 15073,
+   "clicksPerBeat": 2,
+   "msPerBeat": 326,
+   "wrongRate": 0.36
+  },
+  "arcade": {
+   "n": 254,
+   "ok": 0,
+   "wrong": 0,
+   "quit": 0,
+   "clicks": 0,
+   "ms": 0,
+   "words": 254,
+   "clicksPerBeat": 0,
+   "msPerBeat": 0,
+   "wrongRate": 0
+  },
+  "parsons": {
+   "n": 273,
+   "ok": 212,
+   "wrong": 0,
+   "quit": 61,
+   "clicks": 1277,
+   "ms": 94143,
+   "words": 20668,
+   "clicksPerBeat": 4.68,
+   "msPerBeat": 345,
+   "wrongRate": 0
+  },
+  "fill": {
+   "n": 282,
+   "ok": 240,
+   "wrong": 0,
+   "quit": 42,
+   "clicks": 596,
+   "ms": 89114,
+   "words": 14930,
+   "clicksPerBeat": 2.11,
+   "msPerBeat": 316,
+   "wrongRate": 0
+  },
+  "bug": {
+   "n": 45,
+   "ok": 37,
+   "wrong": 1,
+   "quit": 7,
+   "clicks": 120,
+   "ms": 48361,
+   "words": 1904,
+   "clicksPerBeat": 2.67,
+   "msPerBeat": 1075,
+   "wrongRate": 0.026
+  },
+  "trace": {
+   "n": 10,
+   "ok": 6,
+   "wrong": 4,
+   "quit": 0,
+   "clicks": 50,
+   "ms": 4900,
+   "words": 500,
+   "clicksPerBeat": 5,
+   "msPerBeat": 490,
+   "wrongRate": 0.4
+  },
+  "code": {
+   "n": 10,
+   "ok": 10,
+   "wrong": 0,
+   "quit": 0,
+   "clicks": 25,
+   "ms": 4660,
+   "words": 803,
+   "clicksPerBeat": 2.5,
+   "msPerBeat": 466,
+   "wrongRate": 0
+  }
+ },
+ "extras": {
+  "workshop": {
+   "templates": {
+    "carrera": {
+     "err": "",
+     "frame": 1,
+     "editorTop": 0
+    },
+    "plataformas": {
+     "err": "",
+     "frame": 1,
+     "editorTop": 0
+    },
+    "esquiva": {
+     "err": "",
+     "frame": 1,
+     "editorTop": 0
+    },
+    "blanco": {
+     "err": "",
+     "frame": 1,
+     "editorTop": 0
+    }
+   },
+   "opened": true,
+   "projects": 4
+  },
+  "block": {
+   "beats": 10,
+   "breakShown": true,
+   "sum": {
+    "minutesToday": 11,
+    "blocksToday": 1,
+    "nextSuggested": "Bloque de 20 min: repaso + 1 nodo nuevo"
+   }
+  },
+  "placement": {
+   "steps": 16,
+   "finished": true,
+   "state": {
+    "done": true,
+    "at": "2027-01-04",
+    "score": 31,
+    "correct": 5,
+    "total": 16,
+    "placed": [
+     "core.tipos",
+     "js.timers",
+     "api.json-fetch",
+     "js.json",
+     "algo.colas"
+    ]
+   },
+   "nextAfter": "c1"
+  },
+  "reminders": {
+   "r": {
+    "plan": {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "time": "19:00",
+     "where": "19:00"
+    },
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//CodeQuest//Habito//E"
+   },
+   "panel": "🌱 HábitoElige cuándo y dónde: decidirlo de antemano hace que sea mucho más fácil empezar. Si un día no toca, nada se pi",
+   "welcome": {
+    "prevSeenDays": 9,
+    "sheet": true,
+    "toasts": ""
+   }
+  },
+  "goal": {
+   "goalHitMid": true,
+   "goalHitAfter": true,
+   "xpGain": 650,
+   "bonusOpen": true
+  },
+  "arcade": {
+   "games": {
+    "comandorush": [
+     {
+      "xpGain": 0,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     },
+     {
+      "xpGain": 0,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     }
+    ],
+    "batalla": [
+     {
+      "xpGain": 0,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     },
+     {
+      "xpGain": 0,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     }
+    ],
+    "bitrunner": [
+     {
+      "xpGain": 1,
+      "results": true,
+      "closed": true,
+      "secs": 3
+     },
+     {
+      "xpGain": 0,
+      "results": true,
+      "closed": true,
+      "secs": 2
+     }
+    ],
+    "cafe": [
+     {
+      "xpGain": 0,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     },
+     {
+      "xpGain": 0,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     }
+    ],
+    "fabrica": [
+     {
+      "xpGain": 0,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     },
+     {
+      "xpGain": 0,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     }
+    ],
+    "ritmo": [
+     {
+      "xpGain": 20,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     },
+     {
+      "xpGain": 0,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     }
+    ],
+    "aventura": [
+     {
+      "xpGain": 0,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     },
+     {
+      "xpGain": 0,
+      "results": false,
+      "closed": true,
+      "secs": 9
+     }
+    ]
+   },
+   "cap": {
+    "ev": 0,
+    "xp": 1,
+    "evCap": 12,
+    "xpCap": 240
+   }
+  }
+ },
+ "errors": [],
+ "oracle": {
+  "path": {
+   "played": 241,
+   "missed": [],
+   "beats": 2193,
+   "secs": 992.203,
+   "issues": 12
+  },
+  "shard": {
+   "levels": 241,
+   "notDone": [
+    "n7-world-if1",
+    "n7-world-boss"
+   ],
+   "starsLt3": [],
+   "beats": 1682
+  }
+ }
+}

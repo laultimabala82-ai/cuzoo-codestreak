@@ -10978,7 +10978,15 @@ function focusedPath(goal){
     return out;
   };
   const p100=pick(feeders, true);
-  if(goal!=='cqr300') return p100;
+  if(goal!=='cqr300'){
+    /* El hito CQR 100 pide dos proyectos del Laboratorio (isla «lab», al final del mapa). Sin esto, al llegar a 99 la ruta
+       mandaba a recorrer media docena de islas antes de llegar a ellos (el simulador V10 medía ~1000 retos de rodeo). */
+    const seen100={}; p100.forEach(id=>{ seen100[id]=1; });
+    const ls=trackLevels('lab'); let last=-1;
+    ls.forEach((l,i)=>{ if((l.steps||[]).some(st=>/^v8-e-hito-(web|juego)-proj$/.test(st.ref||''))) last=i; });
+    ls.slice(0,last+1).forEach(l=>{ if(!seen100[l.id] && !_levelMastered(cs(l))) p100.push(l.id); });
+    return p100;
+  }
   const seen={}; p100.forEach(id=>{ seen[id]=1; });
   const out=p100.slice();
   pick(feeders.concat(PATH_REST_ORDER.filter(t=>feeders.indexOf(t)<0 && TRACKS[t])), false).forEach(id=>{ if(!seen[id]){ seen[id]=1; out.push(id); } });
@@ -18835,6 +18843,24 @@ addEventListener('scroll', ()=>{
 }, {passive:true});
 let idRz = 0;
 addEventListener('resize', ()=>{ clearTimeout(idRz); idRz = setTimeout(idPaths, 150); });
+/* Accesibilidad (V10, hallazgo del simulador): con un reto o una hoja abiertos, Tab se escapaba al mapa que queda detrás.
+   Mientras #overlay está abierto, el resto de la página se marca `inert` (sin foco ni clics); las capas propias (minijuegos, taller,
+   descansos, avisos, Hiperfoco) quedan fuera de esa regla y siguen funcionando. */
+(function(){
+const ov = document.getElementById('overlay');
+if(!ov || typeof MutationObserver === 'undefined') return;
+const KEEP = '.overlay,.mg-overlay,.ws-overlay,.toast-wrap,#hfDock,#sessCard,#varCard,[data-ay],#blockBreak,#tourOverlay,script,style,svg,link';
+function sync(){
+  const on = ov.classList.contains('on');
+  Array.from(document.body.children).forEach(el=>{
+    if(el === ov || el.matches(KEEP)) return;
+    if(on){ if(!el.hasAttribute('inert')){ el.setAttribute('inert', ''); el.dataset.cqInert = '1'; } }
+    else if(el.dataset.cqInert){ el.removeAttribute('inert'); delete el.dataset.cqInert; }
+  });
+}
+new MutationObserver(sync).observe(ov, {attributes:true, attributeFilter:['class']});
+sync();
+})();
 boot();
 
 try{
