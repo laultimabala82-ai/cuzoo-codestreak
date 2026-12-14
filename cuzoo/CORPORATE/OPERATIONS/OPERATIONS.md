@@ -21,9 +21,11 @@ Estados de tarea (4.11.1): Backlog, Proposed, Ready, Assigned, In progress, Unde
 | ID | Título | Proyecto | División | Responsable | Prioridad | Estado | Entregable (evidencia) |
 |---|---|---|---|---|---|---|---|
 | TSK-001 | Crear estructura base de CUZOO (documento maestro, CLAUDE.md, carpetas) | PRJ-002 | Corporativo | Orquestador | Alta | Completed | `cuzoo/CLAUDE.md`, `cuzoo/*/CLAUDE.md`, `cuzoo/docs/` |
-| TSK-002 | Crear 128 perfiles de empleado | PRJ-002 | Corporativo | Orquestador | Alta | Under review | Ver `CORPORATE/EMPLOYEE_SYSTEM/ROSTER.md` y resultado de `tools/validate.py` |
+| TSK-002 | Crear 128 perfiles de empleado | PRJ-002 | Corporativo | Orquestador | Alta | Completed | `python3 tools/validate.py`: 128/128 completos |
 | TSK-003 | Revisión del CEO de nombres y cargos (DEC-002) | PRJ-002 | Corporativo | CEO | Media | Ready | Pendiente |
 | TSK-004 | Evaluar y clasificar Skills (ver `SKILL_LIBRARY/LIBRARY.md`) | PRJ-002 | Corporativo | CEO / Orquestador | Media | Backlog | Pendiente: ver `PENDIENTES.md` |
+| TSK-005 | Probar `/cuzoo-*` y los 23 subagentes en una carpeta local | PRJ-002 | Corporativo | CEO | Alta | Ready | Pendiente (DEC-005) |
+| TSK-006 | Clasificar PRJ-001 (`cuzoo-codestreak`) | PRJ-001 | Corporativo | CEO | Media | Ready | Pendiente |
 
 ## Incidencias y errores
 Ninguna registrada.
