@@ -714,8 +714,8 @@ button.chip{min-width:44px;min-height:44px;justify-content:center}
 .lab-portfolio{padding:0 var(--sp-3,12px)}
 
 .q-detail{margin:0 0 var(--sp-3);line-height:1.5;font-size:var(--fs-md)}
-.wd-grid{display:grid;gap:3px;margin:10px auto;max-width:min(100%,360px)}
-.wd-cell{aspect-ratio:1;min-height:44px;display:flex;align-items:center;justify-content:center;position:relative;border-radius:8px;background:var(--surface-2,#1a1f2e);border:1px solid var(--line-2,#334);font-size:22px}
+.wd-grid{display:grid;gap:3px;margin:10px auto;max-width:min(100%,360px,calc(34vh*var(--wr,1.4)))}
+.wd-cell{aspect-ratio:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;border-radius:8px;background:var(--surface-2,#1a1f2e);border:1px solid var(--line-2,#334);font-size:22px}
 .wd-cell.wall{background:#3a3f55;border-color:#555b78}
 .wd-cell.wall::after{content:"🧱";font-size:20px}
 .wd-cell.goal{border-color:var(--t-ok)}
@@ -5001,6 +5001,17 @@ registerBeat('trace', (beat, {body, done}) => {
         } else {
           mistakes++; inp.classList.add('bad');
           fb.className = 'fb show bad'; fb.textContent = '✗ El valor de ' + v + ' no es ese. Corrígelo para seguir.';
+          if (mistakes >= 3 && !fb.querySelector('#trReveal')) {   // tras 3 fallos: mostrar los valores de este paso y seguir
+            const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn btn-sm'; rb.id = 'trReveal'; rb.textContent = 'Ver los valores';
+            rb.style.marginLeft = '8px'; fb.appendChild(rb);
+            rb.onclick = () => {
+              row.querySelectorAll('input').forEach(i => {
+                const vv = i.parentElement.dataset.v, want = String(steps[cur][vv]);
+                i.value = want; if (!i.readOnly) { i.classList.remove('bad'); i.classList.add('good'); i.readOnly = true; known[vv] = want; pending--; }
+              });
+              fb.className = 'fb'; fb.textContent = ''; refresh(); next.focus();
+            };
+          }
         }
       };
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
@@ -5156,6 +5167,19 @@ registerBeat('parsons', (beat, {body, done}) => {
       : reason === 'missing' ? 'faltan líneas después de esta.'
       : 'esta línea no va en esta posición.';
     setMsg('bad', '<b>✗ Aún no.</b> Revisa la línea '+num+': '+why);
+    if (failures >= 3 && !body.querySelector('#pzSol2')) {   // tras 3 comprobaciones fallidas: ver la solución y seguir, sin castigo
+      const row2 = document.createElement('div'); row2.className = 'row act-actions'; row2.style.marginTop = '10px';
+      row2.innerHTML = '<button type="button" class="btn" id="pzSol2">Ver solución</button>';
+      msg.after(row2);
+      row2.querySelector('#pzSol2').onclick = () => {
+        finished = true; row2.remove();
+        body.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        const txt = beat.lines.map(l => '  '.repeat(l.indent||0) + l.t).join('\n');
+        setMsg('', '<b>Solución</b><pre class="code-sol">'+esc(txt)+'</pre>');
+        const host = document.createElement('div'); host.id = 'pzWhy'; msg.after(host);
+        cqWhyMount(host, {item:beat, ok:false, answer:''}, () => done({ok:false, firstTry:false, hintsUsed:hinted}));
+      };
+    }
   };
 
   render();
@@ -5177,6 +5201,21 @@ registerBeat('bug', (beat, {body, done}) => {
   const msg = body.querySelector('#bugMsg'), fixesEl = body.querySelector('#bugFixes'), help = body.querySelector('#bugHelp');
   const setMsg = (cls, html) => { msg.className = 'fb show' + (cls ? ' '+cls : ''); msg.innerHTML = html; };
 
+  function offerSolution(){
+    if (finished || misses < 3 || body.querySelector('#bugSol')) return;
+    const row = document.createElement('div'); row.className = 'row act-actions'; row.style.marginTop = '10px';
+    row.innerHTML = '<button type="button" class="btn" id="bugSol">Ver solución</button>';
+    msg.after(row);
+    row.querySelector('#bugSol').onclick = () => {
+      finished = true; row.remove();
+      body.querySelectorAll('.bug-line,.bug-fix').forEach(x => { x.disabled = true; });
+      const bl = body.querySelector('.bug-line[data-i="'+beat.bugLine+'"]'); if (bl) bl.classList.add('bug-sel');
+      fixesEl.innerHTML = '';
+      setMsg('', '<b>Solución</b><pre class="code-sol">'+esc(beat.lines[beat.bugLine])+'\n→ '+esc(beat.fixes[beat.correctFix])+'</pre>');
+      const host = document.createElement('div'); host.id = 'bugWhy'; msg.after(host);
+      cqWhyMount(host, {item:beat, ok:false}, () => done({ok:false, firstTry:false}));
+    };
+  }
   body.querySelector('.bug-code').addEventListener('click', e => {
     const b = e.target.closest('.bug-line'); if (!b || finished || stage !== 'line') return;
     const i = +b.dataset.i;
@@ -5184,6 +5223,7 @@ registerBeat('bug', (beat, {body, done}) => {
       if (++misses === 1) cqRecordMistake(beat);
       b.classList.add('bug-bad');
       setMsg('bad', '✗ No es esa línea. Sigue buscando.');
+      offerSolution();
       return;
     }
     stage = 'fix';
@@ -5203,6 +5243,7 @@ registerBeat('bug', (beat, {body, done}) => {
       if (++misses === 1) cqRecordMistake(beat, beat.fixes[k]);
       b.disabled = true; b.classList.add('bug-bad');
       setMsg('bad', '✗ Esa corrección no arregla el error. Prueba otra.');
+      offerSolution();
       return;
     }
     finished = true;
@@ -5629,7 +5670,7 @@ async function simulateWorld(defIn, code){
 window.simulateWorld = simulateWorld;
 
 function worldGridHTML(def){
-  let h = '<div class="wd-grid" id="worldGrid" role="img" aria-label="Mapa del robot" style="grid-template-columns:repeat(' + def.w + ',minmax(0,1fr))">';
+  let h = '<div class="wd-grid" id="worldGrid" role="img" aria-label="Mapa del robot" style="--wr:' + (def.w / def.h).toFixed(2) + ';grid-template-columns:repeat(' + def.w + ',minmax(0,1fr))">';
   for(let y = 0; y < def.h; y++) for(let x = 0; x < def.w; x++){
     const wall = def.walls.some(w => w.x === x && w.y === y), goal = def.goal.x === x && def.goal.y === y;
     h += '<div class="wd-cell' + (wall ? ' wall' : '') + (goal ? ' goal' : '') + '" data-x="' + x + '" data-y="' + y + '"></div>';
@@ -5727,7 +5768,7 @@ registerBeat('world', (beat, {body, done}) => {
       const s = r.steps[i];
       worldPaint(body, def, s, gemsLeft(r.steps, i + 1));
       if(++i >= r.steps.length){ clearInterval(timer); settle(r, code); }
-    }, 250);
+    }, Math.max(40, Math.min(250, Math.floor(5000 / r.steps.length))));   // la animación dura como mucho ~5 s, también en recorridos largos
   };
   function gemsLeft(steps, n){
     const left = def.gems.map(g => g.x + ',' + g.y);
@@ -12164,6 +12205,7 @@ function showSessionCard(idx){
       '<button type="button" class="mt-chip" data-r="life">Cosas de la vida</button></div>'+
     '<span class="tiny dim">Opcional. Solo se guarda en este dispositivo.</span>';
   document.body.appendChild(d); _sessCard = d;
+  const more = d.querySelectorAll('[aria-label="Motivo"], .tiny'); more.forEach(x=>{ x.style.display = 'none'; });
   let gotFun = false, gotReason = false;
   const apply = (patch)=>{
     const arr = metricsState().sessions[todayStr()]; if(!arr || !arr[idx]) return;
@@ -12171,7 +12213,7 @@ function showSessionCard(idx){
     if(typeof renderMetricsCard==='function') renderMetricsCard();
     if(gotFun && gotReason) closeSessionCard();
   };
-  d.querySelectorAll('.mt-fun').forEach(b=>b.onclick=()=>{ gotFun=true; d.querySelectorAll('.mt-fun').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); apply({fun:+b.dataset.fun}); });
+  d.querySelectorAll('.mt-fun').forEach(b=>b.onclick=()=>{ gotFun=true; more.forEach(x=>{ x.style.display = ''; }); d.querySelectorAll('.mt-fun').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); apply({fun:+b.dataset.fun}); });
   d.querySelectorAll('.mt-chip').forEach(b=>b.onclick=()=>{ gotReason=true; d.querySelectorAll('.mt-chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); apply({reason:b.dataset.r}); });
   d.querySelector('#mtClose').onclick = closeSessionCard;
 }

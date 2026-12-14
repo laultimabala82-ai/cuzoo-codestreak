@@ -202,7 +202,7 @@ test('Perfil: Tu semana y exportar descarga JSON; 375px sin desbordamiento', T, 
   await page.evaluate(() => suggestVariety && (_msess.skips = 3, suggestVariety()));
   const w = await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
   assert.ok(w.s <= w.c, JSON.stringify(w));
-  const small = await page.evaluate(() => [...document.querySelectorAll('#sessCard button, #varCard button, #btnMetricsExport')].filter((b) => { const r = b.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map((b) => b.id || b.textContent));
+  const small = await page.evaluate(() => [...document.querySelectorAll('#sessCard button, #varCard button, #btnMetricsExport')].filter((b) => { if (b.offsetParent === null) return false; const r = b.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map((b) => b.id || b.textContent));
   assert.deepStrictEqual(small, []);
   const over = await page.evaluate(() => [...document.querySelectorAll('#sessCard, #varCard')].map((c) => c.getBoundingClientRect()).filter((r) => r.left < 0 || r.right > innerWidth).length);
   assert.strictEqual(over, 0);

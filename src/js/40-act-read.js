@@ -156,6 +156,17 @@ registerBeat('trace', (beat, {body, done}) => {
         } else {
           mistakes++; inp.classList.add('bad');
           fb.className = 'fb show bad'; fb.textContent = '✗ El valor de ' + v + ' no es ese. Corrígelo para seguir.';
+          if (mistakes >= 3 && !fb.querySelector('#trReveal')) {   // tras 3 fallos: mostrar los valores de este paso y seguir
+            const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn btn-sm'; rb.id = 'trReveal'; rb.textContent = 'Ver los valores';
+            rb.style.marginLeft = '8px'; fb.appendChild(rb);
+            rb.onclick = () => {
+              row.querySelectorAll('input').forEach(i => {
+                const vv = i.parentElement.dataset.v, want = String(steps[cur][vv]);
+                i.value = want; if (!i.readOnly) { i.classList.remove('bad'); i.classList.add('good'); i.readOnly = true; known[vv] = want; pending--; }
+              });
+              fb.className = 'fb'; fb.textContent = ''; refresh(); next.focus();
+            };
+          }
         }
       };
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });

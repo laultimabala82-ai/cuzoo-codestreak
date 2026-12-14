@@ -15,6 +15,22 @@ registerBeat('bug', (beat, {body, done}) => {
   const msg = body.querySelector('#bugMsg'), fixesEl = body.querySelector('#bugFixes'), help = body.querySelector('#bugHelp');
   const setMsg = (cls, html) => { msg.className = 'fb show' + (cls ? ' '+cls : ''); msg.innerHTML = html; };
 
+  /* Tras 3 fallos: ver la solución y seguir (cuenta como no resuelto, sin castigo). */
+  function offerSolution(){
+    if (finished || misses < 3 || body.querySelector('#bugSol')) return;
+    const row = document.createElement('div'); row.className = 'row act-actions'; row.style.marginTop = '10px';
+    row.innerHTML = '<button type="button" class="btn" id="bugSol">Ver solución</button>';
+    msg.after(row);
+    row.querySelector('#bugSol').onclick = () => {
+      finished = true; row.remove();
+      body.querySelectorAll('.bug-line,.bug-fix').forEach(x => { x.disabled = true; });
+      const bl = body.querySelector('.bug-line[data-i="'+beat.bugLine+'"]'); if (bl) bl.classList.add('bug-sel');
+      fixesEl.innerHTML = '';
+      setMsg('', '<b>Solución</b><pre class="code-sol">'+esc(beat.lines[beat.bugLine])+'\n→ '+esc(beat.fixes[beat.correctFix])+'</pre>');
+      const host = document.createElement('div'); host.id = 'bugWhy'; msg.after(host);
+      cqWhyMount(host, {item:beat, ok:false}, () => done({ok:false, firstTry:false}));
+    };
+  }
   body.querySelector('.bug-code').addEventListener('click', e => {
     const b = e.target.closest('.bug-line'); if (!b || finished || stage !== 'line') return;
     const i = +b.dataset.i;
@@ -22,6 +38,7 @@ registerBeat('bug', (beat, {body, done}) => {
       if (++misses === 1) cqRecordMistake(beat);
       b.classList.add('bug-bad');
       setMsg('bad', '✗ No es esa línea. Sigue buscando.');
+      offerSolution();
       return;
     }
     stage = 'fix';
@@ -41,6 +58,7 @@ registerBeat('bug', (beat, {body, done}) => {
       if (++misses === 1) cqRecordMistake(beat, beat.fixes[k]);
       b.disabled = true; b.classList.add('bug-bad');
       setMsg('bad', '✗ Esa corrección no arregla el error. Prueba otra.');
+      offerSolution();
       return;
     }
     finished = true;

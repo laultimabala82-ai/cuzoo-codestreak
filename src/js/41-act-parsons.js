@@ -133,6 +133,19 @@ registerBeat('parsons', (beat, {body, done}) => {
       : reason === 'missing' ? 'faltan líneas después de esta.'
       : 'esta línea no va en esta posición.';
     setMsg('bad', '<b>✗ Aún no.</b> Revisa la línea '+num+': '+why);
+    if (failures >= 3 && !body.querySelector('#pzSol2')) {   // tras 3 comprobaciones fallidas: ver la solución y seguir, sin castigo
+      const row2 = document.createElement('div'); row2.className = 'row act-actions'; row2.style.marginTop = '10px';
+      row2.innerHTML = '<button type="button" class="btn" id="pzSol2">Ver solución</button>';
+      msg.after(row2);
+      row2.querySelector('#pzSol2').onclick = () => {
+        finished = true; row2.remove();
+        body.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        const txt = beat.lines.map(l => '  '.repeat(l.indent||0) + l.t).join('\n');
+        setMsg('', '<b>Solución</b><pre class="code-sol">'+esc(txt)+'</pre>');
+        const host = document.createElement('div'); host.id = 'pzWhy'; msg.after(host);
+        cqWhyMount(host, {item:beat, ok:false, answer:''}, () => done({ok:false, firstTry:false, hintsUsed:hinted}));
+      };
+    }
   };
 
   render();

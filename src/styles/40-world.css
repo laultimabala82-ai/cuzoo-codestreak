@@ -1,5 +1,5 @@
-.wd-grid{display:grid;gap:3px;margin:10px auto;max-width:min(100%,360px)}
-.wd-cell{aspect-ratio:1;min-height:44px;display:flex;align-items:center;justify-content:center;position:relative;border-radius:8px;background:var(--surface-2,#1a1f2e);border:1px solid var(--line-2,#334);font-size:22px}
+.wd-grid{display:grid;gap:3px;margin:10px auto;max-width:min(100%,360px,calc(34vh*var(--wr,1.4)))}
+.wd-cell{aspect-ratio:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;border-radius:8px;background:var(--surface-2,#1a1f2e);border:1px solid var(--line-2,#334);font-size:22px}
 .wd-cell.wall{background:#3a3f55;border-color:#555b78}
 .wd-cell.wall::after{content:"🧱";font-size:20px}
 .wd-cell.goal{border-color:var(--t-ok)}

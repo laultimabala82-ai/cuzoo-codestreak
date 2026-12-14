@@ -95,7 +95,7 @@ window.simulateWorld = simulateWorld;
 
 /* ---- Beat ---- */
 function worldGridHTML(def){
-  let h = '<div class="wd-grid" id="worldGrid" role="img" aria-label="Mapa del robot" style="grid-template-columns:repeat(' + def.w + ',minmax(0,1fr))">';
+  let h = '<div class="wd-grid" id="worldGrid" role="img" aria-label="Mapa del robot" style="--wr:' + (def.w / def.h).toFixed(2) + ';grid-template-columns:repeat(' + def.w + ',minmax(0,1fr))">';
   for(let y = 0; y < def.h; y++) for(let x = 0; x < def.w; x++){
     const wall = def.walls.some(w => w.x === x && w.y === y), goal = def.goal.x === x && def.goal.y === y;
     h += '<div class="wd-cell' + (wall ? ' wall' : '') + (goal ? ' goal' : '') + '" data-x="' + x + '" data-y="' + y + '"></div>';
@@ -193,7 +193,7 @@ registerBeat('world', (beat, {body, done}) => {
       const s = r.steps[i];
       worldPaint(body, def, s, gemsLeft(r.steps, i + 1));
       if(++i >= r.steps.length){ clearInterval(timer); settle(r, code); }
-    }, 250);
+    }, Math.max(40, Math.min(250, Math.floor(5000 / r.steps.length))));   // la animación dura como mucho ~5 s, también en recorridos largos
   };
   /* gemas restantes tras n pasos: reproducimos de nuevo con las reglas puras (no se confía en nada más) */
   function gemsLeft(steps, n){

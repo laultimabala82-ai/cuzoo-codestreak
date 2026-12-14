@@ -148,6 +148,8 @@ function showSessionCard(idx){
       '<button type="button" class="mt-chip" data-r="life">Cosas de la vida</button></div>'+
     '<span class="tiny dim">Opcional. Solo se guarda en este dispositivo.</span>';
   document.body.appendChild(d); _sessCard = d;
+  /* Compacta al principio (solo la cara): una tarjeta de 250 px tapaba el botón JUGAR en pantallas de 667 px. El motivo aparece tras elegir la cara. */
+  const more = d.querySelectorAll('[aria-label="Motivo"], .tiny'); more.forEach(x=>{ x.style.display = 'none'; });
   let gotFun = false, gotReason = false;
   const apply = (patch)=>{
     const arr = metricsState().sessions[todayStr()]; if(!arr || !arr[idx]) return;
@@ -155,7 +157,7 @@ function showSessionCard(idx){
     if(typeof renderMetricsCard==='function') renderMetricsCard();
     if(gotFun && gotReason) closeSessionCard();
   };
-  d.querySelectorAll('.mt-fun').forEach(b=>b.onclick=()=>{ gotFun=true; d.querySelectorAll('.mt-fun').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); apply({fun:+b.dataset.fun}); });
+  d.querySelectorAll('.mt-fun').forEach(b=>b.onclick=()=>{ gotFun=true; more.forEach(x=>{ x.style.display = ''; }); d.querySelectorAll('.mt-fun').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); apply({fun:+b.dataset.fun}); });
   d.querySelectorAll('.mt-chip').forEach(b=>b.onclick=()=>{ gotReason=true; d.querySelectorAll('.mt-chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); apply({reason:b.dataset.r}); });
   d.querySelector('#mtClose').onclick = closeSessionCard;
 }
