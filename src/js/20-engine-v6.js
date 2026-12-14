@@ -138,12 +138,13 @@ function renderMap(){
           '<div class="map-link '+(p.done?'done':'')+'"></div>'+
           '<button class="map-node '+(p.done?'done':'')+(unlocked?'':' locked')+(isNext?' current':'')+(l.boss?' boss':'')+(mastered?' mastered':'')+'" '+
             'data-level="'+l.id+'" aria-label="'+esc(l.title)+'" '+(unlocked?'':'aria-disabled="true"')+'>'+
-            '<span class="idx">'+(i+1)+'</span><span class="em">'+(l.boss?'👑':l.icon)+'</span>'+
+            '<span class="idx">'+(i+1)+'</span><span class="em">'+(l.boss?ic('crown'):l.icon)+'</span>'+(unlocked?'':ic('lock','lk'))+(p.done?'<span class="ck">'+ic('check')+'</span>':'')+
           '</button>'+
           '<div class="stars'+(mastered?' mastered':'')+'">'+stars+'</div>'+
-          (isNext?'<span class="next-tag" aria-hidden="true">'+(state.levelsDone>0?'Siguiente paso':'Empieza aquí')+'</span>':'');
+          (isNext?'<span class="you-bit" aria-hidden="true">'+mascotSVG('happy',46,true)+'</span><span class="next-tag" aria-hidden="true">'+(state.levelsDone>0?'Siguiente paso':'Empieza aquí')+'</span>':'');
         track.appendChild(step);
       });
+      if(typeof idScene==='function') track.style.backgroundImage = idScene(t, cfg.color);
       sec.appendChild(track);
       if(t==='lab' && open){
         const note = document.createElement('p');
@@ -155,12 +156,13 @@ function renderMap(){
     frag.appendChild(sec);
   });
   box.appendChild(frag);
-  $('#btnContinue').textContent = nxt ? ((state.levelsDone>0?'▶ Siguiente paso: ':'▶ Empieza aquí: ')+nxt.level.title) : '🎉 ¡Aventura completada!';
+  $('#btnContinue').innerHTML = nxt ? ('<span class="jg-big">'+ic('play')+'¡JUGAR!</span><span class="jg-sub">'+(state.levelsDone>0?'Siguiente paso: ':'Empieza aquí: ')+esc(nxt.level.title)+'</span>') : '<span class="jg-big">'+ic('star')+'¡Aventura completada!</span>';
   $('#btnContinue').classList.toggle('pulse-next', !!nxt);
   $('#btnContinue').disabled = !nxt;
   if(typeof renderBonusBanner==='function') renderBonusBanner();
   if(typeof renderFocusBanner==='function') renderFocusBanner();
   if(typeof renderHabitChip==='function') renderHabitChip();
+  if(typeof idAfterMap==='function') idAfterMap();
 }
 $('#mapIslands').addEventListener('click', e=>{
   const ok = e.target.closest('.story-ok');
@@ -181,7 +183,7 @@ $('#mapIslands').addEventListener('click', e=>{
 $('#mapIslands').addEventListener('keydown', e=>{
   if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('island-head')){ e.preventDefault(); e.target.click(); }
 });
-$('#btnContinue').addEventListener('click', ()=>{ const n=nextLevel(); if(n) startLevel(n.level.id); else toast('🏆 ¡Te has completado todas las islas!','big'); });
+$('#btnContinue').addEventListener('click', ()=>{ if(typeof hfOn==='function' && hfOn() && window.hf){ hf.go(); return; } const n=nextLevel(); if(n) startLevel(n.level.id); else toast('🏆 ¡Te has completado todas las islas!','big'); });
 $('#btnArcade').addEventListener('click', ()=>{ go('play'); const a=document.getElementById('arcadeList'); if(a) a.scrollIntoView({block:'start'}); });
 $('#btnQuick').addEventListener('click', ()=>{
   const due = dueCards();
@@ -534,7 +536,7 @@ function finishRunner(){
     '<div class="center">'+
       '<div class="fb-finish">'+mascotSVG(stars===3?'cheer':stars===2?'happy':'oops',104)+'</div>'+
       '<h3 style="font-size:24px;margin:10px 0 4px">'+(l?esc(l.title):esc(runner.title||'Reto completado'))+'</h3>'+
-      (runner.nodeId?('<div style="font-size:26px;letter-spacing:4px;color:var(--amber)">'+'★'.repeat(stars)+'<span style="opacity:.22">'+'★'.repeat(3-stars)+'</span></div>'):'')+
+      (runner.nodeId?('<div class="stars-big" style="font-size:34px;letter-spacing:4px;color:var(--amber)">'+[0,1,2].map(k=>'<i style="--k:'+k+'" class="'+(k<stars?'pop':'off')+'">★</i>').join('')+'</div>'):'')+
       '<p class="tiny dim" style="margin-top:8px">'+good+' de '+total+' retos a la primera</p>'+
       '<p style="font-size:var(--fs-xl);font-weight:900;color:var(--t-amber);margin:14px 0">'+
         (runner.nodeId? ('+'+base+' XP · +'+stars+' 💎') : ('+'+runner.xpEarned+' XP'))+
@@ -1348,7 +1350,7 @@ $('#btnShield').onclick=()=>{
   $('#shCancel').onclick=closeSheet;
   $('#shOk').onclick=()=>{ state.shields--; state.streak=Math.max(1,(state.streak||0)); save(); renderAll(); closeSheet(); toast('🛡️ Escudo gastado: tu racha está a salvo','info'); };
 };
-$('#hudSound').onclick=()=>{ state.settings.sound=!state.settings.sound; $('#hudSound').textContent=state.settings.sound?'🔊':'🔇'; save(); if(state.settings.sound) sfx('ok'); };
+$('#hudSound').onclick=()=>{ state.settings.sound=!state.settings.sound; $('#hudSound').innerHTML=ic(state.settings.sound?'sound':'mute'); save(); if(state.settings.sound) sfx('ok'); };
 $('#btnExport').onclick=()=>{
   const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
@@ -1425,7 +1427,7 @@ function renderAll(){
   $('#selGoal').value = String(state.goalSeconds||3600);
   $('#selGoal').disabled = !!state.settings.intensive;
   $('#swIntensive').setAttribute('aria-checked', String(!!state.settings.intensive));
-  $('#hudSound').textContent = state.settings.sound?'🔊':'🔇';
+  $('#hudSound').innerHTML = ic(state.settings.sound?'sound':'mute');
   if(typeof syncFocusUI==='function') syncFocusUI();
   if(typeof hfSync==='function') hfSync();
   if(typeof renderHabitPanel==='function') renderHabitPanel();
@@ -1445,7 +1447,8 @@ function greet(){
   const lastSeen = prevSeenDays();
   const sub=$('#mapSub');
   if(!state.levelsDone && !state.totalQuizzes){
-    sub.textContent='Pulsa el botón verde «Empieza aquí». Cada misión es corta: lees, pruebas tú y te cuento si está bien.';
+    $('#mapGreeting').textContent='¡Hola! Soy Bit.';
+    sub.textContent='Tócame y escribe tu primer código en 10 segundos.';
   } else if(lastSeen>=2){
     sub.textContent='Han pasado '+lastSeen+' días. No pasa nada: elige el reto más corto y vuelve a entrar sin culpa.';
   } else if(n){
@@ -1469,7 +1472,6 @@ function boot(){
   renderAll();
   if(typeof squadBoot==='function') squadBoot();
   if(typeof habitBoot==='function') habitBoot(awayDays);
-  scrollMapToCurrent();
   checkBadges();
   save();
   setInterval(()=>{ greet(); }, 60000);

@@ -22,7 +22,8 @@ function tourIsFresh(){
   return !state.settings.tourDone && !(state.levelsDone>0) && !(state.totalQuizzes>0) && !(state.xp>0);
 }
 function tourMaybeStart(){
-  if(uxAutoOn() && tourIsFresh()) tourStart(false);
+  /* Perfil nuevo: primero la pantalla de título (toca a Bit); la guía de 5 pasos solo sale si pasan 6 s sin tocar. */
+  if(uxAutoOn() && tourIsFresh()) setTimeout(()=>{ if(tourIsFresh() && !document.getElementById('tourOverlay')) tourStart(false); }, 6000);
 }
 function tourFinish(){
   const d = document.getElementById('tourOverlay');

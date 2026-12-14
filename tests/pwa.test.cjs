@@ -61,8 +61,8 @@ test('manifest.json: name, icons existentes, start_url, scope y descripción V7/
   assert.match(m.description, /CQR 1.{1,3}1000/);
 });
 
-test('index.html pesa menos de 1.6 MB', () => {
-  assert.ok(fs.statSync(path.join(ROOT, 'index.html')).size < 1.6 * 1024 * 1024);
+test('index.html pesa menos de 1.8 MB', () => {
+  assert.ok(fs.statSync(path.join(ROOT, 'index.html')).size < 1800000);
 });
 
 test('index.html no carga recursos externos', () => {

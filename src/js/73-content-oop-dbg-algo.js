@@ -9,7 +9,7 @@ const J = (...l) => l.join('\n');
 const PL = (a) => a.map(([t, indent]) => ({t, indent}));
 
 addTrack('dbg', {name:'Depuración', short:'BUG', icon:'🐞', color:'#ff5d7e', desc:'Encuentra y arregla errores'});
-addTrack('algo', {name:'Lógica y algoritmos', short:'ALG', icon:'🧠', color:'#7c5cff', desc:'Pensar antes de teclear'});
+addTrack('algo', {name:'Lógica y algoritmos', short:'ALG', icon:'🧠', color:'#6fa8ff', desc:'Pensar antes de teclear'});
 
 /* ---------- Preguntas ---------- */
 addQuestions([

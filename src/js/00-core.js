@@ -43,7 +43,7 @@ const TRACKS = {
   py:  {name:'Python',     short:'PY',   icon:'🐍', color:'#2ee6a8', desc:'El más legible de todos'},
   css: {name:'CSS & Web',  short:'CSS',  icon:'🎨', color:'#ff8ec7', desc:'Diseño, layout y responsive'},
   data:{name:'Datos',       short:'SQL',  icon:'🗄️', color:'#38e0ff', desc:'SQL y bases de datos'},
-  api: {name:'APIs',        short:'API',  icon:'🌐', color:'#a855f7', desc:'HTTP, REST y backend'},
+  api: {name:'APIs',        short:'API',  icon:'🌐', color:'#ff8a3d', desc:'HTTP, REST y backend'},
   oop: {name:'POO',         short:'POO',  icon:'🏛️', color:'#ff5d7e', desc:'Clases, patrones y diseño'},
 };
 const TRACK_KEYS = Object.keys(TRACKS);
@@ -53,8 +53,10 @@ const ACTIVITIES = {};
 
 const PHASE_NAMES = ['Calentamiento','Construcción','Jefe final','Cierre'];
 const PHASE_EMOJI = ['🔥','🛠️','⚔️','🏁'];
-const PHASE_COLORS = ['#2ee6a8','#38e0ff','#a855f7','#ffc857'];
+const PHASE_COLORS = ['#2ee6a8','#38e0ff','#ff7ab8','#ffc857'];
 
+/* Icono SVG de la hoja de símbolos (template.html): ic('flame','cls'). */
+function ic(n,c){ return '<svg class="ico'+(c?' '+c:'')+'" aria-hidden="true" focusable="false"><use href="#i-'+n+'"/></svg>'; }
 const $  = (s,r)=> (r||document).querySelector(s);
 const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
 const clamp = (v,a,b)=> Math.max(a,Math.min(b,v));
@@ -358,7 +360,7 @@ function toast(msg,type,ms){
 function confetti(n){
   if(state.settings.motion) return;
   const box = document.createElement('div'); box.className='confetti';
-  const cols=['#2ee6a8','#38e0ff','#a855f7','#ffc857','#ff5d7e','#9ef01a'];
+  const cols=['#2ee6a8','#38e0ff','#ff7ab8','#ffc857','#ff5d7e','#9ef01a'];
   for(let i=0;i<(n||46);i++){
     const p=document.createElement('i');
     p.style.left=Math.random()*100+'%'; p.style.top='-24px';
@@ -585,8 +587,7 @@ function go(view){
   if(el) el.classList.add('on');
   $$('.nav button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.view===view)));
   renderAll();
-  if(view==='map' && typeof scrollMapToCurrent==='function') scrollMapToCurrent();
-  else window.scrollTo({top:0, behavior: state.settings.motion?'auto':'smooth'});
+  window.scrollTo({top:0, behavior: state.settings.motion?'auto':'smooth'});
 }
 document.addEventListener('click', e=>{
   const b = e.target.closest('.nav button');

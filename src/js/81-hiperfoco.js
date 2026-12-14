@@ -4,7 +4,7 @@
    Reutiliza: runSession/startLevel/nextLevel, arcade (ARC_KIT.ready), squadState, openSheet, mascotSay.
    ============================================================ */
 const HF_INTERESTS = [
-  {id:'juegos',   icon:'🎮', name:'Videojuegos',    color:'#b985ff', next:'Siguiente nivel',   lines:['¡Combo! Subes de nivel.','Misión superada, jugador.','Otro nivel desbloqueado.']},
+  {id:'juegos',   icon:'🎮', name:'Videojuegos',    color:'#ff7ab8', next:'Siguiente nivel',   lines:['¡Combo! Subes de nivel.','Misión superada, jugador.','Otro nivel desbloqueado.']},
   {id:'espacio',  icon:'🚀', name:'Espacio',        color:'#38e0ff', next:'Siguiente órbita',  lines:['Órbita alcanzada.','Despegue perfecto.','Otra estrella en tu mapa.']},
   {id:'musica',   icon:'🎵', name:'Música',         color:'#ff6f8f', next:'Siguiente pista',   lines:['¡Qué ritmo!','Esa nota sonó perfecta.','Sigue la melodía.']},
   {id:'deportes', icon:'⚽', name:'Deportes',       color:'#a6f23a', next:'Siguiente jugada',  lines:['¡Gol!','Buena jugada.','Calentando para la siguiente.']},
