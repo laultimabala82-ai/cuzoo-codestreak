@@ -1,4 +1,5 @@
 // Controlador: une datos, simulación, render e interfaz. La oficina es la interfaz principal.
+import { initManage } from "./manage.js";
 import { layout, validateDef } from "./building.js";
 import { createStore } from "./store.js";
 import { deriveAll, simulate, makeClock, hourOf, dayOf, WORKING } from "./sim.js";
@@ -194,7 +195,7 @@ async function boot() {
   canvas.onwheel = (e) => { e.preventDefault(); const [sx, sy] = pt(e); R.zoomAt(sx, sy, e.deltaY < 0 ? 1.18 : 1 / 1.18); };
   canvas.ondblclick = (e) => { const [sx, sy] = pt(e), w = R.toWorld(sx, sy), room = R.roomAt(w.x, w.y); if (room && room.type !== "elevator") go({ type: "room", id: room.id }); };
   $("back").onclick = back;
-  window.onkeydown = (e) => { if (e.key === "Escape" || e.key === "Backspace") { if (card && e.key === "Escape") closeCard(); else back(); } else if (e.key === "/") { e.preventDefault(); q.focus(); } else if (e.key === "i") $("ovbtn").click(); else if (e.key === "s") toggleSim(); else if (e.key === "g") { const g = $("gallery"); if (g.hidden) openGallery(g, looks[Object.keys(looks)[0]]); else closeGallery(g); } };
+  window.onkeydown = (e) => { if (e.target.closest?.("input,textarea,select,dialog,#manage")) return; if (e.key === "Escape" || e.key === "Backspace") { if (card && e.key === "Escape") closeCard(); else back(); } else if (e.key === "/") { e.preventDefault(); q.focus(); } else if (e.key === "i") $("ovbtn").click(); else if (e.key === "s") toggleSim(); else if (e.key === "g") { const g = $("gallery"); if (g.hidden) openGallery(g, looks[Object.keys(looks)[0]]); else closeGallery(g); } };
   window.onresize = () => { R.resize(); apply(nav[nav.length - 1]); };
 
   // ---------- leyenda ----------
@@ -208,6 +209,7 @@ async function boot() {
   if (urlSim === "1" || (prefs.sim && urlSim !== "0")) toggleSim(true);
   renderOverview();
   // API de inspección (lectura) para pruebas y depuración
+  initManage({ navigate: (id) => navTo({ room: B.desk(id)?.room, emp: id }) });
   window.__office = { nav: () => structuredClone(nav), go: jump, back, search: (s) => search(index, s), openCard, closeCard, cardOpen: () => card, states: () => states, stats: R.stats, building: () => B, reg: () => reg, looks: () => looks, store, clock, toggleSim, renderer: () => R, mkRenderer, rooms: () => B.rooms.map((r) => r.id), floors: () => B.floors.map((f) => f.id), screenOf: (id) => R.screenOf(id), refresh };
   window.__officeReady = true;
 }

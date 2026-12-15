@@ -7,7 +7,7 @@
 <style>
 html,body{margin:0;height:100%;background:#0e0b14;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 body{display:flex;align-items:center;justify-content:center}
-canvas{width:100vw;height:calc(100vw*360/800);max-height:100vh;max-width:calc(100vh*800/360);background:#14121C}
+canvas{width:100vw;height:calc(100vw*360/800);max-height:100vh;max-height:100dvh;max-width:calc(100vh*800/360);max-width:calc(100dvh*800/360);background:#14121C;image-rendering:pixelated}
 </style>
 </head>
 <body>
@@ -17,7 +17,7 @@ canvas{width:100vw;height:calc(100vw*360/800);max-height:100vh;max-width:calc(10
 "use strict";
 // Tuning (01-mecanicas.md). Unidades: px, s; vy positivo = hacia arriba.
 var T={g:2400,fall:-1200,jumpV:900,cutV:540,coyote:0.08,buffer:0.10,px:120,hit:30,
-  v0:400,vRamp:12,vMax:900,wMin:24,wMax:50,hMin:30,hMax:80,obsShrink:4,
+  v0:400,vRamp:12,vMax:900,wMin:24,wMax:50,hMin:30,hMax:80,obsShrink:4,obsInsetX:0.25,
   gapTMin:0.9,gapTMax:1.5,sparkProb:0.7,sparkHeights:[30,90,140],sparkR:10,sparkPick:22,
   sparkPts:10,streakStep:3,multMax:5,distPx:20,dtMax:1/30};
 // Paleta y sprites (02-arte.md)
@@ -43,7 +43,7 @@ Object.keys(SPR).forEach(function(k){
 var W=800,H=360,GY=300,PS=3; // PS = escala del sprite de CLAWD (48 px)
 var cv=document.getElementById("c"),g=cv.getContext("2d");
 g.imageSmoothingEnabled=false;
-var best=0;
+var best=0,newRec=false;
 try{best=+localStorage.getItem("clawddash_best")||0;}catch(e){best=0;}
 var state="start",s=null,last=0,overAt=0;
 
@@ -93,7 +93,7 @@ document.addEventListener("visibilitychange",function(){if(document.hidden&&stat
 
 function die(){
   state="over";overAt=performance.now();
-  var sc=score();if(sc>best){best=sc;saveBest();}
+  var sc=score();newRec=sc>best;if(newRec){best=sc;saveBest();}
 }
 
 function update(dt){
@@ -123,7 +123,8 @@ function update(dt){
   }
   var sh=T.obsShrink;
   for(i=s.obs.length-1;i>=0;i--){o=s.obs[i];o.x-=v*dt;
-    if(hb.x<o.x+o.w-sh&&hb.x+hb.w>o.x+sh&&hb.y<o.y+o.h-sh&&hb.y+hb.h>o.y+sh){die();return;}
+    var ix=o.w*T.obsInsetX; // hitbox mas estrecha que el sprite del pincho
+    if(hb.x<o.x+o.w-ix&&hb.x+hb.w>o.x+ix&&hb.y<o.y+o.h-sh&&hb.y+hb.h>o.y+sh){die();return;}
     if(o.x+o.w<0)s.obs.splice(i,1);}
   for(i=s.sparks.length-1;i>=0;i--){o=s.sparks[i];o.x-=v*dt;
     var dx=o.x-cx,dy=o.y-cy;
@@ -157,7 +158,7 @@ function draw(){
     txt("Pulsa para empezar",W/2,245,20,PAL.Y);}
   else if(state==="pause"){shade();txt("PAUSA",W/2,170,40,PAL.hud);txt("P o toque para seguir",W/2,205,16,PAL.H);}
   else if(state==="over"){shade();txt("GAME OVER",W/2,130,44,PAL.O);
-    txt("Puntos "+score()+(score()>=best&&score()>0?"  NUEVO RECORD":"")+"   Record "+best,W/2,175,18,PAL.hud);
+    txt("Puntos "+score()+(newRec?"  NUEVO RECORD":"")+"   Record "+best,W/2,175,18,PAL.hud);
     txt("Enter o toque para reiniciar",W/2,225,18,PAL.Y);}
 }
 

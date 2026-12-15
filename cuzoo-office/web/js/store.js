@@ -20,10 +20,10 @@ export function createStore({ fetchJson, storage = memoryStorage(), now = Date.n
   }
   async function syncEvents() {
     let d = await fetchJson(`/api/events?after=${st.model.n}`);
-    if (d.total < st.model.n) { st.model = model(); d = await fetchJson("/api/events?after=0"); } // el registro rotó
+    if (d.total < st.model.n || (st.model.gen && d.gen && d.gen !== st.model.gen)) { st.model = model(); d = await fetchJson("/api/events?after=0"); } // el registro rotó
     const ids = new Set();
     for (const ev of d.events) { for (const id of applyEvent(st.model, ev, now())) ids.add(id); st.feed.push(ev); }
-    st.model.n = Math.max(st.model.n, d.total);
+    st.model.n = Math.max(st.model.n, d.total); st.model.gen = d.gen ?? st.model.gen;
     if (st.feed.length > 500) st.feed.splice(0, st.feed.length - 500);
     if (ids.size) onChange({ kind: "events", ids: [...ids] });
   }

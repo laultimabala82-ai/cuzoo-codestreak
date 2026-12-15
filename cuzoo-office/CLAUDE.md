@@ -4,20 +4,23 @@ Pixel-art office simulator that visualizes the CUZOO organization for its CEO (M
 
 ## Commands
 - Sin instalación ni build: módulos ES nativos + servidor stdlib de Python. Solo `python3` y `node` ≥ 20.
-- Run: `python3 server.py [--port 8780]` → http://127.0.0.1:8780/  (`?sim=1` abre en simulación)
+- Run: `python3 server.py [--port 8780] [--no-runner]` (arranca también la cola autónoma; `--no-runner` la desactiva)
+- Abrir: → http://127.0.0.1:8780/  (`?sim=1` abre en simulación)
 - Unit (lógica pura): `node --test test/*.test.mjs`   · un archivo: `node --test test/logic.test.mjs`
-- Servidor/registro: `python3 -m unittest test.test_server`
+- Servidor/registro/API de gestión: `python3 -m unittest test.test_server`
+- Núcleo y cola (sin modelo, proceso falso): `python3 -m unittest discover -s ../cuzoo/tools -p "test_core.py"`
 - E2E navegador (M1–M6, levanta su propio servidor): `node test/e2e.mjs`  (requiere Playwright global)
 - Typecheck/lint: no configurados (JS sin transpilar; aviso en PROGRESS.md).
 - Registrar hechos reales: `python3 ../cuzoo/tools/emit_event.py meeting|status …`
 
 ## Estructura
-- `server.py` adaptador de archivos (registro de CUZOO → /api/registry, eventos → /api/events). Sustituible por una API.
+- `server.py` API local: `/api/registry` y `/api/events` (oficina), `/api/state`, `/api/report` y POST `/api/*` (gestión). Todo el estado vivo está en `../cuzoo/tools/core.py` (SQLite, validación, auditoría); la cola es `../cuzoo/tools/runner.py`.
 - `web/data/building.json` edificio dirigido por datos (plantas, salas, mobiliario). Añadir una sala = editar este archivo.
-- `web/js/`: `building` (layout) · `sim` (estados/reloj/simulación) · `store` (datos, caché, backoff) · `search` · `appearance` · `sprites` + `render` (canvas) · `main` (interfaz).
+- `web/js/`: `building` (layout) · `sim` (estados/reloj/simulación) · `store` (datos, caché, backoff) · `search` · `appearance` · `sprites` + `render` (canvas) · `main` (interfaz) · `manage` (paneles de gestión generados desde el esquema del núcleo).
 
 ## Data rules (no exceptions)
-- The app only visualizes. Employees, projects, tasks and meetings come from the CUZOO registry; they are never generated.
+- The office view only visualizes. Employees come from the roster; projects, tasks, meetings and the rest come from the core and exist only if the CEO (or an approved plan) registered them. Nothing is generated to fill space.
+- Every write goes through the core (validation + audit). Only the CEO approves, turns the autopilot on or changes settings; agents never mark their own work done.
 - Every displayed datum states its provenance: verified, registered, simulated, historical, estimated or unknown.
 - With insufficient information the state is "unknown". Lack of activity does not mean inactive or asleep.
 - Timestamps of real events are never fabricated. The simulated clock is visually distinct from the real one.

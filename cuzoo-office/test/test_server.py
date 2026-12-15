@@ -48,6 +48,50 @@ class T(unittest.TestCase):
         d = json.loads(self.get("/api/events?after=0")[1])
         self.assertEqual((len(d["events"]), d["total"]), (1, 2))
         self.assertEqual(json.loads(self.get("/api/events?after=2")[1])["events"], [])
+        with open(Path(os.environ["CUZOO_HOME"]) / "events.jsonl", "a") as f:
+            f.write('{"t":2,"ev":"done","id":"HP-022"}\n{"t":3,"ev":"a medio escri')
+        d2 = json.loads(self.get("/api/events?after=2")[1])
+        self.assertEqual(([e["ev"] for e in d2["events"]], d2["total"], d2["gen"]), (["done"], 3, d["gen"]), "solo lo nuevo; la línea incompleta espera")
+
+    def post(self, path, body, headers=None):
+        h = {"Content-Type": "application/json", "X-CUZOO": "1"} if headers is None else headers
+        req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(), headers=h, method="POST")
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read() or b"{}") if e.code == 400 else {}
+
+    def test_management_api_validates_audits_and_feeds_the_office(self):
+        s, p = self.post("/api/create", {"kind": "project", "data": {"name": "Tienda", "division": "HEPHA", "status": "In development", "manager": "HP-001"}})
+        self.assertEqual(s, 200)
+        s, t = self.post("/api/create", {"kind": "task", "data": {"title": "API", "project": p["id"], "owner": "HP-014", "status": "ready", "needs_approval": True}})
+        self.assertEqual((s, t["status"]), (200, "ready"))
+        self.assertEqual(self.post("/api/create", {"kind": "task", "data": {"title": "x", "project": "PRJ-999"}})[0], 400)
+        self.assertEqual(self.post("/api/update", {"id": t["id"], "patch": {"result": "inventado"}})[0], 400, "el resultado solo lo escribe la cola")
+        self.assertEqual(self.post("/api/create", {"kind": "run", "data": {}})[0], 400)
+        self.assertEqual(self.post("/api/run", {"id": t["id"]})[0], 400, "sin aprobación no se ejecuta")
+        st = json.loads(self.get("/api/state")[1])
+        apr = [a for a in st["items"]["approval"] if a["ref"] == t["id"]]
+        self.assertEqual(len(apr), 1)
+        self.assertEqual(st["runnable"], [])
+        self.assertFalse(st["settings"]["autopilot"], "el piloto nace apagado")
+        self.assertEqual(self.post("/api/decide", {"id": apr[0]["id"], "approve": True})[0], 200)
+        st = json.loads(self.get("/api/state")[1])
+        self.assertEqual(st["runnable"], [t["id"]])
+        self.assertTrue(any(d["title"].startswith("Aprobado") for d in st["items"]["decision"]))
+        reg = json.loads(self.get("/api/registry")[1])
+        self.assertIn(t["id"], next(e for e in reg["employees"] if e["id"] == "HP-014")["assignedTasks"])
+        self.assertTrue(any(a["id"] == t["id"] for a in json.loads(self.get("/api/report?days=1")[1])["audit"]))
+        self.assertEqual(self.post("/api/settings", {"patch": {"max_parallel": 50}})[0], 400)
+        self.post("/api/update", {"id": t["id"], "patch": {"status": "cancelled"}})
+
+    def test_writes_need_local_origin_and_custom_header(self):
+        body = {"kind": "client", "data": {"name": "X"}}
+        self.assertEqual(self.post("/api/create", body, {"Content-Type": "application/json"})[0], 403, "sin cabecera propia (CSRF)")
+        self.assertEqual(self.post("/api/create", body, {"X-CUZOO": "1", "Origin": "https://evil.example"})[0], 403)
+        self.assertEqual(self.post("/api/create", body, {"X-CUZOO": "1", "Host": "evil.example"})[0], 403)
+        self.assertEqual(json.loads(self.get("/api/state")[1])["items"]["client"], [])
 
     def test_security(self):
         self.assertEqual(self.get("/", host="evil.example")[0], 403)

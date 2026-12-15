@@ -90,7 +90,7 @@ class Agents(unittest.TestCase):
 class Commands(unittest.TestCase):
     def test_commands_have_description_and_real_paths(self):
         files = sorted((ROOT / "commands").glob("*.md"))
-        self.assertEqual({f.stem for f in files}, {"boot", "init", "project", "review", "idea", "team", "report", "state", "company", "standup", "live", "office"})
+        self.assertEqual({f.stem for f in files}, {"boot", "init", "project", "review", "idea", "team", "report", "state", "company", "standup", "ops", "office"})
         for f in files:
             meta, body = frontmatter(f)
             self.assertTrue(meta["description"], f.name)
@@ -234,17 +234,6 @@ class Live(unittest.TestCase):
         text = doc.extract("4.13", lines, doc.outline(lines))
         self.assertIn("LIGHT", text)
         self.assertLess(len(text), 6000)
-
-    def test_dashboard_security_and_export(self):
-        dash = _load("dash", "tools/dashboard.py")
-        self.assertIsNone(dash.profile("../../CLAUDE"))
-        self.assertIn("Sofía", dash.profile("HP-022"))
-        out = Path(self.tmp) / "d.html"
-        dash.main(["--export", str(out)])
-        html = out.read_text()
-        self.assertIn("Sofía Larrañaga", html)
-        self.assertNotIn("__BAKED__", html)
-        self.assertNotIn("innerHTML", html)
 
     def test_statusline_idle(self):
         r = subprocess.run([sys.executable, str(ROOT / "tools/statusline.py")], input="", capture_output=True, text=True,

@@ -55,6 +55,11 @@ Rutas relativas a la raíz del plugin para definiciones y al workspace para esta
 | Validación | `python3 tools/validate.py` |
 | Pendientes del CEO | `PENDIENTES.md` |
 
+## Sistema de gestión (v2)
+- **Fuente única del estado vivo:** `python3 tools/core.py` (SQLite en `~/.cuzoo/cuzoo.db`): proyectos, tareas con dependencias, aprobaciones, decisiones, clientes, finanzas, objetivos, riesgos, reuniones, ejecuciones y auditoría. `core.py` sin argumentos muestra el uso. Los `.md` de registro quedan como referencia histórica.
+- **Cola autónoma** (`tools/runner.py`, la arranca CUZOO OFFICE): con el piloto encendido por el CEO ejecuta las tareas `ready` lanzando al responsable como agente real; respeta dependencias, aprobaciones, paralelismo y límite de gasto diario; un revisor distinto valida antes de `done`.
+- Solo el CEO aprueba (`decide`), enciende el piloto o cambia ajustes. Un agente no marca su propia tarea como `done`.
+
 ## Comandos y agentes
 - Comandos (`commands/`): `/cuzoo:init` (crear el workspace), `/cuzoo:boot` (arranque 12.4), `/cuzoo:team` (elegir y lanzar empleados para una tarea), `/cuzoo:project` (registrar y clasificar), `/cuzoo:review` (revisión de consultores), `/cuzoo:idea` (rescate de ideas), `/cuzoo:report` (reportes), `/cuzoo:state` (State File).
 - Agentes (`agents/`): **uno por empleado (128)**, nombrados `cuzoo:<id>-<nombre>`, p. ej. `cuzoo:hp-014-elena-vasilescu`. Cada uno lleva su perfil completo como identidad. Los 6 consultores son de solo lectura para conservar su independencia; el resto hereda las herramientas de la sesión.

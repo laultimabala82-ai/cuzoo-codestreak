@@ -19,15 +19,23 @@ Regla: nada se marca como hecho sin ejecutar su comprobación. Última ejecució
 - Oficina: papel pintado a rayas, zócalo, suelos por tema (parquet, moqueta, damero), alfombras, lámparas, carteles, banderines, globos, acuario, lámpara de lava, reloj con la hora del reloj activo, neón pulsante, cielo con amanecer/ocaso, sol con rayos, pájaros, globo aerostático, árboles, coches.
 - Pruebas añadidas: catálogo válido, reglas de elección de animación, galería dibujada en navegador.
 
+## v2.0 — Sistema de gestión (comprobado: `test_core.py` 9, `test_server` 6, `e2e` sección G)
+- Núcleo único (`cuzoo/tools/core.py`, SQLite): proyectos, tareas con dependencias, aprobaciones, decisiones, clientes, finanzas, objetivos, riesgos, reuniones, ejecuciones, auditoría, alertas y reportes derivados. Validación de campos, enums y referencias.
+- Cola autónoma (`cuzoo/tools/runner.py`): piloto del CEO, dependencias, aprobación previa, paralelismo, un empleado = una tarea a la vez, revisor independiente de solo lectura, reintentos con la corrección, bloqueo tras N intentos, tiempo máximo, límite de gasto diario, recuperación tras reinicio, planificación por el responsable con aprobación en bloque.
+- Paneles en la Office (botón «Gestión», tecla m): Bandeja, Tablero (arrastrar), Proyectos, Clientes, Finanzas, Objetivos, Riesgos, Reuniones, Decisiones, Reportes, Ajustes. Formularios generados desde el esquema.
+- La ficha del empleado muestra sus tareas abiertas reales; cada ejecución real emite eventos verificados; las reuniones registradas se publican a su hora.
+- API de escritura solo local, con cabecera propia y origen local (anti-CSRF). Eventos leídos de forma incremental; la rotación del registro ya no desfasa el cursor.
+- Retirado `cuzoo/tools/dashboard.py` (duplicado).
+
 ## Parcial
 - Estados `waiting/resting/inactive/unavailable/disconnected` solo llegan por eventos `status` declarados (o por simulación etiquetada): ningún hook de Claude Code los produce hoy.
 - Colaboración real = misma sesión con ≥2 empleados activos; no hay más fuentes.
-- Rendimiento y proyectos asignados por empleado: "sin datos" (no existen en el registro).
+- Proyectos asignados por empleado en la ficha: "sin datos" (el rendimiento sí está en Reportes).
 - Rotación de apariencia/personalización: ciclo de 4 atributos; sin editor completo.
 
 ## Pendiente
 - Historial/repetición de actividad (línea de tiempo), alertas más ricas, adaptador API, tests visuales de regresión, JSDoc/typecheck, accesibilidad por teclado dentro del lienzo.
-- Hoy el registro de tareas no asigna empleados (los responsables son "CEO"/"Orquestador"): las fichas lo muestran como "ninguna asignada".
+- Gestión: sin importación de las decisiones DEC-001…008 del Markdown (siguen allí como historial); sin exportación a CSV; sin multiusuario ni contraseña (solo 127.0.0.1); pantalla pequeña sin probar; los agentes de la cola no pueden crear tareas por sí mismos (solo vía plan aprobado).
 
 ## Bloqueado
 - Nada.

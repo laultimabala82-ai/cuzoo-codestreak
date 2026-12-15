@@ -2,13 +2,22 @@
 // Uso: node test/e2e.mjs [url]   (el servidor debe estar en marcha: python3 server.py)
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
-import { mkdtempSync, appendFileSync } from "node:fs";
+import { mkdtempSync, appendFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 // servidor propio con registro de eventos aislado: la prueba no depende de ~/.cuzoo
 const HOME = mkdtempSync(join(tmpdir(), "cuzoo-e2e-")), PORT = 8791, URL_ = `http://127.0.0.1:${PORT}/`;
-const srv = spawn("python3", [new URL("../server.py", import.meta.url).pathname, "--port", String(PORT)], { env: { ...process.env, CUZOO_HOME: HOME }, stdio: "ignore" });
+// `claude` falso en el PATH del servidor: la cola recorre su camino real (proceso, flujo JSON, eventos) sin llamar a ningún modelo
+const BIN = mkdtempSync(join(tmpdir(), "cuzoo-bin-"));
+writeFileSync(join(BIN, "claude"), `#!/usr/bin/env python3
+import json, sys, time
+p = sys.argv[2]
+print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Write", "input": {"file_path": "/w/entrega.html"}}]}}), flush=True)
+time.sleep(1.5)
+print(json.dumps({"type": "result", "result": "ok\\nVEREDICTO: APROBADO" if "REVISOR" in p else "QUE HICE: entrega.html (proceso de prueba, sin modelo)", "total_cost_usd": 0.02, "num_turns": 1, "is_error": False}), flush=True)
+`, { mode: 0o755 });
+const srv = spawn("python3", [new URL("../server.py", import.meta.url).pathname, "--port", String(PORT)], { env: { ...process.env, CUZOO_HOME: HOME, PATH: `${BIN}:${process.env.PATH}` }, stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 1200));
 const emit = (o) => appendFileSync(join(HOME, "events.jsonl"), JSON.stringify(o) + "\n");
 let fails = 0;
@@ -107,6 +116,58 @@ await page.waitForTimeout(4500);
 const off = await page.evaluate(() => ({ s: document.getElementById("sync").textContent, n: window.__office.reg().employees.length }));
 ok(/sin conexión/.test(off.s) && off.n === 128, `M4 fuente caída: "${off.s}" y 128 empleados conservados`);
 await page.unroute("**/api/**");
+
+// G — gestión: proyecto y tarea desde la interfaz, cola autónoma con revisión, aprobación del CEO
+const fill = async (vals) => { for (const [k, v] of Object.entries(vals)) { const l = page.locator(`#mgdlg #f_${k}`); if (await l.evaluate((e) => e.tagName === "SELECT")) await l.selectOption(v); else if (v === true) await l.check(); else await l.fill(v); } };
+const mg = () => page.evaluate(async () => { await window.__manage.load(); return window.__manage.state(); });
+await page.evaluate(() => window.__office.toggleSim(false));
+await page.keyboard.press("m");
+await page.waitForSelector("#mgtabs button");
+ok(await page.locator("#manage").isVisible() && (await page.locator("#mgtabs button").count()) === 11, "G la tecla m abre Gestión con sus 11 pestañas");
+await page.click('#mgtabs [data-tab="project"]'); await page.click("text=+ Nuevo");
+await fill({ name: "Juego sss de prueba", status: "In development", division: "ENTERTAINMENT", manager: "EN-001" });
+ok(!(await page.evaluate(() => document.body.classList.contains("sim"))), "G escribir «s» en un formulario no activa la simulación");
+await page.click("#mgdlg button[type=submit]");
+await page.waitForFunction(() => window.__manage.state()?.items.project.some((p) => p.name === "Juego sss de prueba"));
+const prj = (await mg()).items.project.at(-1).id;
+ok(await page.locator(`#mgbody td:text-is("${prj}")`).count() === 1, `G proyecto ${prj} creado desde el formulario y listado`);
+await page.click('#mgtabs [data-tab="board"]'); await page.click("text=+ Tarea");
+await fill({ title: "Construir entrega", project: prj, owner: "EN-005", reviewer: "EN-002", status: "ready" });
+await page.click("#mgdlg button[type=submit]");
+await page.waitForSelector(".board section:nth-child(3) .tk");
+const tsk = (await mg()).items.task.at(-1).id;
+await page.click('#mgtabs [data-tab="board"]'); await page.click("text=+ Tarea");
+await fill({ title: "", project: prj });
+await page.click("#mgdlg button[type=submit]");
+await page.waitForSelector("#mgdlg #ferr:not([hidden])");
+ok(/falta/i.test(await page.locator("#mgdlg #ferr").textContent()), "G el formulario muestra el error de validación del núcleo");
+await page.click("#mgdlg >> text=Cancelar");
+ok((await mg()).items.run.length === 0 && (await mg()).items.task.find((t) => t.id === tsk).status === "ready", "G con el piloto apagado nada se ejecuta solo");
+await page.click('#mgtabs [data-tab="inbox"]'); await page.click("#pilotbtn");
+await page.waitForFunction(() => window.__office.states()["EN-005"]?.state !== "unknown", null, { timeout: 15000 });
+const live = await page.evaluate(() => window.__office.states()["EN-005"]);
+ok(["working", "collaborating"].includes(live.state) && live.provenance === "verified", `G la Office muestra a EN-005 ${live.state}/${live.provenance} mientras la cola lo ejecuta`);
+await page.waitForFunction((id) => window.__manage.state().items.task.find((t) => t.id === id).status === "done", tsk, { timeout: 30000, polling: 300 });
+let st = await mg();
+ok(st.items.run.map((r) => r.phase).join() === "work,review" && st.items.run.every((r) => r.ok), "G la tarea pasó por trabajo y revisión independiente antes de terminar");
+ok(Math.abs(st.spentToday - 0.04) < 1e-6, `G el gasto del día suma las dos ejecuciones (${st.spentToday})`);
+await page.click("#pilotbtn");
+await page.click('#mgtabs [data-tab="board"]'); await page.click("text=+ Tarea");
+await fill({ title: "Publicar", project: prj, owner: "EN-005", status: "ready", needs_approval: true });
+await page.click("#mgdlg button[type=submit]");
+await page.click('#mgtabs [data-tab="inbox"]');
+await page.waitForSelector(".apr"); await page.fill(".apr input", "adelante"); await page.click(".apr >> text=Aprobar");
+await page.waitForFunction(() => window.__manage.state().items.approval.every((a) => a.status !== "pending"));
+st = await mg();
+ok(st.items.task.at(-1).approved === true && st.items.decision.some((d) => d.decision === "adelante"), "G aprobar en la bandeja desbloquea la tarea y deja la decisión en el registro");
+await page.click('#mgtabs [data-tab="report"]');
+await page.waitForSelector("#mgbody table");
+ok(/Andrea Maldonado/.test(await page.locator("#mgbody").textContent()), "G el reporte deriva el rendimiento de EN-005 de sus ejecuciones reales");
+await page.screenshot({ path: "/tmp/office-report.png" });
+await page.click('#mgtabs [data-tab="board"]'); await page.waitForTimeout(300); await page.screenshot({ path: "/tmp/office-board.png" });
+await page.click('#mgtabs [data-tab="inbox"]'); await page.waitForTimeout(300); await page.screenshot({ path: "/tmp/office-inbox.png" });
+await page.keyboard.press("Escape");
+ok(await page.locator("#manage").isHidden(), "G Esc cierra Gestión");
 
 // M6 — rendimiento con los 128 CLAWD (simulación, hora laboral, cámara en movimiento)
 await page.evaluate(() => { const o = window.__office; o.toggleSim(true); o.clock.setHour(11); o.go({ type: "building" }); });

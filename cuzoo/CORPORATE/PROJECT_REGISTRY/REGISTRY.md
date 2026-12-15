@@ -1,5 +1,7 @@
 # CUZOO — Registro de proyectos (Parte 9.3)
 
+> **Desde v2 la fuente viva es el núcleo** (`python3 tools/core.py list project`, o la pestaña Proyectos de CUZOO OFFICE). Esta tabla se importó una vez y queda como referencia histórica.
+
 Un solo registro central. Cada proyecto tiene **una** división primaria; las demás son de apoyo.
 Registrar un proyecto no es moverlo, reescribirlo ni activarlo. No se registra nada sin información real.
 

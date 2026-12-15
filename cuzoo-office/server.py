@@ -2,14 +2,17 @@
 """Servidor local de CUZOO OFFICE: sirve web/ y expone el registro real de CUZOO como solo lectura.
 
 Adaptador de archivos: roster + perfiles (plugin), proyectos/tareas (workspace si existe, si no plugin).
+Proyectos, tareas y el resto del estado vivo salen del núcleo (cuzoo/tools/core.py, SQLite) y se gestionan
+por /api/state y los POST de /api/*. También arranca la cola autónoma (runner), que solo ejecuta con el piloto encendido.
 No genera empleados, proyectos ni tareas: si un dato no existe, no se envía. Solo 127.0.0.1.
-Uso: server.py [--port 8780] [--registry DIR_PLUGIN] [--workspace DIR]
+Uso: server.py [--port 8780] [--no-runner]
 """
 import json
 import mimetypes
 import os
 import re
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -17,35 +20,15 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 WEB = HERE / "web"
 PLUGIN = Path(os.environ.get("CUZOO_PLUGIN") or HERE.parent / "cuzoo")
-WORKSPACE = Path(os.environ["CUZOO_WORKSPACE"]) if os.environ.get("CUZOO_WORKSPACE") else None
 EVENTS = Path(os.environ.get("CUZOO_HOME") or Path.home() / ".cuzoo") / "events.jsonl"
+sys.path.insert(0, str(PLUGIN / "tools"))
+import core  # noqa: E402
+import runner  # noqa: E402
+
+RUNNER = runner.Runner()
 EXPECTED = {"HEPHA": 53, "CREW": 47, "ENTERTAINMENT": 28}
 ID = re.compile(r"^[A-Z]{2}-\d{3}$")
 CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
-
-
-def corp(rel):
-    """Archivo corporativo: el workspace manda sobre el plugin (estado vivo vs. definiciones)."""
-    for base in (WORKSPACE, WORKSPACE / "CORPORATE" if WORKSPACE else None, PLUGIN / "CORPORATE"):
-        if base and (base / rel).exists():
-            return base / rel
-    return None
-
-
-def table(path, headers):
-    """Filas de la primera tabla markdown cuya cabecera empieza por `headers`."""
-    if not path:
-        return []
-    rows, on = [], False
-    for line in path.read_text(encoding="utf-8").splitlines():
-        cells = [c.strip().strip("`") for c in line.strip().strip("|").split("|")] if line.startswith("|") else None
-        if cells and cells[0] == headers[0]:
-            on = True
-        elif on and cells and not set("".join(cells)) <= set("-: "):
-            rows.append(dict(zip(headers, cells)))
-        elif on and not cells:
-            break
-    return rows
 
 
 def sections(text):
@@ -66,40 +49,81 @@ def employee(e):
 def registry():
     emps = [employee(e) for e in json.loads((PLUGIN / "data" / "roster.json").read_text(encoding="utf-8"))]
     counts = {d: sum(e["division"] == d for e in emps) for d in EXPECTED}
-    projects = [{"id": r["ID"], "name": r["Nombre"], "division": r["División primaria"], "status": r["Estado"], "notes": r["Notas"]}
-                for r in table(corp("PROJECT_REGISTRY/REGISTRY.md"), ["ID", "Nombre", "División primaria", "Apoyo", "Estado", "Ubicación", "Notas"]) if r["ID"].startswith("PRJ")]
-    tasks = [{"id": r["ID"], "title": r["Título"], "project": r["Proyecto"], "division": r["División"], "owner": r["Responsable"],
-              "priority": r["Prioridad"], "status": r["Estado"]}
-             for r in table(corp("OPERATIONS/OPERATIONS.md"), ["ID", "Título", "Proyecto", "División", "Responsable", "Prioridad", "Estado", "Entregable (evidencia)"]) if r["ID"].startswith("TSK")]
+    pj = {p["id"]: p for p in core.items("project")}
+    projects = [{"id": p["id"], "name": p["name"], "division": p["division"], "status": p["status"], "notes": p.get("notes") or ""} for p in pj.values()]
+    tasks = [{"id": t["id"], "title": t["title"], "project": t["project"], "division": pj.get(t["project"], {}).get("division", ""),
+              "owner": t.get("owner") or "", "priority": t.get("priority"), "status": t["status"]} for t in core.items("task")]
     for t in tasks:  # una tarea cuyo responsable es un ID de empleado se asigna; "CEO"/"Orquestador" no son empleados
         for e in emps:
-            if t["owner"].startswith(e["id"]):
+            if t["owner"] == e["id"] and t["status"] not in ("done", "cancelled"):
                 e["assignedTasks"] = e.get("assignedTasks", []) + [t["id"]]
-    return {"meta": {"source": "files", "syncedAt": int(time.time() * 1000), "plugin": str(PLUGIN),
-                     "workspace": str(WORKSPACE) if WORKSPACE else None,
+    return {"meta": {"source": "core", "syncedAt": int(time.time() * 1000), "plugin": str(PLUGIN),
                      "countsOk": counts == EXPECTED and len(emps) == 128, "counts": counts, "expected": EXPECTED},
             "employees": emps, "projects": projects, "tasks": tasks}
 
 
+_ev = {"gen": None, "size": 0, "lines": []}
+_ev_lock = threading.Lock()
+
+
 def events(after=0, limit=1000):
-    try:
-        lines = EVENTS.read_text(encoding="utf-8").splitlines()
-    except OSError:
-        return {"events": [], "total": 0}
-    out = []
-    for i, line in enumerate(lines[after:], start=after + 1):
+    """Lectura incremental: solo se leen los bytes nuevos. `gen` cambia si el archivo rota o se reemplaza."""
+    with _ev_lock:
         try:
-            e = json.loads(line)
-            e["n"] = i
-            out.append(e)
-        except ValueError:
-            pass
-    return {"events": out[-limit:], "total": len(lines)}
+            st = EVENTS.stat()
+        except OSError:
+            return {"events": [], "total": 0, "gen": None}
+        if _ev["gen"] != st.st_ino or st.st_size < _ev["size"]:
+            _ev.update(gen=st.st_ino, size=0, lines=[])
+        if st.st_size > _ev["size"]:
+            with open(EVENTS, "rb") as f:
+                f.seek(_ev["size"])
+                chunk = f.read()
+            end = chunk.rfind(b"\n") + 1  # una línea a medio escribir se lee en la siguiente vuelta
+            _ev["lines"] += chunk[:end].decode("utf-8", "replace").splitlines()
+            _ev["size"] += end
+        lines, out = _ev["lines"], []
+        for i, line in enumerate(lines[after:], start=after + 1):
+            try:
+                e = json.loads(line)
+                e["n"] = i
+                out.append(e)
+            except ValueError:
+                pass
+        return {"events": out[-limit:], "total": len(lines), "gen": _ev["gen"]}
+
+
+def api_post(path, body):
+    """Operaciones de gestión. Todo pasa por core (validación + auditoría)."""
+    if path == "/api/create":
+        return core.create(body["kind"], body.get("data") or {})
+    if path == "/api/update":
+        return core.update(body["id"], body.get("patch") or {})
+    if path == "/api/delete":
+        return core.delete(body["id"]) or {"ok": True}
+    if path == "/api/decide":
+        return core.decide(body["id"], bool(body.get("approve")), str(body.get("note") or ""))
+    if path == "/api/settings":
+        return core.set_settings(body.get("patch") or {})
+    if path == "/api/run":
+        return RUNNER.start(body["id"]) or {"ok": True}
+    if path == "/api/stop":
+        return RUNNER.stop(body["id"]) or {"ok": True}
+    if path == "/api/plan":  # pide al responsable del proyecto que lo descomponga en tareas
+        p = core.get(body["id"])
+        if not p or p["kind"] != "project" or not p.get("manager"):
+            raise core.Invalid("el proyecto necesita un responsable para planificarlo")
+        return core.create("task", {"title": f"Planificar {p['id']}: {p['name']}"[:300], "project": p["id"], "owner": p["manager"], "type": "plan", "status": "ready"})
+    raise KeyError(path)
 
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
+
+    def finish(self):
+        super().finish()
+        core.close()
 
     def send(self, code, body, ctype):
         b = body if isinstance(body, bytes) else body.encode("utf-8")
@@ -112,10 +136,38 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
+    def json(self, code, obj):
+        self.send(code, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8")
+
+    def local(self):
+        return (self.headers.get("Host") or "").split(":")[0] in ("127.0.0.1", "localhost")  # anti DNS-rebinding
+
+    def do_POST(self):
+        # Anti-CSRF: cabecera propia (un formulario de otra web no puede enviarla) + origen local + JSON.
+        origin = self.headers.get("Origin")
+        if not self.local() or self.headers.get("X-CUZOO") != "1" or (origin and not re.match(r"^http://(127\.0\.0\.1|localhost)(:\d+)?$", origin)):
+            return self.send(403, "no permitido", "text/plain")
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > 1_000_000:
+                return self.send(413, "demasiado grande", "text/plain")
+            body = json.loads(self.rfile.read(n) or b"{}")
+            self.json(200, api_post(self.path.partition("?")[0], body))
+        except core.Invalid as e:
+            self.json(400, {"error": str(e)})
+        except (KeyError, ValueError, TypeError, AttributeError) as e:
+            self.json(400, {"error": f"petición inválida: {e}"})
+
     def do_GET(self):
-        if (self.headers.get("Host") or "").split(":")[0] not in ("127.0.0.1", "localhost"):  # anti DNS-rebinding
+        if not self.local():
             return self.send(403, "host no permitido", "text/plain")
         path, _, qs = self.path.partition("?")
+        if path == "/api/state":
+            return self.json(200, {**core.state(), "schema": core.public_schema(), "running": {k: {"phase": a["phase"], "emp": a["emp"], "started": a["started"]} for k, a in list(RUNNER.active.items())},
+                                   "employees": [{k: e[k] for k in ("id", "name", "role", "division")} for e in core.roster().values()]})
+        if path == "/api/report":
+            m = re.search(r"days=(\d+)", qs)
+            return self.json(200, core.report(min(365, max(1, int(m.group(1)))) if m else 1))
         if path == "/api/registry":
             return self.send(200, json.dumps(registry(), ensure_ascii=False), "application/json; charset=utf-8")
         if path == "/api/events":
@@ -131,6 +183,8 @@ class Handler(BaseHTTPRequestHandler):
 def main(argv):
     port = int(argv[argv.index("--port") + 1]) if "--port" in argv else 8780
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    if "--no-runner" not in argv:
+        threading.Thread(target=RUNNER.loop, daemon=True).start()
     print(f"CUZOO OFFICE: http://127.0.0.1:{srv.server_address[1]}/", flush=True)
     srv.serve_forever()
 

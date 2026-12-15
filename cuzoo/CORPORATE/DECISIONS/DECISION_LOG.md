@@ -24,3 +24,9 @@ Campos: ID, tema, división de origen, responsables, propuesta, evidencia, riesg
 - **Decisión:** hooks registran en `~/.cuzoo/events.jsonl` quién trabaja (con nombre real) y lo muestran al asignar/terminar; panel local `tools/dashboard.py` (127.0.0.1, `--sim` etiquetado, `--export`); statusline; contexto reducido: descripciones de agentes mínimas, perfiles recortados a 6 secciones, stub de sesión de ~170 tokens, comandos solo manuales, `who.py`/`doc.py` para carga bajo demanda.
 - **Medido:** siempre-activo 12 500 → ~5 100 tokens; hook de sesión ~2 600 → ~170; por agente al invocar ~1.5–2k → ~1k.
 - **Salvaguarda de calidad (CEO):** se recorta relleno, no capacidad. Se conservan 7 secciones del perfil (incl. herramientas candidatas) y todas las reglas de honestidad/gobierno por rol; se eliminaron solo placeholders y duplicados. Verificado con ejecución real (skill `cuzoo-core` cargada bajo demanda, agente HP-022 con respuesta completa).
+
+## DEC-008 — Sistema de gestión integrado (v2.0.0)
+- **Fecha:** 2026-12-15 · **Estado:** Aprobado (instrucción del CEO) · **Nivel:** Corporativo
+- **Decisión:** el estado vivo pasa de tablas Markdown a un núcleo único (`tools/core.py`, SQLite con validación y auditoría). CUZOO OFFICE añade paneles de gestión (bandeja, tablero, proyectos, clientes, finanzas, objetivos, riesgos, reuniones, decisiones, reportes, ajustes). Una cola autónoma (`tools/runner.py`) ejecuta tareas con agentes reales bajo piloto del CEO, con dependencias, aprobaciones, revisor independiente, reintentos y límite de gasto diario. Se retira el panel `tools/dashboard.py` (duplicado).
+- **Elegido por el CEO:** alcance completo, ejecución autónoma con cola, uso local, Office + paneles.
+- **A partir de aquí** las decisiones nuevas se registran en el núcleo (pestaña Decisiones); este archivo queda como historial hasta DEC-008.

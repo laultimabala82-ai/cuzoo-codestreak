@@ -1,5 +1,7 @@
 # CUZOO OPERATIONS — ejecución y control operativo (Parte 10.2)
 
+> **Desde v2 las tareas viven en el núcleo** (`python3 tools/core.py list task`, o el Tablero de CUZOO OFFICE). Las tablas de este archivo son históricas.
+
 Sistema compartido, sin empleados propios. Lo ejerce Gestión Corporativa con los gerentes de división.
 
 ## Qué cubre

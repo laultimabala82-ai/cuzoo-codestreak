@@ -14,4 +14,4 @@ jobs:
         with:
           node-version: "20"
       - run: node --test cuzoo-office/test/*.test.mjs
-      - run: python3 -m unittest discover -s cuzoo-office/test -p "test_*.py" -t cuzoo-office -v
+      - run: python3 -m unittest discover -s cuzoo-office/test -p "test_*.py" -v

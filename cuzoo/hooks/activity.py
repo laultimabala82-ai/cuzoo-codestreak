@@ -118,6 +118,8 @@ def handle(data):
 
 
 def main():
+    if os.environ.get("CUZOO_RUNNER"):  # la cola de CUZOO registra sus propios eventos
+        return
     try:
         message = handle(json.load(sys.stdin))
     except Exception:  # noqa: BLE001 - un hook nunca debe romper la sesión
