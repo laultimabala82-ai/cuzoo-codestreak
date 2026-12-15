@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CLAWD Catch</title>
+<style>html,body{margin:0;height:100%;background:#141414;color:#fff;font:16px system-ui;display:grid;place-items:center}
+canvas{background:linear-gradient(#1b2a4a,#3b2a5a);image-rendering:pixelated;max-width:100vw;max-height:92vh;touch-action:none;border-radius:8px}
+p{margin:6px;color:#aaa;text-align:center}</style></head><body>
+<canvas id="c" width="320" height="480"></canvas>
+<p>← → o A D para moverte · en móvil arrastra · atrapa ⭐ y 💡, esquiva 🐛 · Espacio/toque para reiniciar</p>
+<script>
+const c = document.getElementById("c"), g = c.getContext("2d");
+let x, score, lives, items, t, over, best = 0, keys = {};
+const reset = () => { x = 160; score = 0; lives = 3; items = []; t = 0; over = false; };
+const R = (a, b, w, h, col) => { g.fillStyle = col; g.fillRect(a, b, w, h); };
+function clawd(px, py, happy) {            // mascota: cuerpo cuadrado, brazos, ojos y 4 patas (1 unidad = 3 px)
+  R(px - 12, py - 24, 24, 18, "#d97757");  // cuerpo
+  R(px - 18, py - 18, 6, 6, "#d97757"); R(px + 12, py - 18, 6, 6, "#d97757");  // brazos
+  R(px - 9, py - 21, 3, 3, "#141414"); R(px + 6, py - 21, 3, 3, "#141414");    // ojos
+  if (happy) R(px - 3, py - 12, 6, 3, "#141414");
+  for (const l of [-12, -6, 3, 9]) R(px + l, py - 6, 3, 6, "#d97757");         // patas
+}
+const spawn = () => items.push({ x: 20 + Math.random() * 280, y: -10, v: 1.5 + Math.random() * 1.5 + score / 40, k: Math.random() < 0.3 ? "🐛" : Math.random() < 0.5 ? "⭐" : "💡" });
+function step() {
+  if (over) return;
+  t++; if (keys.ArrowLeft || keys.a) x -= 4; if (keys.ArrowRight || keys.d) x += 4;
+  x = Math.max(18, Math.min(302, x));
+  if (t % Math.max(14, 40 - Math.floor(score / 5)) === 0) spawn();
+  for (const i of items) i.y += i.v;
+  items = items.filter((i) => {
+    if (Math.abs(i.x - x) < 20 && i.y > 440 && i.y < 480) { if (i.k === "🐛") lives--; else score++; return false; }
+    if (i.y > 490) { if (i.k !== "🐛") lives--; return false; }
+    return true;
+  });
+  if (lives <= 0) { over = true; best = Math.max(best, score); }
+}
+function draw() {
+  g.clearRect(0, 0, 320, 480); g.font = "22px serif"; g.textAlign = "center";
+  for (const i of items) g.fillText(i.k, i.x, i.y);
+  clawd(x, 470, items.some((i) => i.k !== "🐛" && i.y > 400));
+  g.font = "16px system-ui"; g.textAlign = "left"; g.fillStyle = "#fff"; g.fillText(`⭐ ${score}   ❤️ ${Math.max(0, lives)}   récord ${best}`, 8, 20);
+  if (over) { g.fillStyle = "#000a"; g.fillRect(0, 180, 320, 110); g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "bold 26px system-ui"; g.fillText("Fin del juego", 160, 225); g.font = "16px system-ui"; g.fillText(`Puntos: ${score} · toca para reiniciar`, 160, 255); }
+}
+reset();
+(function loop() { step(); draw(); requestAnimationFrame(loop); })();
+onkeydown = (e) => { keys[e.key] = true; if (e.key === " " && over) reset(); };
+onkeyup = (e) => { keys[e.key] = false; };
+const move = (e) => { const r = c.getBoundingClientRect(); x = (e.clientX - r.left) * 320 / r.width; };
+c.onpointerdown = (e) => { if (over) reset(); move(e); }; c.onpointermove = (e) => { if (e.buttons || e.pointerType === "touch") move(e); };
+</script></body></html>
