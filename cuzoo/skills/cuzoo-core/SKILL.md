@@ -31,22 +31,22 @@ Total: 128 empleados, sin contar al CEO. Los números son exactos y no se cambia
 - El CEO tiene autoridad final. No está en el conteo de personal.
 - Aprobación proporcional (2.6): rutinario → empleado; departamento → líder; división → gerente de división; corporativo → CEO.
 - Lo irreversible, lo que cueste dinero, lo que obligue legalmente a CUZOO o lo que toque datos de clientes es como mínimo de nivel división.
-- Decisiones significativas van al Decision Log (2.7).
+- Decisiones significativas van al Decision Log (2.7): `python3 tools/core.py add decision …`.
 
 ## Dos raíces
 - **Raíz del plugin** (`CUZOO plugin root`, la imprime el hook de sesión): definiciones que no cambian con el trabajo diario. Documento maestro, roster, perfiles, herramientas, plantillas.
-- **Workspace** (`./CUZOO`, creado con `/cuzoo:init`; o esta misma carpeta si se usa directamente): estado vivo. Registro de proyectos, Decision Log, tareas, finanzas, Academia, State File. Las actualizaciones del plugin no deben pisarlo.
+- **Núcleo** (`~/.cuzoo/cuzoo.db`, vía `tools/core.py`): estado vivo y registros (proyectos, tareas, decisiones, clientes, finanzas, objetivos, riesgos, reuniones).
+- **Workspace** (`./CUZOO`, creado con `/cuzoo:init`): documentos de la empresa (State File, reportes, estrategia, Laboratorio, Academia). Las actualizaciones del plugin no pisan ni el núcleo ni el workspace.
 
 ## Dónde vive cada cosa
-Rutas relativas a la raíz del plugin para definiciones y al workspace para estado.
+Rutas relativas a la raíz del plugin para definiciones y al workspace para documentos; los registros vivos se consultan con `tools/core.py`.
 
 | Qué | Dónde |
 |---|---|
 | Documento maestro completo | `docs/CUZOO_MASTER_PROMPT.md` |
 | Roster de 128 empleados (IDs y nombres) | `CORPORATE/EMPLOYEE_SYSTEM/ROSTER.md` |
 | Perfiles de empleados | `<DIVISIÓN>/EMPLOYEES/<ID>.md` |
-| Decision Log | `CORPORATE/DECISIONS/DECISION_LOG.md` |
-| Registro de proyectos | `CORPORATE/PROJECT_REGISTRY/REGISTRY.md` |
+| Proyectos, tareas, decisiones, clientes, finanzas, objetivos, riesgos | `python3 tools/core.py list <tipo>` (historial previo: `CORPORATE/DECISIONS/DECISION_LOG.md`, `CORPORATE/PROJECT_REGISTRY/REGISTRY.md`) |
 | Colaboración entre divisiones | `CORPORATE/COLLABORATION/COLLABORATION_LOG.md` |
 | Negocio, operaciones, estrategia | `CORPORATE/BUSINESS/`, `OPERATIONS/`, `STRATEGY/` |
 | Informe corporativo inicial y estado | `CORPORATE/REPORTS/`, `CORPORATE/STATE_FILE.md` |
@@ -61,8 +61,8 @@ Rutas relativas a la raíz del plugin para definiciones y al workspace para esta
 - Solo el CEO aprueba (`decide`), enciende el piloto o cambia ajustes. Un agente no marca su propia tarea como `done`.
 
 ## Comandos y agentes
-- Comandos (`commands/`): `/cuzoo:init` (crear el workspace), `/cuzoo:boot` (arranque 12.4), `/cuzoo:team` (elegir y lanzar empleados para una tarea), `/cuzoo:project` (registrar y clasificar), `/cuzoo:review` (revisión de consultores), `/cuzoo:idea` (rescate de ideas), `/cuzoo:report` (reportes), `/cuzoo:state` (State File).
-- Agentes (`agents/`): **uno por empleado (128)**, nombrados `cuzoo:<id>-<nombre>`, p. ej. `cuzoo:hp-014-elena-vasilescu`. Cada uno lleva su perfil completo como identidad. Los 6 consultores son de solo lectura para conservar su independencia; el resto hereda las herramientas de la sesión.
+- Comandos (`commands/`): `/cuzoo:office` (oficina + gestión + cola), `/cuzoo:ops` (gestión desde el chat), `/cuzoo:company` y `/cuzoo:team` (trabajo con empleados, registrado en el núcleo), `/cuzoo:standup`, `/cuzoo:init` (crear el workspace), `/cuzoo:boot` (arranque 12.4), `/cuzoo:project` (registrar y clasificar), `/cuzoo:review` (revisión de consultores), `/cuzoo:idea` (rescate de ideas), `/cuzoo:report` (reportes), `/cuzoo:state` (State File).
+- Agentes (`agents/`): **uno por empleado (128)**, nombrados `cuzoo:<id>-<nombre>`, p. ej. `cuzoo:hp-014-elena-vasilescu`. Cada uno lleva su perfil completo como identidad. Los 6 consultores no editan archivos (solo leen y verifican ejecutando con Bash) para conservar su independencia; el resto hereda las herramientas de la sesión.
 - Skills (`skills/`): `cuzoo-core`, `cuzoo-corporate`, `cuzoo-hepha`, `cuzoo-crew`, `cuzoo-entertainment` con las reglas de cada área.
 - Los agentes y skills son archivos **generados**: se regeneran con `python3 tools/build.py` desde roster, perfiles y `CLAUDE.md`. No se editan a mano.
 - Un agente no es una persona ni un proceso permanente: es un subagente que existe mientras trabaja. Di siempre qué agentes se ejecutaron de verdad.

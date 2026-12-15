@@ -10,6 +10,7 @@ Aplica al trabajar en esta carpeta. Detalle completo: `../docs/CUZOO_MASTER_PROM
 - Escalación: bloqueo más de un ciclo → gerente; conflicto entre divisiones por un recurso → gerentes proponen, CEO decide si no se resuelve.
 
 ## Registro de proyectos (9.3)
+- Los registros viven en el núcleo: `python3 tools/core.py` (o CUZOO OFFICE → Gestión). Los `.md` de registro son historial.
 - Cada proyecto tiene **una** división primaria. Las demás son de apoyo. Colaborar no transfiere propiedad.
 - Criterios: HEPHA = servicio para cliente externo; CREW = producto propio o música; ENTERTAINMENT = juego o experiencia de jugador; CORPORATIVO = gestión e infraestructura común; PENDIENTE DE CLASIFICACIÓN = información insuficiente.
 - No asumir que un proyecto pertenece a la división cuya carpeta lo contiene.

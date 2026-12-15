@@ -50,7 +50,7 @@ def prompt_for(task, phase, project, tasks):
                    for d in tasks if d["id"] in (task.get("deps") or []))
     if phase == "review":
         return (head + f"\nEres el REVISOR independiente; no modifiques nada. Esto es lo que declara {task['owner']}:\n{(task.get('result') or '')[:6000]}\n\n"
-                "Comprueba los archivos y la evidencia en la carpeta de trabajo. Señala cada problema con su ubicación. "
+                "Comprueba los archivos y la evidencia en la carpeta de trabajo, y ejecuta lo necesario para verificarla (pruebas, sintaxis); no modifiques nada. Señala cada problema con su ubicación. "
                 "La última línea de tu respuesta debe ser exactamente `VEREDICTO: APROBADO` o `VEREDICTO: RECHAZADO`.")
     if task.get("type") == "plan":
         team = "\n".join(f"{e['id']} · {e['role']} · {e['spec']}" for e in core.roster().values() if e["division"] == emp["division"])
@@ -65,7 +65,12 @@ def prompt_for(task, phase, project, tasks):
 
 def command(task, phase, prompt, s, budget_left):
     emp = core.roster()[task["reviewer"] if phase == "review" else task["owner"]]
-    tools = "Read Glob Grep" if phase == "review" or task.get("type") == "plan" else s["allowed_tools"]
+    if task.get("type") == "plan" and phase != "review":
+        tools = "Read Glob Grep"
+    elif phase == "review":  # el revisor ejecuta para verificar, pero no edita
+        tools = " ".join(t for t in s["allowed_tools"].split() if t not in ("Write", "Edit", "NotebookEdit"))
+    else:
+        tools = s["allowed_tools"]
     cmd = ["claude", "-p", prompt, "--agent", f"cuzoo:{emp['agent']}", "--plugin-dir", str(PLUGIN), "--output-format", "stream-json", "--verbose",
            "--permission-mode", "acceptEdits", "--allowedTools", *tools.split()]
     if s["model"]:

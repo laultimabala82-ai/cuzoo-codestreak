@@ -7,7 +7,7 @@ Ejecuta la secuencia de arranque de la Parte 12.4 del documento maestro (`docs/C
 
 1. Lee `CORPORATE/STATE_FILE.md` del workspace. Si choca con el roster, conserva el State File y pregunta.
 2. Auditoría de capacidades (12.1): qué hay realmente en este entorno (archivos, ejecución de código, web, Skills, subagentes, persistencia). No des por hecho lo que no verificaste.
-3. Ejecuta `python3 "<raíz del plugin>/tools/validate.py"` y reporta el resultado tal cual.
+3. Ejecuta `python3 "<raíz del plugin>/tools/validate.py"` y reporta el resultado tal cual. Lee el estado vivo con `python3 <raíz del plugin>/tools/core.py alerts` y `report 7`.
 4. Revisa `PENDIENTES.md` y menciona lo que sigue abierto.
 5. Entrega un reporte corto con el formato 14.3 y estados de 4.11.3, y qué cambió respecto de `CORPORATE/REPORTS/INITIAL_CORPORATE_REPORT.md`.
 

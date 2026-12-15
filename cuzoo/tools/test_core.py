@@ -84,6 +84,11 @@ class Core(unittest.TestCase):
             core.create("finance", {"date": "2026-01-01", "flow": "Ingreso", "amount": "mucho"})
         with self.assertRaises(core.Invalid):
             core.set_settings({"max_parallel": 99})
+        t = core.create("task", {"title": "x", "project": self.p})["id"]
+        for st in ("running", "review"):
+            with self.assertRaises(core.Invalid, msg=f"{st} sin proceso sería un estado falso"):
+                core.update(t, {"status": st})
+        core.update(t, {"status": "cancelled"})
 
     def test_dependencies_approval_and_decision_log(self):
         a = core.create("task", {"title": "A", "project": self.p, "owner": "HP-014", "status": "ready"})["id"]
@@ -141,7 +146,8 @@ class Queue(unittest.TestCase):
         self.assertEqual([("review" if "REVISOR" in c[2] else "work") for c in r.calls], ["work", "review", "work", "review"])
         self.assertIn("RECHAZÓ", r.calls[2][2], "el reintento recibe la corrección")
         self.assertIn("cuzoo:en-005-andrea-maldonado", r.calls[0])
-        self.assertEqual(r.calls[1][r.calls[1].index("--allowedTools") + 1:][:3], ["Read", "Glob", "Grep"], "el revisor es de solo lectura")
+        rev = r.calls[1][r.calls[1].index("--allowedTools") + 1:]
+        self.assertTrue("Bash(python3:*)" in rev and not {"Write", "Edit"} & set(rev), "el revisor ejecuta para verificar pero no edita")
         ev = self.events()
         self.assertEqual([e["ev"] for e in ev if e["id"] == "EN-005"][:4], ["assign", "start", "tool", "done"])
         self.assertEqual({e["session"] for e in ev}, {t}, "la sesión es la tarea: dos tareas distintas no figuran como colaboración")

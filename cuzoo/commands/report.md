@@ -6,7 +6,8 @@ argument-hint: <corporate | hepha | crew | entertainment | PRJ-###>
 
 Genera el reporte pedido con la estructura de la Parte 14.
 
-- `corporate`: usa 14.2 (A a L) y lee los registros reales del workspace: roster, `REGISTRY.md`, Decision Log, `OPERATIONS.md`, `BUSINESS.md`, `STRATEGY.md`, `SKILL_LIBRARY/LIBRARY.md`, Laboratorio y Academia.
+- Datos vivos: `python3 <raíz del plugin>/tools/core.py report <días>`, `alerts` y `list <project|task|decision|client|finance|goal|risk>` (proyectos, tareas, decisiones, finanzas, rendimiento). Los `.md` de registro del workspace son historial.
+- `corporate`: usa 14.2 (A a L) con el núcleo más los documentos del workspace: `STRATEGY.md`, `SKILL_LIBRARY/LIBRARY.md`, Laboratorio y Academia.
 - División: estado, proyectos activos, avance por departamento, hitos, riesgos, hallazgos de consultores, decisiones requeridas, dependencias.
 - Proyecto: estado, hitos, tareas, riesgos (4.12), presupuesto, bloqueos.
 

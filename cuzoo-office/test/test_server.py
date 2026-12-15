@@ -82,6 +82,8 @@ class T(unittest.TestCase):
         self.assertTrue(any(d["title"].startswith("Aprobado") for d in st["items"]["decision"]))
         reg = json.loads(self.get("/api/registry")[1])
         self.assertIn(t["id"], next(e for e in reg["employees"] if e["id"] == "HP-014")["assignedTasks"])
+        ap = {e["id"]: e["assignedProjects"] for e in reg["employees"]}
+        self.assertEqual((ap["HP-014"], ap["HP-001"], ap["HP-022"]), ([p["id"]], [p["id"]], []), "proyectos derivados del núcleo, nunca inventados")
         self.assertTrue(any(a["id"] == t["id"] for a in json.loads(self.get("/api/report?days=1")[1])["audit"]))
         self.assertEqual(self.post("/api/settings", {"patch": {"max_parallel": 50}})[0], 400)
         self.post("/api/update", {"id": t["id"], "patch": {"status": "cancelled"}})

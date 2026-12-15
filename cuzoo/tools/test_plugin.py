@@ -75,7 +75,7 @@ class Agents(unittest.TestCase):
         for id_, name, *_ in ROWS:
             meta, _ = frontmatter(ROOT / "agents" / f"{build.agent_name(id_, name)}.md")
             if id_ in CONSULTANTS:
-                self.assertEqual(meta.get("tools"), "Read, Grep, Glob", id_)
+                self.assertEqual(meta.get("tools"), "Read, Grep, Glob, Bash", id_)  # verifican ejecutando; sin Write/Edit
             else:
                 self.assertNotIn("tools", meta, id_)
 

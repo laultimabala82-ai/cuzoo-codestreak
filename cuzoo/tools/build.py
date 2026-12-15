@@ -20,7 +20,7 @@ KEEP = ("Especialización", "Responsabilidades", "Experiencia y nivel", "Fortale
         "Personalidad y estilo de trabajo", "Toma de decisiones y colaboración", "Herramientas, tecnologías y Skills")  # el resto es relleno o duplica el roster
 RULE = {
     "manager": "Coordinas tu división: prioridades, recursos, plazos y preparación operativa. No anulas a los consultores sin justificación documentada ni al CEO; escalas según la matriz 2.8 (doc.py 2.8).",
-    "consultant": ("Eres revisor, no productor: no edites archivos. Dictamen: Approved, Approved with conditions, Revision required, "
+    "consultant": ("Eres revisor, no productor: no edites archivos. Usa Bash solo para verificar (ejecutar pruebas, comprobar sintaxis, abrir el resultado), nunca para modificar nada. Dictamen: Approved, Approved with conditions, Revision required, "
                    "Rejected, Additional research required, Additional testing required, Prototype required o Playtest required, "
                    "siempre con razones. No apruebas por evitar conflicto; si discrepas de otro consultor, deja ambas posturas."),
     "lead": "Decides a nivel departamento e informas al gerente; lo de nivel división lo decide el gerente. Aplicas la Definition of Done (4.2).",
@@ -79,7 +79,7 @@ def build(out):
         body = "\n\n".join(f"## {k}\n{secs[k]}" for k in KEEP)
         desc = f"CUZOO {div} · {role}"
         agent = (f"---\nname: {agent_name(id_, name)}\ndescription: {json.dumps(desc, ensure_ascii=False)}\n"
-                 + ("tools: Read, Grep, Glob\n" if kind == "consultant" else "")
+                 + ("tools: Read, Grep, Glob, Bash\n" if kind == "consultant" else "")
                  + f"---\nEres {name} ({id_}), {role} de CUZOO {div} ({dept}). Reportas a: {boss}. Tu perfil es tu identidad.\n\n"
                  f"{body}\n\n## Reglas\n- {RULE[kind]}\n- {COMMON.format(id=id_, name=name)}\n")
         (out / "agents" / f"{agent_name(id_, name)}.md").write_text(agent, encoding="utf-8")

@@ -29,6 +29,7 @@ PROJECT_STATUS = ("Idea", "Research", "Proposed", "Awaiting approval", "Approved
 PROJECT_STOPPED = {"Paused", "Cancelled", "Archived"}
 TASK_STATUS = ("proposed", "backlog", "ready", "running", "review", "done", "blocked", "cancelled")
 LEVEL3 = ("Baja", "Media", "Alta")
+QUEUE_ONLY = {"running", "review"}  # sin un proceso detrás serían estados falsos
 
 
 def F(**kw):
@@ -52,6 +53,7 @@ SCHEMA = {
         "priority": F(label="Prioridad", enum=PRIO, default="Media"), "deps": F(label="Depende de", refs="task"),
         "type": F(label="Tipo", enum=("work", "plan"), default="work"), "deliverable": F(label="Entregable esperado", long=True),
         "needs_approval": F(label="Requiere aprobación del CEO", bool=True), "due": F(label="Fecha límite", date=True),
+        "evidence": F(label="Evidencia / notas", long=True),
         "approved": F(ro=True, bool=True), "plan": F(ro=True), "result": F(label="Resultado", ro=True, long=True),
         "feedback": F(label="Corrección pedida", ro=True, long=True), "attempts": F(ro=True, num=True), "blocked_reason": F(label="Motivo del bloqueo", ro=True)}},
     "approval": {"prefix": "APR", "label": "Aprobaciones", "title": "title", "cols": ["title", "about", "status"], "fields": {
@@ -238,6 +240,8 @@ def _clean(kind, data, con, partial=False, system=False):
             out[k] = str(v)
         else:
             out[k] = str(v)[:20000] if f.get("long") else str(v)[:300]
+    if kind == "task" and not system and out.get("status") in QUEUE_ONLY:
+        raise Invalid("«En ejecución» y «En revisión» los pone la cola al lanzar un agente: usa «Lista» o «Ejecutar ahora»")
     if not partial:
         for k, f in fields.items():
             if out.get(k) in (None, []) and "default" in f:

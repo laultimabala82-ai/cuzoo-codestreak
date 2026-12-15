@@ -42,11 +42,10 @@ def employee(e):
     p = PLUGIN / e["division"] / "EMPLOYEES" / f"{e['id']}.md"
     s = sections(p.read_text(encoding="utf-8")) if p.exists() else {}
     bullets = [b[2:].strip() for b in s.get("Responsabilidades", "").splitlines() if b.startswith("- ")]
-    hist = s.get("Asignaciones e historial", "")
     return {**{k: e[k] for k in ("id", "name", "role", "division", "dept", "reports", "kind", "spec")},
             "level": s.get("Experiencia y nivel") or None, "responsibilities": bullets,
             "skills": s.get("Herramientas, tecnologías y Skills") or None, "personality": s.get("Personalidad y estilo de trabajo") or None,
-            "assignedProjects": [] if hist.startswith("Sin proyectos") else None}
+            "assignedProjects": []}
 
 
 def registry():
@@ -56,6 +55,13 @@ def registry():
     projects = [{"id": p["id"], "name": p["name"], "division": p["division"], "status": p["status"], "notes": p.get("notes") or ""} for p in pj.values()]
     tasks = [{"id": t["id"], "title": t["title"], "project": t["project"], "division": pj.get(t["project"], {}).get("division", ""),
               "owner": t.get("owner") or "", "priority": t.get("priority"), "status": t["status"]} for t in core.items("task")]
+    by_id = {e["id"]: e for e in emps}
+    for p in pj.values():  # proyectos del núcleo: los que dirige o en los que tiene tareas abiertas
+        if p.get("manager") in by_id and p["status"] not in core.PROJECT_STOPPED:
+            by_id[p["manager"]]["assignedProjects"].append(p["id"])
+    for t in tasks:
+        if t["owner"] in by_id and t["status"] not in ("done", "cancelled") and t["project"] not in by_id[t["owner"]]["assignedProjects"]:
+            by_id[t["owner"]]["assignedProjects"].append(t["project"])
     for t in tasks:  # una tarea cuyo responsable es un ID de empleado se asigna; "CEO"/"Orquestador" no son empleados
         for e in emps:
             if t["owner"] == e["id"] and t["status"] not in ("done", "cancelled"):
