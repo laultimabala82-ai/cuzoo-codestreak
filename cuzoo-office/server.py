@@ -7,6 +7,8 @@ por /api/state y los POST de /api/*. También arranca la cola autónoma (runner)
 No genera empleados, proyectos ni tareas: si un dato no existe, no se envía. Solo 127.0.0.1.
 Uso: server.py [--port 8780] [--no-runner]
 """
+import base64
+import hmac
 import json
 import mimetypes
 import os
@@ -26,6 +28,7 @@ import core  # noqa: E402
 import runner  # noqa: E402
 
 RUNNER = runner.Runner()
+PASSWORD = os.environ.get("CUZOO_PASSWORD") or ""  # opcional: exige contraseña (HTTP Basic, cualquier usuario) a quien abra la app
 EXPECTED = {"HEPHA": 53, "CREW": 47, "ENTERTAINMENT": 28}
 ID = re.compile(r"^[A-Z]{2}-\d{3}$")
 CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
@@ -142,11 +145,29 @@ class Handler(BaseHTTPRequestHandler):
     def local(self):
         return (self.headers.get("Host") or "").split(":")[0] in ("127.0.0.1", "localhost")  # anti DNS-rebinding
 
+    def denied(self):
+        """Con CUZOO_PASSWORD definida, responde 401 y devuelve True si la petición no trae la contraseña."""
+        if not PASSWORD:
+            return False
+        try:
+            given = base64.b64decode((self.headers.get("Authorization") or "").removeprefix("Basic ")).decode("utf-8").partition(":")[2]
+        except ValueError:
+            given = ""
+        if hmac.compare_digest(given.encode(), PASSWORD.encode()):
+            return False
+        self.send_response(401)
+        self.send_header("WWW-Authenticate", 'Basic realm="CUZOO OFFICE", charset="UTF-8"')
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return True
+
     def do_POST(self):
         # Anti-CSRF: cabecera propia (un formulario de otra web no puede enviarla) + origen local + JSON.
         origin = self.headers.get("Origin")
         if not self.local() or self.headers.get("X-CUZOO") != "1" or (origin and not re.match(r"^http://(127\.0\.0\.1|localhost)(:\d+)?$", origin)):
             return self.send(403, "no permitido", "text/plain")
+        if self.denied():
+            return
         try:
             n = int(self.headers.get("Content-Length") or 0)
             if n > 1_000_000:
@@ -155,15 +176,23 @@ class Handler(BaseHTTPRequestHandler):
             self.json(200, api_post(self.path.partition("?")[0], body))
         except core.Invalid as e:
             self.json(400, {"error": str(e)})
-        except (KeyError, ValueError, TypeError, AttributeError) as e:
+        except (KeyError, ValueError, TypeError, AttributeError, OSError) as e:
             self.json(400, {"error": f"petición inválida: {e}"})
 
     def do_GET(self):
         if not self.local():
             return self.send(403, "host no permitido", "text/plain")
+        if self.denied():
+            return
         path, _, qs = self.path.partition("?")
+        if path == "/api/export":
+            m = re.search(r"kind=(\w+)", qs)
+            try:
+                return self.send(200, "\ufeff" + core.export_csv(m.group(1) if m else ""), "text/csv; charset=utf-8")  # BOM: Excel lee bien los acentos
+            except core.Invalid as e:
+                return self.json(400, {"error": str(e)})
         if path == "/api/state":
-            return self.json(200, {**core.state(), "schema": core.public_schema(), "running": {k: {"phase": a["phase"], "emp": a["emp"], "started": a["started"]} for k, a in list(RUNNER.active.items())},
+            return self.json(200, {**core.state(), "schema": core.public_schema(), "queueProblem": RUNNER.problem, "running": {k: {"phase": a["phase"], "emp": a["emp"], "started": a["started"]} for k, a in list(RUNNER.active.items())},
                                    "employees": [{k: e[k] for k in ("id", "name", "role", "division")} for e in core.roster().values()]})
         if path == "/api/report":
             m = re.search(r"days=(\d+)", qs)

@@ -93,6 +93,28 @@ class T(unittest.TestCase):
         self.assertEqual(self.post("/api/create", body, {"X-CUZOO": "1", "Host": "evil.example"})[0], 403)
         self.assertEqual(json.loads(self.get("/api/state")[1])["items"]["client"], [])
 
+    def test_csv_export_and_optional_password(self):
+        s, body, h = self.get("/api/export?kind=project")
+        self.assertEqual((s, h["Content-Type"]), (200, "text/csv; charset=utf-8"))
+        self.assertIn("PRJ-001", body.decode("utf-8-sig"))
+        self.assertEqual(self.get("/api/export?kind=nada")[0], 400)
+        server.PASSWORD = "clave ñ"
+        try:
+            s, _, h = self.get("/api/state")
+            self.assertEqual((s, h["WWW-Authenticate"][:5]), (401, "Basic"))
+            self.assertEqual(self.get("/")[0], 401)
+            self.assertEqual(self.post("/api/create", {"kind": "client", "data": {"name": "X"}})[0], 401)
+            import base64
+            for pw, want in (("mala", 401), ("clave ñ", 200)):
+                req = urllib.request.Request(self.base + "/api/state", headers={"Authorization": "Basic " + base64.b64encode(f"ceo:{pw}".encode()).decode()})
+                try:
+                    code = urllib.request.urlopen(req).status
+                except urllib.error.HTTPError as e:
+                    code = e.code
+                self.assertEqual(code, want)
+        finally:
+            server.PASSWORD = ""
+
     def test_security(self):
         self.assertEqual(self.get("/", host="evil.example")[0], 403)
         self.assertEqual(self.get("/../server.py")[0], 404)

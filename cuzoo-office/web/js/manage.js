@@ -82,7 +82,7 @@ function openForm(kind, it = null, preset = {}) {
 // ---------- vistas ----------
 function listView(kind) {
   const sc = S.schema[kind], rows = S.items[kind];
-  const out = [h("div", { class: "row" }, h("h2", { text: sc.label }), h("button", { class: "pri", text: "+ Nuevo", onclick: () => openForm(kind) }))];
+  const out = [h("div", { class: "row" }, h("h2", { text: sc.label }), h("button", { class: "pri", text: "+ Nuevo", onclick: () => openForm(kind) }), csv(kind))];
   if (kind === "finance") {
     const tot = {}; for (const f of rows) { const t = (tot[f.currency || "USD"] ??= { i: 0, g: 0 }); t[f.flow === "Ingreso" ? "i" : "g"] += f.amount || 0; }
     out.push(h("div", { class: "stats" }, Object.entries(tot).flatMap(([c, t]) => [stat("Ingresos " + c, t.i.toFixed(2)), stat("Gastos " + c, t.g.toFixed(2)), stat("Resultado " + c, (t.i - t.g).toFixed(2))])));
@@ -93,6 +93,7 @@ function listView(kind) {
   if (kind === "goal") out.push(rows.filter((g) => g.target).map((g) => h("div", { class: "bar", title: g.title }, h("i", { style: `width:${Math.max(0, Math.min(100, 100 * (g.current || 0) / g.target))}%` }), h("span", { text: `${g.title}: ${g.current || 0} / ${g.target} ${g.unit || ""}` }))));
   return out;
 }
+const csv = (kind) => h("a", { class: "csv", href: `/api/export?kind=${kind}`, download: `cuzoo-${kind}.csv`, text: "Exportar CSV" });
 const stat = (k, v) => h("div", { class: "stat" }, h("b", { text: String(v) }), h("span", { text: k }));
 function board() {
   const tasks = S.items.task.filter((t) => !filter || t.project === filter), by = Object.fromEntries(S.items.task.map((t) => [t.id, t]));
@@ -109,7 +110,7 @@ function board() {
   return [h("div", { class: "row" }, h("h2", { text: "Tablero" }),
     h("select", { "aria-label": "Proyecto", onchange: (e) => { filter = e.target.value; render(true); } }, h("option", { value: "", text: "Todos los proyectos" }), S.items.project.map((p) => h("option", { value: p.id, text: label(p.id), selected: p.id === filter }))),
     h("button", { class: "pri", text: "+ Tarea", onclick: () => openForm("task", null, filter ? { project: filter } : {}) }),
-    h("span", { class: "mu", text: "Arrastra una tarjeta para cambiar su estado." })),
+    csv("task"), h("span", { class: "mu", text: "Arrastra una tarjeta para cambiar su estado." })),
   h("div", { class: "board" }, COLS.map((c) => h("section", { ondragover: (e) => e.preventDefault(), ondrop: act(async (e) => { e.preventDefault(); const id = e.dataTransfer.getData("text"); if (id && by[id]?.status !== c) await api("/api/update", { id, patch: { status: c } }); }) },
     h("h4", { text: `${STATUS[c]} · ${tasks.filter((t) => t.status === c).length}` }), tasks.filter((t) => t.status === c).map(card))))];
 }
@@ -119,6 +120,7 @@ function inbox() {
     h("button", { class: "pri", id: "pilotbtn", text: s.autopilot ? "⏸ Pausar piloto automático" : "▶ Encender piloto automático", onclick: act(() => api("/api/settings", { patch: { autopilot: !s.autopilot } })) }),
     h("span", { text: s.autopilot ? "La cola ejecuta sola las tareas listas, con sus dependencias y aprobaciones." : "Piloto apagado: nada se ejecuta solo. Puedes lanzar tareas una a una con «Ejecutar ahora»." }),
     h("div", { class: "stats" }, stat("en ejecución", running), stat("en cola", S.runnable.length), stat(`gastado hoy de ${s.daily_budget_usd || "∞"} USD`, S.spentToday.toFixed(2)))),
+  S.queueProblem ? h("div", { class: "al bad", text: S.queueProblem }) : null,
   h("h2", { text: `Aprobaciones pendientes · ${pend.length}` }),
   pend.length ? pend.map((a) => { const note = h("input", { placeholder: "Nota (opcional)", "aria-label": "Nota" }); return h("div", { class: "apr" }, h("b", { text: `${a.id} · ${a.title}` }), a.detail ? h("pre", { text: a.detail }) : null,
     h("div", { class: "row" }, note, h("button", { class: "pri", text: "Aprobar", onclick: act(() => api("/api/decide", { id: a.id, approve: true, note: note.value })) }), h("button", { class: "danger", text: "Rechazar", onclick: act(() => api("/api/decide", { id: a.id, approve: false, note: note.value })) }))); })
@@ -169,7 +171,7 @@ async function load(force = false) {
   const d = await api("/api/state");
   const n = d.items.approval.filter((a) => a.status === "pending").length + d.alerts.filter((a) => a.level === "bad").length;
   const btn = $("mgbtn"); btn.textContent = n ? `Gestión (${n})` : "Gestión"; btn.classList.toggle("alert", n > 0);
-  const s2 = JSON.stringify([d.items, d.settings, d.alerts, d.running, d.spentToday]);
+  const s2 = JSON.stringify([d.items, d.settings, d.alerts, d.running, d.spentToday, d.queueProblem]);
   S = d; if (s2 === sig && !force) return; sig = s2;
   if (tab === "report" && !panel.hidden) loadReport();
   render(force);

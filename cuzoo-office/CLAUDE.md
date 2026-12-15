@@ -5,6 +5,7 @@ Pixel-art office simulator that visualizes the CUZOO organization for its CEO (M
 ## Commands
 - Sin instalación ni build: módulos ES nativos + servidor stdlib de Python. Solo `python3` y `node` ≥ 20.
 - Run: `python3 server.py [--port 8780] [--no-runner]` (arranca también la cola autónoma; `--no-runner` la desactiva)
+- Contraseña opcional: `CUZOO_PASSWORD=… python3 server.py` (HTTP Basic, cualquier usuario). No limita a los agentes de la cola, solo a quien abre la app.
 - Abrir: → http://127.0.0.1:8780/  (`?sim=1` abre en simulación)
 - Unit (lógica pura): `node --test test/*.test.mjs`   · un archivo: `node --test test/logic.test.mjs`
 - Servidor/registro/API de gestión: `python3 -m unittest test.test_server`

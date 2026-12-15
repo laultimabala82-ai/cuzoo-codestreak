@@ -50,7 +50,27 @@ class Core(unittest.TestCase):
     def test_legacy_import_and_ids(self):
         self.assertEqual({p["id"] for p in core.items("project")} >= {"PRJ-001", "PRJ-002"}, True)
         self.assertEqual(self.p, "PRJ-003")
-        self.assertGreaterEqual(int(core.create("decision", {"title": "x"})["id"][4:]), 8, "continúa tras DEC-007 del registro Markdown")
+        old = {d["id"]: d for d in core.items("decision")}
+        self.assertEqual(sorted(old)[:8], [f"DEC-00{i}" for i in range(1, 9)], "las 8 decisiones del Markdown están en el núcleo")
+        self.assertTrue(old["DEC-002"]["title"].startswith("Nombres") and old["DEC-008"]["date"] == "2026-12-15")
+        self.assertGreater(int(core.create("decision", {"title": "x"})["id"][4:]), 8, "las nuevas continúan la numeración")
+
+    def test_csv_export_neutralizes_formulas(self):
+        c = core.create("client", {"name": "=HYPERLINK(1)", "notes": "a, b"})["id"]
+        rows = core.export_csv("client").splitlines()
+        self.assertEqual(rows[0].split(",")[:2], ["id", "name"])
+        self.assertTrue(any(r.startswith(c + ",'=HYPERLINK") and '"a, b"' in r for r in rows))
+        core.delete(c)
+
+    def test_queue_agents_cannot_change_records_from_the_cli(self):
+        os.environ["CUZOO_RUNNER"] = "1"
+        try:
+            n = len(core.items("client"))
+            self.assertEqual([core.main(a) for a in (["add", "client", "name=x"], ["set", self.p, "status=Cancelled"], ["decide", "APR-001", "si"])], [1, 1, 1])
+            self.assertEqual(core.main(["list", "project"]), 0)
+            self.assertEqual((len(core.items("client")), core.get(self.p)["status"]), (n, "In development"))
+        finally:
+            del os.environ["CUZOO_RUNNER"]
 
     def test_validation(self):
         for bad in ({"title": "x"}, {"title": "x", "project": "PRJ-999"}, {"title": "x", "project": self.p, "owner": "HP-999"},
@@ -124,6 +144,7 @@ class Queue(unittest.TestCase):
         self.assertEqual(r.calls[1][r.calls[1].index("--allowedTools") + 1:][:3], ["Read", "Glob", "Grep"], "el revisor es de solo lectura")
         ev = self.events()
         self.assertEqual([e["ev"] for e in ev if e["id"] == "EN-005"][:4], ["assign", "start", "tool", "done"])
+        self.assertEqual({e["session"] for e in ev}, {t}, "la sesión es la tarea: dos tareas distintas no figuran como colaboración")
         self.assertTrue(all(e["t"] <= core.now_ms() for e in ev))
         self.assertEqual(len(core.items("run", task=t)), 4)
 
@@ -140,6 +161,8 @@ class Queue(unittest.TestCase):
         drain(r, 3)
         self.assertEqual(core.get(t2)["status"], "ready", "gasto de hoy (6) ≥ límite (5): no inicia")
         self.assertTrue(any("Límite de gasto" in a["text"] for a in core.alerts()))
+        with self.assertRaises(core.Invalid, msg="ni a mano se pasa del límite"):
+            r.start(t2)
         core.set_settings({"daily_budget_usd": 0, "autopilot": False})
         drain(r, 3)
         self.assertEqual(core.get(t2)["status"], "ready", "piloto apagado: nada se ejecuta solo")
@@ -170,7 +193,11 @@ class Queue(unittest.TestCase):
         for bad in (b, c, "TSK-999"):
             with self.assertRaises(core.Invalid):
                 r.start(bad)
+        core.set_settings({"daily_budget_usd": 100})
         r.start(a)
+        i = r.calls[-1].index("--max-budget-usd")
+        self.assertLessEqual(float(r.calls[-1][i + 1]), 100, "la ejecución manual lleva tope de gasto")
+        core.set_settings({"daily_budget_usd": 0})
         drain(r, 2)
         self.assertEqual(core.get(a)["status"], "done")
         core.update(b, {"status": "running"}, system=True)

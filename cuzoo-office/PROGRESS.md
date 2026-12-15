@@ -27,6 +27,11 @@ Regla: nada se marca como hecho sin ejecutar su comprobación. Última ejecució
 - API de escritura solo local, con cabecera propia y origen local (anti-CSRF). Eventos leídos de forma incremental; la rotación del registro ya no desfasa el cursor.
 - Retirado `cuzoo/tools/dashboard.py` (duplicado).
 
+## v2.1 — cierre de pendientes y huecos (comprobado: `test_core.py` 11, `test_server` 7, pasada a 390 px)
+- Decisiones DEC-001…008 importadas del Markdown al núcleo. Exportación CSV por entidad (`/api/export?kind=…`, enlace en cada lista; neutraliza fórmulas). Contraseña opcional (`CUZOO_PASSWORD`). Pantalla de 390 px: barra, tablero y formularios sin desbordes.
+- Planificación por el responsable verificada con un agente real (EN-001 propuso 7 tareas con dependencias y una aprobación en bloque).
+- Corregido: la sesión de los eventos de la cola es la tarea (dos tareas en paralelo ya no figuran como "colaborando"); la ejecución manual respeta el límite de gasto diario y lleva tope por ejecución; los agentes de la cola no pueden usar `core.py` para aprobar, cerrar tareas ni cambiar registros (barrera, no sandbox); falta de `claude` en el equipo → aviso en la Bandeja en lugar de bloquear tareas.
+
 ## Parcial
 - Estados `waiting/resting/inactive/unavailable/disconnected` solo llegan por eventos `status` declarados (o por simulación etiquetada): ningún hook de Claude Code los produce hoy.
 - Colaboración real = misma sesión con ≥2 empleados activos; no hay más fuentes.
@@ -35,7 +40,8 @@ Regla: nada se marca como hecho sin ejecutar su comprobación. Última ejecució
 
 ## Pendiente
 - Historial/repetición de actividad (línea de tiempo), alertas más ricas, adaptador API, tests visuales de regresión, JSDoc/typecheck, accesibilidad por teclado dentro del lienzo.
-- Gestión: sin importación de las decisiones DEC-001…008 del Markdown (siguen allí como historial); sin exportación a CSV; sin multiusuario ni contraseña (solo 127.0.0.1); pantalla pequeña sin probar; los agentes de la cola no pueden crear tareas por sí mismos (solo vía plan aprobado).
+- Gestión: sin multiusuario ni roles (una sola contraseña opcional, solo 127.0.0.1); arrastrar tarjetas no funciona en pantallas táctiles (se cambia el estado desde el formulario); los agentes de la cola no pueden crear tareas por sí mismos (solo vía plan aprobado); un agente con `Bash(python3:*)` podría escribir en la base directamente: la barrera del CLI no es un sandbox.
+- El plugin instalado desde el marketplace no incluye `cuzoo-office/` (vive fuera de `cuzoo/`): la app de gestión necesita el clon del repositorio.
 
 ## Bloqueado
 - Nada.

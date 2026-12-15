@@ -10,6 +10,7 @@ Uso directo: runner.py   (bucle; normalmente lo arranca cuzoo-office/server.py)
 import json
 import os
 import re
+import shutil
 import subprocess
 import threading
 import time
@@ -84,11 +85,19 @@ def parse_plan(text):
 
 class Runner:
     def __init__(self, spawn=None):
-        self.spawn = spawn or (lambda cmd, cwd: subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
-                                                                 text=True, encoding="utf-8", errors="replace", env={**os.environ, "CUZOO_RUNNER": "1"}))
+        self.spawn = spawn or self._popen
         self.active = {}  # id de tarea -> {proc, phase, emp, started, out}
         self.lock = threading.Lock()
         self.recovered = False
+        self.problem = None  # motivo por el que la cola no puede lanzar agentes (visible en la Bandeja)
+
+    @staticmethod
+    def _popen(cmd, cwd):
+        exe = shutil.which(cmd[0])
+        if not exe:
+            raise core.Invalid("no se encontró el comando `claude`: instala Claude Code e inicia sesión en este equipo")
+        return subprocess.Popen([exe, *cmd[1:]], cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                                                                 text=True, encoding="utf-8", errors="replace", env={**os.environ, "CUZOO_RUNNER": "1"})
 
     # ---------- ciclo ----------
     def tick(self):
@@ -107,8 +116,10 @@ class Runner:
                 self._finish(tid, a, s)
         if not s["autopilot"]:
             return
-        left = s["daily_budget_usd"] - core.spend(core._day_start())
-        if s["daily_budget_usd"] and left <= 0:
+        self.problem = None if self.spawn != self._popen or shutil.which("claude") else "No se encontró el comando `claude` en este equipo: la cola no puede lanzar agentes."
+        if self.problem:
+            return
+        if s["daily_budget_usd"] and core.spend(core._day_start()) >= s["daily_budget_usd"]:
             return
         tasks, projects = core.items("task"), core.items("project")
         queue = [(t, "work") for t in core.runnable(tasks, projects)] + [(t, "review") for t in tasks if t["status"] == "review" and t.get("reviewer")]
@@ -120,12 +131,12 @@ class Runner:
             if t["id"] in self.active or emp in busy:  # un empleado, una tarea a la vez
                 continue
             try:
-                self.start(t["id"], phase, s, left)
+                self.start(t["id"], phase, s)
                 busy.add(emp)
             except (core.Invalid, OSError) as e:
                 self._set(t["id"], status="blocked", blocked_reason=f"no se pudo iniciar: {e}"[:300])
 
-    def start(self, task_id, phase=None, s=None, budget_left=0.0):
+    def start(self, task_id, phase=None, s=None):
         """Inicia una tarea ahora (también la usa el botón «Ejecutar» con el piloto apagado)."""
         with self.lock:
             t, s = core.get(task_id), s or core.settings()
@@ -135,6 +146,9 @@ class Runner:
             emp = t.get("reviewer") if phase == "review" else t.get("owner")
             if not emp:
                 raise core.Invalid("la tarea no tiene responsable")
+            budget_left = s["daily_budget_usd"] - core.spend(core._day_start()) if s["daily_budget_usd"] else 0.0
+            if s["daily_budget_usd"] and budget_left <= 0:
+                raise core.Invalid("límite de gasto diario alcanzado: súbelo en Ajustes o espera a mañana")
             if t.get("needs_approval") and not t.get("approved"):
                 raise core.Invalid("la tarea requiere aprobación del CEO")
             project, tasks = core.get(t["project"]), core.items("task")
@@ -142,12 +156,12 @@ class Runner:
                 raise core.Invalid("la tarea tiene dependencias sin terminar")
             proc = self.spawn(command(t, phase, prompt_for(t, phase, project, tasks), s, budget_left), str(workdir(project)))
             a = {"proc": proc, "phase": "plan" if t.get("type") == "plan" and phase == "work" else phase, "emp": emp, "started": core.now_ms(), "out": {}}
-            a["reader"] = threading.Thread(target=self._read, args=(proc, a, emp), daemon=True)
+            a["reader"] = threading.Thread(target=self._read, args=(proc, a, emp, task_id), daemon=True)
             self.active[task_id] = a
             if phase == "work":
                 core.update(task_id, {"status": "running"}, "cola", system=True)
-            emit({"ev": "assign", "id": emp, "task": f"{task_id} {t['title']}"[:140], "ref": task_id, "session": "cola"})
-            emit({"ev": "start", "id": emp, "session": "cola"})
+            emit({"ev": "assign", "id": emp, "task": f"{task_id} {t['title']}"[:140], "ref": task_id, "session": task_id})
+            emit({"ev": "start", "id": emp, "session": task_id})
             a["reader"].start()
 
     def stop(self, task_id):
@@ -157,7 +171,7 @@ class Runner:
         a["stopped"] = True
         a["proc"].kill()
 
-    def _read(self, proc, a, emp):
+    def _read(self, proc, a, emp, sid):
         for line in proc.stdout:
             try:
                 m = json.loads(line)
@@ -168,7 +182,7 @@ class Runner:
                     if c.get("type") == "tool_use":
                         inp = c.get("input") or {}
                         target = next((" ".join(str(inp[k]).split())[:90] for k in TARGET_KEYS if inp.get(k)), "")
-                        emit({"ev": "tool", "id": emp, "tool": c.get("name"), "target": target.rsplit("/", 1)[-1] if c.get("name") in ("Read", "Edit", "Write") else target, "session": "cola"})
+                        emit({"ev": "tool", "id": emp, "tool": c.get("name"), "target": target.rsplit("/", 1)[-1] if c.get("name") in ("Read", "Edit", "Write") else target, "session": sid})
             elif m.get("type") == "result":
                 a["out"] = m
 
@@ -179,7 +193,7 @@ class Runner:
         ok = bool(out) and not out.get("is_error") and a["proc"].returncode == 0 and not a.get("timeout") and not a.get("stopped")
         core.create("run", {"task": tid, "employee": a["emp"], "phase": a["phase"], "started": a["started"], "ended": core.now_ms(), "ok": ok,
                             "cost": out.get("total_cost_usd") or 0, "turns": out.get("num_turns"), "output": text[-8000:]}, "cola", system=True)
-        emit({"ev": "done", "id": a["emp"], "summary": " ".join(text.split())[:200], "ms": core.now_ms() - a["started"], "ref": tid, "ok": ok, "session": "cola"})
+        emit({"ev": "done", "id": a["emp"], "summary": " ".join(text.split())[:200], "ms": core.now_ms() - a["started"], "ref": tid, "ok": ok, "session": tid})
         if not t or t["status"] == "cancelled":
             return
         why = "detenida por el CEO" if a.get("stopped") else "superó el tiempo máximo" if a.get("timeout") else f"el agente falló: {text[:200] or 'sin salida'}"

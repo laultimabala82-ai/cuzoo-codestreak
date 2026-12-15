@@ -9,7 +9,9 @@ CLI:  core.py list task [status=ready]      core.py add task title="X" project=P
       core.py set TSK-001 status=ready      core.py decide APR-001 si|no ["nota"]
       core.py get TSK-001                   core.py report [días]        core.py alerts
 """
+import csv
 import datetime
+import io
 import json
 import os
 import re
@@ -154,7 +156,18 @@ def _import_legacy(con):
                 top = max(top, int(c[0][4:]))
         con.execute("INSERT OR REPLACE INTO seq VALUES('project',?)", (top,))
     if dec.exists():
-        n = max([int(x) for x in re.findall(r"DEC-(\d{3})", dec.read_text(encoding="utf-8"))] or [0])
+        text = dec.read_text(encoding="utf-8")
+        found = {}
+        for line in text.splitlines():  # DEC-001…006: filas de tabla
+            c = [x.strip() for x in line.strip().strip("|").split(" | ")]
+            if len(c) >= 7 and re.fullmatch(r"DEC-\d{3}", c[0]):
+                found[c[0]] = {"title": c[1][:300], "context": c[3], "decision": f"{c[4]} (estado: {c[5]})", "level": "Corporativo", "by": "CEO", "date": c[6]}
+        for m in re.finditer(r"^## (DEC-\d{3}) — (.+?)\n(.*?)(?=^## |\Z)", text, re.S | re.M):  # DEC-007 en adelante: secciones
+            d = re.search(r"\*\*Fecha:\*\* (\d{4}-\d\d-\d\d)", m.group(3))
+            found[m.group(1)] = {"title": m.group(2).strip()[:300], "context": "", "decision": m.group(3).strip(), "level": "Corporativo", "by": "CEO", "date": d.group(1) if d else None}
+        for k, data in found.items():
+            con.execute("INSERT OR IGNORE INTO items VALUES(?,?,?,?,?)", (k, "decision", json.dumps(data, ensure_ascii=False), t, t))
+        n = max([int(x) for x in re.findall(r"DEC-(\d{3})", text)] or [0])
         con.execute("INSERT OR REPLACE INTO seq VALUES('decision',?)", (n,))
 
 
@@ -429,6 +442,20 @@ def report(days=1):
     }
 
 
+def export_csv(kind):
+    """CSV de una entidad. Las celdas que empiezan por = + - @ se neutralizan (inyección de fórmulas en hojas de cálculo)."""
+    if kind not in SCHEMA:
+        raise Invalid(f"tipo desconocido: {kind}")
+    cols = ["id", *[k for k in SCHEMA[kind]["fields"] if k != "output"]]
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(cols)
+    for i in items(kind):
+        row = [", ".join(v) if isinstance(v := i.get(c), list) else "" if v is None else str(v) for c in cols]
+        w.writerow(["'" + x if x[:1] in "=+-@" else x for x in row])
+    return buf.getvalue()
+
+
 def public_schema():
     return {k: {**{x: v[x] for x in ("prefix", "label", "title", "cols")}, "system": bool(v.get("system")), "fields": v["fields"]} for k, v in SCHEMA.items()}
 
@@ -450,6 +477,10 @@ def main(argv):
         print(__doc__)
         return 0
     cmd, args = argv[0], argv[1:]
+    if os.environ.get("CUZOO_RUNNER") and cmd in ("add", "set", "decide"):
+        # Gobierno: un agente lanzado por la cola no aprueba, no cierra su tarea ni cambia registros. Es una barrera, no un sandbox.
+        print("error: los agentes de la cola solo pueden consultar; los cambios los hace el CEO o la propia cola", file=sys.stderr)
+        return 1
     kv = dict(a.split("=", 1) for a in args if "=" in a)
     pos = [a for a in args if "=" not in a]
     try:
