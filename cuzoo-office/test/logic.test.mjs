@@ -6,6 +6,7 @@ import { model, applyEvent, stateOf, deriveAll, animationFor, activityOf, simula
 import { buildIndex, search } from "../web/js/search.js";
 import { createStore } from "../web/js/store.js";
 import { makeLooks, keyOf } from "../web/js/appearance.js";
+import { ANIMS, ANIM_NAMES, poseOf, pickAnim, WORK_ANIM } from "../web/js/anims.js";
 const def = JSON.parse(readFileSync(new URL("../web/data/building.json", import.meta.url)));
 const emps = JSON.parse(readFileSync(new URL("../../cuzoo/data/roster.json", import.meta.url)));
 const reg = { employees: emps, projects: [{ id: "PRJ-001", name: "Repo previo", division: "Pendiente de clasificación", status: "Pending classification" }], tasks: [{ id: "TSK-005", title: "Probar el plugin", owner: "CEO", status: "Under review" }] };
@@ -102,4 +103,32 @@ test("M4: fuente caída → último dato con su hora, reintento con backoff, sin
 test("M4: cero llamadas a modelos o servicios externos en el código", () => {
   const dir = new URL("../web/js/", import.meta.url);
   for (const f of readdirSync(dir)) { const src = readFileSync(new URL(f, dir), "utf8"); assert.doesNotMatch(src, /anthropic|openai|api\.claude|sk-ant|https?:\/\//i, f); }
+});
+
+const WORKY = new Set(["type", "headbang", "draw", "write", "talk", "review", "plan", "sketch", "read"]);
+test("anims: catálogo amplio y cada pose es válida", () => {
+  assert.ok(ANIM_NAMES.length >= 25);
+  const EYES = new Set(["open", "closed", "happy", "wide", "dizzy", "heart", "left", "right", "down", "up"]), ARMS = new Set(["down", "half", "up", "out", "type1", "type2", "mouth", "chin", "sweep0", "sweep1", "sweep2"]);
+  for (const n of ANIM_NAMES) for (let t = 0; t < 4000; t += 125) {
+    const p = poseOf(n, t, 0.37);
+    assert.ok(EYES.has(p.eyes) && ARMS.has(p.armL) && ARMS.has(p.armR), `${n}@${t}`);
+    assert.ok(p.legs.length === 4 && p.lift >= 0 && p.lift <= 6 && Math.abs(p.dx) <= 2, `${n} rango`);
+  }
+});
+test("anims: sin evidencia nunca se anima trabajo ni sueño; desconectado no trabaja", () => {
+  for (let ts = 0; ts < 120000; ts += 500) for (const state of ["unknown", "outdated"]) for (const seed of [0.1, 0.5, 0.9]) {
+    const a = pickAnim({ base: "none", state, ts, seed, walking: false });
+    assert.ok(!WORKY.has(a) && a !== "sleep", `${state} → ${a}`);
+  }
+  for (let ts = 0; ts < 60000; ts += 500) assert.equal(pickAnim({ base: "code", state: "disconnected", ts, seed: 0.4, walking: false }), "sad");
+  const seen = new Set(); for (let ts = 0; ts < 200000; ts += 250) seen.add(pickAnim({ base: "code", state: "working", ts, seed: 0.3, walking: false }));
+  assert.ok(seen.has("type") && seen.size >= 3, "trabajando: su animación de cargo más gestos");
+  assert.ok(![...seen].some((a) => a === "headbang"), "un programador no hace headbang");
+  for (let ts = 0; ts < 60000; ts += 500) { assert.ok(["sleep", "sip"].includes(pickAnim({ base: "none", state: "resting", ts, seed: 0.7, walking: false }))); }
+});
+test("anims: caminar, reacción y celebración tienen prioridad", () => {
+  assert.equal(pickAnim({ base: "code", state: "working", ts: 5, seed: 0.2, walking: true }), "walk");
+  assert.equal(pickAnim({ base: "code", state: "working", ts: 5, seed: 0.2, walking: false, react: { anim: "love", until: 10 } }), "love");
+  assert.equal(pickAnim({ base: "none", state: "unknown", ts: 99999, seed: 0.2, walking: false, recentDone: true }), "celebrate");
+  assert.ok(Object.values(WORK_ANIM).every((n) => ANIMS[n]));
 });

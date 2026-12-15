@@ -1,6 +1,6 @@
 // Edificio dirigido por datos: lee building.json + registro y calcula la geometría. Sin DOM.
 // Añadir una sala = añadir una entrada a building.json; este motor no cambia.
-export const DESK = { w: 30, h: 34 }, PAD = 10, HEAD = 16, SLAB = 6, MAXCOLS = 5, SKY = 40, GROUND = 24;
+export const DESK = { w: 42, h: 38 }, PAD = 10, HEAD = 16, SLAB = 6, MAXCOLS = 5, SKY = 40, GROUND = 24;
 
 export const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 

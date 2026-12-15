@@ -1,97 +1,636 @@
 {
-  "version": 1,
-  "name": "CUZOO",
-  "themes": {
-    "HEPHA": {"wall": "#27344f", "floor": "#3a4a6b", "accent": "#4f8cff"},
-    "CREW": {"wall": "#3a2a52", "floor": "#503a73", "accent": "#b06cff"},
-    "ENTERTAINMENT": {"wall": "#4f3a1f", "floor": "#6e5028", "accent": "#ffb02e"},
-    "CORPORATE": {"wall": "#233f44", "floor": "#35595f", "accent": "#35d1c0"},
-    "SHARED": {"wall": "#2f4430", "floor": "#46633f", "accent": "#7fd66a"}
+ "version": 1,
+ "name": "CUZOO",
+ "themes": {
+  "HEPHA": {
+   "wall": "#3d74f0",
+   "wall2": "#2d56c4",
+   "floor": "#c9955a",
+   "floor2": "#b9824a",
+   "accent": "#5ec2ff",
+   "rug": "#ffd166",
+   "floorKind": "planks"
   },
-  "roomTypes": {
-    "dept": {"decor": ["window", "plant"]},
-    "meeting": {"decor": ["window", "table", "whiteboard"]},
-    "lounge": {"decor": ["window", "sofa", "coffee", "plant"]},
-    "lab": {"decor": ["server", "whiteboard", "beaker"]},
-    "academy": {"decor": ["bookshelf", "whiteboard", "plant"]},
-    "shared": {"decor": ["window", "bookshelf"]},
-    "ceo": {"decor": ["window", "plant", "desk-big"]},
-    "lobby": {"decor": ["window", "plant", "reception"]},
-    "elevator": {"decor": []}
+  "CREW": {
+   "wall": "#8d4bff",
+   "wall2": "#6a33c9",
+   "floor": "#b57bff",
+   "floor2": "#a064f0",
+   "accent": "#ff6bd6",
+   "rug": "#ff9ee8",
+   "floorKind": "carpet"
   },
-  "deskProps": [
-    {"match": ["music", "audio", "compos", "sound", "mix"], "prop": "keyboard-piano"},
-    {"match": ["secur", "seguridad"], "prop": "shield"},
-    {"match": ["qa", "test", "prueba", "calidad"], "prop": "bug"},
-    {"match": ["graphic", "design", "ilustra", "diseñ", "brand", "ui", "visual"], "prop": "palette"},
-    {"match": ["program", "engineer", "backend", "frontend", "software", "dev", "code", "api"], "prop": "terminal"},
-    {"match": ["market", "content", "social", "copy", "seo", "campaña"], "prop": "megaphone"},
-    {"match": ["customer", "cliente", "support", "soporte", "account"], "prop": "headset"},
-    {"match": ["narrat", "story", "writer", "histor", "guion"], "prop": "books"},
-    {"match": ["game", "juego", "level", "mechanic", "mecán"], "prop": "controller"},
-    {"match": ["data", "analy", "analít", "research", "invest"], "prop": "chart"},
-    {"match": ["architect", "arquitect", "diagram", "system", "sistema"], "prop": "diagram"},
-    {"match": ["manager", "gerente", "management"], "prop": "clipboard"},
-    {"match": ["consult", "review", "revis"], "prop": "magnifier"},
-    {"match": ["idea", "creativ", "concept", "innov"], "prop": "bulb"}
-  ],
-  "hats": {
-    "Management": "crown", "Consultants": "monocle", "Programming": "headphones-slim", "Graphic Design": "beret",
-    "Music Production": "headphones", "Marketing": "cap", "Customer Service": "headset", "Creativity": "bulb-antenna",
-    "Ideas and Creativity": "bulb-antenna"
+  "ENTERTAINMENT": {
+   "wall": "#ff9a1f",
+   "wall2": "#e0740b",
+   "floor": "#ffe2a8",
+   "floor2": "#ffc86b",
+   "accent": "#ffe14d",
+   "rug": "#2ec4b6",
+   "floorKind": "checker"
   },
-  "floors": [
-    {"id": "f4", "name": "Dirección corporativa", "theme": "CORPORATE", "rooms": [
-      {"id": "elev-4", "type": "elevator", "name": "Ascensor", "w": 36},
-      {"id": "ceo", "type": "ceo", "name": "Oficina del CEO", "w": 130},
-      {"id": "corp-admin", "type": "shared", "name": "Dirección y Administración Corporativa", "w": 170},
-      {"id": "gem", "type": "shared", "name": "Gestión Global de Empleados y Agentes", "w": 170},
-      {"id": "business", "type": "shared", "name": "Business", "w": 120, "decor": ["chart-board"]},
-      {"id": "operations", "type": "shared", "name": "Operations", "w": 130, "decor": ["task-board"]},
-      {"id": "strategy", "type": "shared", "name": "Strategy", "w": 130, "decor": ["map-board"]}
-    ]},
-    {"id": "f3", "name": "ENTERTAINMENT", "theme": "ENTERTAINMENT", "division": "ENTERTAINMENT", "rooms": [
-      {"id": "elev-3", "type": "elevator", "name": "Ascensor", "w": 36},
-      {"id": "ent-mgmt", "type": "dept", "division": "ENTERTAINMENT", "dept": "Management", "name": "Gerencia ENTERTAINMENT"},
-      {"id": "ent-cons", "type": "dept", "division": "ENTERTAINMENT", "dept": "Consultants", "name": "Consultores ENTERTAINMENT"},
-      {"id": "ent-prog", "type": "dept", "division": "ENTERTAINMENT", "dept": "Programming", "name": "Programación de juegos", "decor": ["arcade"]},
-      {"id": "ent-mkt", "type": "dept", "division": "ENTERTAINMENT", "dept": "Marketing", "name": "Marketing de juegos"},
-      {"id": "ent-idea", "type": "dept", "division": "ENTERTAINMENT", "dept": "Ideas and Creativity", "name": "Ideas y creatividad", "decor": ["whiteboard"]},
-      {"id": "ent-art", "type": "dept", "division": "ENTERTAINMENT", "dept": "Graphic Design", "name": "Arte de juegos", "decor": ["easel"]},
-      {"id": "ent-meet", "type": "meeting", "division": "ENTERTAINMENT", "name": "Sala de reuniones ENTERTAINMENT", "w": 150}
-    ]},
-    {"id": "f2", "name": "CREW", "theme": "CREW", "division": "CREW", "rooms": [
-      {"id": "elev-2", "type": "elevator", "name": "Ascensor", "w": 36},
-      {"id": "crew-mgmt", "type": "dept", "division": "CREW", "dept": "Management", "name": "Gerencia CREW"},
-      {"id": "crew-cons", "type": "dept", "division": "CREW", "dept": "Consultants", "name": "Consultores CREW"},
-      {"id": "crew-music", "type": "dept", "division": "CREW", "dept": "Music Production", "name": "Estudio de música", "decor": ["piano", "speakers"]},
-      {"id": "crew-idea", "type": "dept", "division": "CREW", "dept": "Creativity", "name": "Creatividad CREW", "decor": ["whiteboard"]},
-      {"id": "crew-mkt", "type": "dept", "division": "CREW", "dept": "Marketing", "name": "Marketing CREW"},
-      {"id": "crew-prog", "type": "dept", "division": "CREW", "dept": "Programming", "name": "Programación CREW", "decor": ["server"]},
-      {"id": "crew-art", "type": "dept", "division": "CREW", "dept": "Graphic Design", "name": "Diseño gráfico CREW", "decor": ["easel"]},
-      {"id": "crew-meet", "type": "meeting", "division": "CREW", "name": "Sala de reuniones CREW", "w": 150}
-    ]},
-    {"id": "f1", "name": "HEPHA", "theme": "HEPHA", "division": "HEPHA", "rooms": [
-      {"id": "elev-1", "type": "elevator", "name": "Ascensor", "w": 36},
-      {"id": "hep-mgmt", "type": "dept", "division": "HEPHA", "dept": "Management", "name": "Gerencia HEPHA"},
-      {"id": "hep-cons", "type": "dept", "division": "HEPHA", "dept": "Consultants", "name": "Consultores HEPHA"},
-      {"id": "hep-idea", "type": "dept", "division": "HEPHA", "dept": "Creativity", "name": "Creatividad HEPHA", "decor": ["whiteboard"]},
-      {"id": "hep-prog", "type": "dept", "division": "HEPHA", "dept": "Programming", "name": "Ingeniería HEPHA", "decor": ["server"]},
-      {"id": "hep-mkt", "type": "dept", "division": "HEPHA", "dept": "Marketing", "name": "Marketing HEPHA"},
-      {"id": "hep-cs", "type": "dept", "division": "HEPHA", "dept": "Customer Service", "name": "Atención al cliente", "decor": ["phone-board"]},
-      {"id": "hep-art", "type": "dept", "division": "HEPHA", "dept": "Graphic Design", "name": "Diseño gráfico HEPHA", "decor": ["easel"]},
-      {"id": "hep-meet", "type": "meeting", "division": "HEPHA", "name": "Sala de reuniones HEPHA", "w": 150}
-    ]},
-    {"id": "f0", "name": "Planta común", "theme": "SHARED", "rooms": [
-      {"id": "elev-0", "type": "elevator", "name": "Ascensor", "w": 36},
-      {"id": "lobby", "type": "lobby", "name": "Recepción", "w": 150},
-      {"id": "meet-1", "type": "meeting", "name": "Sala de reuniones 1", "w": 140},
-      {"id": "meet-2", "type": "meeting", "name": "Sala de reuniones 2", "w": 140},
-      {"id": "lab", "type": "lab", "name": "Laboratorio (I+D)", "w": 150},
-      {"id": "academy", "type": "academy", "name": "Academia", "w": 130},
-      {"id": "skills", "type": "shared", "name": "Ecosistema de Skills", "w": 120, "decor": ["server"]},
-      {"id": "memory", "type": "shared", "name": "Memoria institucional", "w": 120},
-      {"id": "lounge", "type": "lounge", "name": "Descanso", "w": 150}
-    ]}
-  ]
+  "CORPORATE": {
+   "wall": "#1fb8a6",
+   "wall2": "#128f82",
+   "floor": "#e8f7f4",
+   "floor2": "#bfe9e2",
+   "accent": "#ffd166",
+   "rug": "#ef476f",
+   "floorKind": "checker"
+  },
+  "SHARED": {
+   "wall": "#47c75e",
+   "wall2": "#2f9e44",
+   "floor": "#d9f2c4",
+   "floor2": "#bde59f",
+   "accent": "#ff8fab",
+   "rug": "#4dabf7",
+   "floorKind": "planks"
+  }
+ },
+ "roomTypes": {
+  "dept": {
+   "decor": [
+    "window",
+    "poster",
+    "plant"
+   ]
+  },
+  "meeting": {
+   "decor": [
+    "window",
+    "table",
+    "whiteboard",
+    "clock"
+   ]
+  },
+  "lounge": {
+   "decor": [
+    "window",
+    "bunting",
+    "sofa",
+    "beanbag",
+    "fishtank",
+    "coffee",
+    "lavalamp",
+    "plant"
+   ]
+  },
+  "lab": {
+   "decor": [
+    "server",
+    "whiteboard",
+    "beaker",
+    "lavalamp"
+   ]
+  },
+  "academy": {
+   "decor": [
+    "bookshelf",
+    "whiteboard",
+    "trophy",
+    "plant"
+   ]
+  },
+  "shared": {
+   "decor": [
+    "window",
+    "bookshelf",
+    "clock"
+   ]
+  },
+  "ceo": {
+   "decor": [
+    "window",
+    "plant",
+    "desk-big",
+    "trophy",
+    "poster"
+   ]
+  },
+  "lobby": {
+   "decor": [
+    "window",
+    "bunting",
+    "balloons",
+    "plant",
+    "reception",
+    "vending"
+   ]
+  },
+  "elevator": {
+   "decor": []
+  }
+ },
+ "deskProps": [
+  {
+   "match": [
+    "music",
+    "audio",
+    "compos",
+    "sound",
+    "mix"
+   ],
+   "prop": "keyboard-piano"
+  },
+  {
+   "match": [
+    "secur",
+    "seguridad"
+   ],
+   "prop": "shield"
+  },
+  {
+   "match": [
+    "qa",
+    "test",
+    "prueba",
+    "calidad"
+   ],
+   "prop": "bug"
+  },
+  {
+   "match": [
+    "graphic",
+    "design",
+    "ilustra",
+    "diseñ",
+    "brand",
+    "ui",
+    "visual"
+   ],
+   "prop": "palette"
+  },
+  {
+   "match": [
+    "program",
+    "engineer",
+    "backend",
+    "frontend",
+    "software",
+    "dev",
+    "code",
+    "api"
+   ],
+   "prop": "terminal"
+  },
+  {
+   "match": [
+    "market",
+    "content",
+    "social",
+    "copy",
+    "seo",
+    "campaña"
+   ],
+   "prop": "megaphone"
+  },
+  {
+   "match": [
+    "customer",
+    "cliente",
+    "support",
+    "soporte",
+    "account"
+   ],
+   "prop": "headset"
+  },
+  {
+   "match": [
+    "narrat",
+    "story",
+    "writer",
+    "histor",
+    "guion"
+   ],
+   "prop": "books"
+  },
+  {
+   "match": [
+    "game",
+    "juego",
+    "level",
+    "mechanic",
+    "mecán"
+   ],
+   "prop": "controller"
+  },
+  {
+   "match": [
+    "data",
+    "analy",
+    "analít",
+    "research",
+    "invest"
+   ],
+   "prop": "chart"
+  },
+  {
+   "match": [
+    "architect",
+    "arquitect",
+    "diagram",
+    "system",
+    "sistema"
+   ],
+   "prop": "diagram"
+  },
+  {
+   "match": [
+    "manager",
+    "gerente",
+    "management"
+   ],
+   "prop": "clipboard"
+  },
+  {
+   "match": [
+    "consult",
+    "review",
+    "revis"
+   ],
+   "prop": "magnifier"
+  },
+  {
+   "match": [
+    "idea",
+    "creativ",
+    "concept",
+    "innov"
+   ],
+   "prop": "bulb"
+  }
+ ],
+ "hats": {
+  "Management": "crown",
+  "Consultants": "monocle",
+  "Programming": "headphones-slim",
+  "Graphic Design": "beret",
+  "Music Production": "headphones",
+  "Marketing": "cap",
+  "Customer Service": "headset",
+  "Creativity": "bulb-antenna",
+  "Ideas and Creativity": "bulb-antenna"
+ },
+ "floors": [
+  {
+   "id": "f4",
+   "name": "Dirección corporativa",
+   "theme": "CORPORATE",
+   "rooms": [
+    {
+     "id": "elev-4",
+     "type": "elevator",
+     "name": "Ascensor",
+     "w": 36
+    },
+    {
+     "id": "ceo",
+     "type": "ceo",
+     "name": "Oficina del CEO",
+     "w": 130
+    },
+    {
+     "id": "corp-admin",
+     "type": "shared",
+     "name": "Dirección y Administración Corporativa",
+     "w": 170
+    },
+    {
+     "id": "gem",
+     "type": "shared",
+     "name": "Gestión Global de Empleados y Agentes",
+     "w": 170
+    },
+    {
+     "id": "business",
+     "type": "shared",
+     "name": "Business",
+     "w": 120,
+     "decor": [
+      "chart-board"
+     ]
+    },
+    {
+     "id": "operations",
+     "type": "shared",
+     "name": "Operations",
+     "w": 130,
+     "decor": [
+      "task-board"
+     ]
+    },
+    {
+     "id": "strategy",
+     "type": "shared",
+     "name": "Strategy",
+     "w": 130,
+     "decor": [
+      "map-board"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f3",
+   "name": "ENTERTAINMENT",
+   "theme": "ENTERTAINMENT",
+   "division": "ENTERTAINMENT",
+   "rooms": [
+    {
+     "id": "elev-3",
+     "type": "elevator",
+     "name": "Ascensor",
+     "w": 36
+    },
+    {
+     "id": "ent-mgmt",
+     "type": "dept",
+     "division": "ENTERTAINMENT",
+     "dept": "Management",
+     "name": "Gerencia ENTERTAINMENT"
+    },
+    {
+     "id": "ent-cons",
+     "type": "dept",
+     "division": "ENTERTAINMENT",
+     "dept": "Consultants",
+     "name": "Consultores ENTERTAINMENT"
+    },
+    {
+     "id": "ent-prog",
+     "type": "dept",
+     "division": "ENTERTAINMENT",
+     "dept": "Programming",
+     "name": "Programación de juegos",
+     "decor": [
+      "arcade"
+     ]
+    },
+    {
+     "id": "ent-mkt",
+     "type": "dept",
+     "division": "ENTERTAINMENT",
+     "dept": "Marketing",
+     "name": "Marketing de juegos"
+    },
+    {
+     "id": "ent-idea",
+     "type": "dept",
+     "division": "ENTERTAINMENT",
+     "dept": "Ideas and Creativity",
+     "name": "Ideas y creatividad",
+     "decor": [
+      "whiteboard"
+     ]
+    },
+    {
+     "id": "ent-art",
+     "type": "dept",
+     "division": "ENTERTAINMENT",
+     "dept": "Graphic Design",
+     "name": "Arte de juegos",
+     "decor": [
+      "easel"
+     ]
+    },
+    {
+     "id": "ent-meet",
+     "type": "meeting",
+     "division": "ENTERTAINMENT",
+     "name": "Sala de reuniones ENTERTAINMENT",
+     "w": 150
+    }
+   ]
+  },
+  {
+   "id": "f2",
+   "name": "CREW",
+   "theme": "CREW",
+   "division": "CREW",
+   "rooms": [
+    {
+     "id": "elev-2",
+     "type": "elevator",
+     "name": "Ascensor",
+     "w": 36
+    },
+    {
+     "id": "crew-mgmt",
+     "type": "dept",
+     "division": "CREW",
+     "dept": "Management",
+     "name": "Gerencia CREW"
+    },
+    {
+     "id": "crew-cons",
+     "type": "dept",
+     "division": "CREW",
+     "dept": "Consultants",
+     "name": "Consultores CREW"
+    },
+    {
+     "id": "crew-music",
+     "type": "dept",
+     "division": "CREW",
+     "dept": "Music Production",
+     "name": "Estudio de música",
+     "decor": [
+      "piano",
+      "speakers"
+     ]
+    },
+    {
+     "id": "crew-idea",
+     "type": "dept",
+     "division": "CREW",
+     "dept": "Creativity",
+     "name": "Creatividad CREW",
+     "decor": [
+      "whiteboard"
+     ]
+    },
+    {
+     "id": "crew-mkt",
+     "type": "dept",
+     "division": "CREW",
+     "dept": "Marketing",
+     "name": "Marketing CREW"
+    },
+    {
+     "id": "crew-prog",
+     "type": "dept",
+     "division": "CREW",
+     "dept": "Programming",
+     "name": "Programación CREW",
+     "decor": [
+      "server"
+     ]
+    },
+    {
+     "id": "crew-art",
+     "type": "dept",
+     "division": "CREW",
+     "dept": "Graphic Design",
+     "name": "Diseño gráfico CREW",
+     "decor": [
+      "easel"
+     ]
+    },
+    {
+     "id": "crew-meet",
+     "type": "meeting",
+     "division": "CREW",
+     "name": "Sala de reuniones CREW",
+     "w": 150
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "name": "HEPHA",
+   "theme": "HEPHA",
+   "division": "HEPHA",
+   "rooms": [
+    {
+     "id": "elev-1",
+     "type": "elevator",
+     "name": "Ascensor",
+     "w": 36
+    },
+    {
+     "id": "hep-mgmt",
+     "type": "dept",
+     "division": "HEPHA",
+     "dept": "Management",
+     "name": "Gerencia HEPHA"
+    },
+    {
+     "id": "hep-cons",
+     "type": "dept",
+     "division": "HEPHA",
+     "dept": "Consultants",
+     "name": "Consultores HEPHA"
+    },
+    {
+     "id": "hep-idea",
+     "type": "dept",
+     "division": "HEPHA",
+     "dept": "Creativity",
+     "name": "Creatividad HEPHA",
+     "decor": [
+      "whiteboard"
+     ]
+    },
+    {
+     "id": "hep-prog",
+     "type": "dept",
+     "division": "HEPHA",
+     "dept": "Programming",
+     "name": "Ingeniería HEPHA",
+     "decor": [
+      "server"
+     ]
+    },
+    {
+     "id": "hep-mkt",
+     "type": "dept",
+     "division": "HEPHA",
+     "dept": "Marketing",
+     "name": "Marketing HEPHA"
+    },
+    {
+     "id": "hep-cs",
+     "type": "dept",
+     "division": "HEPHA",
+     "dept": "Customer Service",
+     "name": "Atención al cliente",
+     "decor": [
+      "phone-board"
+     ]
+    },
+    {
+     "id": "hep-art",
+     "type": "dept",
+     "division": "HEPHA",
+     "dept": "Graphic Design",
+     "name": "Diseño gráfico HEPHA",
+     "decor": [
+      "easel"
+     ]
+    },
+    {
+     "id": "hep-meet",
+     "type": "meeting",
+     "division": "HEPHA",
+     "name": "Sala de reuniones HEPHA",
+     "w": 150
+    }
+   ]
+  },
+  {
+   "id": "f0",
+   "name": "Planta común",
+   "theme": "SHARED",
+   "rooms": [
+    {
+     "id": "elev-0",
+     "type": "elevator",
+     "name": "Ascensor",
+     "w": 36
+    },
+    {
+     "id": "lobby",
+     "type": "lobby",
+     "name": "Recepción",
+     "w": 150
+    },
+    {
+     "id": "meet-1",
+     "type": "meeting",
+     "name": "Sala de reuniones 1",
+     "w": 140
+    },
+    {
+     "id": "meet-2",
+     "type": "meeting",
+     "name": "Sala de reuniones 2",
+     "w": 140
+    },
+    {
+     "id": "lab",
+     "type": "lab",
+     "name": "Laboratorio (I+D)",
+     "w": 150
+    },
+    {
+     "id": "academy",
+     "type": "academy",
+     "name": "Academia",
+     "w": 130
+    },
+    {
+     "id": "skills",
+     "type": "shared",
+     "name": "Ecosistema de Skills",
+     "w": 120,
+     "decor": [
+      "server"
+     ]
+    },
+    {
+     "id": "memory",
+     "type": "shared",
+     "name": "Memoria institucional",
+     "w": 120
+    },
+    {
+     "id": "lounge",
+     "type": "lounge",
+     "name": "Descanso",
+     "w": 150
+    }
+   ]
+  }
+ ]
 }

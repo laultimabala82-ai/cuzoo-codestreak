@@ -1,8 +1,8 @@
 // Apariencia persistente de cada CLAWD: determinista por id, única entre los 128 y personalizable.
-export const BODIES = ["#e8744f", "#d4563f", "#f0a05a", "#c9764f", "#e0885f", "#ba5a46", "#f2b27a", "#d98e6a", "#cf6a52", "#eb9a72"];
+export const BODIES = ["#d97757", "#e8744f", "#f0a05a", "#ff8a65", "#e0885f", "#ef6f6c", "#f2b27a", "#ffa94d", "#e86a92", "#f08a5d", "#4cc9b0", "#6c9bff", "#b388ff", "#9ccc65"];
 export const FACES = ["neutral", "happy", "focused", "calm"];
 export const MARKS = ["none", "freckles", "stripe", "spot", "belly"];
-export const HATS = ["none", "crown", "monocle", "headphones", "headphones-slim", "beret", "cap", "headset", "bulb-antenna", "hardhat"];
+export const HATS = ["none", "crown", "monocle", "headphones", "headphones-slim", "beret", "cap", "headset", "bulb-antenna", "hardhat", "propeller"];
 export const SHIRT = { HEPHA: "#4f8cff", CREW: "#b06cff", ENTERTAINMENT: "#ffb02e" };
 
 export function hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }

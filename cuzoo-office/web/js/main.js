@@ -5,6 +5,7 @@ import { deriveAll, simulate, makeClock, hourOf, dayOf, WORKING } from "./sim.js
 import { makeLooks, BODIES, FACES, MARKS, HATS } from "./appearance.js";
 import { buildIndex, search } from "./search.js";
 import { createRenderer, STATE_COLOR } from "./render.js";
+import { openGallery, closeGallery } from "./gallery.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -38,7 +39,7 @@ async function boot() {
   const canvas = $("cv");
   function mkRenderer() {
     R?.stop();
-    R = createRenderer(canvas, { building: B, def, looks, getState: (id) => states[id], getEmp: () => reg.employees, simFlag: () => clock.isSim() });
+    R = createRenderer(canvas, { building: B, def, looks, getState: (id) => states[id], getEmp: () => reg.employees, simFlag: () => clock.isSim(), nowMs: () => clock.now() });
     R.start(); refresh(true);
   }
   mkRenderer();
@@ -187,13 +188,13 @@ async function boot() {
   canvas.onpointerup = (e) => {
     const moved = down?.moved; down = null; canvas.classList.remove("drag"); R.setDragging(false); if (moved) return;
     const [sx, sy] = pt(e), w = R.toWorld(sx, sy), id = R.empAt(w.x, w.y), room = R.roomAt(w.x, w.y), cur = nav[nav.length - 1];
-    if (id) { const d = B.desk(id); if (cur.type === "building") jump({ type: "floor", id: floorOf(d.room).id }); openCard(id); return; }
+    if (id) { const d = B.desk(id); R.poke(id); if (cur.type === "building") jump({ type: "floor", id: floorOf(d.room).id }); openCard(id); return; }
     if (room && room.type !== "elevator") { if (cur.type === "building") go({ type: "floor", id: room.floor }); else if (cur.type === "floor") go({ type: "room", id: room.id }); }
   };
   canvas.onwheel = (e) => { e.preventDefault(); const [sx, sy] = pt(e); R.zoomAt(sx, sy, e.deltaY < 0 ? 1.18 : 1 / 1.18); };
   canvas.ondblclick = (e) => { const [sx, sy] = pt(e), w = R.toWorld(sx, sy), room = R.roomAt(w.x, w.y); if (room && room.type !== "elevator") go({ type: "room", id: room.id }); };
   $("back").onclick = back;
-  window.onkeydown = (e) => { if (e.key === "Escape" || e.key === "Backspace") { if (card && e.key === "Escape") closeCard(); else back(); } else if (e.key === "/") { e.preventDefault(); q.focus(); } else if (e.key === "i") $("ovbtn").click(); else if (e.key === "s") toggleSim(); };
+  window.onkeydown = (e) => { if (e.key === "Escape" || e.key === "Backspace") { if (card && e.key === "Escape") closeCard(); else back(); } else if (e.key === "/") { e.preventDefault(); q.focus(); } else if (e.key === "i") $("ovbtn").click(); else if (e.key === "s") toggleSim(); else if (e.key === "g") { const g = $("gallery"); if (g.hidden) openGallery(g, looks[Object.keys(looks)[0]]); else closeGallery(g); } };
   window.onresize = () => { R.resize(); apply(nav[nav.length - 1]); };
 
   // ---------- leyenda ----------

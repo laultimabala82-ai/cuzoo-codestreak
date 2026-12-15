@@ -5,47 +5,76 @@ const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); }
 export function shade(hex, f) { const n = parseInt(hex.slice(1), 16); const k = (v) => Math.max(0, Math.min(255, Math.round(v * f))); return `rgb(${k(n >> 16)},${k((n >> 8) & 255)},${k(n & 255)})`; }
 const DARK = "#2a1d2e";
 
-// ---------- CLAWD (16×20) ----------
+// ---------- CLAWD: la mascota (cuerpo cuadrado, brazos laterales, dos ojos cuadrados, cuatro patas) ----------
+// Lienzo 28×34 px, 1 unidad de diseño = 2 px. Cuerpo en (6..22, 16..28); y relativas a OY=16.
+export const CW = 28, CH = 34, OY = 16;
+const INK = "#141414";
 const HAT = {
-  crown: (c) => { R(c, 4, 4, 8, 2, "#ffcf3f"); R(c, 4, 3, 1, 1, "#ffcf3f"); R(c, 7, 2, 2, 2, "#ffcf3f"); R(c, 11, 3, 1, 1, "#ffcf3f"); R(c, 7, 4, 2, 1, "#e63946"); },
-  monocle: (c) => { R(c, 9, 8, 4, 1, "#d4af37"); R(c, 9, 12, 4, 1, "#d4af37"); R(c, 9, 8, 1, 5, "#d4af37"); R(c, 12, 8, 1, 5, "#d4af37"); R(c, 13, 12, 1, 3, "#d4af37"); },
-  headphones: (c) => { R(c, 3, 5, 10, 1, "#222"); R(c, 2, 8, 2, 5, "#ff4d6d"); R(c, 12, 8, 2, 5, "#ff4d6d"); R(c, 2, 6, 1, 2, "#222"); R(c, 13, 6, 1, 2, "#222"); },
-  "headphones-slim": (c) => { R(c, 3, 5, 10, 1, "#333"); R(c, 2, 8, 1, 4, "#9aa5b1"); R(c, 13, 8, 1, 4, "#9aa5b1"); },
-  beret: (c) => { R(c, 4, 4, 8, 2, "#d62839"); R(c, 3, 5, 10, 1, "#d62839"); R(c, 7, 3, 2, 1, "#8d0f1c"); },
-  cap: (c) => { R(c, 4, 4, 8, 2, "#2ec4b6"); R(c, 9, 6, 5, 1, "#1b8f84"); },
-  headset: (c) => { R(c, 3, 5, 10, 1, "#444"); R(c, 2, 8, 2, 4, "#555"); R(c, 12, 8, 2, 4, "#555"); R(c, 12, 12, 1, 2, "#555"); R(c, 10, 14, 3, 1, "#555"); },
-  "bulb-antenna": (c) => { R(c, 8, 3, 1, 3, "#888"); R(c, 7, 0, 3, 3, "#ffe066"); R(c, 8, 1, 1, 1, "#fff6c4"); },
-  hardhat: (c) => { R(c, 4, 4, 8, 3, "#ffb703"); R(c, 3, 6, 10, 1, "#e09f00"); },
+  crown: (c) => { R(c, 8, OY - 4, 12, 4, "#ffcf3f"); R(c, 8, OY - 7, 2, 3, "#ffcf3f"); R(c, 13, OY - 8, 2, 4, "#ffcf3f"); R(c, 18, OY - 7, 2, 3, "#ffcf3f"); R(c, 13, OY - 3, 2, 2, "#e63946"); },
+  monocle: (c) => { R(c, 16, OY, 6, 1, "#d4af37"); R(c, 16, OY + 5, 6, 1, "#d4af37"); R(c, 16, OY, 1, 6, "#d4af37"); R(c, 21, OY, 1, 6, "#d4af37"); R(c, 21, OY + 6, 1, 8, "#d4af37"); },
+  headphones: (c) => { R(c, 6, OY - 3, 16, 2, "#2b2d42"); R(c, 4, OY - 1, 2, 3, "#2b2d42"); R(c, 22, OY - 1, 2, 3, "#2b2d42"); R(c, 3, OY + 2, 3, 7, "#ff4d6d"); R(c, 22, OY + 2, 3, 7, "#ff4d6d"); },
+  "headphones-slim": (c) => { R(c, 6, OY - 2, 16, 1, "#333"); R(c, 4, OY - 1, 1, 3, "#333"); R(c, 23, OY - 1, 1, 3, "#333"); R(c, 3, OY + 2, 2, 5, "#9aa5b1"); R(c, 23, OY + 2, 2, 5, "#9aa5b1"); },
+  beret: (c) => { R(c, 8, OY - 4, 12, 3, "#d62839"); R(c, 6, OY - 2, 16, 2, "#d62839"); R(c, 13, OY - 6, 2, 2, "#8d0f1c"); },
+  cap: (c) => { R(c, 7, OY - 5, 14, 5, "#2ec4b6"); R(c, 15, OY - 1, 11, 2, "#1b8f84"); R(c, 13, OY - 6, 2, 1, "#ffd166"); },
+  headset: (c) => { R(c, 6, OY - 2, 16, 1, "#444"); R(c, 3, OY + 2, 3, 6, "#666"); R(c, 22, OY + 2, 3, 6, "#666"); R(c, 22, OY + 8, 1, 4, "#666"); R(c, 17, OY + 11, 6, 1, "#666"); R(c, 16, OY + 10, 2, 2, "#ff4d6d"); },
+  "bulb-antenna": (c) => { R(c, 13, OY - 5, 2, 5, "#888"); R(c, 10, OY - 12, 8, 7, "#ffe066"); R(c, 12, OY - 11, 3, 3, "#fff6c4"); R(c, 12, OY - 5, 4, 1, "#aaa"); },
+  hardhat: (c) => { R(c, 7, OY - 6, 14, 6, "#ffb703"); R(c, 4, OY - 1, 20, 2, "#e09f00"); R(c, 13, OY - 8, 2, 2, "#ffb703"); R(c, 13, OY - 5, 2, 4, "#ffd166"); },
+  propeller: (c) => { R(c, 8, OY - 4, 12, 4, "#4dabf7"); R(c, 13, OY - 7, 2, 3, "#555"); R(c, 7, OY - 8, 14, 1, "#ef476f"); },
 };
 const MARK = {
-  freckles: (c) => { R(c, 4, 11, 1, 1, "#8a3b2a"); R(c, 11, 11, 1, 1, "#8a3b2a"); R(c, 6, 12, 1, 1, "#8a3b2a"); },
-  stripe: (c, a) => R(c, 3, 9, 10, 1, shade(a.body, 0.8)),
-  spot: (c, a) => R(c, 9, 7, 3, 2, shade(a.body, 1.2)),
-  belly: (c, a) => R(c, 6, 10, 4, 2, shade(a.body, 1.18)),
+  freckles: (c) => { R(c, 8, OY + 7, 1, 1, "#8a3b2a"); R(c, 19, OY + 7, 1, 1, "#8a3b2a"); R(c, 10, OY + 8, 1, 1, "#8a3b2a"); R(c, 17, OY + 8, 1, 1, "#8a3b2a"); },
+  stripe: (c, a) => R(c, 6, OY + 7, 16, 1, shade(a.body, 0.82)),
+  spot: (c, a) => R(c, 15, OY + 6, 5, 3, shade(a.body, 1.15)),
+  belly: (c, a) => R(c, 10, OY + 6, 8, 3, shade(a.body, 1.12)),
 };
-const FACE = {
-  neutral: (c, b) => { R(c, 5, b ? 10 : 9, 1, b ? 1 : 2, DARK); R(c, 10, b ? 10 : 9, 1, b ? 1 : 2, DARK); },
-  happy: (c, b) => { if (b) { R(c, 4, 10, 3, 1, DARK); R(c, 9, 10, 3, 1, DARK); } else { R(c, 4, 10, 1, 1, DARK); R(c, 5, 9, 1, 1, DARK); R(c, 6, 10, 1, 1, DARK); R(c, 9, 10, 1, 1, DARK); R(c, 10, 9, 1, 1, DARK); R(c, 11, 10, 1, 1, DARK); } R(c, 7, 12, 2, 1, DARK); },
-  focused: (c, b) => { R(c, 4, 8, 3, 1, DARK); R(c, 9, 8, 3, 1, DARK); R(c, 5, b ? 10 : 9, 1, b ? 1 : 2, DARK); R(c, 10, b ? 10 : 9, 1, b ? 1 : 2, DARK); },
-  calm: (c) => { R(c, 4, 10, 3, 1, DARK); R(c, 9, 10, 3, 1, DARK); },
+const EYE = {
+  open: (c, dx = 0, dy = 0) => { R(c, 8 + dx, OY + 2 + dy, 2, 2, INK); R(c, 18 + dx, OY + 2 + dy, 2, 2, INK); },
+  closed: (c) => { R(c, 8, OY + 3, 2, 1, INK); R(c, 18, OY + 3, 2, 1, INK); },
+  happy: (c) => { R(c, 7, OY + 3, 1, 1, INK); R(c, 8, OY + 2, 2, 1, INK); R(c, 10, OY + 3, 1, 1, INK); R(c, 17, OY + 3, 1, 1, INK); R(c, 18, OY + 2, 2, 1, INK); R(c, 20, OY + 3, 1, 1, INK); },
+  wide: (c) => { R(c, 8, OY + 1, 2, 3, INK); R(c, 18, OY + 1, 2, 3, INK); },
+  dizzy: (c) => { for (const x of [8, 18]) { R(c, x - 1, OY + 3, 4, 1, "#ffd43b"); R(c, x + 1 - 1 + 0, OY + 2, 1, 3, "#ffd43b"); } },
+  heart: (c) => { for (const x of [7, 17]) { R(c, x, OY + 1, 2, 1, "#ff4d6d"); R(c, x + 3, OY + 1, 2, 1, "#ff4d6d"); R(c, x, OY + 2, 5, 2, "#ff4d6d"); R(c, x + 1, OY + 4, 3, 1, "#ff4d6d"); } },
+};
+const MOUTH = {
+  smile: (c) => { R(c, 12, OY + 7, 4, 1, INK); R(c, 11, OY + 6, 1, 1, INK); R(c, 16, OY + 6, 1, 1, INK); },
+  open: (c) => { R(c, 12, OY + 6, 4, 4, INK); R(c, 13, OY + 9, 2, 1, "#ff8fa3"); },
+  o: (c) => R(c, 13, OY + 6, 2, 3, INK),
+  flat: (c) => R(c, 12, OY + 7, 4, 1, INK),
+};
+const ARMS = { // [x, y, w, h] por brazo; "front" se dibuja sobre el cuerpo
+  L: { down: [2, 4, 4, 4], half: [2, 2, 4, 4], up: [2, -2, 4, 8], out: [0, 4, 6, 4], type1: [6, 8, 7, 3, 1], type2: [6, 10, 7, 3, 1], mouth: [8, 6, 5, 3, 1], chin: [8, 6, 5, 3, 1], sweep0: [0, 3, 6, 4], sweep1: [0, 5, 6, 4], sweep2: [0, 7, 6, 4] },
+  R: { down: [22, 4, 4, 4], half: [22, 2, 4, 4], up: [22, -2, 4, 8], out: [22, 4, 6, 4], type1: [15, 8, 7, 3, 1], type2: [15, 10, 7, 3, 1], mouth: [14, 6, 6, 3, 1], chin: [14, 6, 6, 3, 1], sweep0: [22, 3, 6, 4], sweep1: [22, 5, 6, 4], sweep2: [22, 7, 6, 4] },
 };
 const cache = new Map();
-/** pose: sit|stand|walk · frame 0..3 · blink bool · anim: tipo de actividad (mueve brazos) */
-export function clawd(a, pose, frame = 0, blink = false, anim = "none") {
-  const k = `${a.division}${a.body}${a.hat}${a.face}${a.mark}${a.accent}|${pose}|${frame}|${blink}|${anim}`;
+/** p: pose de anims.js. pose: sit|stand — sentado se ven solo cuerpo y brazos (las patas quedan bajo la mesa). */
+export function clawd(a, p, stand = false) {
+  const k = `${a.body}|${a.hat}|${a.face}|${a.mark}|${a.accent}|${a.division}|${JSON.stringify(p)}|${stand}`;
   let hit = cache.get(k); if (hit) return hit;
-  const [cv, c] = mk(16, 20); hit = cv; cache.set(k, cv);
-  const body = a.body, dk = shade(body, 0.78), shirt = SHIRT[a.division] ?? "#888";
-  R(c, 4, 6, 8, 1, body); R(c, 3, 7, 10, 5, body);                 // cuerpo
-  R(c, 3, 12, 10, 4, shirt); R(c, 6, 12, 4, 1, a.accent);          // camiseta + solapa de acento
+  if (cache.size > 3500) cache.clear();
+  const [cv, c] = mk(CW, CH); hit = cv; cache.set(k, cv);
+  const body = a.body, hi = shade(body, 1.12), lo = shade(body, 0.84), shirt = SHIRT[a.division] ?? "#888", lift = p.lift, dy = p.dy - lift, dx = p.dx;
+  const at = (x, y, w, h, col) => R(c, x + dx, y + dy, w, h, col);
+  c.save(); c.translate(0, 0);
+  // patas (4): fijas al suelo salvo al levantar el pie
+  for (const [i, x] of [6, 10, 16, 20].entries()) { const up = p.legs[i]; R(c, x + dx, OY + 12 - lift, 2, 4 - up, lo); R(c, x + dx, OY + 15 - lift - up, 2, 1, shade(body, 0.62)); }
+  // brazos que quedan detrás del cuerpo
+  const arm = (side, mode) => { const [x, y, w, h, front] = ARMS[side][mode] ?? ARMS[side].down; return { x, y, w, h, front }; };
+  const aL = arm("L", p.armL), aR = arm("R", p.armR);
+  for (const q of [aL, aR]) if (!q.front) { at(q.x, OY + q.y, q.w, q.h, body); at(q.x, OY + q.y, q.w, 1, hi); }
+  at(6, OY, 16, 12, body); at(6, OY, 16, 1, hi); at(6, OY + 11, 16, 1, lo);                  // cuerpo
+  at(7, OY + 9, 14, 2, shirt); at(13, OY + 9, 2, 2, a.accent);                                // bufanda de división
   MARK[a.mark]?.(c, a);
-  FACE[a.face](c, blink);
-  const typing = anim !== "none" && pose === "sit", up = typing ? frame % 2 : 0;
-  R(c, 1, 10 + up, 2, 3, dk); R(c, 13, 10 + (typing ? 1 - up : 0), 2, 3, dk); // pinzas
-  R(c, 1, 10 + up, 1, 1, shade(body, 1.2)); R(c, 14, 10 + (typing ? 1 - up : 0), 1, 1, shade(body, 1.2));
-  if (pose !== "sit") { const s = pose === "walk" ? frame % 2 : 0; R(c, 4, 16, 3, 3 + s, "#3a2a3a"); R(c, 9, 16, 3, 4 - s, "#3a2a3a"); }
-  HAT[a.hat]?.(c, a);
-  if (anim === "sleep" || anim === "rest") R(c, 4, 10, 3, 1, DARK);
+  c.translate(dx, dy);
+  const eyeFn = p.eyes === "left" ? () => EYE.open(c, -1) : p.eyes === "right" ? () => EYE.open(c, 1) : p.eyes === "down" ? () => EYE.open(c, 0, 1) : p.eyes === "up" ? () => EYE.open(c, 0, -1) : EYE[p.eyes] ?? EYE.open;
+  eyeFn(c); MOUTH[p.mouth]?.(c);
+  if (p.cheeks) { R(c, 7, OY + 5, 2, 1, "#ff8fa3"); R(c, 19, OY + 5, 2, 1, "#ff8fa3"); }
+  if (a.face === "focused" && p.eyes === "open") { R(c, 7, OY + 1, 4, 1, INK); R(c, 17, OY + 1, 4, 1, INK); }
+  if (a.face === "happy" && !p.cheeks) { R(c, 7, OY + 5, 2, 1, "#ffb3c1"); R(c, 19, OY + 5, 2, 1, "#ffb3c1"); }
+  c.translate(-dx, -dy);
+  for (const q of [aL, aR]) if (q.front) { at(q.x, OY + q.y, q.w, q.h, body); at(q.x, OY + q.y, q.w, 1, hi); }
+  if (p.armR === "mouth") { at(20, OY + 3, 5, 5, "#fff"); at(21, OY + 4, 3, 1, "#7b4a2b"); at(25, OY + 5, 1, 2, "#fff"); } // taza
+  c.translate(dx, dy); HAT[a.hat]?.(c, a);
+  c.restore();
   return hit;
 }
 
@@ -105,3 +134,15 @@ export const DECOR = {
   "map-board": [30, 22, (c, x, y) => { R(c, x, y - 22, 30, 18, "#dbeafe"); R(c, x + 4, y - 18, 8, 5, "#86efac"); R(c, x + 16, y - 12, 9, 6, "#86efac"); R(c, x + 10, y - 9, 12, 1, "#ef4444"); }],
   "phone-board": [24, 22, (c, x, y) => { R(c, x, y - 22, 24, 18, "#1e293b"); R(c, x + 3, y - 18, 18, 3, "#22c55e"); R(c, x + 3, y - 12, 12, 3, "#f59e0b"); }],
 };
+
+// ---------- Mobiliario extra, colorido (los dinámicos —acuario, reloj, lava, globos— los anima render.js) ----------
+Object.assign(DECOR, {
+  poster: [18, 24, (c, x, y) => { R(c, x, y - 24, 18, 20, "#fff4d6"); R(c, x + 2, y - 22, 14, 16, ["#ff6b6b", "#4dabf7", "#ffd43b", "#51cf66"][(x >> 3) % 4]); R(c, x + 5, y - 19, 8, 6, "#fff"); R(c, x + 4, y - 11, 10, 2, "#2b2d42"); }],
+  beanbag: [22, 14, (c, x, y) => { R(c, x + 2, y - 12, 18, 10, "#ff6bd6"); R(c, x, y - 8, 22, 6, "#ff6bd6"); R(c, x + 4, y - 11, 6, 2, "#ffb3ec"); }],
+  trophy: [14, 20, (c, x, y) => { R(c, x + 3, y - 18, 8, 8, "#ffd43b"); R(c, x + 1, y - 17, 2, 4, "#ffd43b"); R(c, x + 11, y - 17, 2, 4, "#ffd43b"); R(c, x + 6, y - 10, 2, 5, "#e0a800"); R(c, x + 3, y - 5, 8, 3, "#8d5524"); }],
+  vending: [18, 30, (c, x, y) => { R(c, x, y - 30, 18, 30, "#e63946"); R(c, x + 2, y - 27, 11, 18, "#1d3557"); for (let i = 0; i < 6; i++) R(c, x + 3 + (i % 3) * 3, y - 25 + ((i / 3) | 0) * 7, 2, 4, ["#ffd43b", "#51cf66", "#ff9f1c"][i % 3]); R(c, x + 14, y - 26, 3, 8, "#aaa"); }],
+  bunting: [0, 0, () => {}], clock: [0, 0, () => {}], fishtank: [28, 22, (c, x, y) => { R(c, x, y - 22, 28, 22, "#0d1b2a"); R(c, x + 1, y - 21, 26, 18, "#2ec4f1"); R(c, x + 1, y - 6, 26, 3, "#f4d58d"); }],
+  lavalamp: [8, 20, (c, x, y) => { R(c, x + 1, y - 20, 6, 3, "#555"); R(c, x, y - 17, 8, 14, "#7b2cbf"); R(c, x + 1, y - 3, 6, 3, "#555"); }],
+  balloons: [0, 0, () => {}],
+});
+export const DYN_DECOR = new Set(["bunting", "clock", "fishtank", "lavalamp", "balloons"]);

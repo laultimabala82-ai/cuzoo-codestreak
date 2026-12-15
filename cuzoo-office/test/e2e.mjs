@@ -88,6 +88,12 @@ await page.click("#ovbtn"); await page.waitForTimeout(200);
 const ov = await page.evaluate(() => ({ t: document.getElementById("overview").textContent, n: window.__office.reg().employees.length }));
 ok(ov.t.includes("128") && ov.n === 128 && ov.t.includes("Tareas pendientes"), "M5 resumen refleja el registro (128 empleados)");
 
+// Galería de animaciones: todas dibujan algo
+await page.keyboard.press("g"); await page.waitForTimeout(600);
+const gal = await page.evaluate(() => [...document.querySelectorAll("#gallery canvas")].map((c) => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 120 && d[i] > d[i + 2]) n++; return n; }));
+ok(gal.length >= 25 && gal.every((n) => n > 40), `Galería: ${gal.length} animaciones, todas dibujan al CLAWD`);
+await page.keyboard.press("g");
+
 // M4 — cero llamadas externas y solo sondeo local mientras se anima y navega
 reqs.length = 0;
 await page.evaluate(() => window.__office.toggleSim(true));
