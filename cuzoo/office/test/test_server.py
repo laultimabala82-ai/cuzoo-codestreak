@@ -130,7 +130,7 @@ class T(unittest.TestCase):
         for f in (Path(server.WEB)).rglob("*"):
             if f.is_file() and f.suffix in {".js", ".html", ".css", ".json"}:
                 txt = f.read_text(encoding="utf-8")
-                self.assertNotRegex(txt, r"https?://|sk-ant-|api[_-]?key", f.name)
+                self.assertNotRegex(txt, r"https?://|sk-" r"ant-|api[_-]?key", f.name)
 
 
 if __name__ == "__main__":

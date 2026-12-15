@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { layout, validateDef } from "../web/js/building.js";
 const def = JSON.parse(readFileSync(new URL("../web/data/building.json", import.meta.url)));
-const roster = JSON.parse(readFileSync(new URL("../../cuzoo/data/roster.json", import.meta.url)));
+const roster = JSON.parse(readFileSync(new URL("../../data/roster.json", import.meta.url)));
 const reg = { employees: roster.map((e) => ({ ...e })) };
 
 test("definición válida y cubre a los 128 empleados", () => {

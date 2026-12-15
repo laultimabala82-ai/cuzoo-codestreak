@@ -12,10 +12,10 @@ Pixel-art office simulator that visualizes the CUZOO organization for its CEO (M
 - Núcleo y cola (sin modelo, proceso falso): `python3 -m unittest discover -s ../cuzoo/tools -p "test_core.py"`
 - E2E navegador (M1–M6, levanta su propio servidor): `node test/e2e.mjs`  (requiere Playwright global)
 - Typecheck/lint: no configurados (JS sin transpilar; aviso en PROGRESS.md).
-- Registrar hechos reales: `python3 ../cuzoo/tools/emit_event.py meeting|status …`
+- Registrar hechos reales: `python3 ../tools/emit_event.py meeting|status …`
 
 ## Estructura
-- `server.py` API local: `/api/registry` y `/api/events` (oficina), `/api/state`, `/api/report` y POST `/api/*` (gestión). Todo el estado vivo está en `../cuzoo/tools/core.py` (SQLite, validación, auditoría); la cola es `../cuzoo/tools/runner.py`.
+- `server.py` API local: `/api/registry` y `/api/events` (oficina), `/api/state`, `/api/report` y POST `/api/*` (gestión). Todo el estado vivo está en `../tools/core.py` (SQLite, validación, auditoría); la cola es `../tools/runner.py`.
 - `web/data/building.json` edificio dirigido por datos (plantas, salas, mobiliario). Añadir una sala = editar este archivo.
 - `web/js/`: `building` (layout) · `sim` (estados/reloj/simulación) · `store` (datos, caché, backoff) · `search` · `appearance` · `sprites` + `render` (canvas) · `main` (interfaz) · `manage` (paneles de gestión generados desde el esquema del núcleo).
 

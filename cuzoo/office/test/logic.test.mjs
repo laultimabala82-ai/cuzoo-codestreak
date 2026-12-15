@@ -8,7 +8,7 @@ import { createStore } from "../web/js/store.js";
 import { makeLooks, keyOf } from "../web/js/appearance.js";
 import { ANIMS, ANIM_NAMES, poseOf, pickAnim, WORK_ANIM } from "../web/js/anims.js";
 const def = JSON.parse(readFileSync(new URL("../web/data/building.json", import.meta.url)));
-const emps = JSON.parse(readFileSync(new URL("../../cuzoo/data/roster.json", import.meta.url)));
+const emps = JSON.parse(readFileSync(new URL("../../data/roster.json", import.meta.url)));
 const reg = { employees: emps, projects: [{ id: "PRJ-001", name: "Repo previo", division: "Pendiente de clasificación", status: "Pending classification" }], tasks: [{ id: "TSK-005", title: "Probar el plugin", owner: "CEO", status: "Under review" }] };
 const T = 1_000_000_000_000;
 

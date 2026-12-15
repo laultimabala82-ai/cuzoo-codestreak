@@ -5,7 +5,7 @@ Respeta dependencias, aprobaciones, paralelismo máximo y límite de gasto diari
 Flujo de una tarea: ready → running → (review, si tiene revisor) → done | ready (reintento) | blocked.
 Una tarea de tipo `plan` devuelve un JSON de tareas propuestas que el CEO aprueba en bloque.
 Cada ejecución real escribe eventos en events.jsonl (la Office los muestra como verificados).
-Uso directo: runner.py   (bucle; normalmente lo arranca cuzoo-office/server.py)
+Uso directo: runner.py   (bucle; normalmente lo arranca office/server.py)
 """
 import json
 import os

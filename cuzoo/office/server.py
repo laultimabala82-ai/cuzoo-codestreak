@@ -21,7 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WEB = HERE / "web"
-PLUGIN = Path(os.environ.get("CUZOO_PLUGIN") or HERE.parent / "cuzoo")
+PLUGIN = Path(os.environ.get("CUZOO_PLUGIN") or HERE.parent)
 EVENTS = Path(os.environ.get("CUZOO_HOME") or Path.home() / ".cuzoo") / "events.jsonl"
 sys.path.insert(0, str(PLUGIN / "tools"))
 import core  # noqa: E402

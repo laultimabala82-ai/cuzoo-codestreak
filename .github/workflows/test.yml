@@ -13,5 +13,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: node --test cuzoo-office/test/*.test.mjs
-      - run: python3 -m unittest discover -s cuzoo-office/test -p "test_*.py" -v
+      - run: node --test cuzoo/office/test/*.test.mjs
+      - run: python3 -m unittest discover -s cuzoo/office/test -p "test_*.py" -v

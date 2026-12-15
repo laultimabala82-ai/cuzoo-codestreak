@@ -41,7 +41,7 @@ Regla: nada se marca como hecho sin ejecutar su comprobación. Última ejecució
 ## Pendiente
 - Historial/repetición de actividad (línea de tiempo), alertas más ricas, adaptador API, tests visuales de regresión, JSDoc/typecheck, accesibilidad por teclado dentro del lienzo.
 - Gestión: sin multiusuario ni roles (una sola contraseña opcional, solo 127.0.0.1); arrastrar tarjetas no funciona en pantallas táctiles (se cambia el estado desde el formulario); los agentes de la cola no pueden crear tareas por sí mismos (solo vía plan aprobado); un agente con `Bash(python3:*)` podría escribir en la base directamente: la barrera del CLI no es un sandbox.
-- El plugin instalado desde el marketplace no incluye `cuzoo-office/` (vive fuera de `cuzoo/`): la app de gestión necesita el clon del repositorio.
+- La Office vive en `cuzoo/office/` y se instala con el plugin (verificado con una instalación desde el marketplace local).
 
 ## Bloqueado
 - Nada.
