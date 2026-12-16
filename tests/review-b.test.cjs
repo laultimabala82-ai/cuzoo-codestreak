@@ -23,6 +23,8 @@ test('I6: una pestaña inactiva no pisa el progreso guardado por otra', T, async
     const errs = [];
     for (const p of [a, b]) p.on('pageerror', (e) => errs.push(String(e)));
     await a.goto(INDEX_URL); await b.goto(INDEX_URL);
+    // en un navegador real solo una pestaña está visible; en headless ambas lo estarian y guardarian cada segundo
+    await b.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); });
     await a.evaluate(() => { state.xp = 777; save(); });
     await b.waitForTimeout(3200);
     const stored = await b.evaluate(() => JSON.parse(localStorage.getItem('codequest_v7')).xp);
