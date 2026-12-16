@@ -32,6 +32,14 @@ Regla: nada se marca como hecho sin ejecutar su comprobación. Última ejecució
 - Planificación por el responsable verificada con un agente real (EN-001 propuso 7 tareas con dependencias y una aprobación en bloque).
 - Corregido: la sesión de los eventos de la cola es la tarea (dos tareas en paralelo ya no figuran como "colaborando"); la ejecución manual respeta el límite de gasto diario y lleva tope por ejecución; los agentes de la cola no pueden usar `core.py` para aprobar, cerrar tareas ni cambiar registros (barrera, no sandbox); falta de `claude` en el equipo → aviso en la Bandeja en lugar de bloquear tareas.
 
+## v2.2 — piezas faltantes (comprobado: suites completas + ejecución real)
+- Plan completo con agentes reales: 3 tareas, 4 agentes (EN-018 y EN-024 en paralelo, EN-005 dependiente, EN-002 revisa), 0,69 USD. Comprobado: los dos paralelos figuran como "working/verified", no "colaborando"; la tarea dependiente recibió los resultados de sus predecesoras; cada ejecución llevó `--max-budget-usd`; la revisora ejecutó `node` para verificar. El juego resultante funciona en el navegador (8 clics → 12 puntos con combo).
+- Los comandos del plugin (`team`, `company`, `report`, `state`, `boot`, `review`, `idea`, `init`) y el hook de sesión usan el núcleo en lugar de los registros Markdown; el trabajo lanzado desde el chat queda como tareas con evidencia.
+- Revisores con herramientas de ejecución y sin Write/Edit; consultores con Bash solo para verificar.
+- "En ejecución" y "En revisión" solo los pone la cola (el tablero ya no puede crear estados sin proceso).
+- Ficha del empleado: proyectos asignados derivados del núcleo (dirige o tiene tareas abiertas).
+- La Office vive en `cuzoo/office/` y se instala con el plugin (verificado con instalación desde el marketplace local).
+
 ## Parcial
 - Estados `waiting/resting/inactive/unavailable/disconnected` solo llegan por eventos `status` declarados (o por simulación etiquetada): ningún hook de Claude Code los produce hoy.
 - Colaboración real = misma sesión con ≥2 empleados activos; no hay más fuentes.
@@ -41,7 +49,6 @@ Regla: nada se marca como hecho sin ejecutar su comprobación. Última ejecució
 ## Pendiente
 - Historial/repetición de actividad (línea de tiempo), alertas más ricas, adaptador API, tests visuales de regresión, JSDoc/typecheck, accesibilidad por teclado dentro del lienzo.
 - Gestión: sin multiusuario ni roles (una sola contraseña opcional, solo 127.0.0.1); arrastrar tarjetas no funciona en pantallas táctiles (se cambia el estado desde el formulario); los agentes de la cola no pueden crear tareas por sí mismos (solo vía plan aprobado); un agente con `Bash(python3:*)` podría escribir en la base directamente: la barrera del CLI no es un sandbox.
-- La Office vive en `cuzoo/office/` y se instala con el plugin (verificado con una instalación desde el marketplace local).
 
 ## Bloqueado
 - Nada.

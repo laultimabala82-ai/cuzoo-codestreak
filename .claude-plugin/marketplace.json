@@ -7,7 +7,7 @@
       "name": "cuzoo",
       "source": "./cuzoo",
       "description": "Empresa virtual de 128 empleados en tres divisiones, con gobierno, registros y comandos /cuzoo:*.",
-      "version": "2.0.0",
+      "version": "2.2.0",
       "category": "productivity",
       "keywords": ["company", "agents", "multi-agent", "orchestration"]
     }
