@@ -28,7 +28,10 @@ function leanBeats(beats, l){
   try{
     if(!l || l.boss || l.track==='cero' || beats.length<9 || !(state.settings && state.settings.focus!==false) || typeof focusedPath!=='function') return beats;
     if(focusedPath(_focusGoal()).indexOf(l.id)<0) return beats;
-    const out = beats.filter(b=>b.type!=='parsons');
+    /* Ejemplos guiados: se omiten si ya dominas la mitad de los conceptos del nivel (>= 0.35: crédito de Primeros pasos o colocación). */
+    const cs = typeof levelConcepts==='function' ? levelConcepts(l) : [];
+    const seen = cs.length && cs.filter(id=>conceptMastery(id)>=0.35).length*2 >= cs.length;
+    const out = beats.filter(b=>b.type!=='parsons' && !(seen && b.type==='example'));
     return out.length>=6 ? out : beats;
   }catch(e){ return beats; }
 }

@@ -93,3 +93,36 @@ Qué NO se consiguió: **el objetivo «CQR 100 en ≤ ~5 h para un principiante 
 - Quitar más contenido redundante de la ruta (`v8-a-core-*` repite `n7-core-*`: +0.5–1.5 CQR por ~10 min cuando el concepto ya está dominado; la ruta incluye un nivel mientras tenga ≥1 concepto del núcleo sin dominar). Una regla «≥2 conceptos sin dominar» ahorraría ~30–40 min estimados, **no implementada ni medida**.
 - Medir bots con el avance automático (necesitan esperar la cuenta atrás) y la colocación dentro de las personas.
 - Cola de bots conocida: `beat-exception` en `bug:cz-read-bug` / `cz-err-bug1` (bug del bot, 2 bots: el «equivocarse» envuelve líneas en listas de 3), `hiperfoco-chain-dead` ×1 sin revisar.
+
+### 9b. Sub-rondas b y c (a petición: subir los %)
+Un cambio real por sub-ronda → oráculo + 12 bots → modelo. Archivos: `out/oracle-path-r4b.json`, `-r4c.json`, `-pl80-r4b/-r4c.json`, `out/layer1-r4b.json`, `out/model-r4bm.json`, `model-r4cm.json`, `features-r4b/-r4c.json`. Nota: en la sección 9 las cifras «CQR 100 con colocación» son el momento en que el oráculo para (CQR visible = 100, es decir, puntos ≥100 y hito de los 2 proyectos), correctas; el CQR de partida con colocación (45) está incluido.
+
+| Sub-ronda | Cambio en la app real (`64-placement.js`, `56-rebalance.js`) | Delta MEDIDO (oráculo, BEAT_SEC supuesto, sin arcade) |
+|---|---|---|
+| R4-b | **Ruta hacia CQR 100 solo con niveles que aportan ≥2 conceptos del núcleo sin dominar** (si no queda ninguno, vuelve al criterio de 1); en niveles de ruta largos se omiten los ejemplos guiados si ya dominas ≥ la mitad de sus conceptos (≥0.35, crédito de cero o colocación). No cambia ningún peso, techo ni hito de CQR: solo qué niveles se ofrecen antes. | CQR 100 sin colocación: 422 beats / 7.0 h → **265 / 4.0 h**. Con colocación (p=0.8): 311 / 5.3 h → **166 / 2.7 h**. CQR 50 en 199 beats / 2.6 h. Bots: `fast` CQR final (10 días) 20.0 → 43.2; resto, ruido n=2. |
+| R4-c | **Tramo 100→300 con el mismo criterio**: primero niveles con ≥2 conceptos sin dominar; los que repasan un concepto suelto, al final (antes el oráculo pasaba por 12 niveles `v8-a-core-*` de 0.4–2 CQR por 9 min antes de llegar a JS, que rinde ~5). | CQR 200: 581 → **464** beats (6.2 h); CQR 300: 1388 / 21.5 h → **725 / 9.2 h**; CQR 500 a 1006 / 13.7 h. Total de contenido igual (1491 beats): solo cambia el orden. |
+
+### Tabla antes/después (modelo, perfil mixto 35 % TDAH, N=5000, REP=3) — MODELADO
+| Métrica | R3 (antes) | R4-a | R4-b | R4-c (final) |
+|---|---|---|---|---|
+| CQR100 a 2 sem, 1 h/día | 0.5 % | 3.4 % | 14.7 % | **15.6 %** |
+| CQR100 a 3 sem, 1 h/día | 3.5 % | 11.5 % | 28.2 % | **29.5 %** (TDAH 2.7 → 25.9 %) |
+| CQR100 a 5 sem, 1 h/día | 14.4 % | 26.6 % | 41.4 % | **43.3 %** |
+| CQR100 a 3 / 5 sem, 2 h/día | 9.5 / 24.0 % | 22.4 / 36.9 % | 37.3 / 47.5 % | **39.2 / 49.4 %** |
+| CQR300 a 5 sem, 1 h/día | 0.2 % | 1.4 % | 1.6 % | **16.8 %** (TDAH 13.7 %) |
+| CQR300 a 5 sem, 2 h/día | 2.0 % | 7.8 % | 8.0 % | **28.6 %** |
+| Retención día-30 (TDAH) | 46.2 % (43.1) | 45.2 % (40.7) | 51.1 % (45.9) | **50.9 % (47.6)** |
+| Aburrimiento | 0.2 % | 0.4 % | 0.4 % | 0.3 % |
+
+### Qué palanca aportó cuánto (CQR100 a 3 sem, 1 h/día; efecto marginal en el modelo)
+- Cero más corto + crédito parcial + sin parsons + arcade menos denso (R4-a): 3.5 → 11.5 (+8.0 pts).
+- Ruta sin niveles redundantes (R4-b): 11.5 → 28.2 (**+16.7**, la palanca mayor; mismo CQR, menos beats).
+- Orden del tramo 100→300 (R4-c): +1.3 en CQR100 (casi nada) pero CQR300 a 5 sem 1.6 → **16.8** (+15).
+- El Aventurero y el avance automático no están en el modelo (no hay parámetro medido): su efecto es 0 en estas tablas.
+- La subida de retención día-30 (45.2 → 50.9) viene de que el modelo sube la motivación por nivel completado (`mLevel`, SUPUESTO) y R4-b hace que cada hora complete más niveles de valor; no se tocó ningún supuesto. Tómala como dirección, no como predicción (sensibilidad ±30 puntos con `mDecay`).
+
+### Honestidad y límites
+- No se bajó el listón: pesos, alfa de evidencia, techos de hito, cap 0.35 de cero y placement 70 % intactos. R4-b/c cambian el ORDEN/selección de niveles: un concepto sigue necesitando ~8 respuestas de código correctas para dominio 0.70. Riesgo pedagógico: la ruta enfocada salta repasos de conceptos ya dominados (para eso están SM-2 y el repaso).
+- El oráculo acierta todo a la primera y BEAT_SEC es supuesto: un humano real tardará más (modelo: ±40 % de tiempo = casi proporcional en CQR100).
+- Siguen sin medirse: avance automático con bots, efecto del Aventurero en retención, colocación dentro de los bots personas, retención real.
+- Metas realistas actualizadas (modelo, 1 h/día): CQR100 ≥25 % a 3 sem (29.5 %) y ≥40 % a 5 sem (43.3 %); CQR300 ≥15 % a 5 sem (16.8 %). El 80 % a 3 semanas sigue sin alcanzarse en el modelo (ni a 3 h/día); a 2 h/día se logra ~49 % a 5 sem.

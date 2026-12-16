@@ -64,17 +64,20 @@ function focusedPath(goal){
   const core40={}; CONCEPTS.slice(0,40).forEach(c=>{ core40[c.id]=1; });
   const info={};
   const cs=(l)=>info[l.id]||(info[l.id]=levelConcepts(l));
-  const pick=(tracks, needCore)=>{
+  /* minCore: nº mínimo de conceptos del núcleo sin dominar que debe tener un nivel para entrar en la ruta (r4: 2; los niveles que
+     solo repiten un concepto casi dominado rendían 0.5-1.5 CQR por ~10 min). Si no queda ninguno así, se usa el criterio de 1. */
+  const pick=(tracks, needCore, minCore)=>{
     const out=[];
     tracks.forEach(t=>trackLevels(t).forEach(l=>{
       const c=cs(l);
       if(_levelMastered(c)) return;
-      if(needCore && !c.some(id=>core40[id] && conceptMastery(id)<MASTERED)) return;
+      if(needCore && c.filter(id=>core40[id] && conceptMastery(id)<MASTERED).length<(minCore||1)) return;
       out.push(l.id);
     }));
     return out;
   };
-  const p100=pick(feeders, true);
+  let p100=pick(feeders, true, 2);
+  if(!p100.length) p100=pick(feeders, true, 1);
   if(goal!=='cqr300'){
     /* El hito CQR 100 pide dos proyectos del Laboratorio (isla «lab», al final del mapa). Sin esto, al llegar a 99 la ruta
        mandaba a recorrer media docena de islas antes de llegar a ellos (el simulador V10 medía ~1000 retos de rodeo). */
@@ -86,7 +89,10 @@ function focusedPath(goal){
   }
   const seen={}; p100.forEach(id=>{ seen[id]=1; });
   const out=p100.slice();
-  pick(feeders.concat(PATH_REST_ORDER.filter(t=>feeders.indexOf(t)<0 && TRACKS[t])), false).forEach(id=>{ if(!seen[id]){ seen[id]=1; out.push(id); } });
+  /* Tramo 100->300: primero los niveles con >=2 conceptos sin dominar (mismo criterio que arriba); los que solo repasan un concepto suelto van al final. */
+  const ext=pick(feeders.concat(PATH_REST_ORDER.filter(t=>feeders.indexOf(t)<0 && TRACKS[t])), false).filter(id=>!seen[id]);
+  const multi=id=>cs(levelById(id)).filter(c=>conceptMastery(c)<MASTERED).length>=2;
+  ext.filter(multi).concat(ext.filter(id=>!multi(id))).forEach(id=>{ seen[id]=1; out.push(id); });
   return out;
 }
 function _focusGoal(){ return computeCQR()>=100 ? 'cqr300' : 'cqr100'; }

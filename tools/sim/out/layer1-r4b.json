@@ -1,0 +1,412 @@
+{
+ "tag": "r4b",
+ "bots": 12,
+ "sessions": 101,
+ "beats": 2737,
+ "personas": {
+  "motivated": {
+   "bots": 2,
+   "days": 17,
+   "beats": 515,
+   "simMin": 484,
+   "quits": 9,
+   "gaveUp": 0,
+   "levelsStarted": 87,
+   "cqrEnd": 3.75,
+   "xpEnd": 3034,
+   "levelsDone": 7.5,
+   "dCqrPerDay": 2.31,
+   "streakEnd": 0,
+   "reviewsDue": 27.59,
+   "firstJugarTop": 272.5,
+   "okBeats": 375,
+   "wrongBeats": 85
+  },
+  "adhd": {
+   "bots": 2,
+   "days": 12,
+   "beats": 434,
+   "simMin": 198,
+   "quits": 110,
+   "gaveUp": 15,
+   "levelsStarted": 145,
+   "cqrEnd": 2.59,
+   "xpEnd": 4093.5,
+   "levelsDone": 4,
+   "dCqrPerDay": 0.38,
+   "streakEnd": 0,
+   "reviewsDue": 5.83,
+   "firstJugarTop": 388,
+   "okBeats": 265,
+   "wrongBeats": 134
+  },
+  "struggling": {
+   "bots": 2,
+   "days": 14,
+   "beats": 247,
+   "simMin": 290,
+   "quits": 36,
+   "gaveUp": 21,
+   "levelsStarted": 69,
+   "cqrEnd": 11.31,
+   "xpEnd": 1965,
+   "levelsDone": 3,
+   "dCqrPerDay": 0.03,
+   "streakEnd": 0,
+   "reviewsDue": 3,
+   "firstJugarTop": 157,
+   "okBeats": 115,
+   "wrongBeats": 92
+  },
+  "rusher": {
+   "bots": 2,
+   "days": 16,
+   "beats": 492,
+   "simMin": 85,
+   "quits": 37,
+   "gaveUp": 66,
+   "levelsStarted": 128,
+   "cqrEnd": 1.42,
+   "xpEnd": 1872.5,
+   "levelsDone": 3,
+   "dCqrPerDay": 0.07,
+   "streakEnd": 0,
+   "reviewsDue": 6.5,
+   "firstJugarTop": 388,
+   "okBeats": 168,
+   "wrongBeats": 232
+  },
+  "fast": {
+   "bots": 2,
+   "days": 18,
+   "beats": 755,
+   "simMin": 468,
+   "quits": 1,
+   "gaveUp": 0,
+   "levelsStarted": 115,
+   "cqrEnd": 43.24,
+   "xpEnd": 11807.5,
+   "levelsDone": 26,
+   "dCqrPerDay": 4.77,
+   "streakEnd": 0,
+   "reviewsDue": 35.28,
+   "firstJugarTop": 389,
+   "okBeats": 626,
+   "wrongBeats": 45
+  },
+  "returning": {
+   "bots": 2,
+   "days": 12,
+   "beats": 294,
+   "simMin": 285,
+   "quits": 6,
+   "gaveUp": 7,
+   "levelsStarted": 50,
+   "cqrEnd": 7.2,
+   "xpEnd": 5217.5,
+   "levelsDone": 10.5,
+   "dCqrPerDay": 1.6,
+   "streakEnd": 0,
+   "reviewsDue": 25.33,
+   "firstJugarTop": 388.5,
+   "okBeats": 209,
+   "wrongBeats": 50
+  }
+ },
+ "issues": [
+  {
+   "kind": "cqr-flat",
+   "sev": "med",
+   "n": 6,
+   "bots": 4,
+   "example": "día 0 37 beats y CQR +0.000",
+   "where": "adhd|cz-read|example:cz-read-ex"
+  },
+  {
+   "kind": "hiperfoco-chain-dead",
+   "sev": "high",
+   "n": 5,
+   "bots": 1,
+   "example": "sin siguiente tras terminar un reto {\"nx\":null,\"ov\":\"overlay\",\"chain\":0,\"mg\":false}",
+   "where": "adhd|cz-prog|example:cz-prog-ex"
+  },
+  {
+   "kind": "js-console.error",
+   "sev": "high",
+   "n": 1,
+   "bots": 1,
+   "example": "Not allowed to load local resource: file:///tmp/claude-0/s/601855115600/scratchpad/logo.png",
+   "where": "fast|n7-html-links|webcode:n7-hl-web"
+  },
+  {
+   "kind": "beat-exception",
+   "sev": "high",
+   "n": 1,
+   "bots": 1,
+   "example": "bug:cz-read-bug locator.click: Timeout 9000ms exceeded.",
+   "where": "returning|cz-read|bug:cz-read-bug"
+  }
+ ],
+ "gaveUp": {
+  "parsons": 46,
+  "fill": 48,
+  "trace": 5,
+  "code": 3,
+  "bug": 7
+ },
+ "byType": {
+  "example": {
+   "n": 396,
+   "ok": 232,
+   "wrong": 164,
+   "quit": 0,
+   "clicks": 2017,
+   "ms": 368018,
+   "words": 41243,
+   "clicksPerBeat": 5.09,
+   "msPerBeat": 929,
+   "wrongRate": 0.414
+  },
+  "q": {
+   "n": 762,
+   "ok": 515,
+   "wrong": 247,
+   "quit": 0,
+   "clicks": 1737,
+   "ms": 359643,
+   "words": 43106,
+   "clicksPerBeat": 2.28,
+   "msPerBeat": 472,
+   "wrongRate": 0.324
+  },
+  "predict": {
+   "n": 553,
+   "ok": 354,
+   "wrong": 199,
+   "quit": 0,
+   "clicks": 1106,
+   "ms": 238837,
+   "words": 19114,
+   "clicksPerBeat": 2,
+   "msPerBeat": 432,
+   "wrongRate": 0.36
+  },
+  "parsons": {
+   "n": 248,
+   "ok": 202,
+   "wrong": 0,
+   "quit": 46,
+   "clicks": 1282,
+   "ms": 129318,
+   "words": 17118,
+   "clicksPerBeat": 5.17,
+   "msPerBeat": 521,
+   "wrongRate": 0
+  },
+  "arcade": {
+   "n": 233,
+   "ok": 0,
+   "wrong": 0,
+   "quit": 0,
+   "clicks": 0,
+   "ms": 0,
+   "words": 233,
+   "clicksPerBeat": 0,
+   "msPerBeat": 0,
+   "wrongRate": 0
+  },
+  "fill": {
+   "n": 267,
+   "ok": 219,
+   "wrong": 0,
+   "quit": 48,
+   "clicks": 525,
+   "ms": 99340,
+   "words": 14343,
+   "clicksPerBeat": 1.97,
+   "msPerBeat": 372,
+   "wrongRate": 0
+  },
+  "bug": {
+   "n": 84,
+   "ok": 78,
+   "wrong": 0,
+   "quit": 6,
+   "clicks": 263,
+   "ms": 44728,
+   "words": 3552,
+   "clicksPerBeat": 3.13,
+   "msPerBeat": 532,
+   "wrongRate": 0
+  },
+  "trace": {
+   "n": 72,
+   "ok": 53,
+   "wrong": 14,
+   "quit": 5,
+   "clicks": 364,
+   "ms": 61561,
+   "words": 3355,
+   "clicksPerBeat": 5.06,
+   "msPerBeat": 855,
+   "wrongRate": 0.209
+  },
+  "code": {
+   "n": 107,
+   "ok": 91,
+   "wrong": 13,
+   "quit": 3,
+   "clicks": 345,
+   "ms": 88454,
+   "words": 8449,
+   "clicksPerBeat": 3.22,
+   "msPerBeat": 827,
+   "wrongRate": 0.125
+  },
+  "block": {
+   "n": 11,
+   "ok": 11,
+   "wrong": 0,
+   "quit": 0,
+   "clicks": 144,
+   "ms": 16862,
+   "words": 546,
+   "clicksPerBeat": 13.09,
+   "msPerBeat": 1533,
+   "wrongRate": 0
+  },
+  "webcode": {
+   "n": 4,
+   "ok": 3,
+   "wrong": 1,
+   "quit": 0,
+   "clicks": 18,
+   "ms": 4034,
+   "words": 410,
+   "clicksPerBeat": 4.5,
+   "msPerBeat": 1009,
+   "wrongRate": 0.25
+  }
+ },
+ "extras": {
+  "workshop": {
+   "templates": {
+    "carrera": {
+     "err": "",
+     "frame": 1,
+     "editorTop": 0
+    },
+    "plataformas": {
+     "err": "",
+     "frame": 1,
+     "editorTop": 0
+    },
+    "esquiva": {
+     "err": "",
+     "frame": 1,
+     "editorTop": 0
+    },
+    "blanco": {
+     "err": "",
+     "frame": 1,
+     "editorTop": 0
+    }
+   },
+   "opened": true,
+   "projects": 4
+  },
+  "placement": {
+   "steps": 16,
+   "finished": true,
+   "state": {
+    "done": true,
+    "at": "2027-01-12",
+    "score": 56,
+    "correct": 9,
+    "total": 16,
+    "placed": [
+     "core.funciones",
+     "js.closures",
+     "css.pseudoclases",
+     "algo.recursion",
+     "css.flexbox",
+     "dbg.console-log",
+     "algo.complejidad",
+     "core.arrays",
+     "js.dom-modificar"
+    ]
+   },
+   "nextAfter": "n7-html-links"
+  },
+  "reminders": {
+   "r": {
+    "plan": {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "time": "19:00",
+     "where": "19:00"
+    },
+    "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//CodeQuest//Habito//E"
+   },
+   "panel": "🌱 HábitoElige cuándo y dónde: decidirlo de antemano hace que sea mucho más fácil empezar. Si un día no toca, nada se pi",
+   "welcome": {
+    "prevSeenDays": 30,
+    "sheet": true,
+    "toasts": ""
+   }
+  },
+  "block": {
+   "beats": 15,
+   "breakShown": true,
+   "sum": {
+    "minutesToday": 37,
+    "blocksToday": 1,
+    "nextSuggested": "Bloque de 20 min: repaso + 1 nodo nuevo"
+   }
+  }
+ },
+ "errors": [
+  "console.error: Not allowed to load local resource: file:///tmp/claude-0/s/601855115600/scratchpad/logo.png @fast|n7-html-links|webcode:n7-hl-web"
+ ],
+ "oracle": {
+  "path": {
+   "played": 224,
+   "missed": [
+    "cz2-game",
+    "cz2-space",
+    "cz2-music",
+    "cz2-pets",
+    "cz2-cook",
+    "cz2-if2",
+    "cz2-elif",
+    "cz2-and",
+    "cz2-for",
+    "cz2-while",
+    "cz2-arr",
+    "cz2-push",
+    "cz2-obj",
+    "cz2-fn2",
+    "cz2-ret",
+    "cz2-str",
+    "cz2-mix"
+   ],
+   "beats": 1747,
+   "secs": 1053.159,
+   "issues": 14
+  },
+  "shard": {
+   "levels": 241,
+   "notDone": [
+    "n7-world-if1",
+    "n7-world-boss"
+   ],
+   "starsLt3": [],
+   "beats": 1682
+  }
+ }
+}

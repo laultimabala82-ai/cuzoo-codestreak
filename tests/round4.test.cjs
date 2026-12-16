@@ -96,7 +96,7 @@ test('ruta enfocada: los niveles largos de la ruta omiten los puzles de ordenar;
   try {
     const r = await app.page.evaluate(() => {
       const cnt = () => runner.beats.filter((b) => b.type === 'parsons').length;
-      const id = 'v8-a-core-vars';
+      const id = focusedPath('cqr100').find((x) => { const bs = levelBeatsRaw(levelById(x)); return bs.length >= 9 && bs.some((b) => b.type === 'parsons'); });
       const raw = levelBeatsRaw(levelById(id)).filter((b) => b.type === 'parsons').length;
       const onPath = focusedPath('cqr100').includes(id);
       startLevel(id); const withFocus = cnt(), n1 = runner.beats.length; closeSheet();
