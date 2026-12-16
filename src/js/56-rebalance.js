@@ -1,4 +1,5 @@
-/* Rebalanceo: ningún nivel encadena más de 2 preguntas/puzles seguidos ni pasa de 3 pasos sin un descanso arcade.
+/* Rebalanceo: ningún nivel encadena más de 3 preguntas/puzles seguidos ni pasa de 4 pasos sin un descanso arcade (V10 r4: era 2 y 3;
+   el simulador medía ~23 % de beats arcade; menos descansos = menos tiempo hasta la meta, sin quitar el opcional «Saltar»).
    Se aplica al construir los beats (levelBeats), así no hay que tocar cientos de niveles. El beat 'arcade' es opcional:
    al terminar o saltarlo se SACA de runner.beats, así estrellas, XP del nodo, CQR, SM-2 y adaptRung no lo ven. */
 const PUZZLE_BEATS = {q:1, predict:1, trace:1, parsons:1, bug:1, fill:1};
@@ -15,12 +16,23 @@ function rebalanceBeats(beats, level){
   const out = []; let run = 0, since = 0, n = 0;
   beats.forEach(b=>{
     const pz = !!PUZZLE_BEATS[b.type];
-    if(out.length && (run >= 2 && pz || since >= 3)){ out.push(arcadeBeatFor(level, n++)); run = 0; since = 0; }
+    if(out.length && (run >= 3 && pz || since >= 4)){ out.push(arcadeBeatFor(level, n++)); run = 0; since = 0; }
     out.push(b); since++; run = pz ? run+1 : 0;
   });
   return out;
 }
-function levelBeats(l){ return rebalanceBeats(levelBeatsRaw(l), l); }
+/* Ruta enfocada hacia CQR 100 (solo al JUGAR un nivel de la ruta): los puzles de ordenar líneas (parsons) rinden la
+   mitad de CQR por segundo que el resto (medido: ~0.10 CQR/beat y ~65 s vs 0.25-0.5 en preguntas/código), así que en niveles
+   largos (>= 9 retos) de la ruta se omiten. Fuera de la ruta (o con la ruta enfocada desactivada) el nivel conserva todos sus retos. */
+function leanBeats(beats, l){
+  try{
+    if(!l || l.boss || l.track==='cero' || beats.length<9 || !(state.settings && state.settings.focus!==false) || typeof focusedPath!=='function') return beats;
+    if(focusedPath(_focusGoal()).indexOf(l.id)<0) return beats;
+    const out = beats.filter(b=>b.type!=='parsons');
+    return out.length>=6 ? out : beats;
+  }catch(e){ return beats; }
+}
+function levelBeats(l, lean){ const raw = levelBeatsRaw(l); return rebalanceBeats(lean ? leanBeats(raw, l) : raw, l); }
 
 registerBeat('arcade', (beat, ctx) => {
   const ready = (window.ARC_KIT && ARC_KIT.readyIds) ? ARC_KIT.readyIds() : [];

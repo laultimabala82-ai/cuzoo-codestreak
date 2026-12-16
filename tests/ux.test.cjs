@@ -246,7 +246,7 @@ test('cero: volumen, explicación previa en cada reto y términos del diccionari
   } finally { await app.close(); }
 });
 
-test('cero: se juegan todos los niveles con la UI real, dan estrellas y no tocan el CQR', { timeout: 420000 }, async () => {
+test('cero: se juegan todos los niveles con la UI real, dan estrellas y dan crédito parcial de CQR con techo (cap 0.35)', { timeout: 420000 }, async () => {
   const app = await openApp();
   try {
     const { page } = app;
@@ -264,7 +264,11 @@ test('cero: se juegan todos los niveles con la UI real, dan estrellas y no tocan
       await page.evaluate(() => { document.getElementById('overlay').classList.remove('on', 'runner'); document.getElementById('sheet').innerHTML = ''; });
     }
     assert.strictEqual(await page.evaluate(() => trackProgress('cero').done), ids.length);
-    assert.strictEqual(await page.evaluate(() => computeCQRPrecise()), cqr0, 'Primeros pasos es calentamiento: no cambia el CQR');
+    const after = await page.evaluate(() => ({ c: computeCQRPrecise(), ci: computeCQR(), adv: advMeter(), mx: Math.max(...Object.values(state.concepts).flatMap((e) => [e.rec, e.prod])), n: Object.keys(state.concepts).length, ids: Object.keys(state.concepts) }));
+    assert.ok(after.c > cqr0 + 3 && after.ci < 20, 'el calentamiento da crédito parcial, no CQR 100 (CQR ' + after.c + ')');
+    assert.ok(after.mx <= 0.35 + 1e-9, 'el dominio por el calentamiento tiene techo 0.35 (' + after.mx + ')');
+    assert.ok(after.ids.every((id) => id.startsWith('core.')), 'solo toca conceptos del núcleo: ' + after.ids);
+    assert.strictEqual(after.adv, 100, 'el medidor Aventurero llega a 100 al terminar los niveles base');
     assert.notStrictEqual(await page.evaluate(() => nextLevel().track), 'cero');
     assert.deepStrictEqual(app.errors, []);
   } finally { await app.close(); }

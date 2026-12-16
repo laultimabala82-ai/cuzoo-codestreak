@@ -236,3 +236,10 @@ select,input[type=text],textarea{border:3px solid var(--ink);border-radius:var(-
   .hud{gap:5px}
   .chip{padding-right:8px}
 }
+
+.adv-meter{margin:0 0 12px;padding:8px 12px;border:2px solid var(--ink);border-radius:var(--r-card,14px);background:var(--paper);color:var(--paper-ink);box-shadow:0 3px 0 var(--ink)}
+.adv-meter[hidden]{display:none}
+.adv-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.adv-bar{height:12px;border:2px solid var(--ink);border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}
+.adv-bar i{display:block;height:100%;background:#7bd88f;transition:width .5s}
+@media (prefers-reduced-motion:reduce){.adv-bar i{transition:none}}

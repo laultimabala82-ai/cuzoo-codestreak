@@ -79,7 +79,7 @@ test('jugada completa del primer nivel nuevo (n7-core-vars)', { timeout: 120000 
     const { page } = app;
     const id = await page.evaluate(() => LEVELS.filter((l) => l.id.startsWith('n7-'))[0].id);
     assert.strictEqual(id, 'n7-core-vars');
-    await page.evaluate((id) => startLevel(id), id);
+    await page.evaluate((id) => { state.settings.focus = false; startLevel(id); }, id); // contenido completo del nivel (la ruta enfocada omite los parsons)
     const total = await page.evaluate(() => runner.beats.length);
     assert.ok(total >= 8, 'el nivel debe tener al menos 8 beats');
     const types = [];
@@ -103,7 +103,7 @@ test('jugada completa del primer nivel nuevo de py y data (paquete B)', { timeou
   try {
     const { page } = app;
     for (const id of ['n7-py-vars', 'n7-data-select']) {
-      await page.evaluate((id) => startLevel(id), id);
+      await page.evaluate((id) => { state.settings.focus = false; startLevel(id); }, id); // contenido completo del nivel (la ruta enfocada omite los parsons)
       const total = await page.evaluate(() => runner.beats.length);
       assert.ok(total >= 8, id + ': al menos 8 beats');
       const types = [];
@@ -125,7 +125,7 @@ test('jugada completa del primer nivel nuevo de html y api (paquete C)', { timeo
   try {
     const { page } = app;
     for (const id of ['n7-html-sem', 'n7-api-http']) {
-      await page.evaluate((id) => startLevel(id), id);
+      await page.evaluate((id) => { state.settings.focus = false; startLevel(id); }, id); // contenido completo del nivel (la ruta enfocada omite los parsons)
       const total = await page.evaluate(() => runner.beats.length);
       assert.ok(total >= 8, id + ': al menos 8 beats');
       const types = [];
@@ -148,7 +148,7 @@ test('jugada completa del primer nivel nuevo de dbg y algo (paquete D)', { timeo
   try {
     const { page } = app;
     for (const id of ['n7-dbg-leer', 'n7-algo-buscar']) {
-      await page.evaluate((id) => startLevel(id), id);
+      await page.evaluate((id) => { state.settings.focus = false; startLevel(id); }, id); // contenido completo del nivel (la ruta enfocada omite los parsons)
       const total = await page.evaluate(() => runner.beats.length);
       assert.ok(total >= 8, id + ': al menos 8 beats');
       const types = [];

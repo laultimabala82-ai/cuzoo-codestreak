@@ -30,13 +30,13 @@ function legacyNextLevel(){
    avanzó en otra isla o hizo la prueba de colocación (que puede saltarla). Sigue en el mapa para quien quiera. */
 function ceroActive(){
   if(!TRACKS.cero) return false;
-  const ls = trackLevels('cero');
+  const ls = ceroCoreLevels();   // solo los 13 niveles base son la ruta obligada; los cz2 (práctica con sabores) son opcionales
   if(!ls.some(l=>!(state.progress[l.id]||{}).done)) return false;
   if(state.placement && state.placement.done) return false;
   return !LEVELS.some(l=>l.track!=='cero' && (state.progress[l.id]||{}).done);
 }
 function ceroNextLevel(){
-  const ls = trackLevels('cero');
+  const ls = ceroCoreLevels();
   for(let i=0;i<ls.length;i++) if(!(state.progress[ls[i].id]||{}).done) return {level:ls[i], track:'cero', index:i};
   return null;
 }
@@ -329,6 +329,7 @@ function renderQBeat(rawQ){
       fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ +'+xp+' XP</span>'+(hinted?' <span class="dim">(con pista)</span>':'')+cqWhyHTML({item:{type:'q',q:q}, ok:true, first:tries===1&&!hinted});
       cqNoteResult(q.id, true);
       const nxt=$('#rNext'); nxt.classList.remove('hidden'); nxt.textContent='Entendido →'; try{ nxt.focus(); }catch(e){}
+      if(typeof cqAutoNext==='function') cqAutoNext(nxt, {item:{type:'q',q:q}, ok:true, first:tries===1&&!hinted});
     } else {
       b.classList.add('bad'); sfx('bad'); haptic(30);
       if(all[q.ans]) all[q.ans].classList.add('good');
@@ -591,7 +592,7 @@ function levelBeatsRaw(l){
 function startLevel(id){
   const l=levelById(id);
   if(!l) return;
-  const beats=levelBeats(l);
+  const beats=levelBeats(l, true);
   if(!beats.length){ toast('Nodo sin contenido para tu nivel','info'); return; }
   runSession(beats, {title:l.title, nodeId:id});
 }
@@ -1418,7 +1419,7 @@ function currentPhase(s){
   if(p<1/6) return 0; if(p<2/3) return 1; if(p<11/12) return 2; return 3;
 }
 function renderAll(){
-  renderHUD(); renderTimer(); renderMap(); renderPlay(); renderProfile();
+  renderHUD(); renderTimer(); renderMap(); renderPlay(); renderProfile(); if(typeof renderAdv==='function') renderAdv();
   if(currentView==='arena') renderArena();
   $('#swMotion').setAttribute('aria-checked', String(state.settings.motion));
   $('#swSound').setAttribute('aria-checked', String(state.settings.sound));

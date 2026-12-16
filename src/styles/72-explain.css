@@ -23,3 +23,8 @@
 .arena-learned ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
 @media (prefers-reduced-motion:reduce){.why-fb{animation:none}}
 .mg-msg{overflow-wrap:anywhere}
+
+.btn.auto-next{position:relative;overflow:hidden}
+.btn.auto-next::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.55;transform-origin:left;animation:autoNext var(--auto-ms,3s) linear forwards}
+@keyframes autoNext{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.btn.auto-next::after{animation:none}}

@@ -9,7 +9,9 @@ const L = require('./lib.cjs');
 
 const mode = process.argv[2] || 'path';
 const I = +process.argv[3] || 0, N = +process.argv[4] || 1;
-const outFile = path.join(__dirname, 'out', 'oracle-' + (mode === 'shard' ? 'shard' + I : mode) + '.json');
+const outFile = path.join(__dirname, 'out', 'oracle-' + (mode === 'shard' ? 'shard' + I : mode) + (process.env.ORACLE_TAG || '') + '.json');
+const PLACE = +process.env.ORACLE_PLACE || 0;      // r4: precisión de la prueba de colocación antes de la ruta (0 = sin prueba)
+const STOP_CQR = +process.env.ORACLE_STOP_CQR || 0;  // r4: parar al llegar a este CQR entero
 
 (async () => {
   const br = await chromium.launch();
@@ -57,7 +59,9 @@ const outFile = path.join(__dirname, 'out', 'oracle-' + (mode === 'shard' ? 'sha
   };
   if (mode === 'path') {
     const seen = new Set(); let guard = 0;
+    if (PLACE) await bot.page.evaluate((p) => { let s = 17; const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; runPlacement(); let g = 0; while (_pl.active && g++ < 40) placementAnswer(rnd() < p, _pl.token); closeSheet && closeSheet(); }, PLACE);
     while (guard++ < 400) {
+      if (STOP_CQR && await bot.page.evaluate((t) => computeCQR() >= t, STOP_CQR)) break;
       const nx = await bot.page.evaluate(() => { const n = nextLevel(); return n ? { id: n.level.id, track: n.level.track, boss: !!n.level.boss, title: n.level.title } : null; });
       if (!nx) break;
       if (seen.has(nx.id)) { bot.issue('nextlevel-loop', nx.id + ' ya jugado y sigue siendo el siguiente', 'high'); unreached.push(nx.id); break; }

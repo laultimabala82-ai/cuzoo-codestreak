@@ -1,0 +1,4 @@
+0 motivated0 days 10 beats 322 issues 5 cqr 11.9 603s
+0 adhd1 days 8 beats 296 issues 2 cqr 6.0 1196s
+0 struggling0 days 7 beats 118 issues 0 cqr 15.3 1415s
+0 rusher1 days 7 beats 228 issues 0 cqr 1.0 1705s

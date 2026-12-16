@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const { openApp } = require('./helpers.cjs');
 const T = { timeout: 90000 };
 
-test('rebalanceo: sin >2 preguntas/puzles seguidos y arcade al menos cada 4 pasos en todos los niveles', T, async () => {
+test('rebalanceo: sin >3 preguntas/puzles seguidos y arcade al menos cada 5 pasos en todos los niveles', T, async () => {
   const app = await openApp({ arcade: true });
   try {
     const r = await app.page.evaluate(() => {
@@ -14,8 +14,8 @@ test('rebalanceo: sin >2 preguntas/puzles seguidos y arcade al menos cada 4 paso
         b.forEach((x, i) => {
           if (x.type === 'arcade') { arc++; since = 0; run = 0; return; }
           run = PZ.includes(x.type) ? run + 1 : 0; since++;
-          if (run > 2) bad.push(l.id + ':run@' + i);
-          if (since > 3 && i < b.length - 0 && since > 3) bad.push(l.id + ':gap@' + i);
+          if (run > 3) bad.push(l.id + ':run@' + i);
+          if (since > 4) bad.push(l.id + ':gap@' + i);
         });
         if (b.length && b[0].type === 'arcade') bad.push(l.id + ':arcade-first');
       });

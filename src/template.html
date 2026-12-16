@@ -108,6 +108,7 @@
         <button class="btn btn-ghost btn-sm" id="btnQuick" type="button"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg>Reto rápido</button>
         <span class="pill" id="pillDue">0 repasos</span>
       </div>
+      <div class="adv-meter" id="advMeter" hidden></div>
       <div class="quick-tiles" aria-label="Más formas de aprender">
         <button class="qtile qt-arcade" id="btnArcade" type="button"><span class="qt-ic" aria-hidden="true"><svg class="ico"><use href="#i-joy"/></svg></span><b>Arcade</b><small>Juegos rápidos</small></button>
         <button class="qtile qt-ws" id="btnWorkshop" type="button"><span class="qt-ic" aria-hidden="true"><svg class="ico"><use href="#i-tools"/></svg></span><b>Taller</b><small>Crea tu juego</small></button>
@@ -293,6 +294,10 @@
           <div class="set-row">
             <div class="lbl"><b>Ruta enfocada</b><span>El mapa te sugiere primero el camino más corto hacia CQR 100 y luego 300, saltando lo que ya dominas. Desactívala para seguir el orden clásico de las islas.</span></div>
             <button class="switch" id="swFocus" role="switch" aria-checked="true" aria-label="Ruta enfocada"></button>
+          </div>
+          <div class="set-row">
+            <div class="lbl"><b>Avanzar solo tras acertar</b><span>Si aciertas a la primera, pasa al siguiente reto en unos segundos. Tocar la pantalla o pulsar una tecla lo detiene para leer con calma.</span></div>
+            <button class="switch" id="swAutoNext" role="switch" aria-checked="true" aria-label="Avanzar solo tras acertar"></button>
           </div>
           <div class="set-row">
             <div class="lbl"><b>Prueba de colocación</b><span id="placementLabel">8 minutos, sin nota: sirve para empezar donde toca.</span></div>

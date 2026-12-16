@@ -264,10 +264,86 @@ function cqrDifficulty(beat, kind){
 }
 /* Punto de entrada común: beats de nivel, retos de jefe/proyecto y preguntas. */
 const CQR_WARMUP_TRACKS={cero:1};
+/* «Primeros pasos» enseña de verdad variables, condicionales, bucles, funciones... pero con ejemplos guiados y sin
+   práctica espaciada: da CRÉDITO PARCIAL honesto. Cada nivel cero apunta a su concepto del núcleo y la evidencia
+   que aporta tiene dificultad baja y un TECHO de dominio (CQR_WARMUP_CAP por eje, rec y prod) que la práctica real
+   supera sin límite. Máximo posible desde cero: 0.35 de dominio = la mitad de los puntos de ~12 conceptos (~16 CQR). */
+const CQR_WARMUP_CAP = 0.35;
+const CERO_CONCEPT = {
+  'cz-screen':'core.entrada-salida','cz-var':'core.variables','cz2-game':'core.variables','cz-types':'core.tipos',
+  'cz-math':'core.operadores','cz2-space':'core.operadores','cz2-cook':'core.operadores',
+  'cz-if':'core.condicionales','cz2-if2':'core.condicionales','cz2-elif':'core.condicionales','cz2-and':'core.booleanos',
+  'cz-loop':'core.bucles','cz2-for':'core.bucles','cz2-while':'core.bucles',
+  'cz-fn':'core.funciones','cz2-fn2':'core.funciones','cz2-ret':'core.funciones',
+  'cz2-arr':'core.arrays','cz2-push':'core.arrays','cz2-obj':'core.objetos',
+  'cz2-music':'core.strings','cz2-pets':'core.strings','cz2-str':'core.strings'
+};
+let _ceroBeatLevel = null;
+function ceroLevelOfBeat(id){
+  if(!_ceroBeatLevel){
+    _ceroBeatLevel = {};
+    LEVELS.forEach(l=>{ if(l.track==='cero') (l.steps||[]).forEach(st=>{ const k=st.ref||st.id; if(k) _ceroBeatLevel[k]=l.id; }); });
+  }
+  return _ceroBeatLevel[id] || null;
+}
+function cqrWarmupEvidence(beat, ok, hinted){
+  const id = beat.id || (beat.q && beat.q.id) || '';
+  const cid = CERO_CONCEPT[ceroLevelOfBeat(id)];
+  if(!ok || !cid || !CONCEPT_BY_ID[cid]) return;   // un fallo en el calentamiento no resta ni suma: es práctica guiada
+  const kind = cqrKind(beat), e = cqrConcept(cid, true), before = e[kind];
+  recordEvidence(cid, kind, true, hinted ? 90 : 150);
+  if(e[kind] > CQR_WARMUP_CAP) e[kind] = Math.max(before, CQR_WARMUP_CAP);
+  updateCqr();
+}
+
+/* ---------- Medidor «Aventurero» (0–100) ----------
+   Progreso de bienvenida: se llena con cada reto de los 13 niveles base de «Primeros pasos» (cz-*), desde el primer minuto.
+   NO es CQR: es un contador de ánimo con hitos y recompensas propias (gemas), una sola vez cada uno. */
+const ADV_MARKS = [{at:25, gems:5, msg:'¡Primer cuarto! Ya sabes leer código.'}, {at:50, gems:5, msg:'¡Mitad del camino! Ya usas variables y decisiones.'}, {at:75, gems:10, msg:'¡Casi! Bucles y funciones en tu mochila.'}, {at:100, gems:25, msg:'¡Aventurero completo! Ya puedes con las islas de verdad.'}];
+function ceroCoreLevels(){ return LEVELS.filter(l=>l.track==='cero' && /^cz-/.test(l.id)); }
+function advState(){
+  if(!state.adv || typeof state.adv!=='object' || Array.isArray(state.adv)) state.adv={s:{}, rew:{}};
+  if(!state.adv.s || typeof state.adv.s!=='object') state.adv.s={};
+  if(!state.adv.rew || typeof state.adv.rew!=='object') state.adv.rew={};
+  return state.adv;
+}
+function advMeter(){
+  const a=advState(); let n=0, tot=0;
+  ceroCoreLevels().forEach(l=>{
+    const st=l.steps||[]; tot+=st.length;
+    if((state.progress[l.id]||{}).done) n+=st.length;
+    else st.forEach(x=>{ if(a.s[x.ref||x.id]) n++; });
+  });
+  return tot ? Math.min(100, Math.floor(100*n/tot)) : 0;
+}
+function advFeed(beat, ok){
+  if(!ok) return;
+  const id = beat.id || (beat.q && beat.q.id) || '';
+  const lv = ceroLevelOfBeat(id);
+  if(!lv || !/^cz-/.test(lv)) return;
+  const a=advState(); a.s[id]=1;
+  const m=advMeter();
+  ADV_MARKS.forEach(k=>{
+    if(m>=k.at && !a.rew[k.at]){
+      a.rew[k.at]=1; addGems(k.gems);
+      toast('🌱 Aventurero '+k.at+'/100: '+k.msg+' +'+k.gems+' 💎','big'); sfx('win');
+      if(k.at===100 && typeof confetti==='function') confetti(30);
+    }
+  });
+  save(); renderAdv();
+}
+function renderAdv(){
+  const el=document.getElementById('advMeter'); if(!el) return;
+  const m=advMeter(), show = m<100 && (m>0 || (typeof ceroActive==='function' && ceroActive()));
+  el.hidden=!show; if(!show) return;
+  const nx=ADV_MARKS.find(k=>k.at>m);
+  el.innerHTML='<div class="adv-top"><b>🌱 Aventurero</b><span class="tiny dim">'+m+'/100'+(nx?' · próxima recompensa a los '+nx.at:'')+'</span></div>'+
+    '<div class="adv-bar" role="progressbar" aria-label="Aventurero" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+m+'"><i style="width:'+m+'%"></i></div>';
+}
 function cqrFromBeat(beat, ok, hinted){
   try{
     if(!beat || beat.type==='boss' || beat.type==='project') return;
-    if(CQR_WARMUP_TRACKS[beat.track||(beat.q&&beat.q.track)]) return;   // «Primeros pasos» es calentamiento: no suma al CQR
+    if(CQR_WARMUP_TRACKS[beat.track||(beat.q&&beat.q.track)]){ cqrWarmupEvidence(beat, ok, hinted); advFeed(beat, ok); return; }   // «Primeros pasos»: crédito parcial con techo + medidor Aventurero
     const kind=cqrKind(beat);
     let d=cqrDifficulty(beat, kind);
     if(hinted) d=Math.round(d*0.6);

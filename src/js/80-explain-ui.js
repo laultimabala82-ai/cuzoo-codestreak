@@ -64,12 +64,27 @@ function cqWhyHTML(o){
     '</div></div>';
 }
 const cqWhyBox = o => '<div class="fb show '+(o.ok?'ok':'bad')+' why-fb">'+cqWhyHTML(o)+'</div>';
+/* Avance automático tras acertar a la primera (V10 r4: quita un toque por reto). Se cancela con cualquier toque, tecla o
+   foco dentro de la hoja (quien lee con calma no se queda sin tiempo) y se apaga en Ajustes. Las pruebas antiguas (modo legacy) no lo usan. */
+function cqAutoNext(btn, o){
+  try{
+    if(!btn || !o || !o.ok || o.first===false || cqWhyLegacy() || state.settings.autoNext===false) return;
+    const txt = String(explanationFor(o.item)||'');
+    const ms = clamp(1800 + 35*Math.min(txt.length, CQ_COMPACT_MAX), 2400, 4600);
+    btn.classList.add('auto-next'); btn.style.setProperty('--auto-ms', ms+'ms');
+    const sheet = document.getElementById('sheet') || document.body;
+    let t = 0;
+    const stop = ()=>{ clearTimeout(t); btn.classList.remove('auto-next'); ['pointerdown','keydown'].forEach(ev=>sheet.removeEventListener(ev, stop, true)); };
+    ['pointerdown','keydown'].forEach(ev=>sheet.addEventListener(ev, stop, true));
+    t = setTimeout(()=>{ stop(); if(btn.isConnected && !btn.disabled && !document.hidden) btn.click(); }, ms);
+  }catch(e){}
+}
 /* Inserta el panel en host y, si se pide, un botón "Entendido" con foco. Devuelve el botón. */
 function cqWhyMount(host, o, onContinue, opts){
   opts = opts || {};
   host.innerHTML = cqWhyBox(o) + (onContinue ? '<div class="row act-actions" style="margin-top:14px"><button class="btn btn-primary btn-block" id="'+(opts.id||'actContinue')+'" type="button">'+(opts.label||'Entendido →')+'</button></div>' : '');
   const b = onContinue ? host.querySelector('#'+(opts.id||'actContinue')) : null;
-  if(b){ b.onclick = ()=>{ b.disabled = true; onContinue(); }; try{ b.focus(); }catch(e){} }
+  if(b){ b.onclick = ()=>{ b.disabled = true; onContinue(); }; try{ b.focus(); }catch(e){} cqAutoNext(b, o); }
   return b;
 }
 document.addEventListener('click', e=>{

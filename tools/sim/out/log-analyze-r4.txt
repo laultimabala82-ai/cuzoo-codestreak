@@ -1,0 +1,47 @@
+{
+ "bots": 12,
+ "sessions": 101,
+ "beats": 2669,
+ "oracle": {
+  "path": {
+   "played": 224,
+   "missed": [
+    "cz2-game",
+    "cz2-space",
+    "cz2-music",
+    "cz2-pets",
+    "cz2-cook",
+    "cz2-if2",
+    "cz2-elif",
+    "cz2-and",
+    "cz2-for",
+    "cz2-while",
+    "cz2-arr",
+    "cz2-push",
+    "cz2-obj",
+    "cz2-fn2",
+    "cz2-ret",
+    "cz2-str",
+    "cz2-mix"
+   ],
+   "beats": 1760,
+   "secs": 1151.266,
+   "issues": 13
+  },
+  "shard": {
+   "levels": 241,
+   "notDone": [
+    "n7-world-if1",
+    "n7-world-boss"
+   ],
+   "starsLt3": [],
+   "beats": 1682
+  }
+ },
+ "topIssues": [
+  "beat-exception x2 bug:cz-read-bug locator.click: Timeout 9000ms exceeded.",
+  "beat-exception x2 bug:cz-err-bug1 locator.click: Timeout 9000ms exceeded.",
+  "cqr-flat x2 día 0 39 beats y CQR +0.000",
+  "hiperfoco-chain-dead x1 sin siguiente tras terminar un reto {\"nx\":null,\"ov\":\"overlay\",\"chain\":"
+ ]
+}

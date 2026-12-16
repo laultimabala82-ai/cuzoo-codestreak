@@ -1,0 +1,4 @@
+2 adhd0 days 4 beats 76 issues 8 cqr 1.4 201s
+2 fast1 days 9 beats 381 issues 1 cqr 12.6 633s
+2 rusher0 days 9 beats 271 issues 0 cqr 1.0 1039s
+2 returning1 days 6 beats 141 issues 0 cqr 4.6 1257s

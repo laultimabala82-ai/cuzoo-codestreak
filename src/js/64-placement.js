@@ -305,6 +305,7 @@ document.addEventListener('keydown', e=>{
 
 /* ---------- Ajustes y banner del mapa ---------- */
 function syncFocusUI(){
+  const an=$('#swAutoNext'); if(an) an.setAttribute('aria-checked', String(state.settings.autoNext!==false));
   const sw=$('#swFocus'); if(sw) sw.setAttribute('aria-checked', String(state.settings.focus!==false));
   const p=placementState(), b=$('#btnPlacement');
   if(b) b.textContent = p&&p.done ? 'Repetir prueba' : 'Hacer la prueba';
@@ -335,6 +336,8 @@ function renderFocusBanner(){
     if(typeof renderAll==='function') renderAll();
     toast(state.settings.focus?'Ruta enfocada activada':'Orden clásico de las islas','info',1800);
   };
+  const an=$('#swAutoNext');
+  if(an) an.onclick=function(){ state.settings.autoNext = state.settings.autoNext===false; save(); syncFocusUI(); toast(state.settings.autoNext!==false?'Avance automático activado':'Avance automático desactivado','info',1800); };
   const b=$('#btnPlacement');
   if(b) b.onclick=()=>runPlacement();
 })();

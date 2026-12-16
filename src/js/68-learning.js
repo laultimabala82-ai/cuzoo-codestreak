@@ -10,7 +10,7 @@ function fadeLevel(concept){
 window.fadeLevel = fadeLevel;
 /* k pasos del ejemplo (los primeros con nota) que se ocultan para este beat. */
 window.fadeForBeat = function(beat){
-  try { return fadeLevel(conceptForBeat(beat)); } catch(e){ return 0; }
+  try { if(typeof CQR_WARMUP_TRACKS!=='undefined' && beat && CQR_WARMUP_TRACKS[beat.track]) return 0; return fadeLevel(conceptForBeat(beat)); } catch(e){ return 0; }   // «Primeros pasos» nunca se desvanece: sus ejemplos se hashean a un concepto cualquiera del núcleo
 };
 
 /* ---------- Repaso intercalado ---------- */

@@ -1254,6 +1254,11 @@ body:has(#miniGame) #sessCard,body:has(#overlay.on) #sessCard{display:none}
 @media (prefers-reduced-motion:reduce){.why-fb{animation:none}}
 .mg-msg{overflow-wrap:anywhere}
 
+.btn.auto-next{position:relative;overflow:hidden}
+.btn.auto-next::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:currentColor;opacity:.55;transform-origin:left;animation:autoNext var(--auto-ms,3s) linear forwards}
+@keyframes autoNext{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.btn.auto-next::after{animation:none}}
+
 html[data-hf="on"]{--hf-accent:var(--mint)}
 .hf-dock{position:fixed;left:8px;right:8px;bottom:calc(76px + var(--safe-b,0px));z-index:300;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 .hf-dock[hidden]{display:none}
@@ -1573,6 +1578,13 @@ select,input[type=text],textarea{border:3px solid var(--ink);border-radius:var(-
   .hud{gap:5px}
   .chip{padding-right:8px}
 }
+
+.adv-meter{margin:0 0 12px;padding:8px 12px;border:2px solid var(--ink);border-radius:var(--r-card,14px);background:var(--paper);color:var(--paper-ink);box-shadow:0 3px 0 var(--ink)}
+.adv-meter[hidden]{display:none}
+.adv-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.adv-bar{height:12px;border:2px solid var(--ink);border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}
+.adv-bar i{display:block;height:100%;background:#7bd88f;transition:width .5s}
+@media (prefers-reduced-motion:reduce){.adv-bar i{transition:none}}
 </style>
 </head>
 
@@ -1667,6 +1679,7 @@ select,input[type=text],textarea{border:3px solid var(--ink);border-radius:var(-
         <button class="btn btn-ghost btn-sm" id="btnQuick" type="button"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg>Reto rápido</button>
         <span class="pill" id="pillDue">0 repasos</span>
       </div>
+      <div class="adv-meter" id="advMeter" hidden></div>
       <div class="quick-tiles" aria-label="Más formas de aprender">
         <button class="qtile qt-arcade" id="btnArcade" type="button"><span class="qt-ic" aria-hidden="true"><svg class="ico"><use href="#i-joy"/></svg></span><b>Arcade</b><small>Juegos rápidos</small></button>
         <button class="qtile qt-ws" id="btnWorkshop" type="button"><span class="qt-ic" aria-hidden="true"><svg class="ico"><use href="#i-tools"/></svg></span><b>Taller</b><small>Crea tu juego</small></button>
@@ -1852,6 +1865,10 @@ select,input[type=text],textarea{border:3px solid var(--ink);border-radius:var(-
           <div class="set-row">
             <div class="lbl"><b>Ruta enfocada</b><span>El mapa te sugiere primero el camino más corto hacia CQR 100 y luego 300, saltando lo que ya dominas. Desactívala para seguir el orden clásico de las islas.</span></div>
             <button class="switch" id="swFocus" role="switch" aria-checked="true" aria-label="Ruta enfocada"></button>
+          </div>
+          <div class="set-row">
+            <div class="lbl"><b>Avanzar solo tras acertar</b><span>Si aciertas a la primera, pasa al siguiente reto en unos segundos. Tocar la pantalla o pulsar una tecla lo detiene para leer con calma.</span></div>
+            <button class="switch" id="swAutoNext" role="switch" aria-checked="true" aria-label="Avanzar solo tras acertar"></button>
           </div>
           <div class="set-row">
             <div class="lbl"><b>Prueba de colocación</b><span id="placementLabel">8 minutos, sin nota: sirve para empezar donde toca.</span></div>
@@ -3002,13 +3019,13 @@ function legacyNextLevel(){
    avanzó en otra isla o hizo la prueba de colocación (que puede saltarla). Sigue en el mapa para quien quiera. */
 function ceroActive(){
   if(!TRACKS.cero) return false;
-  const ls = trackLevels('cero');
+  const ls = ceroCoreLevels();   // solo los 13 niveles base son la ruta obligada; los cz2 (práctica con sabores) son opcionales
   if(!ls.some(l=>!(state.progress[l.id]||{}).done)) return false;
   if(state.placement && state.placement.done) return false;
   return !LEVELS.some(l=>l.track!=='cero' && (state.progress[l.id]||{}).done);
 }
 function ceroNextLevel(){
-  const ls = trackLevels('cero');
+  const ls = ceroCoreLevels();
   for(let i=0;i<ls.length;i++) if(!(state.progress[ls[i].id]||{}).done) return {level:ls[i], track:'cero', index:i};
   return null;
 }
@@ -3297,6 +3314,7 @@ function renderQBeat(rawQ){
       fb.innerHTML=mascotFb('cheer')+'<span class="xp">✓ +'+xp+' XP</span>'+(hinted?' <span class="dim">(con pista)</span>':'')+cqWhyHTML({item:{type:'q',q:q}, ok:true, first:tries===1&&!hinted});
       cqNoteResult(q.id, true);
       const nxt=$('#rNext'); nxt.classList.remove('hidden'); nxt.textContent='Entendido →'; try{ nxt.focus(); }catch(e){}
+      if(typeof cqAutoNext==='function') cqAutoNext(nxt, {item:{type:'q',q:q}, ok:true, first:tries===1&&!hinted});
     } else {
       b.classList.add('bad'); sfx('bad'); haptic(30);
       if(all[q.ans]) all[q.ans].classList.add('good');
@@ -3552,7 +3570,7 @@ function levelBeatsRaw(l){
 function startLevel(id){
   const l=levelById(id);
   if(!l) return;
-  const beats=levelBeats(l);
+  const beats=levelBeats(l, true);
   if(!beats.length){ toast('Nodo sin contenido para tu nivel','info'); return; }
   runSession(beats, {title:l.title, nodeId:id});
 }
@@ -4371,7 +4389,7 @@ function currentPhase(s){
   if(p<1/6) return 0; if(p<2/3) return 1; if(p<11/12) return 2; return 3;
 }
 function renderAll(){
-  renderHUD(); renderTimer(); renderMap(); renderPlay(); renderProfile();
+  renderHUD(); renderTimer(); renderMap(); renderPlay(); renderProfile(); if(typeof renderAdv==='function') renderAdv();
   if(currentView==='arena') renderArena();
   $('#swMotion').setAttribute('aria-checked', String(state.settings.motion));
   $('#swSound').setAttribute('aria-checked', String(state.settings.sound));
@@ -10205,7 +10223,8 @@ const mb = document.getElementById('btnWorkshop');
 if(mb) mb.onclick = ()=>{ sfx('click'); openWorkshop(); };
 renderWorkshopCard();
 })();
-/* Rebalanceo: ningún nivel encadena más de 2 preguntas/puzles seguidos ni pasa de 3 pasos sin un descanso arcade.
+/* Rebalanceo: ningún nivel encadena más de 3 preguntas/puzles seguidos ni pasa de 4 pasos sin un descanso arcade (V10 r4: era 2 y 3;
+   el simulador medía ~23 % de beats arcade; menos descansos = menos tiempo hasta la meta, sin quitar el opcional «Saltar»).
    Se aplica al construir los beats (levelBeats), así no hay que tocar cientos de niveles. El beat 'arcade' es opcional:
    al terminar o saltarlo se SACA de runner.beats, así estrellas, XP del nodo, CQR, SM-2 y adaptRung no lo ven. */
 const PUZZLE_BEATS = {q:1, predict:1, trace:1, parsons:1, bug:1, fill:1};
@@ -10221,12 +10240,23 @@ function rebalanceBeats(beats, level){
   const out = []; let run = 0, since = 0, n = 0;
   beats.forEach(b=>{
     const pz = !!PUZZLE_BEATS[b.type];
-    if(out.length && (run >= 2 && pz || since >= 3)){ out.push(arcadeBeatFor(level, n++)); run = 0; since = 0; }
+    if(out.length && (run >= 3 && pz || since >= 4)){ out.push(arcadeBeatFor(level, n++)); run = 0; since = 0; }
     out.push(b); since++; run = pz ? run+1 : 0;
   });
   return out;
 }
-function levelBeats(l){ return rebalanceBeats(levelBeatsRaw(l), l); }
+/* Ruta enfocada hacia CQR 100 (solo al JUGAR un nivel de la ruta): los puzles de ordenar líneas (parsons) rinden la
+   mitad de CQR por segundo que el resto (medido: ~0.10 CQR/beat y ~65 s vs 0.25-0.5 en preguntas/código), así que en niveles
+   largos (>= 9 retos) de la ruta se omiten. Fuera de la ruta (o con la ruta enfocada desactivada) el nivel conserva todos sus retos. */
+function leanBeats(beats, l){
+  try{
+    if(!l || l.boss || l.track==='cero' || beats.length<9 || !(state.settings && state.settings.focus!==false) || typeof focusedPath!=='function') return beats;
+    if(focusedPath(_focusGoal()).indexOf(l.id)<0) return beats;
+    const out = beats.filter(b=>b.type!=='parsons');
+    return out.length>=6 ? out : beats;
+  }catch(e){ return beats; }
+}
+function levelBeats(l, lean){ const raw = levelBeatsRaw(l); return rebalanceBeats(lean ? leanBeats(raw, l) : raw, l); }
 
 registerBeat('arcade', (beat, ctx) => {
   const ready = (window.ARC_KIT && ARC_KIT.readyIds) ? ARC_KIT.readyIds() : [];
@@ -10704,10 +10734,86 @@ function cqrDifficulty(beat, kind){
   return clamp(kind==='prod'?400+60*rung:200+50*rung,1,1000);
 }
 const CQR_WARMUP_TRACKS={cero:1};
+/* «Primeros pasos» enseña de verdad variables, condicionales, bucles, funciones... pero con ejemplos guiados y sin
+   práctica espaciada: da CRÉDITO PARCIAL honesto. Cada nivel cero apunta a su concepto del núcleo y la evidencia
+   que aporta tiene dificultad baja y un TECHO de dominio (CQR_WARMUP_CAP por eje, rec y prod) que la práctica real
+   supera sin límite. Máximo posible desde cero: 0.35 de dominio = la mitad de los puntos de ~12 conceptos (~16 CQR). */
+const CQR_WARMUP_CAP = 0.35;
+const CERO_CONCEPT = {
+  'cz-screen':'core.entrada-salida','cz-var':'core.variables','cz2-game':'core.variables','cz-types':'core.tipos',
+  'cz-math':'core.operadores','cz2-space':'core.operadores','cz2-cook':'core.operadores',
+  'cz-if':'core.condicionales','cz2-if2':'core.condicionales','cz2-elif':'core.condicionales','cz2-and':'core.booleanos',
+  'cz-loop':'core.bucles','cz2-for':'core.bucles','cz2-while':'core.bucles',
+  'cz-fn':'core.funciones','cz2-fn2':'core.funciones','cz2-ret':'core.funciones',
+  'cz2-arr':'core.arrays','cz2-push':'core.arrays','cz2-obj':'core.objetos',
+  'cz2-music':'core.strings','cz2-pets':'core.strings','cz2-str':'core.strings'
+};
+let _ceroBeatLevel = null;
+function ceroLevelOfBeat(id){
+  if(!_ceroBeatLevel){
+    _ceroBeatLevel = {};
+    LEVELS.forEach(l=>{ if(l.track==='cero') (l.steps||[]).forEach(st=>{ const k=st.ref||st.id; if(k) _ceroBeatLevel[k]=l.id; }); });
+  }
+  return _ceroBeatLevel[id] || null;
+}
+function cqrWarmupEvidence(beat, ok, hinted){
+  const id = beat.id || (beat.q && beat.q.id) || '';
+  const cid = CERO_CONCEPT[ceroLevelOfBeat(id)];
+  if(!ok || !cid || !CONCEPT_BY_ID[cid]) return;   // un fallo en el calentamiento no resta ni suma: es práctica guiada
+  const kind = cqrKind(beat), e = cqrConcept(cid, true), before = e[kind];
+  recordEvidence(cid, kind, true, hinted ? 90 : 150);
+  if(e[kind] > CQR_WARMUP_CAP) e[kind] = Math.max(before, CQR_WARMUP_CAP);
+  updateCqr();
+}
+
+/* ---------- Medidor «Aventurero» (0–100) ----------
+   Progreso de bienvenida: se llena con cada reto de los 13 niveles base de «Primeros pasos» (cz-*), desde el primer minuto.
+   NO es CQR: es un contador de ánimo con hitos y recompensas propias (gemas), una sola vez cada uno. */
+const ADV_MARKS = [{at:25, gems:5, msg:'¡Primer cuarto! Ya sabes leer código.'}, {at:50, gems:5, msg:'¡Mitad del camino! Ya usas variables y decisiones.'}, {at:75, gems:10, msg:'¡Casi! Bucles y funciones en tu mochila.'}, {at:100, gems:25, msg:'¡Aventurero completo! Ya puedes con las islas de verdad.'}];
+function ceroCoreLevels(){ return LEVELS.filter(l=>l.track==='cero' && /^cz-/.test(l.id)); }
+function advState(){
+  if(!state.adv || typeof state.adv!=='object' || Array.isArray(state.adv)) state.adv={s:{}, rew:{}};
+  if(!state.adv.s || typeof state.adv.s!=='object') state.adv.s={};
+  if(!state.adv.rew || typeof state.adv.rew!=='object') state.adv.rew={};
+  return state.adv;
+}
+function advMeter(){
+  const a=advState(); let n=0, tot=0;
+  ceroCoreLevels().forEach(l=>{
+    const st=l.steps||[]; tot+=st.length;
+    if((state.progress[l.id]||{}).done) n+=st.length;
+    else st.forEach(x=>{ if(a.s[x.ref||x.id]) n++; });
+  });
+  return tot ? Math.min(100, Math.floor(100*n/tot)) : 0;
+}
+function advFeed(beat, ok){
+  if(!ok) return;
+  const id = beat.id || (beat.q && beat.q.id) || '';
+  const lv = ceroLevelOfBeat(id);
+  if(!lv || !/^cz-/.test(lv)) return;
+  const a=advState(); a.s[id]=1;
+  const m=advMeter();
+  ADV_MARKS.forEach(k=>{
+    if(m>=k.at && !a.rew[k.at]){
+      a.rew[k.at]=1; addGems(k.gems);
+      toast('🌱 Aventurero '+k.at+'/100: '+k.msg+' +'+k.gems+' 💎','big'); sfx('win');
+      if(k.at===100 && typeof confetti==='function') confetti(30);
+    }
+  });
+  save(); renderAdv();
+}
+function renderAdv(){
+  const el=document.getElementById('advMeter'); if(!el) return;
+  const m=advMeter(), show = m<100 && (m>0 || (typeof ceroActive==='function' && ceroActive()));
+  el.hidden=!show; if(!show) return;
+  const nx=ADV_MARKS.find(k=>k.at>m);
+  el.innerHTML='<div class="adv-top"><b>🌱 Aventurero</b><span class="tiny dim">'+m+'/100'+(nx?' · próxima recompensa a los '+nx.at:'')+'</span></div>'+
+    '<div class="adv-bar" role="progressbar" aria-label="Aventurero" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+m+'"><i style="width:'+m+'%"></i></div>';
+}
 function cqrFromBeat(beat, ok, hinted){
   try{
     if(!beat || beat.type==='boss' || beat.type==='project') return;
-    if(CQR_WARMUP_TRACKS[beat.track||(beat.q&&beat.q.track)]) return;   // «Primeros pasos» es calentamiento: no suma al CQR
+    if(CQR_WARMUP_TRACKS[beat.track||(beat.q&&beat.q.track)]){ cqrWarmupEvidence(beat, ok, hinted); advFeed(beat, ok); return; }   // «Primeros pasos»: crédito parcial con techo + medidor Aventurero
     const kind=cqrKind(beat);
     let d=cqrDifficulty(beat, kind);
     if(hinted) d=Math.round(d*0.6);
@@ -11197,6 +11303,7 @@ document.addEventListener('keydown', e=>{
 }, true);
 
 function syncFocusUI(){
+  const an=$('#swAutoNext'); if(an) an.setAttribute('aria-checked', String(state.settings.autoNext!==false));
   const sw=$('#swFocus'); if(sw) sw.setAttribute('aria-checked', String(state.settings.focus!==false));
   const p=placementState(), b=$('#btnPlacement');
   if(b) b.textContent = p&&p.done ? 'Repetir prueba' : 'Hacer la prueba';
@@ -11227,6 +11334,8 @@ function renderFocusBanner(){
     if(typeof renderAll==='function') renderAll();
     toast(state.settings.focus?'Ruta enfocada activada':'Orden clásico de las islas','info',1800);
   };
+  const an=$('#swAutoNext');
+  if(an) an.onclick=function(){ state.settings.autoNext = state.settings.autoNext===false; save(); syncFocusUI(); toast(state.settings.autoNext!==false?'Avance automático activado':'Avance automático desactivado','info',1800); };
   const b=$('#btnPlacement');
   if(b) b.onclick=()=>runPlacement();
 })();
@@ -11940,7 +12049,7 @@ function fadeLevel(concept){
 }
 window.fadeLevel = fadeLevel;
 window.fadeForBeat = function(beat){
-  try { return fadeLevel(conceptForBeat(beat)); } catch(e){ return 0; }
+  try { if(typeof CQR_WARMUP_TRACKS!=='undefined' && beat && CQR_WARMUP_TRACKS[beat.track]) return 0; return fadeLevel(conceptForBeat(beat)); } catch(e){ return 0; }   // «Primeros pasos» nunca se desvanece: sus ejemplos se hashean a un concepto cualquiera del núcleo
 };
 
 const REVIEWABLE = {predict:1, trace:1};
@@ -18401,11 +18510,26 @@ function cqWhyHTML(o){
     '</div></div>';
 }
 const cqWhyBox = o => '<div class="fb show '+(o.ok?'ok':'bad')+' why-fb">'+cqWhyHTML(o)+'</div>';
+/* Avance automático tras acertar a la primera (V10 r4: quita un toque por reto). Se cancela con cualquier toque, tecla o
+   foco dentro de la hoja (quien lee con calma no se queda sin tiempo) y se apaga en Ajustes. Las pruebas antiguas (modo legacy) no lo usan. */
+function cqAutoNext(btn, o){
+  try{
+    if(!btn || !o || !o.ok || o.first===false || cqWhyLegacy() || state.settings.autoNext===false) return;
+    const txt = String(explanationFor(o.item)||'');
+    const ms = clamp(1800 + 35*Math.min(txt.length, CQ_COMPACT_MAX), 2400, 4600);
+    btn.classList.add('auto-next'); btn.style.setProperty('--auto-ms', ms+'ms');
+    const sheet = document.getElementById('sheet') || document.body;
+    let t = 0;
+    const stop = ()=>{ clearTimeout(t); btn.classList.remove('auto-next'); ['pointerdown','keydown'].forEach(ev=>sheet.removeEventListener(ev, stop, true)); };
+    ['pointerdown','keydown'].forEach(ev=>sheet.addEventListener(ev, stop, true));
+    t = setTimeout(()=>{ stop(); if(btn.isConnected && !btn.disabled && !document.hidden) btn.click(); }, ms);
+  }catch(e){}
+}
 function cqWhyMount(host, o, onContinue, opts){
   opts = opts || {};
   host.innerHTML = cqWhyBox(o) + (onContinue ? '<div class="row act-actions" style="margin-top:14px"><button class="btn btn-primary btn-block" id="'+(opts.id||'actContinue')+'" type="button">'+(opts.label||'Entendido →')+'</button></div>' : '');
   const b = onContinue ? host.querySelector('#'+(opts.id||'actContinue')) : null;
-  if(b){ b.onclick = ()=>{ b.disabled = true; onContinue(); }; try{ b.focus(); }catch(e){} }
+  if(b){ b.onclick = ()=>{ b.disabled = true; onContinue(); }; try{ b.focus(); }catch(e){} cqAutoNext(b, o); }
   return b;
 }
 document.addEventListener('click', e=>{

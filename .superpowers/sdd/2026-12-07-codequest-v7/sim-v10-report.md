@@ -50,3 +50,46 @@ Sin arreglar / dudosos: `hiperfoco-chain-dead` (1 bot TDAH, 9 eventos, estado `n
 
 ## 8. Qué NO sabe el modelo
 Motivación real, abandono, efecto de Hiperfoco/arcade/racha/recordatorios (solo supuestos), tiempo humano por beat, aprendizaje real (CQR mide evidencia de respuestas, no comprensión), móviles reales/touch/otros navegadores (solo Chromium headless 375x667).
+
+---
+
+## 9. Ronda 4 — progreso visible al empezar y menos tiempo hasta CQR 100
+Baseline = build de la ronda 3 (HEAD antes de esta ronda). Misma metodología: oráculo en la app real (`oracle.cjs path`), 12 bots con personalidad (6 personas × 2, `PER=2`), modelo de población con `features-r3.json` / `features-r4.json` (mismos seeds, N=5000, REP=3). Archivos: `out/oracle-path-r3.json` (antes) y `out/oracle-path.json` (ahora), `out/layer1-r3.json` / `layer1-r4.json`, `out/model-r3m.json` / `model-r4m.json`, `out/oracle-path-pl80*.json`. Los tiempos de beat son SUPUESTOS (`BEAT_SEC`, no medidos con humanos); el oráculo acierta siempre a la primera, así que es el mejor caso.
+
+### Cambios (un renglón por cambio, medido vs supuesto)
+| # | Cambio en la app real | Delta MEDIDO (capa 1) | Delta MODELADO / SUPUESTO |
+|---|---|---|---|
+| R4-1 | **Medidor «Aventurero» (0–100)** en la pantalla de título/mapa (`#advMeter`, `62-cqr.js`): se llena con cada reto correcto de los 13 niveles base de «Primeros pasos»; hitos 25/50/75/100 con gemas (5/5/10/25) una sola vez; se oculta al llegar a 100 o si hay colocación. NO es CQR. | Se mueve desde el 1.er reto (1/82); 25 a los 21 beats (~14 min), 50 a los 41 (~31 min), 75 a los 62 (~51 min), 100 a los 82 (~72 min) [tiempos con BEAT_SEC supuesto]. Test: `round4.test.cjs`. | Efecto en retención: **no medible** (el modelo no tiene esa palanca; no se tocó `mDecay`/`mLevel` para fingirlo). |
+| R4-2 | **Crédito parcial honesto de CQR en cero**: cada nivel `cz-*`/`cz2-*` apunta a su concepto del núcleo (variables, tipos, operadores, condicionales, bucles, funciones, arrays, objetos, strings, booleanos, E/S); dificultad baja (150, 90 con pista), solo aciertos, techo de dominio 0.35 por eje (rec/prod) — la práctica real lo supera sin límite. Máximo desde cero ≈ 16 CQR; los fallos no restan ni suman. Anti-gaming intacto: techos de hito, cap por concepto y repetir no infla (test). Los ejemplos de cero ya no se «desvanecen» (efecto colateral detectado por un test). | CQR al terminar los 13 niveles base: **1.0 → 8.0** (oráculo); CQR ≥5 en el beat **45 / 0.6 h** (antes 207 / 2.9 h); CQR ≥10 en beat **92 / 1.3 h** (antes 226 / 3.1 h). Bots: motivated CQR final 1.0 → 8.9, returning 1.0 → 6.0, fast 15.3 → 20.0; `cqr-flat` 8 bots → 2 (los 2 restantes: bot TDAH con 39 beats en cz-read). struggling 16.9 → 8.4 y adhd bajan: n=2 por persona, ruido de trayectoria (no es regresión atribuible). | — |
+| R4-3 | **Ruta obligada = 13 niveles base** de cero (`ceroCoreLevels`); los 17 `cz2-*` (práctica con sabor a videojuegos/cocina…) pasan a opcionales (siguen en el mapa; dan crédito y recompensas si se juegan). | Beats obligatorios de cero **190 → 82** (~2.9 h → ~1.2 h con BEAT_SEC). El oráculo ya no pasa por 17 niveles (224 vs 241). | — |
+| R4-4 | **Arcade menos denso** (`56-rebalance.js`): descanso tras ≥3 puzles seguidos o 4 pasos (antes 2 y 3); sigue siendo opcional («Saltar», no cuenta para estrellas/CQR). | Beats arcade por recorrido completo del oráculo **511 → 256**; antes de CQR 100: **165 → 78**. | Retención TDAH d30 43.1 → 40.7 % en el modelo (menos descansos; el efecto arcade es un SUPUESTO `arcadeRelief`, no validado). |
+| R4-5 | **Ruta enfocada sin parsons** en niveles largos (≥9 retos) de la ruta hacia CQR 100 (`leanBeats`); con la ruta desactivada o fuera de ruta el nivel conserva todos los retos. Motivo: parsons rinde 0.0–0.1 CQR/beat y 65 s (medido: 10 parsons = 0.0 CQR en el tramo hasta 100). | Beats hasta CQR 100: 555 → **422** (con R4-1..3); con colocación: 322 → 311. | — |
+| R4-6 | **Avance automático tras acertar a la primera** (`cqAutoNext`, `80-explain-ui.js`, q/example/predict/fill…): cuenta atrás de 2.4–4.6 s según longitud de la explicación, se cancela con cualquier toque/tecla, ajuste «Avanzar solo tras acertar» (Ajustes, por defecto activo). La explicación corta con «Ver más» ya existía. | Test `round4.test.cjs` (avanza solo; un toque lo detiene; el ajuste lo apaga). **NO medido en bots**: los bots clican «Entendido» en <1 s, así que su clics/beat no cambia. | Ahorro de ~1 toque/beat correcto a la 1.ª: **SUPUESTO**, no está en el modelo (`menuSec` sin tocar). |
+| R4-7 | **Colocación**: ya saltaba cero entero (`ceroActive` falso si hay prueba). Sin cambios de código; se midió. | Oráculo con prueba (80 % de aciertos aleatorios, 8 min de prueba no incluidos): empieza en CQR 45; CQR 100 tras **322 → 311 beats, 5.52 h → 5.30 h** (BEAT_SEC, sin arcade). | — |
+
+### Resultados agregados
+| Métrica | R3 | R4 | Tipo |
+|---|---|---|---|
+| CQR ≥10 (beats / horas sin arcade) | 226 / 3.1 h | 92 / 1.3 h | MEDIDO (oráculo) + tiempo supuesto |
+| CQR 100 sin colocación | 555 beats / 9.0 h | 422 beats / 7.0 h (−22 %) | idem |
+| CQR 100 con colocación (p=0.8) | 322 / 5.5 h | 311 / 5.3 h (−4 %) | idem |
+| CQR 300 | 1575 / 24.4 h | 1401 / 21.7 h | idem |
+| Modelo 1 h/día: CQR100 a 3 sem / 5 sem | 3.5 % / 14.4 % | **11.5 % / 26.6 %** | MODELADO |
+| Modelo 3 h/día: CQR100 3 / 5 sem | 12.5 % / 27.3 % | 24.7 % / 38.0 % | MODELADO |
+| Modelo 2 h/día: CQR100 3 / 5 sem | 9.5 % / 24.0 % | 22.4 % / 36.9 % | MODELADO |
+| Modelo 1 h/día: CQR300 5 sem | 0.2 % | 1.4 % | MODELADO |
+| Retención día-30 (mixta / TDAH) | 46.2 % / 43.1 % | 45.2 % / 40.7 % | MODELADO (supuestos `mDecay`/`arcadeRelief`) |
+| Aburrimiento | 0.2 % | 0.4 % | MODELADO |
+
+Qué NO se consiguió: **el objetivo «CQR 100 en ≤ ~5 h para un principiante motivado con colocación» se queda en ~5.3 h** (oráculo, mejor caso, BEAT_SEC supuesto), y sin colocación en ~7 h. El grueso restante es evidencia real: cada concepto del núcleo pide ~8 respuestas de código correctas para llegar a dominio 0.70, y no se abarató el CQR (alfa, techos y hitos intactos). El modelo mejora ×3 el CQR100 a 3 semanas pero está lejos de 80 %. El modelo NO tiene colocación (la población empieza en 0), y no se calibró nada contra las metas.
+
+### Metas realistas propuestas (actualizadas)
+- CQR100 ≥25 % a 5 semanas a 1 h/día: **alcanzada en el modelo (26.6 %)**, frágil (depende de `BEAT_SEC` ±40 %). Proponer ≥35 % a 2 h/día (modelo 36.9 %). El 60 % a 2 h/día de la ronda 3 sigue sin alcanzarse.
+- CQR100 a 3 semanas: ≥10 % a 1 h/día (11.5 %), no 80 %. Con colocación (no modelada) la meta de tiempo de juego es ~5 h, con arcade opcional aparte.
+- CQR300 ≥10 % a 8 semanas (el modelo solo simula 6; a 5 sem 1.4 % con 1 h/día, 7.8 % con 2 h/día).
+- Siguiente medición: tiempo humano real por beat y retención real con el medidor Aventurero (única forma de saber si ayuda a retener).
+
+### Pendiente / no hecho
+- Quitar más contenido redundante de la ruta (`v8-a-core-*` repite `n7-core-*`: +0.5–1.5 CQR por ~10 min cuando el concepto ya está dominado; la ruta incluye un nivel mientras tenga ≥1 concepto del núcleo sin dominar). Una regla «≥2 conceptos sin dominar» ahorraría ~30–40 min estimados, **no implementada ni medida**.
+- Medir bots con el avance automático (necesitan esperar la cuenta atrás) y la colocación dentro de las personas.
+- Cola de bots conocida: `beat-exception` en `bug:cz-read-bug` / `cz-err-bug1` (bug del bot, 2 bots: el «equivocarse» envuelve líneas en listas de 3), `hiperfoco-chain-dead` ×1 sin revisar.
