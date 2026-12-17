@@ -1,0 +1,9 @@
+{
+  "name": "cuzoo",
+  "version": "2.2.0",
+  "description": "CUZOO: una empresa virtual de 128 empleados en tres divisiones (HEPHA, CREW, ENTERTAINMENT) con gobierno, registros, comandos /cuzoo:* y un agente por empleado.",
+  "author": { "name": "CUZOO" },
+  "homepage": "https://github.com/laultimabala82-ai/cuzoo-codestreak",
+  "repository": "https://github.com/laultimabala82-ai/cuzoo-codestreak",
+  "keywords": ["company", "agents", "multi-agent", "orchestration", "governance", "workflow"]
+}

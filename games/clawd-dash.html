@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>CLAWD Dash</title>
+<style>
+html,body{margin:0;height:100%;background:#0e0b14;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body{display:flex;align-items:center;justify-content:center}
+canvas{width:100vw;height:calc(100vw*360/800);max-height:100vh;max-height:100dvh;max-width:calc(100vh*800/360);max-width:calc(100dvh*800/360);background:#14121C;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<canvas id="c" width="800" height="360" aria-label="CLAWD Dash"></canvas>
+<script>
+(function(){
+"use strict";
+// Tuning (01-mecanicas.md). Unidades: px, s; vy positivo = hacia arriba.
+var T={g:2400,fall:-1200,jumpV:900,cutV:540,coyote:0.08,buffer:0.10,px:120,hit:30,
+  v0:400,vRamp:12,vMax:900,wMin:24,wMax:50,hMin:30,hMax:80,obsShrink:4,obsInsetX:0.25,
+  gapTMin:0.9,gapTMax:1.5,sparkProb:0.7,sparkHeights:[30,90,140],sparkR:10,sparkPick:22,
+  sparkPts:10,streakStep:3,multMax:5,distPx:20,dtMax:1/30};
+// Paleta y sprites (02-arte.md)
+var PAL={bg:'#14121C',ground:'#2A2638',groundLine:'#3D3752',hud:'#F2EEF9',
+  K:'#2B1A12',O:'#FF7A1A',L:'#FFA94D',D:'#C4540A',W:'#FFFFFF',P:'#1B1B1F',
+  X:'#8A5CFF',H:'#B79CFF',S:'#5B35C9',Y:'#FFE14D'};
+var SPR={
+RUN_A:["................","................","....KKKKKKKK....","...KOOOOOOOOK...","..KOLLOOOOOOOK..","..KOOOOOOOOOOK..","..KOOWWOOWWOOK..","..KOOWPOOWPOOK..","..KOOOOOOOOOOK..","..KODOOOOOODOK..","...KOOOOOOOOK...","....KDDDDDDK....","....KK....KK....","...KOK....KOK...","...KKK....KKK...","................"],
+RUN_B:["................","................","....KKKKKKKK....","...KOOOOOOOOK...","..KOLLOOOOOOOK..","..KOOOOOOOOOOK..","..KOOWWOOWWOOK..","..KOOWPOOWPOOK..","..KOOOOOOOOOOK..","..KODOOOOOODOK..","...KOOOOOOOOK...","....KDDDDDDK....",".....KK..KK.....",".....KOK.KOK....",".....KKK.KKK....","................"],
+JUMP:["................","................","....KKKKKKKK....","...KOOOOOOOOK...","..KOLLOOOOOOOK..","..KOOOOOOOOOOK..","..KOOWWOOWWOOK..","..KOOWPOOWPOOK..","..KOOOOOOOOOOK..","..KODOOOOOODOK..","...KOOOOOOOOK...","....KDDDDDDK....","..KOK......KOK..","..KKK......KKK..","................","................"],
+OBS:["...XX...","...XX...","..XHXX..","..XHXX..",".XXHXXX.",".XSSSSX.","XXXXXXXX","SSSSSSSS"],
+SPARK:["...YY...","...YY...","..YWWY..","YYWWWWYY","YYWWWWYY","..YWWY..","...YY...","...YY..."]};
+// Prerender offscreen 1 px por celda; se escala con smoothing off
+var IMG={};
+Object.keys(SPR).forEach(function(k){
+  var a=SPR[k],oc=document.createElement("canvas");oc.width=a[0].length;oc.height=a.length;
+  var x=oc.getContext("2d");
+  for(var r=0;r<a.length;r++)for(var c=0;c<a[r].length;c++){var ch=a[r][c];
+    if(ch!=="."){x.fillStyle=PAL[ch];x.fillRect(c,r,1,1);}}
+  IMG[k]=oc;
+});
+
+var W=800,H=360,GY=300,PS=3; // PS = escala del sprite de CLAWD (48 px)
+var cv=document.getElementById("c"),g=cv.getContext("2d");
+g.imageSmoothingEnabled=false;
+var best=0,newRec=false;
+try{best=+localStorage.getItem("clawddash_best")||0;}catch(e){best=0;}
+var state="start",s=null,last=0,overAt=0;
+
+function rnd(a,b){return a+Math.random()*(b-a);}
+function rint(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function speed(){return Math.min(T.vMax,T.v0+T.vRamp*s.t);}
+function mult(){return Math.min(T.multMax,1+Math.floor(s.streak/T.streakStep));}
+function score(){return Math.floor(s.dist/T.distPx)+s.pts;}
+
+function reset(){
+  s={py:0,vy:0,ground:true,coy:T.coyote,held:false,buf:0,t:0,dist:0,pts:0,streak:0,
+    obs:[],sparks:[],lastRight:W,gap:0,stars:[],gx:0,anim:0};
+  s.gap=T.v0*rnd(T.gapTMin,T.gapTMax);
+  for(var i=0;i<30;i++)s.stars.push({x:Math.random()*W,y:Math.random()*(GY-60),z:Math.random()});
+}
+function startGame(){reset();state="play";}
+function pauseToggle(){if(state==="play")state="pause";else if(state==="pause"){state="play";last=performance.now();}}
+function press(){if(state==="play"){s.held=true;s.buf=T.buffer;}}
+function release(){
+  if(!s)return;
+  s.held=false;
+  if(s.vy>T.cutV)s.vy=T.cutV; // salto variable
+}
+function saveBest(){try{localStorage.setItem("clawddash_best",String(best));}catch(e){}}
+
+addEventListener("keydown",function(e){
+  var k=e.code;
+  if(k==="Space"||k==="ArrowUp"){e.preventDefault();if(e.repeat)return;
+    if(state==="start")startGame();
+    else if(state==="over"){if(performance.now()-overAt>350)startGame();}
+    else press();}
+  else if(k==="KeyP"){if(!e.repeat)pauseToggle();}
+  else if(k==="Enter"){e.preventDefault();startGame();}
+});
+addEventListener("keyup",function(e){if(e.code==="Space"||e.code==="ArrowUp")release();});
+cv.addEventListener("pointerdown",function(e){
+  e.preventDefault();
+  if(state==="start")startGame();
+  else if(state==="over"){if(performance.now()-overAt>350)startGame();}
+  else if(state==="pause")pauseToggle();
+  else press();
+});
+addEventListener("pointerup",release);
+addEventListener("pointercancel",release);
+addEventListener("blur",function(){if(state==="play")state="pause";});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&state==="play")state="pause";});
+
+function die(){
+  state="over";overAt=performance.now();
+  var sc=score();newRec=sc>best;if(newRec){best=sc;saveBest();}
+}
+
+function update(dt){
+  var v=speed(),i,o;
+  s.t+=dt;s.dist+=v*dt;s.gx=(s.gx+v*dt)%40;s.anim+=dt;
+  // salto: coyote + buffer
+  s.buf=Math.max(0,s.buf-dt);
+  if(s.ground)s.coy=T.coyote;else s.coy=Math.max(0,s.coy-dt);
+  if(s.buf>0&&s.coy>0){
+    s.vy=s.held?T.jumpV:T.cutV; // si ya soltó antes de saltar, salto corto
+    s.ground=false;s.coy=0;s.buf=0;
+  }
+  s.vy=Math.max(T.fall,s.vy-T.g*dt);
+  s.py+=s.vy*dt;
+  if(s.py<=0){s.py=0;s.vy=0;s.ground=true;}else s.ground=false;
+  // hitbox jugador (pantalla): 30x30 centrada en caja de 44x44
+  var cx=T.px+22,cy=GY-(s.py+22);
+  var hb={x:cx-T.hit/2,y:cy-T.hit/2,w:T.hit,h:T.hit};
+  // spawn
+  s.lastRight-=v*dt;
+  if(s.lastRight+s.gap<=W){
+    var w=rint(T.wMin,T.wMax),h=rint(T.hMin,T.hMax);
+    if(Math.random()<T.sparkProb)
+      s.sparks.push({x:(s.lastRight+W)/2,y:GY-T.sparkHeights[rint(0,2)]});
+    s.obs.push({x:W,y:GY-h,w:w,h:h});
+    s.lastRight=W+w;s.gap=v*rnd(T.gapTMin,T.gapTMax);
+  }
+  var sh=T.obsShrink;
+  for(i=s.obs.length-1;i>=0;i--){o=s.obs[i];o.x-=v*dt;
+    var ix=o.w*T.obsInsetX; // hitbox mas estrecha que el sprite del pincho
+    if(hb.x<o.x+o.w-ix&&hb.x+hb.w>o.x+ix&&hb.y<o.y+o.h-sh&&hb.y+hb.h>o.y+sh){die();return;}
+    if(o.x+o.w<0)s.obs.splice(i,1);}
+  for(i=s.sparks.length-1;i>=0;i--){o=s.sparks[i];o.x-=v*dt;
+    var dx=o.x-cx,dy=o.y-cy;
+    if(dx*dx+dy*dy<=T.sparkPick*T.sparkPick){s.streak++;s.pts+=T.sparkPts*mult();s.sparks.splice(i,1);continue;}
+    if(o.x<-T.sparkR){s.streak=0;s.sparks.splice(i,1);}}
+}
+
+function txt(t,x,y,size,col,al){g.font="bold "+size+"px monospace";g.fillStyle=col||PAL.hud;g.textAlign=al||"center";g.fillText(t,x,y);}
+function shade(){g.fillStyle="rgba(20,18,28,0.72)";g.fillRect(0,0,W,H);}
+function draw(){
+  if(!s)reset();
+  g.fillStyle=PAL.bg;g.fillRect(0,0,W,H);
+  s.stars.forEach(function(st){g.fillStyle="rgba(242,238,249,"+(0.2+st.z*0.4)+")";
+    g.fillRect(((st.x-s.dist*0.03*(0.3+st.z))%W+W)%W,st.y,2,2);});
+  g.fillStyle=PAL.ground;g.fillRect(0,GY,W,H-GY);
+  g.fillStyle=PAL.groundLine;g.fillRect(0,GY,W,3);
+  for(var x=-s.gx;x<W;x+=40)g.fillRect(x,GY+18,16,3);
+  s.obs.forEach(function(o){g.drawImage(IMG.OBS,Math.round(o.x),Math.round(o.y),o.w,o.h);});
+  s.sparks.forEach(function(o){var p=Math.sin(s.t*8)*2,r=T.sparkR;
+    g.drawImage(IMG.SPARK,Math.round(o.x-r),Math.round(o.y-r+p),r*2,r*2);});
+  var air=!s.ground,img=air?IMG.JUMP:(Math.floor(s.anim/0.12)%2?IMG.RUN_B:IMG.RUN_A);
+  // pies en fila 14 (13 en JUMP): base de pies alineada con py
+  var feet=air?14:15;
+  g.drawImage(img,Math.round(T.px+22-8*PS),Math.round(GY-s.py-feet*PS),16*PS,16*PS);
+  txt("PUNTOS "+score(),14,28,18,PAL.hud,"left");
+  txt("RECORD "+best,W-14,28,18,PAL.Y,"right");
+  if(s.streak>1)txt("RACHA "+s.streak+"  x"+mult(),14,50,14,PAL.O,"left");
+  if(state==="start"){shade();txt("CLAWD DASH",W/2,130,44,PAL.O);
+    txt("Espacio / Flecha arriba / Toque: saltar (mantener = mas alto)",W/2,175,14,PAL.hud);
+    txt("P: pausa   Enter: reiniciar",W/2,198,14,PAL.H);
+    txt("Pulsa para empezar",W/2,245,20,PAL.Y);}
+  else if(state==="pause"){shade();txt("PAUSA",W/2,170,40,PAL.hud);txt("P o toque para seguir",W/2,205,16,PAL.H);}
+  else if(state==="over"){shade();txt("GAME OVER",W/2,130,44,PAL.O);
+    txt("Puntos "+score()+(newRec?"  NUEVO RECORD":"")+"   Record "+best,W/2,175,18,PAL.hud);
+    txt("Enter o toque para reiniciar",W/2,225,18,PAL.Y);}
+}
+
+function frame(now){
+  var dt=Math.min(T.dtMax,Math.max(0,(now-last)/1000)||0);last=now;
+  if(state==="play")update(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+reset();
+requestAnimationFrame(function(t){last=t;frame(t);});
+})();
+</script>
+</body>
+</html>
