@@ -1,7 +1,7 @@
 // Race simulation: car physics, sensors, mistake detection, recovery, classification. No DOM.
 (function () {
   const A = (globalThis.Apex = globalThis.Apex || {});
-  const DT = 1 / 30, VMAX = 80, WB = 3.6, GRIP = 21, RUNOFF = 14, RAY_LEN = 70, RAY_STEP = 5, RECOVER = 2.5, LIGHTS = 2, EPOCH = 15;
+  const DT = 1 / 30, VMAX = 80, WB = 3.6, GRIP = 21, RUNOFF = 14, RAY_LEN = 70, RAY_STEP = 5, RECOVER = 2.5, LIGHTS = 2;
   const RAYS = [-60, -30, 0, 30, 60].map((d) => (d * Math.PI) / 180);
   const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -20,7 +20,7 @@
   class Race {
     // opts: {track, cars, laps, curriculum, shared, endless, grid:[car,...]}
     constructor(o) {
-      Object.assign(this, { onEpoch: o.onEpoch, epochT: 0, track: o.track, cars: o.cars, curr: o.curriculum, shared: o.shared, endless: !!o.endless, laps: o.laps, t: 0, n: 0, over: false, stall: { best: 0, t: 0 } });
+      Object.assign(this, { onEpoch: o.onEpoch, epochT: 0, epochLen: o.epochLen || 15, track: o.track, cars: o.cars, curr: o.curriculum, shared: o.shared, endless: !!o.endless, laps: o.laps, t: 0, n: 0, over: false, stall: { best: 0, t: 0 } });
       this.target = o.laps * o.track.length;
       this.rng = A.rng(o.seed || 3);
       const T = this.track;
@@ -170,7 +170,7 @@
         this.judge(c);
       }
       this.collide();
-      if (this.onEpoch && this.t - this.epochT >= EPOCH) { this.epochT = this.t; this.onEpoch(this); }   // continuous evolution: independent of laps
+      if (this.onEpoch && this.t - this.epochT >= this.epochLen) { this.epochT = this.t; this.onEpoch(this); }   // continuous evolution: independent of laps
       // learn: watch better rivals (nearby, or the front-runners on the timing screen), then train
       const top = this.n % 15 === 0 ? this.order().slice(0, 3) : this.top3 || (this.top3 = this.order().slice(0, 3));
       this.top3 = top;

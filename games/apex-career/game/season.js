@@ -7,7 +7,8 @@
 
   class Season {
     constructor(o = {}) {
-      this.rounds = o.rounds || 30; this.seed = o.seed || 1; this.storage = o.storage || null;
+      // epochLen/replace/gate: evolution cadence, pressure and learning-gate strictness
+      this.rounds = o.rounds || 30; this.epochLen = o.epochLen || 15; this.replacePerEpoch = o.replace || 4; this.gateQ = o.gate == null ? 0.5 : o.gate; this.seed = o.seed || 1; this.storage = o.storage || null;
       this.shared = new A.Scars();
       this.curriculum = new A.Curriculum();
       this.evolution = new A.Evolution({ rng: A.rng(this.seed + 11) });
@@ -25,15 +26,15 @@
     nextRace() {
       const track = A.makeTrack(this.round, this.seed + (this.pick === 'gp' ? this.totalRaces : 0), this.pick || undefined);
       const grid = this.lastOrder ? this.lastOrder.map((id) => this.cars[id]) : this.cars;
-      this.race = new A.Race({ track, cars: this.cars, grid, laps: this.curriculum.laps(), curriculum: this.curriculum, shared: this.shared, endless: this.endless, seed: this.seed + this.totalRaces, onEpoch: (r) => this.epoch(r) });
+      this.race = new A.Race({ track, cars: this.cars, grid, laps: this.curriculum.laps(), curriculum: this.curriculum, shared: this.shared, endless: this.endless, seed: this.seed + this.totalRaces, onEpoch: (r) => this.epoch(r), epochLen: this.epochLen });
       return this.race;
     }
     // Every ~15 sim-seconds, whatever the lap count: judge each car on that window's clean progress and let the
     // weakest few take a mutated crossover of the strongest (they only get replaced again after being judged).
     epoch(r) {
       const fit = this.cars.map((c) => (c.dist - c.e0) - 60 * (c.sev - c.s0));
-      const minds = this.cars.map((c) => c.mind), med = [...fit].sort((a, b) => a - b)[fit.length >> 1], wasFresh = minds.map((m) => m.fresh);
-      this.evolution.evolve(minds, fit, { replace: 4, adapt: false });
+      const minds = this.cars.map((c) => c.mind), med = [...fit].sort((a, b) => a - b)[Math.min(fit.length - 1, Math.floor(fit.length * this.gateQ))], wasFresh = minds.map((m) => m.fresh);
+      this.evolution.evolve(minds, fit, { replace: this.replacePerEpoch, adapt: false });
       // fitness-gated learning: what online learning changed is kept only by cars that performed at/above the median
       minds.forEach((m, i) => { if (m.fresh && !wasFresh[i]) return; fit[i] >= med ? m.commit() : m.revert(); });
       [...fit.keys()].sort((a, b) => fit[b] - fit[a]).forEach((i, k) => (minds[i].rank = k));   // who is worth watching

@@ -34,5 +34,10 @@ const curriculum = new Apex.Curriculum(); // update({km, mistakes}) -> competenc
 ```
 Game side lives in `game/` (`track.js` splines, `sim.js` physics/sensors/mistake detection, `season.js` points/evolution wiring, `ui.js` poster renderer).
 
+## Tuning knobs (and what the benchmark showed)
+
+`new Season({ epochLen, replace, gate })` sets the evolution cadence (sim-seconds, default 15), how many cars are replaced per epoch (4) and the learning-gate quantile (0.5).
+A 3-seed Gauntlet benchmark (6 warm-up races, then 3 Gauntlet races; progress measured in m/s, so lap count does not matter) found **per-seed variance larger than any knob**: seed 1 reached ~14 m/s, seeds 2 and 3 ~5 m/s with the same settings. `epochLen=30` was worse on seed 1 (~6.5 m/s). No variant was adopted; defaults are unchanged. Treat any single-seed gain as noise.
+
 ## Known limits
 Tracks 3+ are procedural stand-ins; the Nürburgring and Spa outlines are hand-traced approximations of your posters and scaled down (4.6 km / 3.9 km). Collision handling is simple push-apart. Learning curve verified headless on seed 1 only; browser run verified for rendering, not to the end of a season.
