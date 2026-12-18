@@ -109,7 +109,8 @@
       const lapsNow = Math.max(0, Math.floor(c.dist / T.length));
       if (lapsNow > c.laps) { const lt = this.t - c.lapT0; c.lapT0 = this.t; c.laps = lapsNow; if (lt < c.bestLap) c.bestLap = lt; }
       const ctx = T.ctx(loc.s);
-      if (ctx !== c.ctxPrev) { if (c.ctxPrev >= 0 && !c.ctxMist) mind.mem.clean(c.ctxPrev); c.ctxPrev = ctx; c.ctxMist = false; }
+      // a clean pass heals the car's own scar and the shared danger map too, or it saturates on hard tracks
+      if (ctx !== c.ctxPrev) { if (c.ctxPrev >= 0 && !c.ctxMist) { mind.mem.clean(c.ctxPrev); this.shared.heal(c.ctxPrev, 0.97); } c.ctxPrev = ctx; c.ctxMist = false; }
       if (!c.finished && c.dist >= this.target) { c.finished = true; c.finishT = this.t; }
 
       c.slowT = c.v < 1.5 ? c.slowT + DT : 0;
@@ -200,6 +201,6 @@
       return { order: ord, km, mistakes, laps: this.laps, time: this.t, fit: ord.reduce((m, c) => (m[c.id] = (c.dist - 60 * c.sev) / (L * this.laps), m), {}) };
     }
   }
-  A.OBS = 18; A.ACT = 2; A.DT = DT; A.VMAX = VMAX;
+  A.RAYS = RAYS; A.RAY_LEN = RAY_LEN; A.OBS = 18; A.ACT = 2; A.DT = DT; A.VMAX = VMAX;
   A.Car = Car; A.Race = Race;
 })();

@@ -71,6 +71,9 @@
   const NORDSCHLEIFE = [[295, 585], [230, 575], [180, 550], [150, 500], [135, 440], [105, 375], [160, 310], [180, 270], [205, 215], [200, 195], [225, 175], [262, 182], [300, 170], [335, 152], [378, 138], [385, 160], [375, 185], [400, 200], [440, 215], [480, 225], [520, 225], [565, 205], [600, 180], [650, 195], [668, 240], [655, 275], [630, 310], [600, 345], [560, 365], [525, 375], [520, 390], [545, 405], [550, 440], [520, 460], [460, 500], [400, 520], [340, 550], [315, 570]];
   const SPA = [[252, 152], [226, 152], [222, 170], [240, 192], [262, 225], [285, 275], [300, 330], [298, 380], [275, 422], [235, 455], [200, 490], [180, 525], [190, 558], [228, 568], [280, 572], [340, 578], [400, 588], [438, 575], [445, 540], [432, 480], [410, 420], [385, 355], [360, 290], [340, 245], [330, 215], [292, 175]];
 
+  // Hand-built stress test: 16 direction changes, hairpins down to ~27 m radius, a chicane on the straight, 6 km.
+  const GAUNTLET = [[330,662],[450,664],[520,640],[575,668],[640,664],[740,652],[820,612],[862,552],[850,492],[808,455],[755,448],[705,470],[672,512],[628,514],[598,482],[602,432],[642,402],[700,398],[748,372],[760,320],[812,296],[866,300],[900,250],[890,190],[846,150],[790,160],[760,205],[715,222],[672,190],[640,140],[585,112],[525,128],[500,178],[455,205],[400,190],[358,145],[300,128],[245,150],[225,205],[262,250],[320,262],[365,300],[350,350],[305,385],[255,372],[222,330],[170,325],[120,355],[112,410],[160,440],[210,420],[240,455],[215,500],[160,520],[130,565],[170,610],[230,632],[285,650]];
+
   function valid(t, minR) {
     if (t.maxK > 1 / minR) return false;
     const gap = 3.2 * t.w * 2, step = 2;
@@ -82,18 +85,22 @@
   }
 
   // Round 1/2 are hand-shaped after the posters; everything else is a seeded procedural circuit.
-  A.makeTrack = function (round, seed = 1) {
-    if (round === 0) return new Track({ id: 1, name: 'NÜRBURGRING', sub: '(NORDSCHLEIFE)', country: 'GERMANY', coords: '50°20\'07.1"N 6°56\'24.6"E', points: NORDSCHLEIFE, length: 4600 });
-    if (round === 1) return new Track({ id: 2, name: 'SPA-FRANCORCHAMPS', sub: '', country: 'BELGIUM', coords: '50°26\'8.39" N 5°58\'10.19" E', points: SPA, length: 3900 });
+  // key: 'nord' | 'spa' | 'gauntlet' | 'gp' (procedural) forces a track; default calendar: 3 named circuits, then procedural.
+  A.TRACK_KEYS = { nord: 'Nürburgring', spa: 'Spa-Francorchamps', gauntlet: 'Apex Gauntlet (6 km, super complex)', gp: 'Random circuit' };
+  A.makeTrack = function (round, seed = 1, key) {
+    if (!key) key = round === 0 ? 'nord' : round === 1 ? 'spa' : round === 2 ? 'gauntlet' : 'gp';
+    if (key === 'gauntlet') return new Track({ id: 3, name: 'APEX GAUNTLET', sub: '(SUPER-COMPLEX)', country: 'THE HARDEST LAP', coords: '16 direction changes · min radius 27 m · 6.0 km', points: GAUNTLET, length: 6000 });
+    if (key === 'nord') return new Track({ id: 1, name: 'NÜRBURGRING', sub: '(NORDSCHLEIFE)', country: 'GERMANY', coords: '50°20\'07.1"N 6°56\'24.6"E', points: NORDSCHLEIFE, length: 4600 });
+    if (key === 'spa') return new Track({ id: 2, name: 'SPA-FRANCORCHAMPS', sub: '', country: 'BELGIUM', coords: '50°26\'8.39" N 5°58\'10.19" E', points: SPA, length: 3900 });
     const rng = A.rng(seed * 7919 + round * 104729);
     for (let attempt = 0; attempt < 80; attempt++) {
       const n = 9 + rng.int(6), sx = 0.8 + rng() * 0.6, pts = [];
       for (let i = 0; i < n; i++) { const a = (i / n) * TAU + (rng() - 0.5) * 0.35, r = 0.5 + rng() * 0.5; pts.push([Math.cos(a) * r * sx, Math.sin(a) * r]); }
-      const t = new Track({ id: 10 + round, name: 'GRAND PRIX ' + String(round - 1).padStart(2, '0'), sub: '', country: 'SEED ' + ((seed * 31 + round) % 9973), coords: (30 + rng() * 30).toFixed(4) + '°N ' + (rng() * 20).toFixed(4) + '°E', points: pts, length: 2600 + rng() * 1800 });
+      const t = new Track({ id: 10 + round, name: 'GRAND PRIX ' + String(Math.max(1, round - 2)).padStart(2, '0'), sub: '', country: 'SEED ' + ((seed * 31 + round) % 9973), coords: (30 + rng() * 30).toFixed(4) + '°N ' + (rng() * 20).toFixed(4) + '°E', points: pts, length: 2600 + rng() * 1800 });
       if (valid(t, 34)) return t;
     }
     const ell = []; for (let i = 0; i < 12; i++) ell.push([Math.cos((i / 12) * TAU) * 1.4, Math.sin((i / 12) * TAU)]);
-    return new Track({ id: 10 + round, name: 'GRAND PRIX ' + String(round - 1).padStart(2, '0'), sub: '', country: 'OVAL', coords: '', points: ell, length: 3000 });
+    return new Track({ id: 10 + round, name: 'GRAND PRIX ' + String(Math.max(1, round - 2)).padStart(2, '0'), sub: '', country: 'OVAL', coords: '', points: ell, length: 3000 });
   };
-  A.Track = Track;
+  A.Track = Track; A.trackValid = valid;
 })();

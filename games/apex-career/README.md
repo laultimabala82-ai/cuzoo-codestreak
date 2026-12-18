@@ -4,6 +4,11 @@
 
 Headless check of the learning curve: `node test/headless.js 14 1` (races, seed). Measured on seed 1: mistakes/km 494 -> ~0.2, race length 1 -> 5 laps (adaptive), average distance per car 32 m -> ~17 km within 14 races.
 
+## Watching it
+- **Map** is the poster view; **Follow leader** (or tap any car, or a row in the Live table) zooms in smoothly. Wheel, pinch or the +/- buttons zoom (keys: M map, L leader, +/-). Close-up shows car sprites with steering wheels and brake lights, kerbs, tyre marks, dust, the followed car's five sensor rays (toggle "sensors"), a minimap and a driver card with its steering/throttle.
+- **Track picker** forces the next races onto one circuit. **Apex Gauntlet** is the hand-built stress test: 6 km, 16 direction changes, tightest corner 27 m radius, a chicane on the straight. It is round 3 of the default calendar.
+- Honest status of the Gauntlet: a trained field laps it, slowly (fastest laps about 6-9 min vs ~2-3 min on the easy circuits) with many off-track/stall events; repeated races on it did not reliably improve in my A/B (3 seeds), so it is a genuine open problem, not a solved one.
+
 ## How the cars learn (all four run at once, nothing is tied to laps)
 1. **Mistake memory (main learner).** The game reports `{kind, severity, blame | correct(a, shift, obs), ctx}` (crash, spin, off-track, overspeed/late braking, contact, stall). The engine rewrites the car's preceding 1.5 s of its own actions into corrected targets ("lessons"), keeps them prioritised (priority decays unless the mistake recurs), escalates the penalty when the same mistake repeats at the same spot, heals the scar when the spot is passed cleanly, and replays them. Scars form a danger map the cars also *see* as an input; rivals' mistakes add to a shared map (drawn in red).
 2. **Watching rivals.** A car copies the clean choice of a rival only if that rival is top-5 by recent fitness, 5+ places better, and genuinely quick.

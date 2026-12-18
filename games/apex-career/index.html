@@ -10,7 +10,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; height: 100vh; height: 100dvh; display: flex; background: #1d1d1d; color: #e8e8e8; font: 13px/1.4 Helvetica, Arial, sans-serif; overflow: hidden; }
   #stage { flex: 1; min-width: 0; min-height: 0; position: relative; overflow: hidden; }
-  #cv { display: block; }
+  #cv { display: block; touch-action: none; }
   aside { width: 400px; max-width: 45vw; display: flex; flex-direction: column; border-left: 1px solid #333; background: #232323; }
   #hd { padding: 10px 14px; border-bottom: 1px solid #333; }
   .bar2 { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-bottom: 1px solid #333; align-items: center; }
@@ -21,12 +21,14 @@
   #pane { flex: 1; overflow: auto; padding: 8px 14px; }
   table { width: 100%; border-collapse: collapse; } td, th { padding: 2px 4px; text-align: left; white-space: nowrap; } th { color: #888; font-weight: 400; }
   tr:nth-child(even) td { background: #282828; }
+  select { background: #333; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 3px; font: inherit; max-width: 130px; }
+  tr.pick { cursor: pointer; } tr.pick:hover td { background: #333; } tr.sel td { background: #3a3a2a !important; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
   h4 { margin: 12px 0 4px; color: #aaa; font-weight: 400; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
   .bar { height: 8px; background: #333; border-radius: 4px; overflow: hidden; flex: 1; } .bar div { height: 100%; background: #ff5a4d; } h4 + .bar div { background: #7dff6b; }
   .row { display: flex; gap: 8px; align-items: center; } .row span:first-child { width: 80px; } .dim { color: #777; } .champ { color: #ffd84d; }
   @media (pointer: coarse) { button { min-height: 36px; padding: 6px 11px; } }
-  @media (max-width: 800px) { body { flex-direction: column; } aside { width: 100%; max-width: none; height: 45vh; } }
+  @media (max-width: 800px) { body { flex-direction: column; } aside { width: 100%; max-width: none; height: 52vh; overflow-y: auto; } #pane { flex: none; overflow: visible; } }
 </style>
 </head>
 <body>
@@ -41,6 +43,12 @@
     <label>rounds <input type="number" id="rounds" min="1" max="999"></label>
     <button id="export" title="Copy the saved brains (JSON) to the clipboard">Copy brains</button><button id="reset">Reset</button>
   </div>
+  <div class="bar2">
+    <button id="cmap" class="on" title="Whole-track poster view (M)">Map</button><button id="clead" title="Follow the leader up close (L). Tap any car, or a row below, to follow it">Follow leader</button>
+    <button id="zout" title="Zoom out (-)">−</button><button id="zin" title="Zoom in (+, wheel, pinch)">+</button>
+    <label title="Show what the followed car's sensors see"><input type="checkbox" id="sens" checked> sensors</label>
+    <label>track <select id="trackpick"><option value="">calendar</option><option value="nord">Nürburgring</option><option value="spa">Spa</option><option value="gauntlet">Apex Gauntlet (hard)</option><option value="gp">random circuit</option></select></label>
+  </div>
   <div class="bar2"><button data-tab="live" class="on">Live</button><button data-tab="season">Season</button><button data-tab="mind">Mind</button></div>
   <div id="pane"></div>
 </aside>
@@ -51,6 +59,7 @@
 <script src="game/track.js"></script>
 <script src="game/sim.js"></script>
 <script src="game/season.js"></script>
+<script src="game/render.js"></script>
 <script src="game/ui.js"></script>
 </body>
 </html>

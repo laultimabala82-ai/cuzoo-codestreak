@@ -19,11 +19,11 @@
       }
       this.seasonNo = 1; this.round = 0; this.totalRaces = 0; this.history = []; this.lastOrder = null;
       this.resetStandings();
-      this.endless = false;
+      this.endless = false; this.pick = '';   // pick: force the next races onto one track ('' = calendar)
     }
     resetStandings() { this.pts = new Array(20).fill(0); this.teamPts = new Array(10).fill(0); this.wins = new Array(20).fill(0); }
     nextRace() {
-      const track = A.makeTrack(this.round, this.seed);
+      const track = A.makeTrack(this.round, this.seed + (this.pick === 'gp' ? this.totalRaces : 0), this.pick || undefined);
       const grid = this.lastOrder ? this.lastOrder.map((id) => this.cars[id]) : this.cars;
       this.race = new A.Race({ track, cars: this.cars, grid, laps: this.curriculum.laps(), curriculum: this.curriculum, shared: this.shared, endless: this.endless, seed: this.seed + this.totalRaces, onEpoch: (r) => this.epoch(r) });
       return this.race;
