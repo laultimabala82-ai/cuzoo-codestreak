@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex Career: 20 self-learning drivers</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; background: #1d1d1d; color: #e8e8e8; font: 13px/1.4 Helvetica, Arial, sans-serif; overflow: hidden; }
+  #stage { flex: 1; min-width: 0; position: relative; }
+  #cv { display: block; }
+  aside { width: 400px; max-width: 45vw; display: flex; flex-direction: column; border-left: 1px solid #333; background: #232323; }
+  #hd { padding: 10px 14px; border-bottom: 1px solid #333; }
+  .bar2 { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-bottom: 1px solid #333; align-items: center; }
+  button { background: #333; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 4px 9px; cursor: pointer; font: inherit; }
+  button:hover { background: #444; } button.on { background: #fff; color: #000; }
+  input[type=number] { width: 52px; background: #333; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 3px; }
+  label { display: flex; gap: 4px; align-items: center; color: #bbb; }
+  #pane { flex: 1; overflow: auto; padding: 8px 14px; }
+  table { width: 100%; border-collapse: collapse; } td, th { padding: 2px 4px; text-align: left; white-space: nowrap; } th { color: #888; font-weight: 400; }
+  tr:nth-child(even) td { background: #282828; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+  h4 { margin: 12px 0 4px; color: #aaa; font-weight: 400; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+  .bar { height: 8px; background: #333; border-radius: 4px; overflow: hidden; flex: 1; } .bar div { height: 100%; background: #ff5a4d; } h4 + .bar div { background: #7dff6b; }
+  .row { display: flex; gap: 8px; align-items: center; } .row span:first-child { width: 80px; } .dim { color: #777; } .champ { color: #ffd84d; }
+  @media (max-width: 800px) { body { flex-direction: column; } aside { width: 100%; max-width: none; height: 45vh; } }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv"></canvas></div>
+<aside>
+  <div id="hd">Loading…</div>
+  <div class="bar2">
+    <button id="pause" title="Pause">⏸</button>
+    <button data-speed="1">1×</button><button data-speed="4">4×</button><button data-speed="16">16×</button><button data-speed="0" title="As fast as the browser allows">MAX</button>
+    <button id="finish" title="End this race now">Finish race</button>
+    <label><input type="checkbox" id="endless"> endless</label>
+    <label>rounds <input type="number" id="rounds" min="1" max="999"></label>
+    <button id="export" title="Download the saved brains">Export</button><button id="reset">Reset</button>
+  </div>
+  <div class="bar2"><button data-tab="live" class="on">Live</button><button data-tab="season">Season</button><button data-tab="mind">Mind</button></div>
+  <div id="pane"></div>
+</aside>
+<script src="engine/nn.js"></script>
+<script src="engine/memory.js"></script>
+<script src="engine/mind.js"></script>
+<script src="engine/evolution.js"></script>
+<script src="game/track.js"></script>
+<script src="game/sim.js"></script>
+<script src="game/season.js"></script>
+<script src="game/ui.js"></script>
+</body>
+</html>
