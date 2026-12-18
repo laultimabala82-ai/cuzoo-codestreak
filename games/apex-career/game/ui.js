@@ -2,7 +2,10 @@
 (function () {
   const A = Apex, $ = (id) => document.getElementById(id);
   const cv = $('cv'), g = cv.getContext('2d');
-  const season = new A.Season({ rounds: 30, storage: window.localStorage });
+  // The page may run in a sandboxed frame where even *touching* localStorage throws: probe it, and play without saving if blocked.
+  let store = null;
+  try { store = window.localStorage; store.getItem('apex-probe'); } catch (e) { store = null; }
+  const season = new A.Season({ rounds: 30, storage: store });
   const resumed = season.load();
   let race = season.nextRace(), speed = 4, paused = false, tab = 'live', bg = null, view = null, banner = '', acc = 0, last = performance.now(), cool = 0;
   const fmt = (t) => (t === Infinity || t == null ? '-' : Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0'));
@@ -50,7 +53,7 @@
     // title block + compass
     c.fillStyle = '#fff'; c.textAlign = 'center';
     c.font = '300 12px Helvetica, Arial, sans-serif'; if (T.sub) c.fillText(T.sub, view.w / 2, view.h - 112);
-    c.font = '400 34px Helvetica, Arial, sans-serif'; c.fillText(T.name, view.w / 2, view.h - 78);
+    c.font = '400 ' + Math.min(34, (view.w * 0.9) / (T.name.length * 0.62)) + 'px Helvetica, Arial, sans-serif'; c.fillText(T.name, view.w / 2, view.h - 78);
     c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(view.w / 2 - 90, view.h - 50); c.lineTo(view.w / 2 - 36, view.h - 50); c.moveTo(view.w / 2 + 36, view.h - 50); c.lineTo(view.w / 2 + 90, view.h - 50); c.stroke();
     c.font = '300 14px Helvetica, Arial, sans-serif'; c.fillText(T.country, view.w / 2, view.h - 45);
     c.font = '300 11px Helvetica, Arial, sans-serif'; c.fillStyle = '#ccc'; c.fillText(T.coords, view.w / 2, view.h - 22);
@@ -137,8 +140,16 @@
   $('finish').onclick = () => { race.endEarly = true; };
   $('endless').onchange = (e) => { season.endless = race.endless = e.target.checked; };
   $('rounds').value = season.rounds; $('rounds').onchange = (e) => { season.rounds = Math.max(1, +e.target.value || 30); season.save(); };
-  $('reset').onclick = () => { if (confirm('Erase all learned brains and the season?')) { season.wipe(); location.reload(); } };
-  $('export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([localStorage.getItem('apex-career-v1') || '{}'], { type: 'application/json' })); a.download = 'apex-brains.json'; a.click(); };
+  let armed = 0;                                  // confirm() is blocked in the frame, so Reset asks by a second tap
+  $('reset').onclick = () => {
+    if (!armed) { $('reset').textContent = 'Really reset?'; armed = setTimeout(() => { armed = 0; $('reset').textContent = 'Reset'; }, 3000); return; }
+    season.wipe(); location.reload();
+  };
+  $('export').onclick = async () => {              // downloads are blocked in the frame: copy the saved brains instead
+    const b = $('export'); let msg = 'Copy failed';
+    try { await navigator.clipboard.writeText((store && store.getItem('apex-career-v1')) || '{}'); msg = 'Copied'; } catch (e) { /* clipboard refused */ }
+    b.textContent = msg; setTimeout(() => (b.textContent = 'Copy brains'), 1800);
+  };
   window.addEventListener('resize', layout);
   document.querySelector('[data-speed="4"]').classList.add('on');
   layout(); if (resumed) banner = 'Season resumed from saved brains'; setTimeout(() => (banner = ''), 2500);

@@ -79,7 +79,7 @@
       this.cars.forEach((c, i) => { c.mind.mem.shared = this.shared; c.mind.loadJSON(j.minds[i]); c.mind.competence = this.curriculum.competence; });
       return true;
     }
-    wipe() { if (this.storage) this.storage.removeItem(SAVE_KEY); }
+    wipe() { try { if (this.storage) this.storage.removeItem(SAVE_KEY); } catch (e) { /* blocked: nothing saved anyway */ } }
   }
   A.Season = Season;
 })();

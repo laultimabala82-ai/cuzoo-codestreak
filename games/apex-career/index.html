@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apex Career: 20 self-learning drivers</title>
+<meta name="claude:search" content="A top-down 2D racing game in a dark map-poster style (Nürburgring, Spa-style and generated circuits). Twenty AI cars in ten teams start with random brains and learn to race across a season by correcting their own mistakes, watching rivals and evolving. Watch the live order, F1-style points standings and the AI's mistake memory; also known as a self-learning racing simulator or neuroevolution demo.">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; height: 100vh; display: flex; background: #1d1d1d; color: #e8e8e8; font: 13px/1.4 Helvetica, Arial, sans-serif; overflow: hidden; }
-  #stage { flex: 1; min-width: 0; position: relative; }
+  body { margin: 0; height: 100vh; height: 100dvh; display: flex; background: #1d1d1d; color: #e8e8e8; font: 13px/1.4 Helvetica, Arial, sans-serif; overflow: hidden; }
+  #stage { flex: 1; min-width: 0; min-height: 0; position: relative; overflow: hidden; }
   #cv { display: block; }
   aside { width: 400px; max-width: 45vw; display: flex; flex-direction: column; border-left: 1px solid #333; background: #232323; }
   #hd { padding: 10px 14px; border-bottom: 1px solid #333; }
@@ -24,6 +25,7 @@
   h4 { margin: 12px 0 4px; color: #aaa; font-weight: 400; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
   .bar { height: 8px; background: #333; border-radius: 4px; overflow: hidden; flex: 1; } .bar div { height: 100%; background: #ff5a4d; } h4 + .bar div { background: #7dff6b; }
   .row { display: flex; gap: 8px; align-items: center; } .row span:first-child { width: 80px; } .dim { color: #777; } .champ { color: #ffd84d; }
+  @media (pointer: coarse) { button { min-height: 36px; padding: 6px 11px; } }
   @media (max-width: 800px) { body { flex-direction: column; } aside { width: 100%; max-width: none; height: 45vh; } }
 </style>
 </head>
@@ -37,7 +39,7 @@
     <button id="finish" title="End this race now">Finish race</button>
     <label><input type="checkbox" id="endless"> endless</label>
     <label>rounds <input type="number" id="rounds" min="1" max="999"></label>
-    <button id="export" title="Download the saved brains">Export</button><button id="reset">Reset</button>
+    <button id="export" title="Copy the saved brains (JSON) to the clipboard">Copy brains</button><button id="reset">Reset</button>
   </div>
   <div class="bar2"><button data-tab="live" class="on">Live</button><button data-tab="season">Season</button><button data-tab="mind">Mind</button></div>
   <div id="pane"></div>
